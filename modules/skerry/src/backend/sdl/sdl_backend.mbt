@@ -270,6 +270,9 @@ fn SdlAppState::sync_frame(
   let height = size.height.max(1)
   let scale = (self.display_scale)()
   let resized = self.surface.resize(width, height, allow_shrink)
+  if resized {
+    self.renderer.invalidate()
+  }
   if !resized &&
     self.has_frame &&
     width == self.frame_width &&

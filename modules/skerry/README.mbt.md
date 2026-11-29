@@ -163,18 +163,27 @@ CPU and OpenGL on X11 and Wayland, including initialization fallback, using virt
 or software graphics. macOS verification is pending; the native target declaration
 does not imply that every renderer has been tested on every platform.
 
+The partial redraw path has currently been validated on Windows. Its Linux and
+macOS validation is pending.
+
 `root.rendering_info()` reports the backend (`SDL`) and renderer (`Skia/CPU`,
 `Skia/OpenGL`, or `Skia/D3D12`). It is available in `App.on_mount` and diagnostic snapshots.
 Custom hosts can supply their own information when mounting a root.
 
 The CPU path explicitly uses SDL's software renderer. Skia draws directly into
-the locked streaming texture, without a second application-owned pixel buffer
-or pixel readback. The texture is reused between paints, grows in capacity steps
+the damaged region of the locked streaming texture, without a second
+application-owned pixel buffer or pixel readback. The texture is reused between
+paints, grows in capacity steps
 and can shrink when input becomes idle. Reallocation releases the old texture
 after its replacement has been allocated successfully.
 
-OpenGL and D3D12 draw into GPU surfaces without an SDL software renderer or
-upload of a CPU-rendered frame. All three paths share layout, input, styles and scheduling.
+OpenGL and D3D12 update a preserved GPU surface and composite it into the current
+window buffer, without an SDL software renderer, CPU frame upload or pixel
+readback. There is one preserved surface per window, independent of dialogs and
+swap-chain buffer count. Its RGBA8 pixels require about 31.6 MiB at 3840×2160,
+in addition to native buffers and driver resources. It is replaced on resize and
+released before the graphics context. All three paths share layout, input, styles
+and scheduling.
 
 Run the repository example with:
 
@@ -1462,14 +1471,39 @@ An update during measurement or painting requests a following frame. Calling
 
 When there is no pending work, the backend waits for an SDL event without a
 periodic polling timeout. On expose, the raster surface presents the cached frame
-and the OpenGL and D3D12 surfaces repaint using retained layout. SDL window-event
+and the OpenGL and D3D12 surfaces composite their preserved scene into the current
+back buffer. SDL window-event
 watches can render synchronously during a platform modal resize loop. Before waiting,
 the backend finishes pending texture shrinking. Disposing the root cancels
 pending frames and stops the application loop.
 
-Each paint redraws the full scene, including overlays. Fine-grained reactive
-updates and cached layout do not imply partial pixel redraw. Damage rendering
-and retained drawing layers are not implemented.
+Native Skia renderers record drawing commands and compare them with the previous
+successful scene. They reconstruct only the damaged region, including its clear,
+background and intersecting overlays. Removed or moved content damages its old
+and new bounds. Clips, stroke extents and a physical-pixel antialiasing fringe
+are included; text conservatively uses its effective clip to include glyph overhang.
+An unchanged scene does not require rasterization. The first frame, resize, scale
+change or lost target contents requires a full redraw. Final window composition
+still covers the full back buffer, whose old contents are not guaranteed.
+
+Scene recording still traverses the tree and calls painters for each requested
+paint. There is no per-component drawing-command cache yet. This optimization
+reduces pixel rendering, not every part of paint processing. Caret blinking is
+not enabled yet; a visibility-only caret change can now damage just its bounds.
+
+For custom renderers, `root.record_scene(size~, clear~)` returns an immutable
+`Scene` using the same layout and diagnostic lifecycle as `root.paint`.
+`scene.damage(previous)` returns conservative logical bounds; round them outward
+to physical pixels, including the antialiasing fringe, before `scene.replay`.
+Replay preserves drawing order and nested clips. Scenes contain values and image
+references, without live views or callbacks. Keep the last successful scene and
+release it on renderer disposal or invalidation.
+
+Custom hosts call `Renderer::invalidate()` whenever preserved target contents
+are lost, including texture replacement at unchanged viewport dimensions. A
+`RasterSurface::with_pixels(region, scale, draw)` callback supplies writable
+physical pixels for the requested `PixelRect`, preserving pixels outside it.
+The locked region must be fully reconstructed; its previous bytes are unspecified.
 
 `UiRoot::frame_stats()` returns cumulative `layout_count`, `paint_count` and
 `present_count`, plus `presented_frame`. Layout cache reuse does not increase
@@ -1507,7 +1541,10 @@ and previously captured records remain readable after updates/disposal.
 Pass `timings=true` to `observe_frames` to enable `last_paint.layout_ms` and
 `paint_ms` using the root's monotonic millisecond clock. Layout time includes tree
 construction, text measurement and reflow. Paint time includes clearing, geometry
-projection, drawing and its text work, excluding layout. Observer delivery, scheduling, present and
+projection, drawing and its text work, excluding layout. With native scene
+recording, drawing here means command recording; damage comparison, replay,
+rasterization and GPU composition happen afterwards and are not included.
+Observer delivery, scheduling, present and
 backend-internal asynchronous work are outside these timings. A cached layout
 contributes zero layout time. Nested layout work is timed once.
 
@@ -2352,9 +2389,14 @@ text measurements. Window mouse coordinates are converted to the same logical
 space for hit testing, selection, dragging and wheel input.
 
 Custom hosts pass logical viewport sizes and input coordinates to UiRoot. Custom
-raster renderers read `RasterTarget.scale` and paint at `target.logical_size()`,
-applying the scale to their drawing surface. Width/height/row_bytes still describe
-physical pixel storage; scale defaults to 1.0 for existing custom hosts. Source
+raster renderers read `RasterTarget.scale` and paint at `target.logical_size()`.
+`viewport` is the full physical output size; `x`/`y` are the locked region's physical
+origin. Translate the canvas by `(-x, -y)` before applying the logical scale.
+Width/height/row_bytes describe the locked physical pixel storage, rather than
+the whole viewport. With a full buffer, origin defaults to zero and viewport to
+the buffer size; scale defaults to 1.0. Use the same viewport snapshot for surface
+resize, scene recording and the raster target, even if the window changes during
+painting. Source
 image rectangles remain image pixels and destination rectangles use logical units.
 
 Use `UiRoot::click_at` for direct activation. Native pointer input uses
@@ -2399,5 +2441,6 @@ grapheme-aware editing/complex text shaping, an animation system, virtualized
 lists and SVG are not implemented. Text input accepts committed text but does
 not render an IME preedit session. Font selection is limited to the platform
 default typeface and configurable size. Metal, Vulkan and ANGLE/D3D11 integrations
-are future work. Rendering is event-driven; each requested paint redraws the
-full scene.
+are future work. Rendering is event-driven and native Skia renderers reconstruct
+damaged pixels while recording commands for the whole scene. Per-component
+command caching and caret blinking remain future work.

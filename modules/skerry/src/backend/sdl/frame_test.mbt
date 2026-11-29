@@ -35,6 +35,11 @@ impl @backend.Renderer for FrameRenderer with fn surface(self) {
 }
 
 ///|
+impl @backend.Renderer for FrameRenderer with fn invalidate(self) {
+  self.renderer.invalidate()
+}
+
+///|
 impl @backend.Renderer for FrameRenderer with fn dispose(self) {
   self.renderer.dispose()
 }

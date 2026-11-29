@@ -6,6 +6,22 @@ pub(all) struct PixelSize {
 }
 
 ///|
+/// An integer region in the surface's physical pixels.
+#derive(Eq, Debug)
+pub(all) struct PixelRect {
+  x : Int32
+  y : Int32
+  width : Int32
+  height : Int32
+}
+
+///|
+pub extend PixelRect with Eq::{equal, not_equal}
+
+///|
+pub extend PixelRect with Debug::{to_repr}
+
+///|
 /// Window-system presentation resources. The backend owns their lifetime.
 /// resize returns true if the previous frame was invalidated (for example, when
 /// shrinking a CPU texture). restore returns false if an expose needs repaint.
@@ -18,8 +34,10 @@ pub(open) trait Surface {
 
 ///|
 pub(open) trait RasterSurface: Surface {
-  /// Memory is writable only for the duration of the callback.
-  fn with_pixels(Self, Int32, Int32, Double, (RasterTarget) -> Unit raise) -> Unit raise
+  /// Memory is writable only during the callback. The requested region must be
+  /// reconstructed completely; previous pixels inside it need not be preserved.
+  /// Pixels outside it stay intact. RasterTarget retains the full viewport size.
+  fn with_pixels(Self, PixelRect, Double, (RasterTarget) -> Unit raise) -> Unit raise
 }
 
 ///|
@@ -99,6 +117,8 @@ pub(open) trait Renderer {
   fn surface(Self) -> &Surface
   fn text_layout_system(Self) -> @text.TextLayoutSystem
   fn render(Self, @runtime.UiRoot, Int32, Int32, Double, @foundation.Color) -> Unit raise
+  /// Discard trust in preserved pixels after target replacement or content loss.
+  fn invalidate(Self) -> Unit
   /// Release renderer-owned resources while its surface is still alive.
   fn dispose(Self) -> Unit
   /// Identifies the renderer in diagnostics.

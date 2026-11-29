@@ -472,13 +472,24 @@ test "window resize during painting schedules the next frame" {
       @view.element(
         style=@style.BoxStyle(),
         painter=@view.Painter(fn(context, frame) {
+          let resizing = resize.val
           if resize.val {
             resize.val = false
-            window.set_size(width=180, height=90) catch {
+            // Shrink while changing pixels: the pending write still belongs
+            // to the captured old-size frame, even after SDL reports a new size.
+            window.set_size(width=140, height=70) catch {
               error => errors.push(error)
             }
           }
-          context.fill_box(frame, @foundation.Color::accent(), 0.0)
+          context.fill_box(
+            frame,
+            if resizing {
+              @foundation.Color::black()
+            } else {
+              @foundation.Color::accent()
+            },
+            0.0,
+          )
           frames.push(frame.size)
         }),
       )
@@ -497,7 +508,7 @@ test "window resize during painting schedules the next frame" {
       assert_eq(frames, [
         @foundation.Size(width=160.0, height=80.0),
         @foundation.Size(width=160.0, height=80.0),
-        @foundation.Size(width=180.0, height=90.0),
+        @foundation.Size(width=140.0, height=70.0),
       ])
       assert_eq(state.root.dirty(), @runtime.Clean)
     },

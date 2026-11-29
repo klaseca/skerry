@@ -118,6 +118,7 @@ pub fn UiRoot::pointer_up(Self, size~ : @foundation.Size, point~ : @foundation.P
 pub fn UiRoot::post(Self, () -> Unit) -> () -> Unit
 pub fn UiRoot::post_delayed(Self, Int32, () -> Unit) -> () -> Unit
 pub fn UiRoot::record_present(Self, Int32) -> Unit
+pub fn UiRoot::record_scene(Self, size~ : @foundation.Size, clear? : @foundation.Color) -> @foundation.Scene
 pub fn UiRoot::rendering_info(Self) -> RenderingInfo?
 pub fn UiRoot::scroll_at(Self, size~ : @foundation.Size, point~ : @foundation.Point, delta~ : @foundation.Point) -> Bool
 pub fn UiRoot::set_system_theme(Self, @style.ColorScheme?) -> Unit

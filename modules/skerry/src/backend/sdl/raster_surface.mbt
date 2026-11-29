@@ -7,6 +7,7 @@ priv struct RasterSurface {
   mut texture : @sdl_lib.Texture
   mut texture_width : Int32
   mut texture_height : Int32
+  mut frame_size : @backend.PixelSize
 }
 
 ///|
@@ -21,6 +22,7 @@ fn RasterSurface::RasterSurface(
     texture: create_texture(sdl_renderer, width, height),
     texture_width: width,
     texture_height: height,
+    frame_size: { width, height, },
   }
 }
 
@@ -37,18 +39,21 @@ impl @backend.Surface for RasterSurface with fn resize(
   height,
   allow_shrink,
 ) {
-  self.sync_texture_size(width, height, allow_shrink)
+  let changed = self.sync_texture_size(width, height, allow_shrink)
+  self.frame_size = { width, height, }
+  changed
 }
 
 ///|
 impl @backend.RasterSurface for RasterSurface with fn with_pixels(
   self,
-  width,
-  height,
+  region,
   scale,
   paint,
 ) {
-  with_texture_pixels(self.texture, width, height, paint, scale~)
+  // Use the frame size captured by resize. The native window may change again
+  // during scene recording; querying output_size here would mix two frames.
+  with_texture_pixels(self.texture, region, self.frame_size, paint, scale~)
 }
 
 ///|
@@ -153,18 +158,20 @@ fn create_texture(
 ///|
 fn with_texture_pixels(
   texture : @sdl_lib.Texture,
-  width : Int32,
-  height : Int32,
+  region : @backend.PixelRect,
+  viewport : @backend.PixelSize,
   paint : (@backend.RasterTarget) -> Unit raise,
   scale~ : Double = 1.0,
 ) -> Unit raise {
+  let width = region.width
+  let height = region.height
   let pixels = Ref(@sdl_sys.Pointer::null())
   let pitch = Ref(0)
   if !@sdl_sys.lock_texture(
       texture.raw(),
       // The capacity can exceed the visible frame during resize. Lock only
       // the pixels we paint so SDL need not stage/upload the unused capacity.
-      Rect(0, 0, width, height),
+      Rect(region.x, region.y, width, height),
       true,
       pixels,
       pitch,
@@ -188,6 +195,9 @@ fn with_texture_pixels(
       row_bytes=pitch.val,
       format=Bgra8888Premultiplied,
       scale~,
+      x=region.x,
+      y=region.y,
+      viewport~,
     ),
   )
 }

@@ -1,0 +1,390 @@
+///|
+struct DamageSurface {
+  mut pixels : Bytes
+  width : Int32
+  height : Int32
+  locks : Array[@backend.PixelRect]
+  mut fail_next : Bool
+}
+
+///|
+fn DamageSurface::DamageSurface(width : Int32, height : Int32) -> DamageSurface {
+  {
+    pixels: Bytes::make(width * height * 4, b'\xe7'),
+    width,
+    height,
+    locks: [],
+    fail_next: false,
+  }
+}
+
+///|
+struct DamageFactory {
+  surface : DamageSurface
+}
+
+///|
+impl @backend.SurfaceFactory for DamageFactory with fn raster(self) {
+  self.surface
+}
+
+///|
+impl @backend.Surface for DamageSurface with fn output_size(self) {
+  { width: self.width, height: self.height, }
+}
+
+///|
+impl @backend.Surface for DamageSurface with fn resize(_, _, _, _) {
+  false
+}
+
+///|
+impl @backend.Surface for DamageSurface with fn present(_, _, _) {
+  ()
+}
+
+///|
+impl @backend.Surface for DamageSurface with fn restore(_, _, _) {
+  true
+}
+
+///|
+fn damage_test_memory(bytes : Bytes) -> @backend.RasterMemory = "%identity"
+
+///|
+impl @backend.RasterSurface for DamageSurface with fn with_pixels(
+  self,
+  region,
+  scale,
+  draw,
+) {
+  self.locks.push(region)
+  // Model SDL's write-only lock: no previous pixels in the requested region.
+  let scratch = Bytes::make(region.width * region.height * 4, b'\xe7')
+  draw(
+    @backend.RasterTarget(
+      memory=damage_test_memory(scratch),
+      width=region.width,
+      height=region.height,
+      row_bytes=region.width * 4,
+      format=Bgra8888Premultiplied,
+      scale~,
+      x=region.x,
+      y=region.y,
+      viewport={ width: self.width, height: self.height, },
+    ),
+  )
+  let old = self.pixels
+  self.pixels = Bytes::makei(old.length(), fn(index) {
+    let x = index / 4 % self.width
+    let y = index / 4 / self.width
+    if x >= region.x &&
+      x < region.x + region.width &&
+      y >= region.y &&
+      y < region.y + region.height {
+      scratch[((y - region.y) * region.width + x - region.x) * 4 + index % 4]
+    } else {
+      old[index]
+    }
+  })
+  if self.fail_next {
+    self.fail_next = false
+    self.pixels = Bytes::make(old.length(), b'\xe7')
+    raise DamageWriteFailed
+  }
+}
+
+///|
+suberror DamageWriteFailed {
+  DamageWriteFailed
+}
+
+///|
+test "partial raster frames equal full redraw with discarded lock memory at fractional scale" {
+  for scale in [0.5, 1.0, 1.25, 1.5, 1.75, 2.0] {
+    let width = (160.0 * scale).to_int()
+    let height = (100.0 * scale).to_int()
+    let actual = DamageSurface(width, height)
+    let expected = DamageSurface(width, height)
+    let incremental = @skia.raster_renderer(DamageFactory::{ surface: actual, })
+    defer incremental.dispose()
+    let full = @skia.raster_renderer(DamageFactory::{ surface: expected, })
+    defer full.dispose()
+    let visible = @reactive.signal(true)
+    let marker = @reactive.signal(20.25)
+    let build = fn() {
+      @view.element(
+        style=@style.BoxStyle(),
+        painter=@view.Painter(fn(context, frame) {
+          context.renderer.fill_rect(frame, @foundation.Color::white())
+          context.renderer.push_clip(
+            @foundation.Rect(x=5.25, y=4.5, width=140.0, height=88.0),
+          )
+          context.draw_text(
+            "Background",
+            frame,
+            context.font,
+            @foundation.Color::black(),
+            TextStart,
+          )
+          context.renderer.stroke_rounded_rect(
+            @foundation.RoundedRect(
+              rect=@foundation.Rect(x=10.25, y=15.5, width=100.0, height=60.0),
+              radius=8.0,
+            ),
+            @foundation.Color::accent(),
+            3.0,
+          )
+          if visible.get() {
+            context.renderer.fill_rect(
+              @foundation.Rect(x=marker.get(), y=25.0, width=1.0, height=20.0),
+              @foundation.Color::black(),
+            )
+          }
+          context.renderer.fill_rect(
+            frame,
+            @foundation.Color::rgba(r=60, g=80, b=110, a=90),
+          )
+          context.renderer.pop_clip()
+        }),
+        reactivity=@view.Reactivity::paint(fn() {
+          ignore(visible.get())
+          ignore(marker.get())
+        }),
+      )
+    }
+    let root = @runtime.mount(
+      build,
+      text_layout_system=incremental.text_layout_system(),
+    )
+    defer root.dispose()
+    let reference = @runtime.mount(
+      build,
+      text_layout_system=full.text_layout_system(),
+    )
+    defer reference.dispose()
+    for step in 0..<6 {
+      match step {
+        1 | 3 => visible.set(false)
+        2 | 4 => {
+          marker.set(41.75)
+          visible.set(true)
+        }
+        5 => incremental.invalidate()
+        _ => ()
+      }
+      incremental.render(
+        root,
+        width,
+        height,
+        scale,
+        @foundation.Color::transparent(),
+      )
+      full.invalidate()
+      full.render(
+        reference,
+        width,
+        height,
+        scale,
+        @foundation.Color::transparent(),
+      )
+      assert_eq(
+        actual.pixels,
+        expected.pixels,
+        msg="frame \{step} at scale \{scale}",
+      )
+      let lock = actual.locks.last().unwrap()
+      if step > 0 && step < 5 {
+        assert_true(lock.width * lock.height < width * height / 10)
+      } else {
+        assert_eq((lock.width, lock.height), (width, height))
+      }
+    }
+    let locks = actual.locks.length()
+    incremental.render(
+      root,
+      width,
+      height,
+      scale,
+      @foundation.Color::transparent(),
+    )
+    assert_eq(actual.locks.length(), locks)
+  }
+}
+
+///|
+test "incremental scrolling keyed removal images and nested overlays equal full frame output" {
+  for scale in [0.5, 1.0, 1.25, 1.5, 1.75, 2.0] {
+    let width = (240.0 * scale).to_int()
+    let height = (180.0 * scale).to_int()
+    let actual = DamageSurface(width, height)
+    let expected = DamageSurface(width, height)
+    let renderer = @skia.raster_renderer(DamageFactory::{ surface: actual, })
+    defer renderer.dispose()
+    let full = @skia.raster_renderer(DamageFactory::{ surface: expected, })
+    defer full.dispose()
+    let popup = @reactive.signal(false)
+    let modal = @reactive.signal(false)
+    let offset = @reactive.signal(0.0)
+    let title = @reactive.signal("Option")
+    let items = @reactive.signal([1, 2, 3, 4, 5, 6])
+    let image = @foundation.Image(
+      width=2,
+      height=1,
+      b"\x00\x00\xff\xff\xff\x00\x00\x80",
+    )
+    let build = fn() {
+      @view.column(
+        [
+          @view.scroll_view(
+            @view.column([
+              @view.image(
+                image,
+                style=@view.ImageStyle().width(90.0).height(24.0),
+              ),
+              @view.for_each(() => items.get(), id => id, item => {
+                @view.text(
+                  @reactive.bind(() => "Row \{item()}"),
+                  style=@view.TextStyle().frame(@style.BoxStyle().height(25.0)),
+                )
+              }),
+            ]),
+            offset~,
+            style=@style.BoxStyle().height(65.0),
+          ),
+          @view.popup(@controls.button("Popup"), open=popup, trigger=Manual, fn(
+            _,
+          ) {
+            @view.column(
+              [
+                @controls.button(title),
+                @view.image(
+                  image,
+                  style=@view.ImageStyle().width(40.0).height(20.0),
+                ),
+              ],
+              style=@view.FlexStyle().background(
+                @foundation.Color::rgba(r=10, g=90, b=150, a=130),
+              ),
+            )
+          }),
+          @controls.dialog(
+            @controls.button("Dialog"),
+            open=modal,
+            trigger=Manual,
+            style=@controls.DialogStyle().surface(
+              @style.BoxStyle()
+              .width(150.0)
+              .padding(@foundation.Insets::all(8.0)),
+            ),
+            fn(_) {
+              @view.column([
+                @view.text(title),
+                @view.popup(
+                  @controls.button("Nested"),
+                  open=@reactive.signal(true),
+                  trigger=Manual,
+                  fn(_) { @view.text("Floating content") },
+                ),
+              ])
+            },
+          ),
+        ],
+        style=@view.FlexStyle()
+          .padding(@foundation.Insets::all(7.25))
+          .spacing(5.5),
+      )
+    }
+    let root = @runtime.mount(
+      build,
+      text_layout_system=renderer.text_layout_system(),
+    )
+    defer root.dispose()
+    let reference = @runtime.mount(
+      build,
+      text_layout_system=full.text_layout_system(),
+    )
+    defer reference.dispose()
+    for step in 0..<10 {
+      match step {
+        1 => offset.set(25.5)
+        2 => popup.set(true)
+        3 => title.set("Changed option")
+        4 => items.set([6, 3, 1])
+        5 => modal.set(true)
+        6 => popup.set(false)
+        7 => modal.set(false)
+        8 => {
+          offset.set(0.0)
+          items.set([])
+        }
+        9 => {
+          items.set([4, 2])
+          title.set("Again")
+        }
+        _ => ()
+      }
+      renderer.render(root, width, height, scale, @foundation.Color::white())
+      full.invalidate()
+      full.render(reference, width, height, scale, @foundation.Color::white())
+      assert_eq(
+        actual.pixels,
+        expected.pixels,
+        msg="overlay/scroll frame \{step} at \{scale}",
+      )
+    }
+  }
+}
+
+///|
+test "failed partial writes discard preserved contents and fully reconstruct the next frame" {
+  let actual = DamageSurface(120, 80)
+  let expected = DamageSurface(120, 80)
+  let renderer = @skia.raster_renderer(DamageFactory::{ surface: actual, })
+  defer renderer.dispose()
+  let full = @skia.raster_renderer(DamageFactory::{ surface: expected, })
+  defer full.dispose()
+  let visible = @reactive.signal(true)
+  let build = fn() {
+    @view.element(
+      style=@style.BoxStyle(),
+      painter=@view.Painter(fn(context, frame) {
+        context.renderer.fill_rect(frame, @foundation.Color::white())
+        if visible.get() {
+          context.renderer.fill_rect(
+            @foundation.Rect(x=20.0, y=20.0, width=1.0, height=20.0),
+            @foundation.Color::black(),
+          )
+        }
+      }),
+    )
+  }
+  let root = @runtime.mount(
+    build,
+    text_layout_system=renderer.text_layout_system(),
+  )
+  defer root.dispose()
+  let reference = @runtime.mount(
+    build,
+    text_layout_system=full.text_layout_system(),
+  )
+  defer reference.dispose()
+  renderer.render(root, 120, 80, 1.0, @foundation.Color::transparent())
+  visible.set(false)
+  actual.fail_next = true
+  let failed = try {
+    renderer.render(root, 120, 80, 1.0, @foundation.Color::transparent())
+    false
+  } catch {
+    DamageWriteFailed => true
+    error => raise error
+  }
+  assert_true(failed)
+  renderer.render(root, 120, 80, 1.0, @foundation.Color::transparent())
+  full.render(reference, 120, 80, 1.0, @foundation.Color::transparent())
+  assert_eq(actual.pixels, expected.pixels)
+  assert_eq(
+    actual.locks.last(),
+    Some(@backend.PixelRect::{ x: 0, y: 0, width: 120, height: 80, }),
+  )
+}

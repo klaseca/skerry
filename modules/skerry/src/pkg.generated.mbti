@@ -276,6 +276,10 @@ pub using @runtime {type RenderingInfo}
 
 pub using @foundation {type RoundedRect}
 
+pub using @foundation {type Scene}
+
+pub using @foundation {type SceneRecorder}
+
 pub using @diagnostics {type ScrollSnapshot}
 
 pub using @diagnostics {type ScrollbarSnapshot}

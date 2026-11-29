@@ -28,6 +28,11 @@ impl @backend.Renderer for FailingRenderer with fn surface(self) {
 }
 
 ///|
+impl @backend.Renderer for FailingRenderer with fn invalidate(self) {
+  self.delegate.invalidate()
+}
+
+///|
 impl @backend.Renderer for FailingRenderer with fn text_layout_system(self) {
   self.delegate.text_layout_system()
 }

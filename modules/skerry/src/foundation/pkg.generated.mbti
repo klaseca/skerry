@@ -325,6 +325,21 @@ pub fn RoundedRect::equal(Self, Self) -> Bool
 pub fn RoundedRect::not_equal(Self, Self) -> Bool
 pub fn RoundedRect::to_repr(Self) -> @debug.Repr
 
+pub struct Scene {
+  size : Size
+  images : ReadOnlyArray[Image]
+  // private fields
+}
+pub fn Scene::damage(Self, Self) -> Rect?
+pub fn Scene::replay(Self, &SceneRenderer, region? : Rect, fringe? : Double) -> Unit
+
+pub struct SceneRecorder {
+  // private fields
+}
+pub fn SceneRecorder::SceneRecorder(Size) -> Self
+pub fn SceneRecorder::finish(Self) -> Scene
+pub impl SceneRenderer for SceneRecorder
+
 #derive(Eq, @debug.Debug)
 pub(all) struct Size {
   width : Double

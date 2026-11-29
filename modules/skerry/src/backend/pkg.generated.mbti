@@ -40,6 +40,17 @@ pub(all) struct GlFramebuffer {
   stencil_bits : Int32
 }
 
+#derive(Eq, @debug.Debug)
+pub(all) struct PixelRect {
+  x : Int32
+  y : Int32
+  width : Int32
+  height : Int32
+}
+pub fn PixelRect::equal(Self, Self) -> Bool
+pub fn PixelRect::not_equal(Self, Self) -> Bool
+pub fn PixelRect::to_repr(Self) -> @debug.Repr
+
 pub(all) struct PixelSize {
   width : Int32
   height : Int32
@@ -63,8 +74,11 @@ pub struct RasterTarget {
   row_bytes : Int32
   format : RasterFormat
   scale : Double
+  x : Int32
+  y : Int32
+  viewport : PixelSize
 }
-pub fn RasterTarget::RasterTarget(memory~ : RasterMemory, width~ : Int32, height~ : Int32, row_bytes~ : Int32, format~ : RasterFormat, scale? : Double) -> Self raise RasterTargetError
+pub fn RasterTarget::RasterTarget(memory~ : RasterMemory, width~ : Int32, height~ : Int32, row_bytes~ : Int32, format~ : RasterFormat, scale? : Double, x? : Int32, y? : Int32, viewport? : PixelSize) -> Self raise RasterTargetError
 pub fn RasterTarget::logical_size(Self) -> @foundation.Size
 
 // Type aliases
@@ -86,13 +100,14 @@ pub(open) trait GlSurface : Surface {
 }
 
 pub(open) trait RasterSurface : Surface {
-  fn with_pixels(Self, Int32, Int32, Double, (RasterTarget) -> Unit raise) -> Unit raise
+  fn with_pixels(Self, PixelRect, Double, (RasterTarget) -> Unit raise) -> Unit raise
 }
 
 pub(open) trait Renderer {
   fn surface(Self) -> &Surface
   fn text_layout_system(Self) -> @text.TextLayoutSystem
   fn render(Self, @runtime.UiRoot, Int32, Int32, Double, @foundation.Color) -> Unit raise
+  fn invalidate(Self) -> Unit
   fn dispose(Self) -> Unit
   fn name(Self) -> String
 }

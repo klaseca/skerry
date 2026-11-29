@@ -162,16 +162,15 @@ impl @backend.Surface for MemorySurface with fn restore(_, _, _) {
 ///|
 impl @backend.RasterSurface for MemorySurface with fn with_pixels(
   self,
-  width,
-  height,
+  _region,
   scale,
   draw,
 ) {
   draw(
     @backend.RasterTarget(
       memory=memory_pointer(self.pixels),
-      width~,
-      height~,
+      width=80,
+      height=60,
       row_bytes=80 * 4,
       format=Bgra8888Premultiplied,
       scale~,

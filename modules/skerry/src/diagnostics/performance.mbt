@@ -4,7 +4,9 @@
 /// includes tree construction and reflow; paint_ms includes clear and drawing,
 /// excluding layout. Times are milliseconds and None when profiling was disabled
 /// or its registration changed during the call. Present and observer delivery
-/// are outside these timings.
+/// are outside these timings. With recorded scenes, drawing is command
+/// recording; renderer-side damage comparison, replay and pixel rendering
+/// happen after this call and are not included.
 #derive(Debug, Eq)
 pub(all) struct PaintStats {
   layout_count : Int32

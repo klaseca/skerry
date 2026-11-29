@@ -30,6 +30,11 @@ impl @backend.Renderer for ThemeRecordingRenderer with fn surface(self) {
 }
 
 ///|
+impl @backend.Renderer for ThemeRecordingRenderer with fn invalidate(self) {
+  self.delegate.invalidate()
+}
+
+///|
 impl @backend.Renderer for ThemeRecordingRenderer with fn dispose(self) {
   self.delegate.dispose()
 }

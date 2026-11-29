@@ -50,22 +50,11 @@ fn Renderer::text_layout_system(self : Self) -> @text.TextLayoutSystem {
 }
 
 ///|
-fn Renderer::render(
-  self : Self,
-  root : @runtime.UiRoot,
-  target : @backend.RasterTarget,
-  clear : @foundation.Color,
-) -> Unit raise {
-  self.render_to_raster(target, scene_renderer => {
-    root.paint(scene_renderer, size=target.logical_size(), clear~)
-  })
-}
-
-///|
 fn Renderer::render_to_raster(
   self : Self,
   target : @backend.RasterTarget,
   paint : (&@foundation.SceneRenderer) -> Unit raise,
+  scene? : @foundation.Scene,
 ) -> Unit raise {
   let info = match target.format {
     Bgra8888Premultiplied =>
@@ -81,9 +70,34 @@ fn Renderer::render_to_raster(
     raise CanvasCreateFailed(width=target.width, height=target.height)
   }
   defer @skia_sys.canvas_destroy(canvas)
+  @skia_sys.canvas_translate(
+    canvas,
+    -Float::from_int(target.x),
+    -Float::from_int(target.y),
+  )
   let scale = Float::from_double(target.scale)
   @skia_sys.canvas_scale(canvas, scale, scale)
-  self.draw(@skia_lib.Canvas::from_sys(canvas), paint)
+  self.draw(@skia_lib.Canvas::from_sys(canvas), paint, scene?)
+}
+
+///|
+fn Renderer::render_scene(
+  self : Self,
+  scene : @foundation.Scene,
+  target : @backend.RasterTarget,
+  region : @backend.PixelRect,
+) -> Unit raise {
+  self.render_to_raster(
+    target,
+    renderer => {
+      scene.replay(
+        renderer,
+        region=logical_damage(region, target.scale),
+        fringe=1.0 / target.scale,
+      )
+    },
+    scene~,
+  )
 }
 
 ///|
@@ -91,10 +105,18 @@ fn Renderer::draw(
   self : Self,
   canvas : @skia_lib.Canvas,
   paint_scene : (&@foundation.SceneRenderer) -> Unit raise,
+  scene? : @foundation.Scene,
 ) -> Unit raise {
   self.image_error.val = None
   for _, entry in self.images {
     entry.used = false
+  }
+  if scene is Some(scene) {
+    for image in scene.images {
+      if self.images.get(image) is Some(entry) {
+        entry.used = true
+      }
+    }
   }
   defer self.release_unused_images()
   paint_scene({

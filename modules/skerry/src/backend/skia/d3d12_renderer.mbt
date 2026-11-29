@@ -6,6 +6,7 @@ priv struct D3d12Frame {
   mut width : Int32
   mut height : Int32
   mut buffers : Array[@skia_lib.Surface]
+  retained : RetainedFrame
 }
 
 ///|
@@ -32,7 +33,12 @@ pub fn d3d12_renderer(
   let width = size.width.max(1)
   let height = size.height.max(1)
   let buffers = wrap_d3d12_buffers(target, context, width, height)
-  D3d12Frame::{ painter, target, context, width, height, buffers, }
+  errdefer (for buffer in buffers {
+    buffer.dispose()
+  })
+  let retained = RetainedFrame()
+  retained.prepare(width, height, info => context.render_target(info))
+  D3d12Frame::{ painter, target, context, width, height, buffers, retained, }
 }
 
 ///|
@@ -95,9 +101,11 @@ impl @backend.Renderer for D3d12Frame with fn render(
   guard self.buffers.get(index) is Some(buffer) else {
     raise D3d12BackBufferUnavailable
   }
-  self.painter.paint_gpu_frame(
-    buffer.canvas(),
+  self.retained.prepare(width, height, info => self.context.render_target(info))
+  self.retained.render(
+    self.painter,
     root,
+    buffer.canvas(),
     width,
     height,
     scale,
@@ -108,9 +116,15 @@ impl @backend.Renderer for D3d12Frame with fn render(
 
 ///|
 impl @backend.Renderer for D3d12Frame with fn dispose(self) {
+  self.retained.dispose()
   self.painter.dispose()
   self.release_buffers()
   self.context.dispose()
+}
+
+///|
+impl @backend.Renderer for D3d12Frame with fn invalidate(self) {
+  self.retained.cache.invalidate()
 }
 
 ///|

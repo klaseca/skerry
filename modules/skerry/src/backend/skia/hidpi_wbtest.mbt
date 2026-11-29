@@ -1,4 +1,17 @@
 ///|
+// Immediate full paint is the pixel reference for retained frame tests.
+fn Renderer::render(
+  self : Renderer,
+  root : @runtime.UiRoot,
+  target : @backend.RasterTarget,
+  clear : @foundation.Color,
+) -> Unit raise {
+  self.render_to_raster(target, scene_renderer => {
+    root.paint(scene_renderer, size=target.logical_size(), clear~)
+  })
+}
+
+///|
 fn raster_test_memory(bytes : Bytes) -> @backend.RasterMemory = "%identity"
 
 ///|

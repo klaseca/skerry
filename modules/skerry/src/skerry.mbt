@@ -46,6 +46,8 @@ pub using @foundation {
   type ImageAlignment,
   type ImagePlacement,
   trait SceneRenderer,
+  type Scene,
+  type SceneRecorder,
 }
 
 ///|

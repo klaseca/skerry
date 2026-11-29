@@ -10,6 +10,7 @@ priv struct GlRenderer {
   samples : Int32
   stencil_bits : Int32
   framebuffer : UInt32
+  retained : RetainedFrame
   mut disposed : Bool
 }
 
@@ -33,6 +34,9 @@ fn GlRenderer::GlRenderer(
     samples~,
     stencil_bits~,
   )
+  errdefer surface.dispose()
+  let retained = RetainedFrame()
+  retained.prepare(width, height, info => context.render_target(info))
   {
     renderer,
     context,
@@ -42,6 +46,7 @@ fn GlRenderer::GlRenderer(
     samples,
     stencil_bits,
     framebuffer,
+    retained,
     disposed: false,
   }
 }
@@ -80,9 +85,13 @@ fn GlRenderer::render(
   clear : @foundation.Color,
 ) -> Unit raise {
   guard !self.disposed else { raise @skia_lib.GlContextAbandoned }
-  self.renderer.paint_gpu_frame(
-    self.surface.canvas(),
+  self.retained.prepare(self.width, self.height, info => {
+    self.context.render_target(info)
+  })
+  self.retained.render(
+    self.renderer,
     root,
+    self.surface.canvas(),
     self.width,
     self.height,
     scale,
@@ -92,10 +101,16 @@ fn GlRenderer::render(
 }
 
 ///|
+fn GlRenderer::invalidate(self : Self) -> Unit {
+  self.retained.cache.invalidate()
+}
+
+///|
 /// Dispose before the native OpenGL context, while it is still current.
 fn GlRenderer::dispose(self : Self) -> Unit {
   guard !self.disposed else { return }
   self.disposed = true
+  self.retained.dispose()
   self.renderer.dispose()
   self.surface.dispose()
   self.context.dispose()

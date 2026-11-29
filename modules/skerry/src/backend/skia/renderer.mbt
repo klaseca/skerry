@@ -5,13 +5,14 @@ pub fn raster_renderer(
 ) -> &@backend.Renderer raise {
   let target = factory.raster()
   let painter = Renderer()
-  RasterFrame::{ painter, target, }
+  RasterFrame::{ painter, target, cache: FrameCache(), }
 }
 
 ///|
 priv struct RasterFrame {
   painter : Renderer
   target : &@backend.RasterSurface
+  cache : FrameCache
 }
 
 ///|
@@ -33,13 +34,35 @@ impl @backend.Renderer for RasterFrame with fn render(
   scale,
   clear,
 ) {
-  self.target.with_pixels(width, height, scale, target => {
-    self.painter.render(root, target, clear)
-  })
+  errdefer self.cache.invalidate()
+  let scene = root.record_scene(
+    size=@foundation.Size(
+      width=width.to_double() / scale,
+      height=height.to_double() / scale,
+    ),
+    clear~,
+  )
+  guard !root.is_disposed() else { return }
+  if self.cache.damage(scene, width, height, scale) is Some(region) {
+    self.target.with_pixels(region, scale, target => {
+      self.painter.render_scene(scene, target, region)
+    })
+  }
+  if root.dirty() == Clean {
+    self.cache.commit(scene, width, height, scale)
+  } else {
+    self.cache.invalidate()
+  }
+}
+
+///|
+impl @backend.Renderer for RasterFrame with fn invalidate(self) {
+  self.cache.invalidate()
 }
 
 ///|
 impl @backend.Renderer for RasterFrame with fn dispose(self) {
+  self.cache.invalidate()
   self.painter.dispose()
 }
 
@@ -80,6 +103,11 @@ impl @backend.Renderer for GlFrame with fn surface(self) {
 }
 
 ///|
+impl @backend.Renderer for GlFrame with fn invalidate(self) {
+  self.painter.invalidate()
+}
+
+///|
 impl @backend.Renderer for GlFrame with fn text_layout_system(self) {
   self.painter.text_layout_system()
 }
@@ -113,30 +141,4 @@ impl @backend.Renderer for GlFrame with fn dispose(self) {
 ///|
 impl @backend.Renderer for GlFrame with fn name(_) {
   "Skia/OpenGL"
-}
-
-///|
-fn Renderer::paint_gpu_frame(
-  self : Self,
-  canvas : @skia_lib.Canvas,
-  root : @runtime.UiRoot,
-  width : Int32,
-  height : Int32,
-  scale : Double,
-  clear : @foundation.Color,
-) -> Unit raise {
-  ignore(canvas.save())
-  defer canvas.restore()
-  let factor = Float::from_double(scale)
-  canvas.scale(factor, factor)
-  self.draw(canvas, scene => {
-    root.paint(
-      scene,
-      size=@foundation.Size(
-        width=width.to_double() / scale,
-        height=height.to_double() / scale,
-      ),
-      clear~,
-    )
-  })
 }
