@@ -34,7 +34,7 @@ pub fn fragment(Array[View], disabled? : &@klaseca/skerry/reactive/value.BoolVal
 
 pub fn image(&@klaseca/skerry/value.ImageValue, style? : ImageStyle, disabled? : &@klaseca/skerry/reactive/value.BoolValue) -> View
 
-pub fn interactive(on_click? : () -> Unit, on_focus? : () -> Unit, on_blur? : () -> Unit, on_key_down? : (@foundation.KeyEvent) -> Unit, on_text_input? : (String) -> Unit, on_pointer_down? : (@foundation.PointerEvent) -> Unit, on_pointer_move? : (@foundation.PointerEvent) -> Unit, on_pointer_up? : (@foundation.PointerEvent) -> Unit, on_pointer_cancel? : () -> Unit, View, disabled? : &@klaseca/skerry/reactive/value.BoolValue) -> View
+pub fn interactive(on_click? : () -> Unit, on_focus? : () -> Unit, on_blur? : () -> Unit, on_key_down? : (@foundation.KeyEvent) -> Unit, on_text_input? : (String) -> Unit, on_pointer_down? : (@foundation.PointerEvent) -> Unit, on_pointer_move? : (@foundation.PointerEvent) -> Unit, on_pointer_up? : (@foundation.PointerEvent) -> Unit, on_pointer_cancel? : () -> Unit, handle_key_down? : (@foundation.KeyEvent) -> KeyHandling, editable? : Bool, View, disabled? : &@klaseca/skerry/reactive/value.BoolValue) -> View
 
 pub fn modal(View, open? : @reactive.Signal[Bool], trigger? : PopupTrigger, style? : FlexStyle, close_on_escape? : Bool, close_on_backdrop? : Bool, on_change? : (@foundation.ChangeEvent[Bool]) -> Unit, (() -> Unit) -> View) -> View
 
@@ -71,7 +71,7 @@ pub struct ComputedStyleContext {
 pub struct ElementEvents {
   // private fields
 }
-pub fn ElementEvents::ElementEvents(focusable? : Bool, editable? : Bool, hit_testable? : Bool, disabled? : &@klaseca/skerry/reactive/value.BoolValue, focus_entry? : () -> Int32?, on_click? : () -> Unit, on_focus? : () -> Unit, on_blur? : () -> Unit, on_key_down? : (@foundation.KeyEvent) -> Unit, on_text_input? : (String) -> Unit, on_pointer_down? : (@foundation.PointerEvent) -> Unit, on_pointer_move? : (@foundation.PointerEvent) -> Unit, on_pointer_up? : (@foundation.PointerEvent) -> Unit, on_pointer_cancel? : () -> Unit, handle_key_down? : (@foundation.KeyEvent) -> KeyHandling, handle_text_input? : (String) -> Bool, handle_text_edit? : (@foundation.TextEditCommand) -> @foundation.TextEditResult, handle_pointer_down? : (PointerContext) -> Unit, handle_pointer_move? : (PointerContext) -> Unit, handle_pointer_up? : (PointerContext) -> Unit, handle_pointer_cancel? : () -> Unit) -> Self
+pub fn ElementEvents::ElementEvents(focusable? : Bool, editable? : Bool, hit_testable? : Bool, disabled? : &@klaseca/skerry/reactive/value.BoolValue, focus_entry? : () -> Int32?, on_click? : () -> Unit, on_focus? : () -> Unit, on_blur? : () -> Unit, on_hover? : (Bool) -> Unit, on_key_down? : (@foundation.KeyEvent) -> Unit, on_text_input? : (String) -> Unit, on_pointer_down? : (@foundation.PointerEvent) -> Unit, on_pointer_move? : (@foundation.PointerEvent) -> Unit, on_pointer_up? : (@foundation.PointerEvent) -> Unit, on_pointer_cancel? : () -> Unit, handle_key_down? : (@foundation.KeyEvent) -> KeyHandling, handle_text_input? : (String) -> Bool, handle_text_edit? : (@foundation.TextEditCommand) -> @foundation.TextEditResult, handle_pointer_down? : (PointerContext) -> Unit, handle_pointer_move? : (PointerContext) -> Unit, handle_pointer_up? : (PointerContext) -> Unit, handle_pointer_cancel? : () -> Unit) -> Self
 
 #derive(Default, Eq, @debug.Debug)
 pub struct FlexStyle {
@@ -125,6 +125,11 @@ pub(all) struct HitTarget {
   focusable : Bool
   on_click : (() -> Unit)?
   scrollbar : Bool
+}
+
+pub struct HoverTarget {
+  node_id : Int32
+  on_change : (Bool) -> Unit
 }
 
 #derive(Default, Eq, @debug.Debug)
@@ -372,11 +377,13 @@ pub fn View::focus_group_fallback(Self, Int32) -> Int32?
 pub fn View::focus_group_key_target(Self, Array[Int32], @foundation.KeyEvent) -> HitTarget?
 pub fn View::focus_path(Self, Array[Int32]) -> Bool
 pub fn View::focusable_paths(Self) -> Array[Array[Int32]]
+pub fn View::hover_targets(Self, Array[Int32]) -> Array[HoverTarget]
 pub fn View::is_enabled_path(Self, Array[Int32]) -> Bool
 pub fn View::key_down_path(Self, Array[Int32], @foundation.KeyEvent) -> Bool
 pub fn View::layout(Self, size~ : @foundation.Size, text_layout_system~ : @text.TextLayoutSystem) -> @crater-core.Layout
 pub fn View::mount_reactivity(Self, mark_layout_dirty~ : () -> Unit, mark_paint_dirty~ : () -> Unit, on_layout_change? : (Int32) -> Unit, on_node_detach? : (Int32) -> Unit, on_theme_change? : (Int32, @style.Theme?) -> Unit, on_disabled_change? : (Int32) -> Unit, request_focus? : (Int32) -> Bool, clock? : () -> Double, style_sheet? : @style.StyleSheet) -> () -> Unit
 pub fn View::node_id_at_path(Self, Array[Int32]) -> Int32?
+pub fn View::on_hover(Self, (Bool) -> Unit) -> Self
 pub fn View::overlay_tab_paths(Self, OverlayTarget, focused_node_id? : Int32) -> Array[Array[Int32]]
 pub fn View::overlay_targets(Self) -> Array[OverlayTarget]
 pub fn View::path_for_node_id(Self, Int32) -> Array[Int32]?

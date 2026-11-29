@@ -136,6 +136,9 @@ pub fn empty() -> View {
 }
 
 ///|
+/// Decorate an existing element with interaction callbacks. A supplied
+/// handle_key_down runs first and falls back to the child's behavior when it
+/// returns KeyIgnored. on_key_down observes the resulting event afterward.
 pub fn interactive(
   on_click? : () -> Unit,
   on_focus? : () -> Unit,
@@ -146,6 +149,8 @@ pub fn interactive(
   on_pointer_move? : (@foundation.PointerEvent) -> Unit,
   on_pointer_up? : (@foundation.PointerEvent) -> Unit,
   on_pointer_cancel? : () -> Unit,
+  handle_key_down? : (@foundation.KeyEvent) -> KeyHandling,
+  editable~ : Bool = false,
   child : View,
   disabled? : &@value.BoolValue,
 ) -> View {
@@ -153,8 +158,26 @@ pub fn interactive(
   let next_click = on_click.map(scoped_callback)
   let on_click = chain_click(previous.on_click, next_click)
   let on_pointer_cancel = on_pointer_cancel.map(scoped_callback)
+  let keyboard = keyboard_click_handler(
+    previous.on_key_down,
+    on_click,
+    next_click,
+  )
+  let keyboard = match handle_key_down {
+    None => keyboard
+    Some(handle) => {
+      let handle = scoped_handler(handle)
+      fn(event) {
+        match handle(event) {
+          KeyIgnored => keyboard(event)
+          handled => handled
+        }
+      }
+    }
+  }
   let events = {
     ..previous,
+    editable: previous.editable || editable,
     disabled: match disabled {
       Some(value) => Some(value.to_binding())
       None => previous.disabled
@@ -168,10 +191,7 @@ pub fn interactive(
     on_click,
     on_focus: chain_action(previous.on_focus, on_focus.map(scoped_callback)),
     on_blur: chain_action(previous.on_blur, on_blur.map(scoped_callback)),
-    on_key_down: observed_handler(
-      keyboard_click_handler(previous.on_key_down, on_click, next_click),
-      on_key_down.map(scoped_handler),
-    ),
+    on_key_down: observed_handler(keyboard, on_key_down.map(scoped_handler)),
     on_text_input: observed_handler(
       previous.on_text_input,
       on_text_input.map(scoped_handler),

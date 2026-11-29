@@ -101,7 +101,7 @@ pub fn[T : Eq] select(
       } else {
         context.font
       }
-      select_measure(content.get(), font, context.text_layout_system)
+      list_item_measure(content.get(), font, context.text_layout_system)
     },
     painter=select_painter(content, empty),
     events=@view.ElementEvents(
@@ -112,7 +112,7 @@ pub fn[T : Eq] select(
         state.open.set(!state.open.peek())
       },
       handle_key_down=fn(event) {
-        guard select_navigation_event(event) else { return KeyIgnored }
+        guard list_navigation_event(event) else { return KeyIgnored }
         match event.key {
           KeyEnter | KeySpace if !event.repeat => {
             state.opening = Current
@@ -166,30 +166,4 @@ pub fn[T : Eq] select(
     match_anchor_width=true,
     fn(close) { select_list(state, style, on_change, close) },
   ).component("Select")
-}
-
-///|
-// Both the field and options reserve trailing space for their indicator.
-fn select_measure(
-  text : String,
-  font : @foundation.FontSpec,
-  system : @text.TextLayoutSystem,
-) -> @view.Measure {
-  let measure = @view.text_measure(text, font, system)
-  fn(width, height) {
-    let size = measure((width - 24.0).max(0.0), height)
-    {
-      ..size,
-      min_width: size.min_width + 24.0,
-      max_width: size.max_width + 24.0,
-    }
-  }
-}
-
-///|
-fn select_navigation_event(event : @foundation.KeyEvent) -> Bool {
-  !event.modifiers.control &&
-  !event.modifiers.alt &&
-  !event.modifiers.meta &&
-  !event.modifiers.shift
 }

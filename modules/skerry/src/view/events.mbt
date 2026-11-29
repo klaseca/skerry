@@ -10,6 +10,7 @@ pub struct ElementEvents {
   priv focus_entry : (() -> Int32?)?
   priv on_focus : (() -> Unit)?
   priv on_blur : (() -> Unit)?
+  priv on_hover : ((Bool) -> Unit)?
   priv on_pointer_down : (PointerContext) -> Unit
   priv on_pointer_move : (PointerContext) -> Unit
   priv on_pointer_up : (PointerContext) -> Unit
@@ -47,6 +48,8 @@ pub struct PointerContext {
 /// Configure disabled state without evaluating a reactive source until mount.
 /// focus_entry groups focus targets into one Tab stop and returns a preferred
 /// node ID. Its callback retains the construction context, like event handlers.
+/// on_hover observes entry and exit of the entire logical subtree, including
+/// floating descendants, without making the element focusable.
 /// Pass this configuration to element through its events argument.
 ///
 /// ```mbt check
@@ -67,6 +70,7 @@ pub fn ElementEvents::ElementEvents(
   on_click? : () -> Unit,
   on_focus? : () -> Unit,
   on_blur? : () -> Unit,
+  on_hover? : (Bool) -> Unit,
   on_key_down? : (@foundation.KeyEvent) -> Unit,
   on_text_input? : (String) -> Unit,
   on_pointer_down? : (@foundation.PointerEvent) -> Unit,
@@ -91,6 +95,7 @@ pub fn ElementEvents::ElementEvents(
     disabled: disabled.map(fn(value) { value.to_binding() }),
     on_click,
     hit_testable: hit_testable ||
+    on_hover is Some(_) ||
     on_click is Some(_) ||
     on_pointer_down is Some(_) ||
     on_pointer_move is Some(_) ||
@@ -103,6 +108,7 @@ pub fn ElementEvents::ElementEvents(
     focus_entry: focus_entry.map(scoped_callback),
     on_focus,
     on_blur,
+    on_hover: on_hover.map(scoped_handler),
     on_key_down: observed_handler(handle_key_down, on_key_down),
     on_text_input: observed_handler(handle_text_input, on_text_input),
     on_text_edit: handle_text_edit,

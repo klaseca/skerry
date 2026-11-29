@@ -212,6 +212,8 @@ pub using @controls {
   type SelectStyle,
   type SelectOption,
   type DialogStyle,
+  type MenuStyle,
+  type MenuItem,
   button,
   checkbox,
   radio,
@@ -219,4 +221,5 @@ pub using @controls {
   text_input,
   select,
   dialog,
+  menu,
 }

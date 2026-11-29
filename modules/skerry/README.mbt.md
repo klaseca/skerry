@@ -2017,6 +2017,46 @@ Global SelectStyle rules,
 theme tokens and reactive styles work through the same style projections as
 custom components. `placement` accepts the same positions as `popup`.
 
+## Menus
+
+`menu` anchors a command menu to an existing view. It owns its open state by
+default. An optional `open` signal exposes that state, and `on_change` can
+prevent opening or closing. Item labels and availability accept reactive sources.
+
+```mbt check
+///|
+test {
+  let changed = @skerry.signal(false)
+  let view = @skerry.menu(@skerry.button("Actions"), [
+    @skerry.MenuItem("Save", on_select=fn() { changed.set(false) }, disabled=@skerry.bind(fn() {
+      !changed.get()
+    })),
+    @skerry.MenuItem::separator(),
+    @skerry.MenuItem::submenu("Export", [
+      @skerry.MenuItem("Text file", on_select=fn() { () }),
+      @skerry.MenuItem("Image", on_select=fn() { () }),
+    ]),
+  ])
+  ignore(view)
+}
+```
+
+Click, Enter or Space toggle the menu. Down and Up open at its first and last
+enabled item. Arrows and Home/End navigate, and typing searches labels. Hover or
+Right opens a submenu. Left and Escape return to its parent. Activating a command
+closes the menu chain and restores focus to the anchor. Outside presses dismiss
+the chain and consume the press. Closing releases the session's subscriptions.
+Opening with the mouse leaves items unhighlighted until hover or keyboard
+navigation. Hovered submenus remain open while the pointer is in their anchor
+or content and close when it leaves that branch, including the host window.
+Short menus reserve no scrollbar strip; long menus scroll with the track over
+the trailing padding, clear of labels and submenu indicators.
+
+`MenuStyle().surface(...).item(...).separator(...)` customizes the floating
+surface, command rows and separators. Its parts support theme rules and reactive
+style sources, including `select`, like the other component styles. Submenus
+share the menu style and use the popup placement rules at viewport edges.
+
 ## Popups
 
 `popup` attaches floating content to an anchor while keeping its logical parent,

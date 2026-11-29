@@ -65,9 +65,11 @@ pub fn fragment(Array[@view.View], disabled? : &@klaseca/skerry/reactive/value.B
 
 pub fn image(&@klaseca/skerry/value.ImageValue, style? : @view.ImageStyle, disabled? : &@klaseca/skerry/reactive/value.BoolValue) -> @view.View
 
-pub fn interactive(on_click? : () -> Unit, on_focus? : () -> Unit, on_blur? : () -> Unit, on_key_down? : (@foundation.KeyEvent) -> Unit, on_text_input? : (String) -> Unit, on_pointer_down? : (@foundation.PointerEvent) -> Unit, on_pointer_move? : (@foundation.PointerEvent) -> Unit, on_pointer_up? : (@foundation.PointerEvent) -> Unit, on_pointer_cancel? : () -> Unit, @view.View, disabled? : &@klaseca/skerry/reactive/value.BoolValue) -> @view.View
+pub fn interactive(on_click? : () -> Unit, on_focus? : () -> Unit, on_blur? : () -> Unit, on_key_down? : (@foundation.KeyEvent) -> Unit, on_text_input? : (String) -> Unit, on_pointer_down? : (@foundation.PointerEvent) -> Unit, on_pointer_move? : (@foundation.PointerEvent) -> Unit, on_pointer_up? : (@foundation.PointerEvent) -> Unit, on_pointer_cancel? : () -> Unit, handle_key_down? : (@foundation.KeyEvent) -> @view.KeyHandling, editable? : Bool, @view.View, disabled? : &@klaseca/skerry/reactive/value.BoolValue) -> @view.View
 
 pub fn load_image(String) -> @foundation.Image raise @foundation.ImageError
+
+pub fn menu(@view.View, ArrayView[@controls.MenuItem], open? : @reactive.Signal[Bool], style? : @controls.MenuStyle, placement? : @view.PopupPlacement, on_change? : (@foundation.ChangeEvent[Bool]) -> Unit, disabled? : &@klaseca/skerry/reactive/value.BoolValue) -> @view.View
 
 pub fn[T : @style.SourceStyle] merge_sources(T, T, (T, T) -> T) -> T
 
@@ -225,6 +227,10 @@ pub using @foundation {type KeyModifiers}
 pub type Measure = (Double, Double) -> @foundation.IntrinsicSize
 
 pub using @view {type MeasureContext}
+
+pub using @controls {type MenuItem}
+
+pub using @controls {type MenuStyle}
 
 pub using @view {type MountContext}
 

@@ -24,6 +24,7 @@ pub struct UiRoot {
   priv mut captured_scrollbar : Bool
   priv mut pointer_position : @foundation.Point?
   priv mut hovered_node_id : Int32?
+  priv mut hover_targets : Array[@view.HoverTarget]
   priv mut keyboard_press : (Int32, @foundation.Key)?
   priv mut viewport_size : @foundation.Size?
   priv mut pending_focus_reveal : Int32?
@@ -170,6 +171,7 @@ fn mount_owned(
     captured_scrollbar: false,
     pointer_position: None,
     hovered_node_id: None,
+    hover_targets: [],
     keyboard_press: None,
     viewport_size: None,
     pending_focus_reveal: None,
@@ -236,6 +238,11 @@ fn mount_owned(
         }
       },
       on_node_detach=fn(node_id) {
+        if root.hover_targets.any(target => target.node_id == node_id) {
+          root.hover_targets = root.hover_targets.filter(target => {
+            target.node_id != node_id
+          })
+        }
         if root.hovered_node_id == Some(node_id) {
           root.hovered_node_id = None
           root.mark_paint_dirty()
@@ -262,6 +269,7 @@ pub fn UiRoot::dispose(self : UiRoot) -> Unit {
   self.overlay_sessions = []
   self.pointer_position = None
   self.hovered_node_id = None
+  self.hover_targets = []
   self.keyboard_press = None
   self.layout_state.dispose()
   self.dirty = Clean
@@ -578,8 +586,8 @@ pub fn UiRoot::pointer_down(
 }
 
 ///|
-/// Update hover even without capture. The return value reports captured pointer
-/// dispatch, so false does not imply that no paint was requested.
+/// Update hover and deliver movement to the captured or hovered element.
+/// The return value reports capture, so false can still run a hover handler.
 pub fn UiRoot::pointer_move(
   self : UiRoot,
   size~ : @foundation.Size,
@@ -604,7 +612,20 @@ pub fn UiRoot::pointer_move(
         self.mark_paint_dirty()
         true
       }
-      None => false
+      None => {
+        if self.layout_state.hit_test(self.view, size~, point~) is Some(target) &&
+          !target.scrollbar {
+          ignore(
+            self.layout_state.pointer_move_path(
+              self.view,
+              size~,
+              target.path,
+              point~,
+            ),
+          )
+        }
+        false
+      }
     }
   })
 }
@@ -984,15 +1005,22 @@ fn UiRoot::update_pointer(
   point : @foundation.Point,
 ) -> Unit {
   self.pointer_position = Some(point)
-  let hovered = match self.layout_state.hit_test(self.view, size~, point~) {
-    Some(target) if !target.scrollbar => Some(target.node_id)
-    _ => None
-  }
+  let target = self.layout_state.hit_test(self.view, size~, point~)
+  let hovered = target.bind(target => {
+    if target.scrollbar {
+      None
+    } else {
+      Some(target.node_id)
+    }
+  })
   guard !self.disposed else { return }
   if hovered != self.hovered_node_id {
     self.hovered_node_id = hovered
     self.mark_paint_dirty()
   }
+  self.update_hover_targets(
+    target.map(target => self.view.hover_targets(target.path)).unwrap_or([]),
+  )
 }
 
 ///|
@@ -1006,6 +1034,7 @@ pub fn UiRoot::pointer_leave(self : UiRoot) -> Unit {
       self.hovered_node_id = None
       self.mark_paint_dirty()
     }
+    self.update_hover_targets([])
   })
 }
 

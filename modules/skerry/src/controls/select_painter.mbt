@@ -141,7 +141,7 @@ fn select_option_painter(
   selected : () -> Bool,
 ) -> @view.Painter {
   @view.Painter(fn(context, frame) {
-    let palette = resolve_select_option_style(
+    let palette = resolve_list_item_style(
       context.state,
       context.theme,
       context.font,
@@ -185,7 +185,7 @@ fn select_option_painter(
     }
     context.renderer.pop_clip()
   }).with_computed_style(fn(context) {
-    resolve_select_option_style(
+    resolve_list_item_style(
       context.state,
       context.theme,
       context.font,
@@ -227,53 +227,4 @@ fn select_indicator(
   let width = (size / 6.0).min(2.0)
   context.renderer.draw_line(start, middle, color, width)
   context.renderer.draw_line(middle, end, color, width)
-}
-
-///|
-fn resolve_select_option_style(
-  state : @foundation.ControlState,
-  theme : @style.Theme,
-  font : @foundation.FontSpec,
-  layers : ReadOnlyArray[@style.StyleDeclaration],
-  selected : Bool,
-) -> @diagnostics.ComputedStyle {
-  let mut result = control_defaults(
-    // Options share background feedback for pointer hover and keyboard focus.
-    // The field keeps its focus outline; list rows have no built-in outline.
-    {
-      ..state,
-      hovered: state.hovered || (state.focused && !selected),
-      focused: false,
-    },
-    @diagnostics.ComputedStyle(
-      font~,
-      color=theme.resolve(@style.text_token),
-      background=theme.resolve(
-        if selected {
-          @style.selection_token
-        } else {
-          @style.control_surface_token
-        },
-      ),
-      radius=4.0,
-      align=TextStart,
-    ),
-    theme,
-  )
-  for layer in layers {
-    let style : ButtonStyle? = layer.get()
-    result = match style {
-      Some(style) =>
-        apply_control_style(result, style.surface, style.label, state, theme)
-      None =>
-        apply_control_style(
-          result,
-          layer.layout,
-          @view.TextStyle(),
-          state,
-          theme,
-        )
-    }
-  }
-  result
 }

@@ -151,7 +151,7 @@ fn app_view() -> @skerry.View {
             ),
             disabled=true,
           ),
-          @skerry.popup(
+          @skerry.menu(
             @skerry.button(
               "Actions",
               style=@skerry.ButtonStyle().surface(
@@ -159,25 +159,31 @@ fn app_view() -> @skerry.View {
               ),
             ),
             placement=BottomEnd,
-          ) <| fn(close) {
-            @skerry.column(
-              style=@skerry.FlexStyle()
-                .width(220.0)
-                .spacing(8.0)
-                .padding(@skerry.Insets::all(12.0))
-                .background(@skerry.surface_token)
-                .stroke(@skerry.border_token)
-                .radius(8.0),
-            ) <| [
-              @skerry.text("Actions"),
-              @skerry.button("Reset counter", on_click=fn() {
-                count.set(0)
-                close()
-              }),
-              @skerry.checkbox(checked=accepted, label="Accept"),
-              @skerry.button("Close", on_click=close),
-            ]
-          },
+            [
+              @skerry.MenuItem(
+                "Reset counter",
+                on_select=fn() { count.set(0) },
+                disabled=@skerry.bind(fn() { count.get() == 0 }),
+              ),
+              @skerry.MenuItem(
+                "Clear name",
+                on_select=fn() { name.set("") },
+                disabled=@skerry.bind(fn() { name.get().is_empty() }),
+              ),
+              @skerry.MenuItem::separator(),
+              @skerry.MenuItem::submenu("Appearance", [
+                @skerry.MenuItem("Light", on_select=fn() {
+                  app.set_theme_mode(Light)
+                }),
+                @skerry.MenuItem("Dark", on_select=fn() {
+                  app.set_theme_mode(Dark)
+                }),
+                @skerry.MenuItem("System", on_select=fn() {
+                  app.set_theme_mode(System)
+                }),
+              ]),
+            ],
+          ),
         ],
         @skerry.row(
           style=@skerry.FlexStyle()
