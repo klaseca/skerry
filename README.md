@@ -2,8 +2,9 @@
 
 Skerry is an experimental native desktop UI framework for MoonBit, built around
 declarative composition and fine-grained reactive updates. The default backend
-uses SDL 3 for windows and input and Skia for CPU rendering. OpenGL rendering
-is available as an opt-in.
+uses SDL 3 for windows and input and Skia for rendering. CPU rendering is the
+default; OpenGL and Windows D3D12 renderers are available explicitly. Renderer
+selection can try platform-specific candidates with a CPU fallback.
 
 ## Getting started
 
@@ -40,6 +41,9 @@ $env:PATH = "$env:SDL3_INSTALL_PATH\lib\x64;$env:SKIA_PATH\out\windows\x64\relea
 ```
 
 The directories added to `PATH` must contain `SDL3.dll` and `libSkiaSharp.dll`.
+GPU rendering requires the corresponding API enabled in the native Skia build.
+See [renderer configuration](modules/skerry/README.mbt.md#rendering) for requirements
+and fallback selection.
 
 Run the basic example from the repository root:
 
@@ -47,8 +51,8 @@ Run the basic example from the repository root:
 moon run examples/basic
 ```
 
-Skerry targets native builds. The setup has been verified on Windows and on
-Debian. The Linux checks covered CPU rendering, OpenGL on X11 and Wayland,
+Skerry targets native builds. Windows checks covered CPU rendering, OpenGL and
+D3D12. Debian checks covered CPU rendering, OpenGL on X11 and Wayland,
 and CPU fallback when OpenGL initialization fails.
 The Linux OpenGL checks used virtual or software graphics. macOS verification
 is pending.

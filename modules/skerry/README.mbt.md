@@ -1,7 +1,8 @@
 # Skerry
 
 `klaseca/skerry` is an experimental native desktop UI framework for MoonBit. The
-default backend uses SDL 3 for windows and input and Skia for CPU rendering.
+default backend uses SDL 3 for windows and input. Skia provides CPU rendering
+(the default), OpenGL rendering and Windows D3D12 rendering.
 
 Applications are composed declaratively from views. Reactive state updates their
 properties and structure, while typed styles and scoped themes control appearance.
@@ -92,12 +93,25 @@ import {
 }
 ```
 
-`run(app)` uses SDL and the Skia CPU renderer. The backend owns windows, input,
-presentation resources and the event loop. The renderer factory requests a
+## Rendering
+
+`run(app)` uses SDL and the Skia CPU renderer. GPU rendering is selected through
+the `renderer` argument. The backend owns windows, input, presentation resources
+and the event loop. The renderer factory requests a
 compatible surface through `backend.SurfaceFactory` before the app mounts.
 You can supply a backend and renderer factory independently. With imports for
-`backend/sdl` and `backend/skia`, the first call uses the default settings and
-the second enables OpenGL.
+`backend/sdl` and `backend/skia` in `moon.pkg`:
+
+```mbt nocheck
+///|
+import {
+  "klaseca/skerry",
+  "klaseca/skerry/backend/sdl" @sdl_backend,
+  "klaseca/skerry/backend/skia" @skia_backend,
+}
+```
+
+The first call uses the default settings and the second enables OpenGL:
 
 ```mbt nocheck
 @skerry.run(app, backend=@sdl_backend.run, renderer=@skia_backend.raster_renderer)
@@ -113,18 +127,25 @@ caller before the app mounts.
 
 On Windows, `renderer=@skia_backend.d3d12_renderer` selects D3D12. It requires a
 hardware adapter and Skia built with `python scripts/build_skia.py --d3d12`.
-The SDL backend owns the DXGI swap chain and Skia paints into its back buffers.
-Use `renderers` to select among several renderers during initialization.
+Run that build command in the `skia-mbt` repository. The SDL backend owns the
+DXGI swap chain and Skia paints directly into its back buffers.
+Metal, Vulkan and ANGLE/D3D11 integrations are not implemented in Skerry.
 
-```mbt nocheck
-@skerry.run(
-  app,
-  renderer=@skerry.renderers(
+Use `renderers` to select among several renderers during initialization:
+
+```mbt check
+///|
+test "configure platform renderer candidates without creating a window" {
+  let renderer = @skerry.renderers(
     windows=[@skia_backend.d3d12_renderer, @skia_backend.opengl_renderer],
     linux=[@skia_backend.opengl_renderer],
-  ),
-)
+  )
+  ignore(renderer)
+}
 ```
+
+Pass that factory to `run(app, renderer~)`. Constructing the selection does not
+open a window or initialize a renderer.
 
 The active platform uses its list from `windows`, `macos`, or `linux`, if supplied.
 Otherwise, it uses the shared `preferred` list, which defaults to empty. An
@@ -134,14 +155,26 @@ When those attempts fail, it tries `fallback`, which defaults to
 `@skia_backend.raster_renderer`. If that also fails, its error reaches the caller.
 The app mounts after a renderer is selected.
 
+Fallback applies to initialization failures. Errors after mounting propagate to
+the caller; they do not restart the application with a different renderer.
+
+CPU, OpenGL and D3D12 paths have been checked on Windows. Debian checks covered
+CPU and OpenGL on X11 and Wayland, including initialization fallback, using virtual
+or software graphics. macOS verification is pending; the native target declaration
+does not imply that every renderer has been tested on every platform.
+
 `root.rendering_info()` reports the backend (`SDL`) and renderer (`Skia/CPU`,
 `Skia/OpenGL`, or `Skia/D3D12`). It is available in `App.on_mount` and diagnostic snapshots.
 Custom hosts can supply their own information when mounting a root.
 
-The CPU raster backend explicitly uses SDL's software renderer. Its pixel buffer
-is reused between paints; resizing releases the old buffer after its replacement
-has been allocated successfully.
-This avoids a GPU staging allocation for each CPU-painted frame.
+The CPU path explicitly uses SDL's software renderer. Skia draws directly into
+the locked streaming texture, without a second application-owned pixel buffer
+or pixel readback. The texture is reused between paints, grows in capacity steps
+and can shrink when input becomes idle. Reallocation releases the old texture
+after its replacement has been allocated successfully.
+
+OpenGL and D3D12 draw into GPU surfaces without an SDL software renderer or
+upload of a CPU-rendered frame. All three paths share layout, input, styles and scheduling.
 
 Run the repository example with:
 
@@ -157,9 +190,9 @@ asset paths resolve.
 
 `klaseca/skerry/view` owns `View`, layout/composition, text, images, scrolling,
 input dispatch and the shared component lifecycle. `klaseca/skerry/controls`
-provides button, checkbox, radio/radio_group and text_input, with each concrete
-style next to its control. Controls depend on public primitives; view has no
-production dependency on controls.
+provides button, checkbox, radio/radio_group, text_input, select, menu and dialog,
+with each concrete style next to its control. Controls depend on public
+primitives; view has no production dependency on controls.
 
 The `@skerry` facade re-exports both packages, so applications keep the same
 `@skerry.button(...)`, `@skerry.column(...)` and style constructors. Direct imports
@@ -238,6 +271,8 @@ primitives configure availability through `element(events=ElementEvents(disabled
 Built-in controls forward their `disabled` argument into this configuration.
 `interactive` preserves existing disabled state, focus grouping and behavior
 while adding observers; its explicit `disabled` argument replaces the previous source.
+Its optional `handle_key_down` runs before the child's keyboard behavior and
+falls back to it on `KeyIgnored`; `on_key_down` observes the result afterward.
 Editable components set `editable=true` and use `dispatch_change`, so default
 writes are canceled after prevention, detach, disabling or a superseding proposal.
 `element(component_name=...)` names a custom primitive. A composition can declare
@@ -376,8 +411,7 @@ values when constructing a shared computation. Use `bind` for expressions that
 must resolve providers separately in each mount. Disposing a consumer releases
 its subscription; other consumers can keep using the same Computed.
 
-When migrating from the previous getter-returning computed API, replace
-`value()` with `value.get()`. APIs expecting a function can use `() => value.get()`.
+APIs expecting a function can read a Computed through `() => value.get()`.
 
 For a generic readonly property, accept `Binding[T]` directly. A new application
 type requires no new source trait:
@@ -396,12 +430,13 @@ test {
 ```
 
 Custom components can use `IntValue` and `DoubleValue` for numeric properties.
-IntValue accepts Int values and their Signal/Computed/Binding forms; DoubleValue
+IntValue accepts Int32 values and their Signal/Computed/Binding forms; DoubleValue
 accepts only the corresponding Double forms. Use `12.0` for DoubleValue parameters.
-Numeric conversions are explicit: for an Int signal, use a getter such as
+Numeric conversions are explicit: for an Int32 signal, use a getter such as
 `computed(() => count.get().to_double())` when a Double source is needed.
-The fixed-type adapters live in `klaseca/skerry/value`, above the generic
-`klaseca/skerry/reactive` primitives. The facade reexports the factories and adapters.
+The fixed-type adapters are defined in `klaseca/skerry/reactive/value` and
+re-exported by `klaseca/skerry/value` and the root facade. The reactive package
+provides the generic sources.
 
 Use `bind(() => model.get())` for updates; `val(model.get())` stores a snapshot.
 Callbacks and structural builders keep their function types. Writable input
@@ -474,8 +509,8 @@ Standalone `View.layout` and unmounted `LayoutState.layout/paint` sample text on
 before each operation without retaining subscriptions. Persistent low-level hosts
 mount reactivity and forward layout invalidation, then dispose the returned handle.
 Their paint reads the applied string. A reused unmounted LayoutState still needs
-invalidation when its data changes. Use UiRoot methods to select the correct
-providers when sharing a View across roots.
+invalidation when its data changes. Use UiRoot methods to run operations under
+the owning root's providers. Construct a fresh View for each root.
 
 ## Editable state and change proposals
 
@@ -483,16 +518,17 @@ providers when sharing a View across roots.
 accept Signals directly. Omitting the model on a checkbox, radio or text input
 gives the control its own state. Neither case requires a setter callback.
 
-Internal state belongs to the mount. Mounting the same control View in different
-roots gives each its own checked/selected value or input text. Passing the same
-Signal explicitly shares that value; each input still owns its caret, selection,
-horizontal scroll and pointer selection independently. A keyed reorder retains
-state; removing and mounting the control again starts a fresh lifetime. The new
-mount keeps an external Signal's value and initializes the input caret at its end.
+Internal state belongs to the control instance. Call its factory again to create
+another control; the same View cannot be mounted in several positions or roots,
+or remounted after disposal. Passing the same external Signal to separately
+constructed controls shares the model value. Each text input still owns its
+caret, selection, horizontal scroll and pointer selection independently.
+A keyed reorder retains the instance and its state. A newly built instance uses
+the external Signal's current value and initializes the input caret at its end.
 
-Standalone View operations retain local state on that View until an explicit
-mount starts a fresh lifetime. Persistent low-level hosts call mount_reactivity
-and its disposer; one standalone View supports one concurrent low-level mount.
+Standalone View operations use that same instance. Persistent low-level hosts
+call mount_reactivity before dispatching reactive properties and release its
+disposer at teardown; the same mount-once rule applies.
 
 Optional `on_change` receives `ChangeEvent[T]` **before** the default write.
 `event.value` is the proposed value; reading the model in the handler still
@@ -542,9 +578,8 @@ cannot apply its old default action; a nested edit supersedes the outer edit.
 Availability changes inside an enclosing batch reconcile when that batch ends.
 Calling `prevent_default()` after dispatch returns does not undo a completed edit.
 
-When migrating callbacks that previously received `T`, read `event.value`
-instead. Handlers now run before the control writes, so reading its Signal is
-not a way to obtain the proposed value. `on_submit` still receives the current String.
+Read `event.value` for the proposal; reading the Signal during the handler returns
+the previous value. `on_submit` receives the current String directly.
 
 ## Component context
 
@@ -585,9 +620,8 @@ inside App or an explicitly managed Scope.
 
 Input callbacks restore their component scope. Callback-created effects and
 deferred work share its lifetime; dynamic branch removal stops their subscriptions.
-Input dispatched by another root uses that root instead of a captured foreign
-root. Already built values and captured model handles are not rebound when a View
-is reused. Read a model once during construction and pass its signals to controls.
+Read a model once during construction and pass its signals to controls.
+Separate View instances can share those handles while retaining their own lifetime.
 Context defaults are also returned outside a live scope or after disposal.
 
 ## Themes
@@ -616,7 +650,7 @@ Components can read the App through context and offer an optional mode selector:
 `current_app()` reads the existing App from the current component context and
 requires a live App scope. Lookup itself does not create a reactive subscription.
 `app.theme_mode()` tracks inside effects and reactive getters such as `text(bind(...))`.
-The basic example cycles Light/Dark/System
+The basic example offers Light/Dark/System in its Appearance menu
 and reads the current mode without managing a separate signal or provider.
 
 `Theme` contains the default font, token assignments and concrete component defaults. Built-in and custom colors share the same token
@@ -1178,8 +1212,9 @@ in logical UI units. It surrounds the surface without replacing its stroke,
 background or text color. Changing a normal border no longer removes the focus
 indicator. Focus styling applies to the actual focused control for both pointer
 and keyboard focus; disabled controls have no automatic focus outline.
-Select options use background feedback for navigation, retaining their existing
-row treatment without a default outline.
+Select options and menu items use background feedback for navigation without a
+default outline. Menus opened with the mouse wait for hover or keyboard navigation
+before highlighting a row.
 
 Customize it through the existing state API:
 
@@ -1212,7 +1247,7 @@ outside outline. Primitives retain their explicit styling: for example, interact
 text can use `TextStyle().frame(BoxStyle().focused(focus))` with the same appearance.
 
 Enabled controls first resolve component defaults for active states. Buttons,
-checkboxes, radio indicators and Select options also
+checkboxes, radio indicators, Select options and menu items also
 adjust their default background on hover/press: dark colors become lighter and
 light colors become darker, preserving alpha. This follows the resolved color,
 including custom token values. Text inputs and the Select field keep their
@@ -1252,8 +1287,8 @@ let extended = base.hovered(@skerry.Appearance().color(@skerry.Color::white()))
 An unset property in a merge patch means "keep the previous value". An empty
 `BoxStyle()` does not reset explicit width/height to auto or remove state overrides.
 
-State belongs to each mounted root, even with shared Views. A pointer press stays
-captured when dragged outside, but its pressed appearance clears until the
+Interaction state belongs to each View instance in its owning root. A pointer
+press stays captured when dragged outside, but its pressed appearance clears until the
 pointer returns. Release activates only over the same live target. Focus loss,
 removal, disabling and cancellation end the press. Enter/Space activation retains
 key-down semantics, with its pressed appearance lasting until matching key-up or
@@ -1341,17 +1376,22 @@ fragments. Container arrangement belongs to FlexStyle.
 | Box/FillBox | BoxStyle | Surface and frame properties |
 | Row/Column | FlexStyle | Surface/frame, spacing and child arrangement |
 | ScrollView | BoxStyle | Viewport surface/padding; child controls content layout |
+| Image | ImageStyle | Frame and surface, image fitting and alignment |
 | Button | ButtonStyle | Surface and label |
 | Checkbox/Radio | CheckboxStyle/RadioStyle | Frame, label, indicator size/appearance, gap and marker |
 | TextInput | TextInputStyle | Surface, edited text, placeholder, caret and selection |
+| Select | SelectStyle | Field, label/placeholder, floating list, option and selected option |
+| Menu | MenuStyle | Floating surface, command/submenu rows and separators |
+| Dialog | DialogStyle | Panel surface and full-window backdrop |
 
 Stroke is an overlay and reserves no layout space. Containers can draw an outline
 without a background; radius rounds the painted surface, without clipping children.
 
 `grow`, `shrink`, min/max bounds and `align_self` apply to styled built-ins through
 the shared layout adapter. `justify_content` and `align_items` apply to Row/Column.
-The host owns root allocation. Stack and Custom currently use their own composition
-or painter contracts; they have no ordinary `style` argument.
+The host owns root allocation. `stack` and `fragment` overlap their children and
+have no `style` argument. Custom leaves created with `element` accept a concrete
+`style` and participate in the shared layout and style contracts.
 
 ## Keyed lists
 
@@ -1391,10 +1431,12 @@ the root stops those subscriptions. Showing the branch again creates a fresh
 lifetime; updating or reordering an entry with the same key preserves its
 subscriptions. Roots have independent lifetimes.
 
-`on_cleanup` called while building a component runs when that component is
-removed. Inside an effect, it runs before the next execution and at final
-disposal. Each registration runs once, and signal reads in cleanup do not
-subscribe the effect. Effect and cleanup callbacks keep their original scope
+`on_cleanup` registers with the current reactive scope: the root builder, a
+`show` branch, a keyed entry or an open popup session. Cleanup runs when that
+scope is disposed. Ordinary component function calls and `View.component` metadata
+do not create separate scopes. Inside an effect, cleanup runs before the next
+execution and at final disposal. Each registration runs once, and signal reads
+in cleanup do not subscribe the effect. Effect and cleanup callbacks keep their original scope
 even when another component triggers the update. Descendant scopes finish
 cleanup before their parent.
 
@@ -1420,10 +1462,14 @@ An update during measurement or painting requests a following frame. Calling
 
 When there is no pending work, the backend waits for an SDL event without a
 periodic polling timeout. On expose, the raster surface presents the cached frame
-and the OpenGL surface repaints using retained layout. Resize callbacks can render
-synchronously during a platform modal resize loop. Before waiting,
+and the OpenGL and D3D12 surfaces repaint using retained layout. SDL window-event
+watches can render synchronously during a platform modal resize loop. Before waiting,
 the backend finishes pending texture shrinking. Disposing the root cancels
 pending frames and stops the application loop.
+
+Each paint redraws the full scene, including overlays. Fine-grained reactive
+updates and cached layout do not imply partial pixel redraw. Damage rendering
+and retained drawing layers are not implemented.
 
 `UiRoot::frame_stats()` returns cumulative `layout_count`, `paint_count` and
 `present_count`, plus `presented_frame`. Layout cache reuse does not increase
@@ -1447,20 +1493,21 @@ wrapped heights. Text measurements count actual `TextMetricsProvider` calls, not
 text nodes or layout requests; wrapping can invoke the provider many times.
 Provider internals and renderer-native work outside this contract are not counted.
 Each mounted root has an independent text measurement session, even with a shared
-view/provider. Counts also include work requested by input. Counters use the same
-wrapping `Int` behavior as the existing frame counters.
+metrics provider. Counts also include work requested by input. Counters use the same
+wrapping `Int32` behavior as the existing frame counters.
 
 `last_paint: PaintStats?` contains counts for the last completed root paint call,
 identified by `paint_count`; it is `None` before the first paint. Earlier input
 layout is in the root totals but not in this paint's counts. Paint-only updates
-reuse geometry; text paint can still measure text. Statistics reflect that work
+reuse layout; each paint rebuilds its frozen geometry/style projection and text
+paint can still measure text. Statistics reflect that work
 rather than assume it was cached. Only the latest small value record is retained,
 and previously captured records remain readable after updates/disposal.
 
 Pass `timings=true` to `observe_frames` to enable `last_paint.layout_ms` and
 `paint_ms` using the root's monotonic millisecond clock. Layout time includes tree
-construction, text measurement and reflow. Paint time includes clear/drawing and
-its text work, excluding layout. Observer delivery, scheduling, present and
+construction, text measurement and reflow. Paint time includes clearing, geometry
+projection, drawing and its text work, excluding layout. Observer delivery, scheduling, present and
 backend-internal asynchronous work are outside these timings. A cached layout
 contributes zero layout time. Nested layout work is timed once.
 
@@ -1539,12 +1586,12 @@ Repeated reads use the cached projection and do not add reactive subscriptions.
 Selection uses `(snapshot.root_id, node.id)`. Keyed reorder preserves node IDs;
 newly constructed instances receive fresh IDs. Logical `fragment`, `show` and
 `for_each` regions remain visible. `tree.nodes` is a read-only preorder list with
-explicit parent and child IDs, logical kinds, frame/content geometry,
+explicit parent and child IDs, component names, frame/content geometry,
 padding/border, effective clips, scroll viewport/extent/offset and input capabilities.
 Geometry uses the same projection and root coordinates as
 paint and input. Disabled state includes ancestors; focusable/hit-testable flags
 describe each node's own capabilities. Interactive decorators preserve identity
-and the underlying kind.
+and the underlying element's component name.
 
 `snapshot.frame.paint_count` identifies the painted tree. `presented_frame` and
 `present_count` record the host's present state at capture time; a host can still
@@ -1654,11 +1701,11 @@ the placeholder color. This is resolved style data rather than a list of drawing
 commands or a signal/state dump.
 
 Values use the same immutable specs and color/stroke rules as built-in paint.
-Focus is saved with each root's painted projection, so shared views cannot mix
-different roots' focus styles. Input disabling inherited from an ancestor is
-reported by `node.disabled`; computed colors follow the painter's existing own
-disabled-color behavior. Reading styles never calls text/value/selection getters,
-custom painters, measurement or layout and does not request a frame. No computed
+Focus and effective disabled state are saved with the owning root's painted
+projection. Input disabling inherited from an ancestor is reported by
+`node.disabled` and participates in the control painter's disabled appearance.
+Reading styles never calls text/value/selection getters, custom painters,
+measurement or layout and does not request a frame. No computed
 style records are built during ordinary painting without a snapshot query/observer.
 
 Custom paint callbacks have no inferred computed style. A custom painter can
@@ -1915,7 +1962,7 @@ respected; an oversized control keeps an already visible region. Manual
 scrolling does not continually pull the viewport back to the focused control.
 
 Controls handle keyboard events first. Unhandled, unmodified navigation keys
-scroll the nearest eligible ancestor: arrows move 40 pixels on the matching
+scroll the nearest eligible ancestor: arrows move 40 logical units on the matching
 axis, PageUp/PageDown move one viewport length, and Home/End move to a boundary.
 At a boundary the key can bubble to an enclosing viewport. With no focus, a
 root `ScrollView` handles these keys. Text input retains its caret/selection
@@ -2028,9 +2075,11 @@ prevent opening or closing. Item labels and availability accept reactive sources
 test {
   let changed = @skerry.signal(false)
   let view = @skerry.menu(@skerry.button("Actions"), [
-    @skerry.MenuItem("Save", on_select=fn() { changed.set(false) }, disabled=@skerry.bind(fn() {
-      !changed.get()
-    })),
+    @skerry.MenuItem(
+      "Save",
+      on_select=fn() { changed.set(false) },
+      disabled=@skerry.bind(fn() { !changed.get() }),
+    ),
     @skerry.MenuItem::separator(),
     @skerry.MenuItem::submenu("Export", [
       @skerry.MenuItem("Text file", on_select=fn() { () }),
@@ -2278,7 +2327,7 @@ must mount_reactivity before painting or dispatching reactive properties, and
 use on_disabled_change to revalidate focus/capture, including descendants.
 The callback runs after source values materialize; invalidate before invoking
 application callbacks. Bare View operations do not select a particular root;
-use UiRoot input methods for views shared across roots with different providers.
+use UiRoot input methods for the mounted instance and its owning providers.
 
 For `interactive(button(...))`, pointer release, `click_at`, Enter and Space
 activate the button and each wrapper's `on_click` once, from inside out. The same
@@ -2296,8 +2345,8 @@ pixels. No application signals or style multipliers are needed.
 Windows are created with high pixel density enabled. Initial App dimensions are
 converted to the platform's window coordinates; later resize and display-scale
 changes preserve the mounted UI, focus, control values and subscriptions. Skia
-rasterizes text, images, strokes and clips directly into a physical pixel buffer
-using the display transform. A scale change also invalidates a cached frame when
+draws text, images, strokes and clips at the physical pixel scale on the selected
+CPU or GPU surface. A scale change also invalidates a cached frame when
 the pixel extent stays unchanged. An unchanged logical viewport reuses layout and
 text measurements. Window mouse coordinates are converted to the same logical
 space for hit testing, selection, dragging and wheel input.
@@ -2312,6 +2361,14 @@ Use `UiRoot::click_at` for direct activation. Native pointer input uses
 `pointer_down`, `pointer_move`, and `pointer_up`: release activates a control only
 after a press captured that same live control. A release without a press is
 ignored. Direct activation does not produce pointer down/up callbacks.
+
+`View.on_hover(callback)` and `ElementEvents(on_hover=...)` observe entry and
+exit of the entire logical subtree, including popup descendants. Moving between
+children keeps the parent's hover active. These callbacks do not make a view
+focusable or create a wrapper. Custom low-level hosts obtain observers from
+`View::hover_targets`, deliver exits from inner to outer and entries from outer
+to inner, and recheck node identity after callbacks that may detach content.
+`UiRoot` handles this dispatch automatically.
 
 `pointer_cancel` ends capture without release or activation and calls
 `on_pointer_cancel`. Button, checkbox, radio, text input, and interactive wrappers
@@ -2331,7 +2388,16 @@ integrations, but may change during the `0.x` releases.
 
 ## Current scope
 
-This is a preview release. It does not yet provide GPU rendering, multiple
-windows, accessibility integration, IME composition, complex text shaping,
-animation or SVG. Font selection is currently limited to
-the platform default typeface and configurable size.
+This is a native desktop preview with a single-window SDL host, Skia CPU/OpenGL
+rendering and Windows D3D12 rendering. Renderer factories can be composed with
+platform-specific candidates and an initialization fallback to CPU. Built-in
+controls include text and choice inputs, Select, command menus with submenus,
+and modal dialogs.
+
+Web targets, multiple native windows, accessibility integration, IME composition,
+grapheme-aware editing/complex text shaping, an animation system, virtualized
+lists and SVG are not implemented. Text input accepts committed text but does
+not render an IME preedit session. Font selection is limited to the platform
+default typeface and configurable size. Metal, Vulkan and ANGLE/D3D11 integrations
+are future work. Rendering is event-driven; each requested paint redraws the
+full scene.

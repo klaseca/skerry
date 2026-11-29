@@ -11,7 +11,8 @@ fn next_root_id() -> Int32 {
 ///|
 /// Geometry uses logical UI units, independent of the host's pixel density.
 /// An immutable description of a completed, consistent paint. Selection uses
-/// (root_id, node.id), so roots mounting the same View remain distinct.
+/// (root_id, node.id) to identify a node within its owning root. Each View
+/// instance can be mounted only once.
 /// frame.paint_count labels this tree; frame.presented_frame describes the
 /// host's most recent present at capture time (valid when present_count != 0).
 /// Pending changes do not update an already captured snapshot.
