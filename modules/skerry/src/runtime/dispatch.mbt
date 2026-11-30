@@ -77,7 +77,8 @@ fn UiRoot::run_actions(self : UiRoot, actions : Array[UiAction]) -> Unit {
 ///|
 /// Install the host's wakeup notifier on the UI thread. It must notify the event
 /// loop without executing queued actions. Installing on a root with queued work
-/// notifies immediately, so work posted before host attachment is not lost.
+/// requests a notification, so work posted before host attachment is not lost.
+/// Notifications within an update coalesce and run after values materialize.
 pub fn UiRoot::set_wakeup(self : UiRoot, wakeup : () -> Unit) -> Unit {
   guard !self.disposed else { return }
   self.wakeup_callback.val = Some(wakeup)
@@ -88,16 +89,28 @@ pub fn UiRoot::set_wakeup(self : UiRoot, wakeup : () -> Unit) -> Unit {
 
 ///|
 fn UiRoot::wakeup(self : UiRoot) -> Unit {
-  if !self.disposed && self.wakeup_callback.val is Some(wakeup) {
-    wakeup()
+  if !self.disposed {
+    self.scope.run(fn() {
+      notify_host(self.wakeup_callback, self.wakeup_pending)
+    })
   }
 }
 
 ///|
-fn UiRoot::wakeup_frame(self : UiRoot) -> Unit {
+// Timer and frame notifications in one update share one wakeup. Observers see
+// the materialized state, including default edits and their reactive effects.
+// Retain only these refs in cancellations rather than retaining the root.
+fn notify_host(callback : Ref[(() -> Unit)?], pending : Ref[Bool]) -> Unit {
   if @reactive.is_updating() {
-    self.scope.run(fn() { @reactive.after_update(fn() { self.wakeup() }) })
-  } else {
-    self.wakeup()
+    guard !pending.val else { return }
+    pending.val = true
+    @reactive.after_update(fn() {
+      pending.val = false
+      if callback.val is Some(notify) {
+        notify()
+      }
+    })
+  } else if callback.val is Some(notify) {
+    notify()
   }
 }

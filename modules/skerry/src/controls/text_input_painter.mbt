@@ -52,7 +52,7 @@ fn text_input_painter(spec : TextInputSpec) -> @view.Painter {
         palette.align.unwrap()
       },
     )
-    if context.focused {
+    if context.focused && spec.state.caret_visible {
       paint_text_input_caret(
         context,
         spec,

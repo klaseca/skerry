@@ -10,6 +10,11 @@ priv struct TextInputState {
   selection : @reactive.Signal[(Int32, Int32)]
   mut scroll_x : Double
   mut selecting : Bool
+  mut focused : Bool
+  mut caret_visible : Bool
+  mut host : @view.MountContext?
+  mut cancel_blink : (() -> Unit)?
+  mut blink_deadline : Double
 }
 
 ///|
@@ -22,6 +27,11 @@ fn TextInputState::TextInputState(
     selection: @reactive.signal((cursor, cursor)),
     scroll_x: 0.0,
     selecting: false,
+    focused: false,
+    caret_visible: true,
+    host: None,
+    cancel_blink: None,
+    blink_deadline: 0.0,
   }
 }
 
@@ -95,8 +105,20 @@ pub fn text_input(
       focusable=true,
       editable=true,
       disabled?,
-      on_focus?,
-      on_blur?,
+      on_focus=fn() {
+        state.focused = true
+        state.restart_caret()
+        if on_focus is Some(handler) {
+          handler()
+        }
+      },
+      on_blur=fn() {
+        state.focused = false
+        state.restart_caret()
+        if on_blur is Some(handler) {
+          handler()
+        }
+      },
       on_key_down?,
       on_text_input?,
       on_pointer_down?,
@@ -232,6 +254,7 @@ pub fn text_input(
           _ => false
         }
         if handled {
+          state.restart_caret()
           KeyHandled
         } else {
           KeyIgnored
@@ -248,6 +271,7 @@ pub fn text_input(
               text_input_insert(current, state, text)
             }),
           )
+          state.restart_caret()
           true
         } else {
           false
@@ -255,7 +279,7 @@ pub fn text_input(
       },
       handle_text_edit=fn(command) {
         let value = state.value
-        match command {
+        let result : @foundation.TextEditResult = match command {
           CopyText =>
             match text_input_selected_text(value.get(), state) {
               Some(text) => TextEditText(text)
@@ -294,6 +318,11 @@ pub fn text_input(
               TextEditHandled
             }
         }
+        match command {
+          CopyText => ()
+          CutText | PasteText(_) => state.restart_caret()
+        }
+        result
       },
     ),
     reactivity=text_input_reactivity(state).with_text(spec.placeholder, needs_layout=fn() {
@@ -322,18 +351,21 @@ fn TextInputState::begin_selection(
   self : TextInputState,
   cursor : Int32,
 ) -> Unit {
-  self.set_selection(cursor, cursor)
   self.selecting = true
+  self.set_selection(cursor, cursor)
+  self.restart_caret()
 }
 
 ///|
 fn TextInputState::select_to(self : TextInputState, cursor : Int32) -> Unit {
   self.set_selection(cursor, self.anchor())
+  self.restart_caret()
 }
 
 ///|
 fn TextInputState::end_selection(self : TextInputState) -> Unit {
   self.selecting = false
+  self.restart_caret()
 }
 
 ///|

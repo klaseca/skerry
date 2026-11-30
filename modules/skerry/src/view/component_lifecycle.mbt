@@ -9,6 +9,7 @@ pub struct MountContext {
   priv can_change : (Int32) -> Bool
   priv request_focus : (Int32) -> Bool
   priv clock : () -> Double
+  priv post_delayed : (Int32, () -> Unit) -> () -> Unit
   priv style_sheet : @style.StyleSheet?
   priv style_theme : @environment.ThemeProvider?
 }
@@ -60,6 +61,25 @@ pub fn MountContext::request_focus(
 /// Monotonic milliseconds supplied by the host. Reading time schedules no work.
 pub fn MountContext::now(self : MountContext) -> Double {
   (self.clock)()
+}
+
+///|
+/// Schedule one action on the host UI thread and return its cancellation.
+/// UiRoot uses its monotonic clock and posting scope. Return the cancellation
+/// from Reactivity.mount (or call it on cleanup) to end component-owned work.
+/// A bare View host must supply post_delayed to enable timed behavior.
+///
+/// ```mbt nocheck
+/// Reactivity(mount=fn(host) {
+///   host.post_delayed(500, fn() { host.invalidate_paint() })
+/// })
+/// ```
+pub fn MountContext::post_delayed(
+  self : MountContext,
+  delay_ms : Int32,
+  action : () -> Unit,
+) -> () -> Unit {
+  (self.post_delayed)(delay_ms, action)
 }
 
 ///|

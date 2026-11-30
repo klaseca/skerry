@@ -13,6 +13,8 @@ test "cursor and selection repaint the input without reflow or text measurement"
   let before = root.snapshot().unwrap()
   let wakeups = Ref(0)
   root.set_wakeup(fn() { wakeups.val += 1 })
+  // Installing the notifier also reports the focused input's pending timer.
+  wakeups.val = 0
   for
     event in [
       test_key_event(KeyArrowLeft),
@@ -70,6 +72,7 @@ test "navigation bounds repeated selection empty edits copy and submit remain id
   let before = root.snapshot().unwrap()
   let wakeups = Ref(0)
   root.set_wakeup(fn() { wakeups.val += 1 })
+  wakeups.val = 0
   for
     event in [
       test_key_event(KeyEnd),

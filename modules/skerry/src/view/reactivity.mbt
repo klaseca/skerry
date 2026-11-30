@@ -297,6 +297,8 @@ fn[T, K] dispose_keyed_entry(entry : KeyedChild[T, K]) -> Unit {
 /// This instance and its descendants must not have been mounted before. Reusing
 /// a mounted/disposed instance or placing it twice in a tree is a programming
 /// error; create fresh instances by calling their component functions again.
+/// Supply clock and post_delayed for timed controls. The default scheduler does
+/// not deliver actions; low-level hosts without one keep a steady input caret.
 pub fn View::mount_reactivity(
   self : View,
   mark_layout_dirty~ : () -> Unit,
@@ -307,6 +309,7 @@ pub fn View::mount_reactivity(
   on_disabled_change~ : (Int32) -> Unit = fn(_) { () },
   request_focus~ : (Int32) -> Bool = fn(_) { false },
   clock~ : () -> Double = fn() { 0.0 },
+  post_delayed~ : (Int32, () -> Unit) -> () -> Unit = fn(_, _) { fn() { () } },
   style_sheet? : @style.StyleSheet,
 ) -> () -> Unit {
   self.with_scope(fn() {
@@ -319,6 +322,7 @@ pub fn View::mount_reactivity(
       on_disabled_change,
       request_focus,
       clock,
+      post_delayed,
       style_sheet: match @environment.current_theme_provider() {
         Some(provider) => Some(provider.sheet())
         None => style_sheet

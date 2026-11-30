@@ -259,7 +259,9 @@ leaf. `TextContent` construction is cold. `Reactivity.with_text` materializes it
 for that leaf at mount; `get()` reads that value during measurement, paint or input without
 pulling the producer again. `Reactivity::paint` tracks paint-only state; a custom
 mount callback receives `MountContext` for layout/paint invalidation and returns
-its disposer. Component functions create their local state with ordinary signals
+its disposer. `host.post_delayed(delay_ms, action)` uses the UI scheduler and
+returns a cancellation function; cancel component-owned work in that disposer.
+Component functions create their local state with ordinary signals
 and capture it in callbacks; no state registration is required.
 
 Each call to `column`, `text_input` or a custom component function creates one
@@ -537,7 +539,15 @@ the external Signal's current value and initializes the input caret at its end.
 
 Standalone View operations use that same instance. Persistent low-level hosts
 call mount_reactivity before dispatching reactive properties and release its
-disposer at teardown; the same mount-once rule applies.
+disposer at teardown; the same mount-once rule applies. Supply its `clock` and
+`post_delayed` callbacks to support timed controls; without a scheduler a bare
+View keeps a steady caret.
+
+A focused text input blinks its caret every 500 ms. Editing and caret navigation
+show it immediately and restart the pause, including navigation at a boundary.
+Selection and pointer dragging keep a steady caret. Blur, disabling, detachment
+and disposal stop its timer; an unfocused input schedules no work. Blink ticks
+request paint only and reuse layout and cached text measurements.
 
 Optional `on_change` receives `ChangeEvent[T]` **before** the default write.
 `event.value` is the proposed value; reading the model in the handler still
@@ -580,7 +590,8 @@ action. Changes apply synchronously, including successive edits in a batch.
 External `Signal.set` calls and initial mount do not emit `on_change`.
 Use `watch` to observe the model regardless of the source of a change.
 
-A canceled text edit preserves the text, caret, selection and horizontal scroll.
+A canceled text edit preserves the text, caret position, selection and horizontal
+scroll. As with other input activity, it reveals the caret and restarts blinking.
 Replacing a selection with identical text only updates selection and emits no
 change proposal. A target removed, replaced or disabled during the handler
 cannot apply its old default action; a nested edit supersedes the outer edit.
@@ -1488,8 +1499,8 @@ still covers the full back buffer, whose old contents are not guaranteed.
 
 Scene recording still traverses the tree and calls painters for each requested
 paint. There is no per-component drawing-command cache yet. This optimization
-reduces pixel rendering, not every part of paint processing. Caret blinking is
-not enabled yet; a visibility-only caret change can now damage just its bounds.
+reduces pixel rendering, not every part of paint processing. Caret blinking
+damages just the caret bounds, plus the physical-pixel antialiasing fringe.
 
 For custom renderers, `root.record_scene(size~, clear~)` returns an immutable
 `Scene` using the same layout and diagnostic lifecycle as `root.paint`.
@@ -1805,7 +1816,9 @@ dispatching the previous event again. With no work or timers, it waits indefinit
 
 The notifier only wakes the loop; it must not drain the queue. Attaching it after
 actions or timers were posted immediately notifies the host. Root disposal also
-notifies the host so a blocked loop can exit. `mount(..., clock=...)` and
+notifies the host so a blocked loop can exit. Timer and frame notifications within
+one reactive update share a wakeup, delivered after values materialize.
+`mount(..., clock=...)` and
 `App::mount(..., clock=...)` accept a monotonic millisecond clock for custom hosts
 or deterministic tests. The default comes from MoonBit's monotonic clock.
 
@@ -2443,4 +2456,4 @@ not render an IME preedit session. Font selection is limited to the platform
 default typeface and configurable size. Metal, Vulkan and ANGLE/D3D11 integrations
 are future work. Rendering is event-driven and native Skia renderers reconstruct
 damaged pixels while recording commands for the whole scene. Per-component
-command caching and caret blinking remain future work.
+command caching remains future work.

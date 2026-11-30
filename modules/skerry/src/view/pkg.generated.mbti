@@ -222,6 +222,7 @@ pub struct MountContext {
 pub fn MountContext::invalidate_layout(Self) -> Unit
 pub fn MountContext::invalidate_paint(Self) -> Unit
 pub fn MountContext::now(Self) -> Double
+pub fn MountContext::post_delayed(Self, Int32, () -> Unit) -> () -> Unit
 pub fn MountContext::request_focus(Self, Int32) -> Bool
 
 pub struct OverlayTarget {
@@ -381,7 +382,7 @@ pub fn View::hover_targets(Self, Array[Int32]) -> Array[HoverTarget]
 pub fn View::is_enabled_path(Self, Array[Int32]) -> Bool
 pub fn View::key_down_path(Self, Array[Int32], @foundation.KeyEvent) -> Bool
 pub fn View::layout(Self, size~ : @foundation.Size, text_layout_system~ : @text.TextLayoutSystem) -> @crater-core.Layout
-pub fn View::mount_reactivity(Self, mark_layout_dirty~ : () -> Unit, mark_paint_dirty~ : () -> Unit, on_layout_change? : (Int32) -> Unit, on_node_detach? : (Int32) -> Unit, on_theme_change? : (Int32, @style.Theme?) -> Unit, on_disabled_change? : (Int32) -> Unit, request_focus? : (Int32) -> Bool, clock? : () -> Double, style_sheet? : @style.StyleSheet) -> () -> Unit
+pub fn View::mount_reactivity(Self, mark_layout_dirty~ : () -> Unit, mark_paint_dirty~ : () -> Unit, on_layout_change? : (Int32) -> Unit, on_node_detach? : (Int32) -> Unit, on_theme_change? : (Int32, @style.Theme?) -> Unit, on_disabled_change? : (Int32) -> Unit, request_focus? : (Int32) -> Bool, clock? : () -> Double, post_delayed? : (Int32, () -> Unit) -> () -> Unit, style_sheet? : @style.StyleSheet) -> () -> Unit
 pub fn View::node_id_at_path(Self, Array[Int32]) -> Int32?
 pub fn View::on_hover(Self, (Bool) -> Unit) -> Self
 pub fn View::overlay_tab_paths(Self, OverlayTarget, focused_node_id? : Int32) -> Array[Array[Int32]]

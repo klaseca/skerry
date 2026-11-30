@@ -388,3 +388,66 @@ test "failed partial writes discard preserved contents and fully reconstruct the
     Some(@backend.PixelRect::{ x: 0, y: 0, width: 120, height: 80, }),
   )
 }
+
+///|
+test "real input caret blinking updates only its pixels and equals a complete raster frame" {
+  for scale in [1.0, 1.25, 1.5, 1.75, 2.0] {
+    let width = (240.0 * scale).to_int()
+    let height = (100.0 * scale).to_int()
+    let actual = DamageSurface(width, height)
+    let expected = DamageSurface(width, height)
+    let renderer = @skia.raster_renderer(DamageFactory::{ surface: actual, })
+    defer renderer.dispose()
+    let full = @skia.raster_renderer(DamageFactory::{ surface: expected, })
+    defer full.dispose()
+    let now = Ref(0.0)
+    let build = () => {
+      @view.column([
+        @view.text("Stable background"),
+        @controls.text_input(value=@reactive.signal("Blink")),
+      ])
+    }
+    let root = @runtime.mount(
+      build,
+      text_layout_system=renderer.text_layout_system(),
+      clock=() => now.val,
+    )
+    defer root.dispose()
+    let reference = @runtime.mount(
+      build,
+      text_layout_system=full.text_layout_system(),
+      clock=() => now.val,
+    )
+    defer reference.dispose()
+    assert_true(root.key_down(@foundation.KeyEvent(key=KeyTab)))
+    assert_true(reference.key_down(@foundation.KeyEvent(key=KeyTab)))
+    let mut layouts = 0
+    let mut measures = 0
+    for time in [0.0, 500.0, 1000.0, 1500.0] {
+      now.val = time
+      root.drain_actions()
+      reference.drain_actions()
+      renderer.render(root, width, height, scale, @foundation.Color::white())
+      full.invalidate()
+      full.render(reference, width, height, scale, @foundation.Color::white())
+      assert_eq(
+        actual.pixels,
+        expected.pixels,
+        msg="blink at \{time}, scale \{scale}",
+      )
+      if time == 0.0 {
+        layouts = root.frame_stats().layout_count
+        measures = root.frame_stats().text_measure_count
+      } else {
+        let lock = actual.locks.last().unwrap()
+        assert_true(lock.width <= (scale + 3.0).ceil().to_int())
+        assert_true(lock.width * lock.height < width * height / 50)
+        assert_eq(root.frame_stats().layout_count, layouts)
+        assert_eq(root.frame_stats().text_measure_count, measures)
+      }
+    }
+    root.focus_lost()
+    renderer.render(root, width, height, scale, @foundation.Color::white())
+    assert_eq(root.next_action_delay(), None)
+  }
+}

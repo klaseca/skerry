@@ -62,12 +62,12 @@ pub fn UiRoot::post_delayed(
     self.wakeup()
   }
   let wakeup = self.wakeup_callback
+  let pending = self.wakeup_pending
+  let host_scope = self.scope
   fn() {
     if action.callback is Some(_) {
       action.callback = None
-      if wakeup.val is Some(notify) {
-        notify()
-      }
+      host_scope.run(fn() { notify_host(wakeup, pending) })
     }
   }
 }

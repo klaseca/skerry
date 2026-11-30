@@ -90,6 +90,28 @@ test "future timers notify an attached host and cancellation changes its deadlin
 }
 
 ///|
+test "timer cancellation posting and frame changes notify once after materialization" {
+  let root = scheduled_root(Ref(0.0))
+  defer root.dispose()
+  ignore(root.record_scene(size=@foundation.Size(width=100.0, height=50.0)))
+  let state = @reactive.signal("before")
+  let observations : Array[String] = []
+  let during = Ref(-1)
+  root.set_wakeup(fn() { observations.push(state.peek()) })
+  @reactive.batch(fn() {
+    let cancel = root.post_delayed(10, fn() { () })
+    cancel()
+    ignore(root.post_delayed(20, fn() { () }))
+    root.mark_paint_dirty()
+    during.val = observations.length()
+    state.set("after")
+  })
+  assert_eq(during.val, 0)
+  assert_eq(observations, ["after"])
+  assert_eq(root.next_action_delay(), Some(20))
+}
+
+///|
 test "nonpositive delays remain deferred posts in FIFO order" {
   let now = Ref(0.0)
   let root = scheduled_root(now)

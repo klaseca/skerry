@@ -53,6 +53,7 @@ pub struct UiRoot {
   priv rendering : RenderingInfo?
   priv mut draining_actions : Bool
   priv wakeup_callback : Ref[(() -> Unit)?]
+  priv wakeup_pending : Ref[Bool]
   priv mut overlay_sessions : Array[OverlaySession]
   priv mut syncing_overlays : Bool
   priv mut overlays_pending : Bool
@@ -200,6 +201,7 @@ fn mount_owned(
     rendering,
     draining_actions: false,
     wakeup_callback: Ref(None),
+    wakeup_pending: Ref(false),
     overlay_sessions: [],
     syncing_overlays: false,
     overlays_pending: false,
@@ -212,6 +214,7 @@ fn mount_owned(
       on_layout_change=fn(id) { root.invalidate_layout(Some(id)) },
       on_disabled_change=fn(_) { root.prune_disabled_interactions() },
       clock=root.clock,
+      post_delayed=fn(delay, action) { root.post_delayed(delay, action) },
       request_focus=fn(id) {
         guard !root.disposed &&
           !root.losing_focus &&
@@ -336,7 +339,7 @@ fn UiRoot::invalidate_layout(self : UiRoot, node_id : Int32?) -> Unit {
   self.request_overlay_sync()
   self.notify_invalidation()
   if was_clean {
-    self.wakeup_frame()
+    self.wakeup()
   }
 }
 
@@ -354,7 +357,7 @@ pub fn UiRoot::mark_paint_dirty(self : UiRoot) -> Unit {
   guard !self.disposed else { return }
   if self.dirty == Clean {
     self.dirty = NeedsPaint
-    self.wakeup_frame()
+    self.wakeup()
   }
   self.notify_invalidation()
 }

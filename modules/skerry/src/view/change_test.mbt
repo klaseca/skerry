@@ -529,6 +529,8 @@ test "change handler side effects and default state are materialized before wake
   root.paint(recorder, size~)
   let observations : Array[(String, String)] = []
   root.set_wakeup(fn() { observations.push((value.peek(), message.peek())) })
+  // Attachment reports the already pending caret timer before the edit.
+  observations.clear()
   assert_true(root.text_input("!"))
   assert_eq(observations, [("old!", "after")])
 }

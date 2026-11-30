@@ -92,7 +92,8 @@ test "root disposal cancels pending, nested and subsequent UI actions" {
   root.drain_actions()
   cancel()
   assert_eq(calls.val, 0)
-  assert_eq(wakeups.val, 3)
+  // Disposal wakes the host; the nested post's batched notification is cancelled.
+  assert_eq(wakeups.val, 2)
   assert_false(root.has_pending_actions())
 }
 

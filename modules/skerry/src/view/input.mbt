@@ -149,10 +149,12 @@ pub fn View::dispatch_key_down_path(
   event : @foundation.KeyEvent,
 ) -> KeyHandling {
   self.with_scope(fn() {
-    match input_node_at_path(self.node, path, 0) {
-      Some(node) => (node.events.on_key_down)(event)
-      None => KeyIgnored
-    }
+    @reactive.during_update(fn() {
+      match input_node_at_path(self.node, path, 0) {
+        Some(node) => (node.events.on_key_down)(event)
+        None => KeyIgnored
+      }
+    })
   })
 }
 
