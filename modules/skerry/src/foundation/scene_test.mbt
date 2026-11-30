@@ -64,6 +64,48 @@ test "changed clips and glyphs invalidate their effective old and new drawing ar
 }
 
 ///|
+test "unchanged commands between two edits do not inflate scene damage" {
+  let a = @foundation.Rect(x=10.0, y=10.0, width=10.0, height=10.0)
+  let b = @foundation.Rect(x=30.0, y=10.0, width=10.0, height=10.0)
+  let build = fn(swapped) {
+    scene_test(renderer => {
+      renderer.clear(@foundation.Color::white())
+      renderer.fill_rect(
+        a,
+        if swapped {
+          @foundation.Color::black()
+        } else {
+          @foundation.Color::accent()
+        },
+      )
+      // Glyph bounds conservatively cover the viewport, even though this text
+      // did not change when hover moved from one control to another.
+      renderer.draw_text({
+        text: "unchanged",
+        frame: @foundation.Rect(x=5.0, y=50.0, width=90.0, height=20.0),
+        baseline: 16.0,
+        font: @foundation.FontSpec::default(),
+        color: @foundation.Color::black(),
+        align: TextStart,
+      })
+      renderer.fill_rect(
+        b,
+        if swapped {
+          @foundation.Color::accent()
+        } else {
+          @foundation.Color::black()
+        },
+      )
+    })
+  }
+  let before = build(false)
+  let after = build(true)
+  let damage = Some(@foundation.Rect(x=10.0, y=10.0, width=30.0, height=10.0))
+  assert_eq(after.damage(before), damage)
+  assert_eq(before.damage(after), damage)
+}
+
+///|
 test "finishing a recorder detaches scene commands and viewport changes invalidate fully" {
   let recorder = @foundation.SceneRecorder(Size(width=100.0, height=80.0))
   @foundation.SceneRenderer::clear(recorder, @foundation.Color::white())

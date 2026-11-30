@@ -1493,6 +1493,10 @@ successful scene. They reconstruct only the damaged region, including its clear,
 background and intersecting overlays. Removed or moved content damages its old
 and new bounds. Clips, stroke extents and a physical-pixel antialiasing fringe
 are included; text conservatively uses its effective clip to include glyph overhang.
+When command counts match, unchanged commands between edits do not enlarge the
+damage region. Moving hover between buttons can update their bounds without
+including the unchanged text between them. Insertions and removals retain a
+conservative comparison of the changed command range.
 An unchanged scene does not require rasterization. The first frame, resize, scale
 change or lost target contents requires a full redraw. Final window composition
 still covers the full back buffer, whose old contents are not guaranteed.
@@ -1506,9 +1510,10 @@ For custom renderers, `root.record_scene(size~, clear~)` returns an immutable
 `Scene` using the same layout and diagnostic lifecycle as `root.paint`.
 `scene.damage(previous)` returns conservative logical bounds; round them outward
 to physical pixels, including the antialiasing fringe, before `scene.replay`.
-Replay preserves drawing order and nested clips. Scenes contain values and image
-references, without live views or callbacks. Keep the last successful scene and
-release it on renderer disposal or invalidation.
+Replay preserves drawing order and nested clips, reusing shared clip prefixes
+between commands and restoring the caller's clip stack afterward.
+Scenes contain values and image references, without live views or callbacks.
+Keep the last successful scene and release it on renderer disposal or invalidation.
 
 Custom hosts call `Renderer::invalidate()` whenever preserved target contents
 are lost, including texture replacement at unchanged viewport dimensions. A

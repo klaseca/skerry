@@ -15,6 +15,7 @@ priv enum DrawCommand {
 #derive(Eq)
 priv struct SceneClip {
   parent : SceneClip?
+  depth : Int32
   rect : Rect
   effective : Rect
 }
@@ -70,7 +71,8 @@ pub fn SceneRecorder::finish(self : SceneRecorder) -> Scene {
 
 ///|
 /// Conservative logical damage, including both old and new drawing bounds.
-/// Equal commands at the start/end do not contribute. Text uses its effective
+/// Equal commands at the start/end do not contribute. When command counts match,
+/// unchanged positions between edits are excluded too. Text uses its effective
 /// clip because glyphs can extend beyond their layout frame. No layout or paint
 /// callback is evaluated here. A size change invalidates the whole viewport.
 pub fn Scene::damage(self : Scene, previous : Scene) -> Rect? {
@@ -94,6 +96,15 @@ pub fn Scene::damage(self : Scene, previous : Scene) -> Rect? {
     next_end -= 1
   }
   let mut result : Rect? = None
+  if old.length() == next.length() {
+    for index in first..<old_end {
+      if old[index] != next[index] {
+        result = scene_union(result, old[index].bounds)
+        result = scene_union(result, next[index].bounds)
+      }
+    }
+    return result
+  }
   for index in first..<old_end {
     result = scene_union(result, old[index].bounds)
   }
@@ -110,6 +121,8 @@ pub fn Scene::damage(self : Scene, previous : Scene) -> Rect? {
 /// Renderers round damage outward to physical pixels before calling this.
 /// To reconstruct write-only memory, record an initial clear, as
 /// `UiRoot::record_scene` does; replay does not insert a background itself.
+/// Shared clip prefixes stay installed between commands. The caller's clip
+/// stack is restored before returning, including for a partial replay.
 pub fn Scene::replay(
   self : Scene,
   renderer : &SceneRenderer,
@@ -121,11 +134,13 @@ pub fn Scene::replay(
     .intersect(Rect::from_size(self.size))
   guard !region.is_empty() else { return }
   renderer.push_clip(region)
+  let mut current_clip : SceneClip? = None
   for item in self.commands {
     if scene_inflate(item.bounds, fringe).intersect(region).is_empty() {
       continue
     }
-    let depth = scene_push_clips(item.clip, renderer)
+    scene_switch_clips(current_clip, item.clip, renderer)
+    current_clip = item.clip
     match item.command {
       Clear(color) => renderer.clear(color)
       FillRect(rect, color) => renderer.fill_rect(rect, color)
@@ -138,23 +153,45 @@ pub fn Scene::replay(
       Text(run) => renderer.draw_text(run)
       DrawImage(image, placement) => renderer.draw_image(image, placement)
     }
-    for _ in 0..<depth {
-      renderer.pop_clip()
-    }
   }
+  scene_switch_clips(current_clip, None, renderer)
   renderer.pop_clip()
 }
 
 ///|
-// Replaying just the geometric intersection changes coverage at fractional
-// antialiased clip edges. Preserve the actual clip sequence as well.
-fn scene_push_clips(clip : SceneClip?, renderer : &SceneRenderer) -> Int32 {
-  match clip {
-    None => 0
-    Some(clip) => {
-      let depth = scene_push_clips(clip.parent, renderer)
-      renderer.push_clip(clip.rect)
-      depth + 1
+// Keep the shared prefix installed, including when a sibling recreated the
+// same clip sequence. Never replace the sequence with its effective rectangle:
+// repeated antialiased clips can have different device-pixel coverage.
+fn scene_switch_clips(
+  before : SceneClip?,
+  after : SceneClip?,
+  renderer : &SceneRenderer,
+) -> Unit {
+  match (before, after) {
+    (None, None) => ()
+    (Some(before), Some(after)) => {
+      if physical_equal(before, after) || before == after {
+        return
+      }
+      if before.depth > after.depth {
+        renderer.pop_clip()
+        scene_switch_clips(before.parent, Some(after), renderer)
+      } else if before.depth < after.depth {
+        scene_switch_clips(Some(before), after.parent, renderer)
+        renderer.push_clip(after.rect)
+      } else {
+        renderer.pop_clip()
+        scene_switch_clips(before.parent, after.parent, renderer)
+        renderer.push_clip(after.rect)
+      }
+    }
+    (Some(before), None) => {
+      renderer.pop_clip()
+      scene_switch_clips(before.parent, None, renderer)
+    }
+    (None, Some(after)) => {
+      scene_switch_clips(None, after.parent, renderer)
+      renderer.push_clip(after.rect)
     }
   }
 }
@@ -340,6 +377,7 @@ pub impl SceneRenderer for SceneRecorder with fn draw_image(
 pub impl SceneRenderer for SceneRecorder with fn push_clip(self, rect) {
   self.current_clip = Some({
     parent: self.current_clip,
+    depth: self.current_clip.map(clip => clip.depth).unwrap_or(0) + 1,
     rect,
     effective: self.clip().intersect(rect),
   })

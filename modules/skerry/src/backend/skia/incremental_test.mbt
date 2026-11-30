@@ -451,3 +451,66 @@ test "real input caret blinking updates only its pixels and equals a complete ra
     assert_eq(root.next_action_delay(), None)
   }
 }
+
+///|
+test "moving hover between buttons redraws their bounds instead of unchanged text clips" {
+  for scale in [1.0, 1.25, 1.5, 1.75, 2.0] {
+    let width = (240.0 * scale).to_int()
+    let height = (180.0 * scale).to_int()
+    let actual = DamageSurface(width, height)
+    let expected = DamageSurface(width, height)
+    let renderer = @skia.raster_renderer(DamageFactory::{ surface: actual, })
+    defer renderer.dispose()
+    let full = @skia.raster_renderer(DamageFactory::{ surface: expected, })
+    defer full.dispose()
+    let build = () => {
+      @view.column([
+        @controls.button(
+          "First",
+          style=@controls.ButtonStyle().surface(@style.BoxStyle().height(40.0)),
+        ),
+        @controls.button(
+          "Second",
+          style=@controls.ButtonStyle().surface(@style.BoxStyle().height(40.0)),
+        ),
+        @view.text("The rest of the window stays unchanged"),
+      ])
+    }
+    let root = @runtime.mount(
+      build,
+      text_layout_system=renderer.text_layout_system(),
+    )
+    defer root.dispose()
+    let reference = @runtime.mount(
+      build,
+      text_layout_system=full.text_layout_system(),
+    )
+    defer reference.dispose()
+    let size = @foundation.Size(width=240.0, height=180.0)
+    let mut layouts = 0
+    let mut measures = 0
+    for index, y in [20.0, 60.0, 20.0] {
+      let point = @foundation.Point(x=20.0, y~)
+      ignore(root.pointer_move(size~, point~))
+      ignore(reference.pointer_move(size~, point~))
+      renderer.render(root, width, height, scale, @foundation.Color::white())
+      full.invalidate()
+      full.render(reference, width, height, scale, @foundation.Color::white())
+      assert_eq(
+        actual.pixels,
+        expected.pixels,
+        msg="hover at \{y}, scale \{scale}",
+      )
+      if index == 0 {
+        layouts = root.frame_stats().layout_count
+        measures = root.frame_stats().text_measure_count
+      } else {
+        let lock = actual.locks.last().unwrap()
+        assert_true(lock.height <= (80.0 * scale + 2.0).ceil().to_int())
+        assert_true(lock.width * lock.height < width * height / 2)
+        assert_eq(root.frame_stats().layout_count, layouts)
+        assert_eq(root.frame_stats().text_measure_count, measures)
+      }
+    }
+  }
+}
