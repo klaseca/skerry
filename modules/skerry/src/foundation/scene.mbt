@@ -34,6 +34,7 @@ priv struct SceneCommand {
 /// Images remain referenced until the scene is released.
 pub struct Scene {
   priv commands : ReadOnlyArray[SceneCommand]
+  priv recording_clip : SceneClip?
   size : Size
   images : ReadOnlyArray[Image]
 }
@@ -64,9 +65,66 @@ pub fn SceneRecorder::finish(self : SceneRecorder) -> Scene {
   self.current_clip = None
   {
     commands: ReadOnlyArray::from_array(commands),
+    recording_clip: None,
     size: self.size,
     images: ReadOnlyArray::from_array(images),
   }
+}
+
+///|
+/// Capture and append a recording block. It retains drawing values and images,
+/// never draw itself. Clip changes are isolated from subsequent recording.
+/// draw must not finish/reset this recorder. Finish the complete scene normally.
+pub fn SceneRecorder::record_fragment(
+  self : SceneRecorder,
+  draw : () -> Unit,
+) -> Scene {
+  let start = self.commands.length()
+  let clip = self.current_clip
+  draw()
+  self.current_clip = clip
+  let commands = ReadOnlyArray::from_array(self.commands[start:].to_owned())
+  let mut images : @hashset.HashSet[Image]? = None
+  for item in commands {
+    if item.command is DrawImage(image, _) {
+      match images {
+        Some(images) => images.add(image)
+        None => images = Some(@hashset.HashSet([image]))
+      }
+    }
+  }
+  {
+    commands,
+    recording_clip: clip,
+    size: self.size,
+    images: ReadOnlyArray::from_array(
+      match images {
+        Some(images) => images.iter().to_array()
+        None => []
+      },
+    ),
+  }
+}
+
+///|
+/// Append an existing recording block if its viewport and surrounding clips
+/// match. False leaves the recorder unchanged; record a fresh block instead.
+/// This path needs no drawing callback or per-command allocation.
+pub fn SceneRecorder::reuse_fragment(
+  self : SceneRecorder,
+  previous : Scene,
+) -> Bool {
+  guard previous.size == self.size &&
+    previous.recording_clip == self.current_clip else {
+    return false
+  }
+  for command in previous.commands {
+    self.commands.push(command)
+  }
+  for image in previous.images {
+    self.images.add(image)
+  }
+  true
 }
 
 ///|
@@ -84,21 +142,21 @@ pub fn Scene::damage(self : Scene, previous : Scene) -> Rect? {
   let mut first = 0
   while first < old.length() &&
         first < next.length() &&
-        old[first] == next[first] {
+        same_scene_command(old[first], next[first]) {
     first += 1
   }
   let mut old_end = old.length()
   let mut next_end = next.length()
   while old_end > first &&
         next_end > first &&
-        old[old_end - 1] == next[next_end - 1] {
+        same_scene_command(old[old_end - 1], next[next_end - 1]) {
     old_end -= 1
     next_end -= 1
   }
   let mut result : Rect? = None
   if old.length() == next.length() {
     for index in first..<old_end {
-      if old[index] != next[index] {
+      if !same_scene_command(old[index], next[index]) {
         result = scene_union(result, old[index].bounds)
         result = scene_union(result, next[index].bounds)
       }
@@ -112,6 +170,11 @@ pub fn Scene::damage(self : Scene, previous : Scene) -> Rect? {
     result = scene_union(result, next[index].bounds)
   }
   result
+}
+
+///|
+fn same_scene_command(before : SceneCommand, after : SceneCommand) -> Bool {
+  physical_equal(before, after) || before == after
 }
 
 ///|

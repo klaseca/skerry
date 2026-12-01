@@ -1501,10 +1501,26 @@ An unchanged scene does not require rasterization. The first frame, resize, scal
 change or lost target contents requires a full redraw. Final window composition
 still covers the full back buffer, whose old contents are not guaranteed.
 
-Scene recording still traverses the tree and calls painters for each requested
-paint. There is no per-component drawing-command cache yet. This optimization
-reduces pixel rendering, not every part of paint processing. Caret blinking
-damages just the caret bounds, plus the physical-pixel antialiasing fringe.
+Scene recording retains command blocks for mounted elements. A local paint or
+layout invalidation refreshes the source element and its descendants. Unaffected
+painters reuse their recorded commands when frame, padding, font, theme, concrete
+styles, control state, viewport and surrounding clip sequence still match.
+Typing or blinking in a dialog can reuse painters for its heading and background.
+Removed elements release their cache entries; each recording retains only entries
+visited by that frame. Scene blocks contain drawing values and image resources,
+without retaining paint callbacks or reactive scopes.
+
+Painters should describe drawing. Track external paint state with
+`Reactivity::paint` or invalidate through `MountContext`. `root.mark_paint_dirty()`
+refreshes every painter, including manually managed state. An `after_present`
+frame request also refreshes painters. An explicit recording
+on a clean root also samples manual state. Direct `root.paint(...)` always calls
+painters and remains a full reference path. Invalidations during paint belong to
+the following frame and cannot be overwritten by a completed cache recording.
+
+Recording still builds paint geometry and traverses the tree. Command assembly,
+scene comparison and replay also walk the scene; this is not subtree traversal
+caching. Caret blinking damages just its bounds plus the antialiasing fringe.
 
 For custom renderers, `root.record_scene(size~, clear~)` returns an immutable
 `Scene` using the same layout and diagnostic lifecycle as `root.paint`.
@@ -1514,6 +1530,37 @@ Replay preserves drawing order and nested clips, reusing shared clip prefixes
 between commands and restoring the caller's clip stack afterward.
 Scenes contain values and image references, without live views or callbacks.
 Keep the last successful scene and release it on renderer disposal or invalidation.
+
+Custom recording hosts can use `LayoutState::record_scene` and forward
+`View.mount_reactivity(on_paint_change=...)` to
+`state.invalidate_paint(node_id=id)`. Omitting the ID invalidates all recorded
+painters. Forward layout changes through `invalidate_node(view, id)` as usual.
+Forward `on_node_detach` to `invalidate_paint(node_id=id)` to release its entry
+before the next recording.
+Unmounted views record fresh commands. For independent command caching outside
+the view tree, `SceneRecorder::record_fragment(draw)` captures an independent
+block without retaining `draw`. `reuse_fragment(block)` appends it under the
+same viewport and exact clip sequence; otherwise it returns false and the
+caller records a fresh block. Changed drawing data also requires a fresh block.
+
+```mbt check
+///|
+test "cache an independent block of drawing commands" {
+  let size = @skerry.Size(width=120.0, height=60.0)
+  let first = @skerry.SceneRecorder(size)
+  let block = first.record_fragment(fn() {
+    @skerry.SceneRenderer::fill_rect(
+      first,
+      @skerry.Rect(x=10.0, y=10.0, width=20.0, height=20.0),
+      @skerry.Color::black(),
+    )
+  })
+  let before = first.finish()
+  let second = @skerry.SceneRecorder(size)
+  assert_true(second.reuse_fragment(block))
+  assert_eq(second.finish().damage(before), None)
+}
+```
 
 Custom hosts call `Renderer::invalidate()` whenever preserved target contents
 are lost, including texture replacement at unchanged viewport dimensions. A
@@ -2460,5 +2507,5 @@ lists and SVG are not implemented. Text input accepts committed text but does
 not render an IME preedit session. Font selection is limited to the platform
 default typeface and configurable size. Metal, Vulkan and ANGLE/D3D11 integrations
 are future work. Rendering is event-driven and native Skia renderers reconstruct
-damaged pixels while recording commands for the whole scene. Per-component
-command caching remains future work.
+damaged pixels and reuse recorded commands for unaffected elements. Caching
+paint geometry and skipping traversal of unchanged subtrees remain future work.

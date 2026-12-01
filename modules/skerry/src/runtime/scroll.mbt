@@ -14,7 +14,7 @@ pub fn UiRoot::scroll_at(
     let handled = self.layout_state.scroll_at(self.view, size~, point~, delta~)
     if handled && !self.disposed {
       self.pointer_position = Some(point)
-      self.mark_paint_dirty()
+      self.request_paint()
     }
     handled
   })
@@ -44,12 +44,12 @@ fn UiRoot::reveal_focus(self : UiRoot) -> Unit {
       self.focused_node_id == Some(node_id) &&
       self.viewport_size == Some(size)
     }) {
-    self.mark_paint_dirty()
+    self.request_paint()
   }
   if !self.disposed &&
     self.focused_node_id == Some(node_id) &&
     self.viewport_size != Some(size) {
     self.pending_focus_reveal = Some(node_id)
-    self.mark_paint_dirty()
+    self.request_paint()
   }
 }

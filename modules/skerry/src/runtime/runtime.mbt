@@ -212,6 +212,10 @@ fn mount_owned(
       mark_layout_dirty=fn() { root.mark_layout_dirty() },
       mark_paint_dirty=fn() { root.mark_paint_dirty() },
       on_layout_change=fn(id) { root.invalidate_layout(Some(id)) },
+      on_paint_change=fn(id) {
+        root.layout_state.invalidate_paint(node_id=id)
+        root.request_paint()
+      },
       on_disabled_change=fn(_) { root.prune_disabled_interactions() },
       clock=root.clock,
       post_delayed=fn(delay, action) { root.post_delayed(delay, action) },
@@ -236,11 +240,12 @@ fn mount_owned(
           if root.layout_state.needs_layout() {
             root.mark_layout_dirty()
           } else {
-            root.mark_paint_dirty()
+            root.request_paint()
           }
         }
       },
       on_node_detach=fn(node_id) {
+        root.layout_state.invalidate_paint(node_id~)
         if root.hover_targets.any(target => target.node_id == node_id) {
           root.hover_targets = root.hover_targets.filter(target => {
             target.node_id != node_id
@@ -248,7 +253,7 @@ fn mount_owned(
         }
         if root.hovered_node_id == Some(node_id) {
           root.hovered_node_id = None
-          root.mark_paint_dirty()
+          root.request_paint()
         }
         if root.captured_node_id == Some(node_id) {
           ignore(root.pointer_cancel())
@@ -353,7 +358,15 @@ pub fn UiRoot::invalidate_text(self : UiRoot) -> Unit {
 }
 
 ///|
+/// Request paint and invalidate every recorded painter, including manually
+/// managed state. Component subscriptions invalidate their own subtree instead.
 pub fn UiRoot::mark_paint_dirty(self : UiRoot) -> Unit {
+  self.layout_state.invalidate_paint()
+  self.request_paint()
+}
+
+///|
+fn UiRoot::request_paint(self : UiRoot) -> Unit {
   guard !self.disposed else { return }
   if self.dirty == Clean {
     self.dirty = NeedsPaint
@@ -369,23 +382,41 @@ pub fn UiRoot::paint(
   size~ : @foundation.Size,
   clear~ : @foundation.Color = @foundation.Color::transparent(),
 ) -> Unit {
-  self.scope.run(fn() { self.paint_scoped(renderer, size~, clear~) })
+  ignore(
+    self.scope.run(fn() {
+      self.paint_scoped(size~, fn(focused_path) {
+        self.layout_state.paint(
+          self.view,
+          size~,
+          renderer,
+          focused_path~,
+          clear~,
+          pointer?=self.pointer_position,
+          captured_node_id?=if self.captured_scrollbar {
+            None
+          } else {
+            self.captured_node_id
+          },
+          keyboard_pressed_node_id?=self.keyboard_press.map(press => press.0),
+        )
+      })
+    }),
+  )
 }
 
 ///|
-fn UiRoot::paint_scoped(
+fn[T] UiRoot::paint_scoped(
   self : UiRoot,
-  renderer : &@foundation.SceneRenderer,
   size~ : @foundation.Size,
-  clear~ : @foundation.Color,
-) -> Unit {
-  guard !self.disposed else { return }
+  paint : (Array[Int32]?) -> T,
+) -> T? {
+  guard !self.disposed else { return None }
   guard !self.painting &&
     !self.presenting &&
     !self.draining_actions &&
     !self.notifying_snapshot else {
     self.mark_paint_dirty()
-    return
+    return None
   }
   self.painting = true
   defer (fn() { self.painting = false })()
@@ -394,33 +425,20 @@ fn UiRoot::paint_scoped(
   // first host size was known. Scroll signal callbacks may change the tree.
   self.reveal_focus()
   ignore(self.captured_path())
-  guard !self.disposed else { return }
+  guard !self.disposed else { return None }
   // Consume this request before drawing. Any invalidation during drawing belongs
   // to the next frame, including paint-only changes and observer callbacks.
   self.dirty = Clean
   let focused_path = self.focused_path()
-  self.layout_state.paint(
-    self.view,
-    size~,
-    renderer,
-    focused_path~,
-    clear~,
-    pointer?=self.pointer_position,
-    captured_node_id?=if self.captured_scrollbar {
-      None
-    } else {
-      self.captured_node_id
-    },
-    keyboard_pressed_node_id?=self.keyboard_press.map(press => press.0),
-  )
+  let result = paint(focused_path)
   self.hovered_node_id = self.layout_state.hovered_node_id()
-  guard !self.disposed else { return }
+  guard !self.disposed else { return Some(result) }
   self.paint_count += 1
   self.last_paint_stats = self.layout_state.last_paint_stats()
   if self.pending_focus_reveal is Some(_) &&
     size.width > 0.0 &&
     size.height > 0.0 {
-    self.mark_paint_dirty()
+    self.request_paint()
   }
   // Capture values before a frame observer can mutate the live application.
   let snapshot = if self.snapshot_observer is Some(observer) {
@@ -434,6 +452,7 @@ fn UiRoot::paint_scoped(
   if snapshot is Some((observer, snapshot)) {
     self.notify_snapshot(observer, snapshot)
   }
+  Some(result)
 }
 
 ///|
@@ -456,7 +475,7 @@ pub fn UiRoot::click_at(
         if target.scrollbar {
           let handled = self.layout_state.click_at(self.view, size~, point~)
           if handled {
-            self.mark_paint_dirty()
+            self.request_paint()
           }
           return handled
         }
@@ -500,7 +519,7 @@ pub fn UiRoot::pointer_up(
         scrollbar~,
       ),
     )
-    self.mark_paint_dirty()
+    self.request_paint()
     if !scrollbar && !self.disposed && self.captured_node_id is None {
       if self.layout_state.hit_test(self.view, size~, point~) is Some(target) &&
         target.node_id == node_id &&
@@ -575,7 +594,7 @@ pub fn UiRoot::pointer_down(
           ignore(self.pointer_cancel())
           return false
         }
-        self.mark_paint_dirty()
+        self.request_paint()
         true
       }
       None => {
@@ -612,7 +631,7 @@ pub fn UiRoot::pointer_move(
             scrollbar=self.captured_scrollbar,
           ),
         )
-        self.mark_paint_dirty()
+        self.request_paint()
         true
       }
       None => {
@@ -671,7 +690,7 @@ pub fn UiRoot::key_down(
                 target is Some(node_id) {
                 self.keyboard_press = Some((node_id, event.key))
               }
-              self.mark_paint_dirty()
+              self.request_paint()
               return true
             }
             KeyHandled => return true
@@ -718,7 +737,7 @@ pub fn UiRoot::key_down(
             event,
             size~,
           ) {
-          self.mark_paint_dirty()
+          self.request_paint()
           true
         } else {
           false
@@ -837,7 +856,7 @@ fn UiRoot::set_focus(
   if reveal && !superseded.val && self.focused_node_id == Some(node_id) {
     self.pending_focus_reveal = Some(node_id)
   }
-  self.mark_paint_dirty()
+  self.request_paint()
 }
 
 ///|
@@ -855,7 +874,7 @@ fn UiRoot::blur_focused_node(self : UiRoot) -> Unit {
     if self.view.path_for_node_id(node_id) is Some(path) {
       self.view.blur_path(path)
     }
-    self.mark_paint_dirty()
+    self.request_paint()
   }
 }
 
@@ -983,7 +1002,7 @@ pub fn UiRoot::pointer_cancel(self : UiRoot) -> Bool {
     if !scrollbar && self.view.path_for_node_id(node_id) is Some(path) {
       ignore(self.view.pointer_cancel_path(path))
     }
-    self.mark_paint_dirty()
+    self.request_paint()
     true
   })
 }
@@ -1019,7 +1038,7 @@ fn UiRoot::update_pointer(
   guard !self.disposed else { return }
   if hovered != self.hovered_node_id {
     self.hovered_node_id = hovered
-    self.mark_paint_dirty()
+    self.request_paint()
   }
   self.update_hover_targets(
     target.map(target => self.view.hover_targets(target.path)).unwrap_or([]),
@@ -1035,7 +1054,7 @@ pub fn UiRoot::pointer_leave(self : UiRoot) -> Unit {
     self.pointer_position = None
     if self.hovered_node_id is Some(_) {
       self.hovered_node_id = None
-      self.mark_paint_dirty()
+      self.request_paint()
     }
     self.update_hover_targets([])
   })
@@ -1051,7 +1070,7 @@ pub fn UiRoot::key_up(self : UiRoot, event : @foundation.KeyEvent) -> Bool {
       false
     }
     self.keyboard_press = None
-    self.mark_paint_dirty()
+    self.request_paint()
     true
   })
 }

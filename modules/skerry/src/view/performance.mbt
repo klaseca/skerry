@@ -22,6 +22,7 @@ pub fn LayoutState::text_cache_stats(
 /// Clear text caches after provider resources change. A custom host must also
 /// invalidate layout before using geometry measured with the previous resources.
 pub fn LayoutState::clear_text_cache(self : LayoutState) -> Unit {
+  self.invalidate_paint()
   self.text_layout_system.clear_cache()
 }
 

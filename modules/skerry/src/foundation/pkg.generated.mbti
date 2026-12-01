@@ -338,6 +338,8 @@ pub struct SceneRecorder {
 }
 pub fn SceneRecorder::SceneRecorder(Size) -> Self
 pub fn SceneRecorder::finish(Self) -> Scene
+pub fn SceneRecorder::record_fragment(Self, () -> Unit) -> Scene
+pub fn SceneRecorder::reuse_fragment(Self, Scene) -> Bool
 pub impl SceneRenderer for SceneRecorder
 
 #derive(Eq, @debug.Debug)

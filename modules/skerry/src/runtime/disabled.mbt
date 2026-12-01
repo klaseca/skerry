@@ -36,7 +36,7 @@ fn UiRoot::prune_disabled_interactions(self : UiRoot) -> Unit {
     defer (fn() { self.losing_focus = false })()
     // Invalidate before invoking observers or blur/cancel callbacks. They must
     // not observe the old painted state alongside already-cleared input IDs.
-    self.mark_paint_dirty()
+    self.request_paint()
     if cancel {
       ignore(self.pointer_cancel())
     }

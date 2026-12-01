@@ -10,6 +10,7 @@ pub fn LayoutState::paint(
   keyboard_pressed_node_id? : Int32,
   clear~ : @foundation.Color = @foundation.Color::transparent(),
 ) -> Unit {
+  self.invalidate_paint()
   view.with_applied_values(fn() {
     self.paint_materialized(
       view,
@@ -35,6 +36,7 @@ fn LayoutState::paint_materialized(
   captured_node_id? : Int32,
   keyboard_pressed_node_id? : Int32,
   clear~ : @foundation.Color,
+  recording~ : PaintRecording? = None,
 ) -> Unit {
   let layouts = self.layout_count
   let passes = self.layout_pass_count
@@ -92,6 +94,8 @@ fn LayoutState::paint_materialized(
     keyboard_pressed_node_id,
     None,
     context,
+    recording,
+    false,
   )
   let layers = []
   collect_overlay_layers(view.node, geometry, [], layers)
@@ -106,6 +110,10 @@ fn LayoutState::paint_materialized(
       keyboard_pressed_node_id,
       None,
       context,
+      recording,
+      recording
+      .map(recording => recording.dirty_ancestor(view.node, layer.path))
+      .unwrap_or(false),
     )
   }
   // Input during a painter can compute another layout. Only the projection
@@ -152,8 +160,13 @@ fn paint_node(
   key_pressed : Int32?,
   parent_clip : @foundation.Rect?,
   context : PaintContext,
+  recording : PaintRecording?,
+  force : Bool,
 ) -> Unit {
   guard !geometry.clip.is_empty() else { return }
+  if recording is Some(_) && node.lifecycle.phase is Disposed {
+    return
+  }
   let context = {
     ..context,
     theme: geometry.theme,
@@ -166,20 +179,22 @@ fn paint_node(
     context.renderer.push_clip(geometry.clip)
   }
   defer (fn() { if push_clip { context.renderer.pop_clip() } })()
-  let disabled = geometry.disabled
-  (node.painter.paint)(
-    context.with_state(
-      node_control_state(
-        node.id,
-        disabled,
-        path_is_focused(path, focused_path),
-        hovered,
-        pointer_pressed,
-        key_pressed,
-      ),
+  let context = context.with_state(
+    node_control_state(
+      node.id,
+      geometry.disabled,
+      path_is_focused(path, focused_path),
+      hovered,
+      pointer_pressed,
+      key_pressed,
     ),
-    geometry.frame,
   )
+  let force = force ||
+    recording.map(recording => recording.is_dirty(node.id)).unwrap_or(false)
+  match recording {
+    Some(recording) => recording.paint(node, context, geometry.frame, force)
+    None => (node.painter.paint)(context, geometry.frame)
+  }
   for index, child_geometry in geometry.children {
     if node.children.val.get(index) is Some(child) &&
       child.id == child_geometry.id {
@@ -198,10 +213,60 @@ fn paint_node(
         key_pressed,
         Some(geometry.clip),
         context,
+        recording,
+        force ||
+        recording.map(recording => recording.is_dirty(node.id)).unwrap_or(false),
       )
     }
   }
   paint_scrollbar(geometry, context)
+}
+
+///|
+/// Record drawing commands, reusing unchanged mounted painters. Forward local
+/// paint invalidations to invalidate_paint(node_id=id), and invalidate globally when
+/// manually managed painter state changes. Unmounted views always record fresh.
+/// Direct paint remains an uncached reference path. Both paths share geometry,
+/// layout, hover resolution and diagnostics.
+pub fn LayoutState::record_scene(
+  self : LayoutState,
+  view : View,
+  size~ : @foundation.Size,
+  focused_path~ : Array[Int32]?,
+  pointer? : @foundation.Point,
+  captured_node_id? : Int32,
+  keyboard_pressed_node_id? : Int32,
+  clear~ : @foundation.Color = @foundation.Color::transparent(),
+) -> @foundation.Scene {
+  let recorder = @foundation.SceneRecorder(size)
+  if self.disposed || !(view.node.lifecycle.phase is Mounted) {
+    self.paint(
+      view,
+      size~,
+      recorder,
+      focused_path~,
+      pointer?,
+      captured_node_id?,
+      keyboard_pressed_node_id?,
+      clear~,
+    )
+    return recorder.finish()
+  }
+  let recording = self.paint_cache.begin(recorder)
+  view.with_applied_values(fn() {
+    self.paint_materialized(
+      view,
+      size~,
+      recorder,
+      focused_path~,
+      pointer?,
+      captured_node_id?,
+      keyboard_pressed_node_id?,
+      clear~,
+      recording=Some(recording),
+    )
+  })
+  recorder.finish()
 }
 
 ///|

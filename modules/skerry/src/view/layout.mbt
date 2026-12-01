@@ -26,6 +26,7 @@ pub struct LayoutState {
   priv mut painted_key_press : Int32?
   priv mut painted_geometry : NodeGeometry?
   priv mut scrollbar_press : ScrollbarPress?
+  priv paint_cache : PaintCache
 }
 
 ///|
@@ -66,11 +67,18 @@ pub fn LayoutState::LayoutState(
     painted_key_press: None,
     painted_geometry: None,
     scrollbar_press: None,
+    paint_cache: PaintCache(),
   }
 }
 
 ///|
 pub fn LayoutState::invalidate(self : LayoutState) -> Unit {
+  self.invalidate_paint()
+  self.invalidate_layout_cache()
+}
+
+///|
+fn LayoutState::invalidate_layout_cache(self : LayoutState) -> Unit {
   self.generation += 1
   self.painted = false
   self.painted_focus = None
@@ -96,24 +104,27 @@ pub fn LayoutState::invalidate_node(
   view : View,
   node_id : Int32,
 ) -> Unit {
-  if view.path_for_node_id(node_id) is Some(path) {
-    for depth in path.length()>=..0 {
-      if node_at_path(view.node, path[:depth].to_owned(), 0) is Some(node) &&
-        node.is_overlay() {
-        self.generation += 1
-        self.painted = false
-        self.painted_focus = None
-        self.painted_hover = None
-        self.painted_pointer_press = None
-        self.painted_key_press = None
-        self.painted_geometry = None
-        self.layout = None
-        self.style_tree = None
-        return
-      }
+  guard view.path_for_node_id(node_id) is Some(path) else {
+    self.invalidate()
+    return
+  }
+  self.invalidate_paint(node_id~)
+  for depth in path.length()>=..0 {
+    if node_at_path(view.node, path[:depth].to_owned(), 0) is Some(node) &&
+      node.is_overlay() {
+      self.generation += 1
+      self.painted = false
+      self.painted_focus = None
+      self.painted_hover = None
+      self.painted_pointer_press = None
+      self.painted_key_press = None
+      self.painted_geometry = None
+      self.layout = None
+      self.style_tree = None
+      return
     }
   }
-  self.invalidate()
+  self.invalidate_layout_cache()
 }
 
 ///|

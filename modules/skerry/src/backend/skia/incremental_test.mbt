@@ -180,6 +180,7 @@ test "partial raster frames equal full redraw with discarded lock memory at frac
         scale,
         @foundation.Color::transparent(),
       )
+      reference.mark_paint_dirty()
       full.invalidate()
       full.render(
         reference,
@@ -325,6 +326,7 @@ test "incremental scrolling keyed removal images and nested overlays equal full 
         _ => ()
       }
       renderer.render(root, width, height, scale, @foundation.Color::white())
+      reference.mark_paint_dirty()
       full.invalidate()
       full.render(reference, width, height, scale, @foundation.Color::white())
       assert_eq(
@@ -401,20 +403,33 @@ test "real input caret blinking updates only its pixels and equals a complete ra
     let full = @skia.raster_renderer(DamageFactory::{ surface: expected, })
     defer full.dispose()
     let now = Ref(0.0)
-    let build = () => {
+    let backgrounds = Ref(0)
+    let build = fn(calls : Ref[Int32]) {
       @view.column([
-        @view.text("Stable background"),
+        @view.element(
+          style=@style.BoxStyle().height(24.0),
+          painter=@view.Painter(fn(context, frame) {
+            calls.val += 1
+            context.draw_text_block(
+              "Stable background",
+              frame,
+              context.font,
+              @foundation.Color::black(),
+              TextStart,
+            )
+          }),
+        ),
         @controls.text_input(value=@reactive.signal("Blink")),
       ])
     }
     let root = @runtime.mount(
-      build,
+      () => build(backgrounds),
       text_layout_system=renderer.text_layout_system(),
       clock=() => now.val,
     )
     defer root.dispose()
     let reference = @runtime.mount(
-      build,
+      () => build(Ref(0)),
       text_layout_system=full.text_layout_system(),
       clock=() => now.val,
     )
@@ -428,6 +443,7 @@ test "real input caret blinking updates only its pixels and equals a complete ra
       root.drain_actions()
       reference.drain_actions()
       renderer.render(root, width, height, scale, @foundation.Color::white())
+      reference.mark_paint_dirty()
       full.invalidate()
       full.render(reference, width, height, scale, @foundation.Color::white())
       assert_eq(
@@ -439,6 +455,7 @@ test "real input caret blinking updates only its pixels and equals a complete ra
         layouts = root.frame_stats().layout_count
         measures = root.frame_stats().text_measure_count
       } else {
+        assert_eq(backgrounds.val, 1)
         let lock = actual.locks.last().unwrap()
         assert_true(lock.width <= (scale + 3.0).ceil().to_int())
         assert_true(lock.width * lock.height < width * height / 50)
@@ -494,6 +511,7 @@ test "moving hover between buttons redraws their bounds instead of unchanged tex
       ignore(root.pointer_move(size~, point~))
       ignore(reference.pointer_move(size~, point~))
       renderer.render(root, width, height, scale, @foundation.Color::white())
+      reference.mark_paint_dirty()
       full.invalidate()
       full.render(reference, width, height, scale, @foundation.Color::white())
       assert_eq(

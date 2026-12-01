@@ -294,6 +294,8 @@ fn[T, K] dispose_keyed_entry(entry : KeyedChild[T, K]) -> Unit {
 /// When supplied, on_layout_change replaces mark_layout_dirty for node changes
 /// and reports their source ID. Custom hosts can forward it to
 /// LayoutState::invalidate_node to retain background layout for floating updates.
+/// on_paint_change similarly replaces mark_paint_dirty and reports a subtree's
+/// source ID. Recording hosts forward it to LayoutState::invalidate_paint(node_id=id).
 /// This instance and its descendants must not have been mounted before. Reusing
 /// a mounted/disposed instance or placing it twice in a tree is a programming
 /// error; create fresh instances by calling their component functions again.
@@ -304,6 +306,7 @@ pub fn View::mount_reactivity(
   mark_layout_dirty~ : () -> Unit,
   mark_paint_dirty~ : () -> Unit,
   on_layout_change? : (Int32) -> Unit,
+  on_paint_change? : (Int32) -> Unit,
   on_node_detach~ : (Int32) -> Unit = fn(_) { () },
   on_theme_change~ : (Int32, @style.Theme?) -> Unit = fn(_, _) { () },
   on_disabled_change~ : (Int32) -> Unit = fn(_) { () },
@@ -317,6 +320,7 @@ pub fn View::mount_reactivity(
       mark_layout_dirty,
       mark_paint_dirty,
       on_layout_change,
+      on_paint_change,
       on_node_detach,
       on_theme_change,
       on_disabled_change,
@@ -350,6 +354,13 @@ fn UiNode::mount_claimed(self : UiNode, host : MountContext) -> () -> Unit {
     Some(notify) => {
       let id = self.id
       { ..host, mark_layout_dirty: fn() { notify(id) }, }
+    }
+    None => host
+  }
+  let host = match host.on_paint_change {
+    Some(notify) => {
+      let id = self.id
+      { ..host, mark_paint_dirty: fn() { notify(id) }, }
     }
     None => host
   }

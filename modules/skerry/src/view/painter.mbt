@@ -11,6 +11,10 @@ pub struct PaintContext {
 }
 
 ///|
+/// Drawing callback for one element. Recorded rendering can reuse its commands
+/// when paint inputs have not changed. Track external state with Reactivity::paint
+/// or invalidate through MountContext; use UiRoot::mark_paint_dirty for manual state.
+/// Lifecycle work belongs in Reactivity, rather than relying on every-frame calls.
 pub struct Painter {
   priv paint : (PaintContext, @foundation.Rect) -> Unit
   // Explicit pure metadata resolvers are separate from drawing callbacks.

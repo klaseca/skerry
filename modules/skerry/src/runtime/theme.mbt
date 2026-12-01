@@ -52,7 +52,7 @@ fn UiRoot::set_theme_context(
         if self.layout_state.needs_layout() {
           self.mark_layout_dirty()
         } else {
-          self.mark_paint_dirty()
+          self.request_paint()
         }
       }
       let environment = @environment.ThemeEnvironment(
