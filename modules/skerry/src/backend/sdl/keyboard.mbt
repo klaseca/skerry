@@ -30,7 +30,7 @@ fn KeyboardInput::key_down(
     self.handled.remove(key)
   }
   if handled && produces_text {
-    self.handled.add(key)
+    self.handled.insert(key)
   }
   self.pending_text = if produces_text && self.handled.contains(key) {
     Some(key)

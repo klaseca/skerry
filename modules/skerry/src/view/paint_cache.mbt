@@ -88,7 +88,7 @@ pub fn LayoutState::invalidate_paint(
     Some(id) => {
       guard !self.disposed else { return }
       ignore(cache.entries.remove(id))
-      cache.dirty.add(id)
+      cache.dirty.insert(id)
     }
     None => {
       cache.entries = {}

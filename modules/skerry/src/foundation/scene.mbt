@@ -88,7 +88,7 @@ pub fn SceneRecorder::record_fragment(
   for item in commands {
     if item.command is DrawImage(image, _) {
       match images {
-        Some(images) => images.add(image)
+        Some(images) => images.insert(image)
         None => images = Some(@hashset.HashSet([image]))
       }
     }
@@ -122,7 +122,7 @@ pub fn SceneRecorder::reuse_fragment(
     self.commands.push(command)
   }
   for image in previous.images {
-    self.images.add(image)
+    self.images.insert(image)
   }
   true
 }
@@ -431,7 +431,7 @@ pub impl SceneRenderer for SceneRecorder with fn draw_image(
   placement,
 ) {
   if !placement.destination.is_empty() {
-    self.images.add(image)
+    self.images.insert(image)
   }
   self.record(DrawImage(image, placement), placement.destination)
 }

@@ -17,10 +17,10 @@ preferred_target = "native"
 supported_targets = "native"
 
 import {
-  "klaseca/sdl@0.4.0",
-  "klaseca/sdl-sys@0.4.2",
-  "klaseca/skia@0.5.0",
-  "klaseca/skia-sys@0.5.0",
+  "klaseca/sdl@0.5.0",
+  "klaseca/sdl-sys@0.5.0",
+  "klaseca/skia@0.6.0",
+  "klaseca/skia-sys@0.6.0",
   "mizchi/css@0.8.2",
   "mizchi/crater-core@0.19.0",
   "mizchi/crater-layout@0.19.1",
