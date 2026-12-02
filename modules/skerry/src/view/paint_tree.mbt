@@ -55,18 +55,13 @@ fn LayoutState::paint_materialized(
   self.painted_hover = None
   self.painted_pointer_press = None
   self.painted_key_press = None
-  self.painted_geometry = None
   renderer.clear(clear)
   let layout = self.layout(view, size~)
-  let geometry = node_geometry(
-    view.node,
+  let geometry = self.project_geometry(
+    view,
     layout,
-    Point(x=0.0, y=0.0),
-    @foundation.Rect::from_size(size),
+    size,
     StyleContext(theme, overrides),
-    false,
-    @foundation.Rect::from_size(size),
-    @foundation.Rect::from_size(size),
   )
   let context = PaintContext(
     renderer,
@@ -120,6 +115,10 @@ fn LayoutState::paint_materialized(
   // actually drawn by this call may be reported as painted geometry.
   self.painted = self.layout is Some(cached) &&
     physical_equal(cached, layout) &&
+    self.geometry is Some(current) &&
+    physical_equal(current, geometry) &&
+    self.geometry_key.map(key => key.matches(view, layout)).unwrap_or(true) &&
+    !self.disposed &&
     self.size == Some(size) &&
     self.theme == theme &&
     self.theme_overrides == overrides
@@ -128,7 +127,6 @@ fn LayoutState::paint_materialized(
     self.painted_hover = hovered
     self.painted_pointer_press = pointer_pressed
     self.painted_key_press = keyboard_pressed_node_id
-    self.painted_geometry = Some(geometry)
   }
   let mut layout_ms = None
   let mut paint_ms = None

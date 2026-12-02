@@ -40,7 +40,10 @@ fn empty_reactivity() -> Reactivity {
 }
 
 ///|
-fn paint_reactivity(track : () -> Unit) -> Reactivity {
+fn paint_reactivity(
+  track : () -> Unit,
+  geometry_changed~ : Bool = false,
+) -> Reactivity {
   {
     mount: fn(host) {
       let first_run = Ref(true)
@@ -49,6 +52,9 @@ fn paint_reactivity(track : () -> Unit) -> Reactivity {
         if first_run.val {
           first_run.val = false
         } else {
+          if geometry_changed {
+            host.geometry_revision.val += 1
+          }
           (host.mark_paint_dirty)()
         }
       })
@@ -317,6 +323,7 @@ pub fn View::mount_reactivity(
 ) -> () -> Unit {
   self.with_scope(fn() {
     let host = {
+      geometry_revision: Ref(0),
       mark_layout_dirty,
       mark_paint_dirty,
       on_layout_change,
@@ -350,6 +357,8 @@ fn UiNode::mount_reactivity(self : UiNode, host : MountContext) -> () -> Unit {
 fn UiNode::mount_claimed(self : UiNode, host : MountContext) -> () -> Unit {
   self.lifecycle.phase = Mounted
   self.lifecycle.scope = @reactive.Scope::current()
+  self.lifecycle.geometry_revision = Some(host.geometry_revision)
+  host.geometry_revision.val += 1
   let host = match host.on_layout_change {
     Some(notify) => {
       let id = self.id
@@ -406,6 +415,8 @@ fn UiNode::mount_claimed(self : UiNode, host : MountContext) -> () -> Unit {
     guard !disposed.val else { return }
     disposed.val = true
     self.lifecycle.phase = Disposed
+    self.lifecycle.geometry_revision = None
+    host.geometry_revision.val += 1
     unregister_change()
     // Notify the host while this node and its event handlers are reachable.
     (host.on_node_detach)(self.id)

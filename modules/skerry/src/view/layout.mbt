@@ -24,7 +24,8 @@ pub struct LayoutState {
   priv mut painted_hover : Int32?
   priv mut painted_pointer_press : Int32?
   priv mut painted_key_press : Int32?
-  priv mut painted_geometry : NodeGeometry?
+  priv mut geometry : NodeGeometry?
+  priv mut geometry_key : GeometryKey?
   priv mut scrollbar_press : ScrollbarPress?
   priv paint_cache : PaintCache
 }
@@ -65,7 +66,8 @@ pub fn LayoutState::LayoutState(
     painted_hover: None,
     painted_pointer_press: None,
     painted_key_press: None,
-    painted_geometry: None,
+    geometry: None,
+    geometry_key: None,
     scrollbar_press: None,
     paint_cache: PaintCache(),
   }
@@ -85,7 +87,8 @@ fn LayoutState::invalidate_layout_cache(self : LayoutState) -> Unit {
   self.painted_hover = None
   self.painted_pointer_press = None
   self.painted_key_press = None
-  self.painted_geometry = None
+  self.geometry = None
+  self.geometry_key = None
   self.root = None
   self.layout = None
   self.normal_layout = None
@@ -118,7 +121,8 @@ pub fn LayoutState::invalidate_node(
       self.painted_hover = None
       self.painted_pointer_press = None
       self.painted_key_press = None
-      self.painted_geometry = None
+      self.geometry = None
+      self.geometry_key = None
       self.layout = None
       self.style_tree = None
       return
@@ -188,7 +192,7 @@ fn LayoutState::layout_materialized(
     }
   })()
   let generation = self.generation
-  self.painted = false
+  self.invalidate_geometry()
   let (root, measurements) = match self.root {
     Some(root) =>
       (with_node_style(root, force_size(root.style, size)), self.measurements)

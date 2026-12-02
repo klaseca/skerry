@@ -1518,9 +1518,17 @@ on a clean root also samples manual state. Direct `root.paint(...)` always calls
 painters and remains a full reference path. Invalidations during paint belong to
 the following frame and cannot be overwritten by a completed cache recording.
 
-Recording still builds paint geometry and traverses the tree. Command assembly,
-scene comparison and replay also walk the scene; this is not subtree traversal
-caching. Caret blinking damages just its bounds plus the antialiasing fringe.
+Recording and input share one cached geometry projection per LayoutState for a
+mounted tree. Caret ticks, hover, focus and painter-only updates reuse it without
+rebuilding frames, clipping, scrollbars or resolved style contexts. Layout/size,
+scroll offsets, applied styles, themes, disabled state and tree attachment changes
+refresh the projection. Geometry changes during a painter cannot publish a stale
+snapshot. The cache stores only the latest projection and is cleared on disposal.
+Unmounted operations and explicit full paint invalidation build fresh geometry.
+
+Recording still traverses the tree. Command assembly, scene comparison and replay
+also walk the scene; this is not subtree traversal caching. Caret blinking damages
+just its bounds plus the antialiasing fringe.
 
 For custom renderers, `root.record_scene(size~, clear~)` returns an immutable
 `Scene` using the same layout and diagnostic lifecycle as `root.paint`.
@@ -2507,5 +2515,6 @@ lists and SVG are not implemented. Text input accepts committed text but does
 not render an IME preedit session. Font selection is limited to the platform
 default typeface and configurable size. Metal, Vulkan and ANGLE/D3D11 integrations
 are future work. Rendering is event-driven and native Skia renderers reconstruct
-damaged pixels and reuse recorded commands for unaffected elements. Caching
-paint geometry and skipping traversal of unchanged subtrees remain future work.
+damaged pixels, reuse recorded commands for unaffected elements and cache the
+shared paint/input geometry. Skipping traversal of unchanged subtrees remains
+future work.

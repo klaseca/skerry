@@ -104,6 +104,7 @@ pub fn LayoutState::set_theme_override(
     None => ignore(overrides.remove(node_id))
   }
   let layout_changed = self.theme_layout_changed(self.theme, overrides)
+  self.invalidate_geometry()
   match theme {
     Some(value) => self.theme_overrides.set(node_id, value)
     None => ignore(self.theme_overrides.remove(node_id))

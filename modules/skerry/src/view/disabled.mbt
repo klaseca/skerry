@@ -28,6 +28,7 @@ fn UiNode::mount_disabled(
     previous.val = Some(next)
     self.lifecycle.disabled = next
     if changed {
+      host.geometry_revision.val += 1
       @reactive.after_update(fn() {
         if active.val {
           (host.on_disabled_change)(self.id)

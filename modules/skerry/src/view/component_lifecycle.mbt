@@ -13,6 +13,7 @@ pub struct MountContext {
   priv post_delayed : (Int32, () -> Unit) -> () -> Unit
   priv style_sheet : @style.StyleSheet?
   priv style_theme : @environment.ThemeProvider?
+  priv geometry_revision : Ref[Int32]
 }
 
 ///|

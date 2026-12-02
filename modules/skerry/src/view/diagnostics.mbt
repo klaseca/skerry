@@ -11,7 +11,7 @@ pub fn LayoutState::snapshot(
 ) -> @diagnostics.TreeSnapshot? {
   view.with_scope(fn() {
     guard self.painted else { return None }
-    guard self.painted_geometry is Some(geometry) && self.size is Some(size) else {
+    guard self.geometry is Some(geometry) && self.size is Some(size) else {
       return None
     }
     let nodes : Array[@diagnostics.NodeSnapshot] = []

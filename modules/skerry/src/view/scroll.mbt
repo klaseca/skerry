@@ -108,7 +108,10 @@ pub fn scroll_view(
     },
     painter: box_painter(),
     events: ElementEvents(disabled?),
-    reactivity: paint_reactivity(fn() { ignore(offset.get()) }),
+    reactivity: paint_reactivity(
+      fn() { ignore(offset.get()) },
+      geometry_changed=true,
+    ),
     children: nodes,
   })
 }

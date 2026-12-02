@@ -71,6 +71,7 @@ fn NodeStyles::mount(self : NodeStyles, host : MountContext) -> () -> Unit {
       let before = applied.layers
       applied.layers = Some(layers)
       if before is Some(before) && before != layers {
+        host.geometry_revision.val += 1
         if styles_layout_changed(before, layers) {
           (host.mark_layout_dirty)()
         } else {

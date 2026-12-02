@@ -11,11 +11,12 @@ priv struct NodeLifecycle {
   mut phase : MountPhase
   mut scope : @reactive.Scope?
   mut disabled : Bool
+  mut geometry_revision : Ref[Int32]?
 }
 
 ///|
 fn NodeLifecycle::NodeLifecycle() -> NodeLifecycle {
-  { phase: Available, scope: None, disabled: false, }
+  { phase: Available, scope: None, disabled: false, geometry_revision: None, }
 }
 
 ///|

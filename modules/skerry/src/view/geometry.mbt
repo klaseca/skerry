@@ -311,21 +311,12 @@ fn LayoutState::input_geometry(
   size : @foundation.Size,
 ) -> NodeGeometry {
   let layout = self.layout(view, size~)
-  let geometry = node_geometry(
-    view.node,
+  self.project_geometry(
+    view,
     layout,
-    Point(x=0.0, y=0.0),
-    @foundation.Rect::from_size(size),
+    size,
     StyleContext(self.theme, self.theme_overrides),
-    false,
-    @foundation.Rect::from_size(size),
-    @foundation.Rect::from_size(size),
   )
-  if self.painted && self.painted_geometry != Some(geometry) {
-    self.painted = false
-    self.painted_geometry = None
-  }
-  geometry
 }
 
 ///|

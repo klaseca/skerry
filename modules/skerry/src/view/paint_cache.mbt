@@ -91,6 +91,7 @@ pub fn LayoutState::invalidate_paint(
       cache.dirty.insert(id)
     }
     None => {
+      self.invalidate_geometry()
       cache.entries = {}
       cache.dirty.clear()
       cache.generation += 1
