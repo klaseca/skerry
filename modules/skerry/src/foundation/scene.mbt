@@ -33,8 +33,7 @@ priv struct SceneCommand {
 /// Retain only the last successfully drawn scene when computing frame damage.
 /// Images remain referenced until the scene is released.
 pub struct Scene {
-  priv commands : ReadOnlyArray[SceneCommand]
-  priv recording_clip : SceneClip?
+  priv block : SceneBlock
   size : Size
   images : ReadOnlyArray[Image]
 }
@@ -45,131 +44,37 @@ pub struct Scene {
 /// in damage computation without guessing their element's paint bounds.
 pub struct SceneRecorder {
   priv size : Size
+  priv mut blocks : Array[SceneBlock]
   priv mut commands : Array[SceneCommand]
   priv mut current_clip : SceneClip?
-  priv mut images : @hashset.HashSet[Image]
 }
 
 ///|
 pub fn SceneRecorder::SceneRecorder(size : Size) -> SceneRecorder {
-  { size, commands: [], current_clip: None, images: @hashset.HashSet([]), }
+  { size, blocks: [], commands: [], current_clip: None, }
 }
 
 ///|
 /// Transfer recorded commands into a scene. Later recording cannot mutate it.
 pub fn SceneRecorder::finish(self : SceneRecorder) -> Scene {
-  let commands = self.commands
-  self.commands = []
-  let images = self.images.iter().to_array()
-  self.images = @hashset.HashSet([])
+  self.flush_commands()
+  let block = scene_group(self.blocks, self.size, None)
+  self.blocks = []
   self.current_clip = None
-  {
-    commands: ReadOnlyArray::from_array(commands),
-    recording_clip: None,
-    size: self.size,
-    images: ReadOnlyArray::from_array(images),
-  }
-}
-
-///|
-/// Capture and append a recording block. It retains drawing values and images,
-/// never draw itself. Clip changes are isolated from subsequent recording.
-/// draw must not finish/reset this recorder. Finish the complete scene normally.
-pub fn SceneRecorder::record_fragment(
-  self : SceneRecorder,
-  draw : () -> Unit,
-) -> Scene {
-  let start = self.commands.length()
-  let clip = self.current_clip
-  draw()
-  self.current_clip = clip
-  let commands = ReadOnlyArray::from_array(self.commands[start:].to_owned())
-  let mut images : @hashset.HashSet[Image]? = None
-  for item in commands {
-    if item.command is DrawImage(image, _) {
-      match images {
-        Some(images) => images.insert(image)
-        None => images = Some(@hashset.HashSet([image]))
-      }
-    }
-  }
-  {
-    commands,
-    recording_clip: clip,
-    size: self.size,
-    images: ReadOnlyArray::from_array(
-      match images {
-        Some(images) => images.iter().to_array()
-        None => []
-      },
-    ),
-  }
-}
-
-///|
-/// Append an existing recording block if its viewport and surrounding clips
-/// match. False leaves the recorder unchanged; record a fresh block instead.
-/// This path needs no drawing callback or per-command allocation.
-pub fn SceneRecorder::reuse_fragment(
-  self : SceneRecorder,
-  previous : Scene,
-) -> Bool {
-  guard previous.size == self.size &&
-    previous.recording_clip == self.current_clip else {
-    return false
-  }
-  for command in previous.commands {
-    self.commands.push(command)
-  }
-  for image in previous.images {
-    self.images.insert(image)
-  }
-  true
+  block.scene()
 }
 
 ///|
 /// Conservative logical damage, including both old and new drawing bounds.
-/// Equal commands at the start/end do not contribute. When command counts match,
-/// unchanged positions between edits are excluded too. Text uses its effective
+/// Shared blocks do not contribute. Unmatched leaf ranges trim equal commands
+/// and exclude unchanged positions between edits. Text uses its effective
 /// clip because glyphs can extend beyond their layout frame. No layout or paint
 /// callback is evaluated here. A size change invalidates the whole viewport.
 pub fn Scene::damage(self : Scene, previous : Scene) -> Rect? {
   if self.size != previous.size {
     return Some(Rect::from_size(self.size))
   }
-  let old = previous.commands
-  let next = self.commands
-  let mut first = 0
-  while first < old.length() &&
-        first < next.length() &&
-        same_scene_command(old[first], next[first]) {
-    first += 1
-  }
-  let mut old_end = old.length()
-  let mut next_end = next.length()
-  while old_end > first &&
-        next_end > first &&
-        same_scene_command(old[old_end - 1], next[next_end - 1]) {
-    old_end -= 1
-    next_end -= 1
-  }
-  let mut result : Rect? = None
-  if old.length() == next.length() {
-    for index in first..<old_end {
-      if !same_scene_command(old[index], next[index]) {
-        result = scene_union(result, old[index].bounds)
-        result = scene_union(result, next[index].bounds)
-      }
-    }
-    return result
-  }
-  for index in first..<old_end {
-    result = scene_union(result, old[index].bounds)
-  }
-  for index in first..<next_end {
-    result = scene_union(result, next[index].bounds)
-  }
-  result
+  scene_block_damage(previous.block, self.block)
 }
 
 ///|
@@ -197,13 +102,39 @@ pub fn Scene::replay(
     .intersect(Rect::from_size(self.size))
   guard !region.is_empty() else { return }
   renderer.push_clip(region)
-  let mut current_clip : SceneClip? = None
-  for item in self.commands {
+  let current_clip : Ref[SceneClip?] = Ref(None)
+  replay_scene_block(self.block, renderer, region, fringe, current_clip)
+  scene_switch_clips(current_clip.val, None, renderer)
+  renderer.pop_clip()
+}
+
+///|
+fn replay_scene_block(
+  block : SceneBlock,
+  renderer : &SceneRenderer,
+  region : Rect,
+  fringe : Double,
+  current_clip : Ref[SceneClip?],
+) -> Unit {
+  guard block.bounds is Some(bounds) &&
+    !scene_inflate(bounds, fringe).intersect(region).is_empty() else {
+    return
+  }
+  let commands = match block.content {
+    Group(children) => {
+      for child in children {
+        replay_scene_block(child, renderer, region, fringe, current_clip)
+      }
+      return
+    }
+    Commands(commands) => commands
+  }
+  for item in commands {
     if scene_inflate(item.bounds, fringe).intersect(region).is_empty() {
       continue
     }
-    scene_switch_clips(current_clip, item.clip, renderer)
-    current_clip = item.clip
+    scene_switch_clips(current_clip.val, item.clip, renderer)
+    current_clip.val = item.clip
     match item.command {
       Clear(color) => renderer.clear(color)
       FillRect(rect, color) => renderer.fill_rect(rect, color)
@@ -217,8 +148,6 @@ pub fn Scene::replay(
       DrawImage(image, placement) => renderer.draw_image(image, placement)
     }
   }
-  scene_switch_clips(current_clip, None, renderer)
-  renderer.pop_clip()
 }
 
 ///|
@@ -430,9 +359,6 @@ pub impl SceneRenderer for SceneRecorder with fn draw_image(
   image,
   placement,
 ) {
-  if !placement.destination.is_empty() {
-    self.images.insert(image)
-  }
   self.record(DrawImage(image, placement), placement.destination)
 }
 

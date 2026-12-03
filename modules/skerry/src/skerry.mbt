@@ -47,6 +47,7 @@ pub using @foundation {
   type ImagePlacement,
   trait SceneRenderer,
   type Scene,
+  type SceneBlock,
   type SceneRecorder,
 }
 

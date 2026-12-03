@@ -70,15 +70,42 @@ fn LayoutState::paint_materialized(
   )
   // Resolve hover from exactly the projection that is being drawn, including
   // scrolling, clipping, resizing and structural updates under a stationary mouse.
-  let hovered = match pointer {
-    Some(point) =>
-      match hit_test_tree(view.node, geometry, point, []) {
-        HitFound(target) if !target.scrollbar => Some(target.node_id)
-        _ => None
+  let hovered = match recording {
+    Some(recording) => recording.hovered(view.node, geometry, pointer)
+    None =>
+      match pointer {
+        Some(point) =>
+          match hit_test_tree(view.node, geometry, point, []) {
+            HitFound(target) if !target.scrollbar => Some(target.node_id)
+            _ => None
+          }
+        None => None
       }
-    None => None
   }
   let pointer_pressed = if captured_node_id == hovered { hovered } else { None }
+  let layers = match recording {
+    Some(recording) => {
+      recording.prepare(
+        view.node,
+        geometry,
+        {
+          focus: focused_path.bind(path => {
+            node_at_path(view.node, path, 0).map(node => node.id)
+          }),
+          hover: hovered,
+          pointer_press: pointer_pressed,
+          key_press: keyboard_pressed_node_id,
+        },
+        pointer,
+      )
+      recording.overlay_layers(view.node, geometry)
+    }
+    None => {
+      let layers = []
+      collect_overlay_layers(view.node, geometry, [], layers)
+      ordered_overlay_layers(layers)
+    }
+  }
   paint_node(
     view.node,
     geometry,
@@ -92,9 +119,10 @@ fn LayoutState::paint_materialized(
     recording,
     false,
   )
-  let layers = []
-  collect_overlay_layers(view.node, geometry, [], layers)
-  for layer in ordered_overlay_layers(layers) {
+  for layer in layers {
+    if layer.node.children.val.is_empty() {
+      continue
+    }
     paint_node(
       layer.node,
       layer.geometry,
@@ -165,6 +193,56 @@ fn paint_node(
   if recording is Some(_) && node.lifecycle.phase is Disposed {
     return
   }
+  if recording is Some(recording) {
+    if recording.reuse_branch(node, force) {
+      return
+    }
+    recording.record_branch(node, fn() {
+      paint_node_contents(
+        node,
+        geometry,
+        path,
+        focused_path,
+        hovered,
+        pointer_pressed,
+        key_pressed,
+        parent_clip,
+        context,
+        Some(recording),
+        force,
+      )
+    })
+  } else {
+    paint_node_contents(
+      node,
+      geometry,
+      path,
+      focused_path,
+      hovered,
+      pointer_pressed,
+      key_pressed,
+      parent_clip,
+      context,
+      None,
+      force,
+    )
+  }
+}
+
+///|
+fn paint_node_contents(
+  node : UiNode,
+  geometry : NodeGeometry,
+  path : Array[Int32],
+  focused_path : Array[Int32]?,
+  hovered : Int32?,
+  pointer_pressed : Int32?,
+  key_pressed : Int32?,
+  parent_clip : @foundation.Rect?,
+  context : PaintContext,
+  recording : PaintRecording?,
+  force : Bool,
+) -> Unit {
   let context = {
     ..context,
     theme: geometry.theme,

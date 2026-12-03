@@ -468,3 +468,37 @@ test "removing an overlay during paint does not call its disposed painter" {
   assert_eq(first.val + second.val, 3)
   assert_false(root.needs_frame())
 }
+
+///|
+test "full invalidation during initial measurement still records floating content" {
+  let first = Ref(true)
+  let paints = Ref(0)
+  let owner : Ref[@runtime.UiRoot?] = Ref(None)
+  let root = @runtime.mount(
+    () => {
+      @view.popup(
+        @controls.button("Open"),
+        open=@reactive.signal(true),
+        trigger=Manual,
+        focus=false,
+        fn(_) { paint_probe(paints) },
+      )
+    },
+    text_layout_system=test_text_layout_system(on_measure=fn() {
+      if first.val && owner.val is Some(root) {
+        first.val = false
+        root.mark_paint_dirty()
+      }
+    }),
+  )
+  owner.val = Some(root)
+  defer root.dispose()
+  let size = @foundation.Size(width=200.0, height=150.0)
+  let initial = root.record_scene(size~)
+  assert_eq(paints.val, 1)
+  assert_true(root.needs_frame())
+  let settled = root.record_scene(size~)
+  assert_eq(paints.val, 2)
+  assert_eq(settled.damage(initial), None)
+  assert_false(root.needs_frame())
+}

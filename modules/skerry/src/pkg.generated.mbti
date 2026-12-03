@@ -278,6 +278,8 @@ pub using @foundation {type RoundedRect}
 
 pub using @foundation {type Scene}
 
+pub using @foundation {type SceneBlock}
+
 pub using @foundation {type SceneRecorder}
 
 pub using @diagnostics {type ScrollSnapshot}

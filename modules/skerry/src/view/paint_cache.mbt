@@ -36,26 +36,50 @@ fn PaintKey::matches(
 ///|
 priv struct CachedPaint {
   key : PaintKey
-  commands : @foundation.Scene
+  commands : @foundation.SceneBlock
+}
+
+///|
+priv struct PaintEntry {
+  parent : Int32?
+  mut paint : CachedPaint?
+  mut block : @foundation.SceneBlock?
+  mut revision : Int32
 }
 
 ///|
 priv struct PaintCache {
-  mut entries : Map[Int32, CachedPaint]
+  mut entries : Map[Int32, PaintEntry]
+  mut geometry : NodeGeometry?
+  mut layers : Array[CachedPaintLayer]
+  mut pointer : @foundation.Point?
+  mut interaction : PaintInteraction
   mut dirty : @hashset.HashSet[Int32]
   mut generation : Int32
 }
 
 ///|
 fn PaintCache::PaintCache() -> PaintCache {
-  { entries: {}, dirty: @hashset.HashSet([]), generation: 0, }
+  {
+    entries: {},
+    geometry: None,
+    layers: [],
+    pointer: None,
+    interaction: {
+      focus: None,
+      hover: None,
+      pointer_press: None,
+      key_press: None,
+    },
+    dirty: @hashset.HashSet([]),
+    generation: 0,
+  }
 }
 
 ///|
 priv struct PaintRecording {
   recorder : @foundation.SceneRecorder
   cache : PaintCache
-  previous : Map[Int32, CachedPaint]
   dirty : @hashset.HashSet[Int32]
   generation : Int32
 }
@@ -65,12 +89,10 @@ fn PaintCache::begin(
   self : PaintCache,
   recorder : @foundation.SceneRecorder,
 ) -> PaintRecording {
-  let previous = self.entries
   let dirty = self.dirty
-  self.entries = {}
   self.dirty = @hashset.HashSet([])
   self.generation += 1
-  { recorder, cache: self, previous, dirty, generation: self.generation, }
+  { recorder, cache: self, dirty, generation: self.generation, }
 }
 
 ///|
@@ -87,12 +109,17 @@ pub fn LayoutState::invalidate_paint(
   match node_id {
     Some(id) => {
       guard !self.disposed else { return }
-      ignore(cache.entries.remove(id))
+      if cache.entries.get(id) is Some(entry) {
+        entry.paint = None
+      }
+      cache.invalidate_branch(id)
       cache.dirty.insert(id)
     }
     None => {
       self.invalidate_geometry()
       cache.entries = {}
+      cache.geometry = None
+      cache.layers = []
       cache.dirty.clear()
       cache.generation += 1
     }
@@ -131,14 +158,12 @@ fn PaintRecording::paint(
   frame : @foundation.Rect,
   force : Bool,
 ) -> Unit {
+  let entry = self.cache.entries.get(node.id)
   if !force &&
     !self.is_dirty(node.id) &&
-    self.previous.get(node.id) is Some(previous) &&
+    entry is Some({ paint: Some(previous), .. }) &&
     previous.key.matches(context, frame) &&
     self.recorder.reuse_fragment(previous.commands) {
-    if node.lifecycle.phase is Mounted {
-      self.cache.entries[node.id] = previous
-    }
     return
   }
   let key : PaintKey = {
@@ -154,7 +179,49 @@ fn PaintRecording::paint(
   })
   if self.cache.generation == self.generation &&
     !self.cache.dirty.contains(node.id) &&
+    node.lifecycle.phase is Mounted &&
+    entry is Some(entry) {
+    entry.paint = Some({ key, commands, })
+  }
+}
+
+///|
+fn PaintCache::invalidate_branch(self : PaintCache, id : Int32) -> Unit {
+  let mut id = Some(id)
+  while id is Some(current) {
+    guard self.entries.get(current) is Some(entry) else { break }
+    entry.block = None
+    entry.revision += 1
+    id = entry.parent
+  }
+}
+
+///|
+fn PaintRecording::reuse_branch(
+  self : PaintRecording,
+  node : UiNode,
+  force : Bool,
+) -> Bool {
+  !force &&
+  !self.is_dirty(node.id) &&
+  self.cache.entries.get(node.id) is Some(entry) &&
+  entry.block is Some(block) &&
+  self.recorder.reuse_fragment(block)
+}
+
+///|
+fn PaintRecording::record_branch(
+  self : PaintRecording,
+  node : UiNode,
+  draw : () -> Unit,
+) -> Unit {
+  let entry = self.cache.entries.get(node.id)
+  let revision = entry.map(entry => entry.revision)
+  let block = self.recorder.record_fragment(draw)
+  if self.cache.generation == self.generation &&
+    entry is Some(entry) &&
+    revision == Some(entry.revision) &&
     node.lifecycle.phase is Mounted {
-    self.cache.entries[node.id] = { key, commands, }
+    entry.block = Some(block)
   }
 }

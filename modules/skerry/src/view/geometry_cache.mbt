@@ -28,6 +28,8 @@ fn GeometryKey::matches(
 fn LayoutState::invalidate_geometry(self : LayoutState) -> Unit {
   self.geometry = None
   self.geometry_key = None
+  self.paint_cache.geometry = None
+  self.paint_cache.layers = []
   self.painted = false
 }
 
@@ -57,6 +59,8 @@ fn LayoutState::project_geometry(
   let previous = self.geometry
   self.geometry = None
   self.geometry_key = None
+  self.paint_cache.geometry = None
+  self.paint_cache.layers = []
   let viewport = @foundation.Rect::from_size(size)
   let geometry = node_geometry(
     view.node,

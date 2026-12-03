@@ -1506,9 +1506,10 @@ layout invalidation refreshes the source element and its descendants. Unaffected
 painters reuse their recorded commands when frame, padding, font, theme, concrete
 styles, control state, viewport and surrounding clip sequence still match.
 Typing or blinking in a dialog can reuse painters for its heading and background.
-Removed elements release their cache entries; each recording retains only entries
-visited by that frame. Scene blocks contain drawing values and image resources,
-without retaining paint callbacks or reactive scopes.
+An index of the current projected tree tracks parents and floating-layer paths.
+It is rebuilt when geometry changes and drops removed nodes. Detach invalidates
+the node's own commands and its ancestors' blocks. Scene blocks contain drawing
+values and image resources, without retaining paint callbacks or reactive scopes.
 
 Painters should describe drawing. Track external paint state with
 `Reactivity::paint` or invalidate through `MountContext`. `root.mark_paint_dirty()`
@@ -1526,9 +1527,18 @@ refresh the projection. Geometry changes during a painter cannot publish a stale
 snapshot. The cache stores only the latest projection and is cleared on disposal.
 Unmounted operations and explicit full paint invalidation build fresh geometry.
 
-Recording still traverses the tree. Command assembly, scene comparison and replay
-also walk the scene; this is not subtree traversal caching. Caret blinking damages
-just its bounds plus the antialiasing fringe.
+Painter-only updates rebuild changed branches and their ancestors. Other branches
+reuse complete command blocks without visiting their descendants. Changes to focus,
+hover and presses invalidate both previous and new targets' ancestor paths. Floating
+layers retain their separate paint order. An unchanged pointer and projection also
+reuse the painted hover target.
+
+Scenes keep a tree of shared blocks instead of copying descendants into each
+parent. Damage comparison skips shared blocks, and replay culls whole blocks outside
+the damaged region. Structural edits can compare unmatched command ranges. The
+flat image resource list is rebuilt from image-bearing blocks, visiting each shared
+block once. Materializing text/image values and final window composition remain
+separate work. Caret blinking damages just its bounds plus the antialiasing fringe.
 
 For custom renderers, `root.record_scene(size~, clear~)` returns an immutable
 `Scene` using the same layout and diagnostic lifecycle as `root.paint`.
@@ -1546,8 +1556,9 @@ painters. Forward layout changes through `invalidate_node(view, id)` as usual.
 Forward `on_node_detach` to `invalidate_paint(node_id=id)` to release its entry
 before the next recording.
 Unmounted views record fresh commands. For independent command caching outside
-the view tree, `SceneRecorder::record_fragment(draw)` captures an independent
-block without retaining `draw`. `reuse_fragment(block)` appends it under the
+the view tree, `SceneRecorder::record_fragment(draw)` captures a `SceneBlock`
+without retaining `draw`. Blocks can contain other blocks without copying their
+commands or aggregating image lists at every level. `reuse_fragment(block)` appends it under the
 same viewport and exact clip sequence; otherwise it returns false and the
 caller records a fresh block. Changed drawing data also requires a fresh block.
 
@@ -1556,7 +1567,7 @@ caller records a fresh block. Changed drawing data also requires a fresh block.
 test "cache an independent block of drawing commands" {
   let size = @skerry.Size(width=120.0, height=60.0)
   let first = @skerry.SceneRecorder(size)
-  let block = first.record_fragment(fn() {
+  let block : @skerry.SceneBlock = first.record_fragment(fn() {
     @skerry.SceneRenderer::fill_rect(
       first,
       @skerry.Rect(x=10.0, y=10.0, width=20.0, height=20.0),
@@ -2516,5 +2527,5 @@ not render an IME preedit session. Font selection is limited to the platform
 default typeface and configurable size. Metal, Vulkan and ANGLE/D3D11 integrations
 are future work. Rendering is event-driven and native Skia renderers reconstruct
 damaged pixels, reuse recorded commands for unaffected elements and cache the
-shared paint/input geometry. Skipping traversal of unchanged subtrees remains
-future work.
+shared paint/input geometry. Painter-only recording skips unchanged subtrees;
+shared command blocks are also reused during damage comparison.

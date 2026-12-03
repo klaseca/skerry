@@ -87,8 +87,7 @@ fn LayoutState::invalidate_layout_cache(self : LayoutState) -> Unit {
   self.painted_hover = None
   self.painted_pointer_press = None
   self.painted_key_press = None
-  self.geometry = None
-  self.geometry_key = None
+  self.invalidate_geometry()
   self.root = None
   self.layout = None
   self.normal_layout = None
@@ -121,8 +120,7 @@ pub fn LayoutState::invalidate_node(
       self.painted_hover = None
       self.painted_pointer_press = None
       self.painted_key_press = None
-      self.geometry = None
-      self.geometry_key = None
+      self.invalidate_geometry()
       self.layout = None
       self.style_tree = None
       return

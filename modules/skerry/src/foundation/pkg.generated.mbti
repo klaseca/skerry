@@ -333,13 +333,17 @@ pub struct Scene {
 pub fn Scene::damage(Self, Self) -> Rect?
 pub fn Scene::replay(Self, &SceneRenderer, region? : Rect, fringe? : Double) -> Unit
 
+pub struct SceneBlock {
+  // private fields
+}
+
 pub struct SceneRecorder {
   // private fields
 }
 pub fn SceneRecorder::SceneRecorder(Size) -> Self
 pub fn SceneRecorder::finish(Self) -> Scene
-pub fn SceneRecorder::record_fragment(Self, () -> Unit) -> Scene
-pub fn SceneRecorder::reuse_fragment(Self, Scene) -> Bool
+pub fn SceneRecorder::record_fragment(Self, () -> Unit) -> SceneBlock
+pub fn SceneRecorder::reuse_fragment(Self, SceneBlock) -> Bool
 pub impl SceneRenderer for SceneRecorder
 
 #derive(Eq, @debug.Debug)
