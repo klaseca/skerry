@@ -1,0 +1,8 @@
+import {
+  "klaseca/skerry/foundation",
+  "klaseca/skerry/runtime",
+  "moonbitlang/core/int",
+  "moonbitlang/core/double",
+}
+
+supported_targets = "native"

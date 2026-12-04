@@ -2,7 +2,7 @@
 /// The selected native presentation path.
 #derive(Debug, Eq)
 pub(all) struct RenderingInfo {
-  backend : String
+  host : String
   renderer : String
 }
 

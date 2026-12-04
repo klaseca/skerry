@@ -1,0 +1,7 @@
+import {
+  "klaseca/skerry/runtime",
+  "klaseca/skerry/render",
+  "klaseca/skerry/text",
+}
+
+supported_targets = "native"

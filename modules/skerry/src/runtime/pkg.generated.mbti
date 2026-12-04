@@ -66,7 +66,7 @@ pub fn FrameStats::to_repr(Self) -> @debug.Repr
 
 #derive(Eq, @debug.Debug)
 pub(all) struct RenderingInfo {
-  backend : String
+  host : String
   renderer : String
 }
 pub fn RenderingInfo::equal(Self, Self) -> Bool

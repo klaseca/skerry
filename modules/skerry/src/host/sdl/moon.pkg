@@ -1,0 +1,36 @@
+import {
+  "moonbitlang/core/hashset",
+  "klaseca/skerry/render",
+  "klaseca/skerry/foundation",
+  "klaseca/skerry/runtime",
+  "klaseca/skerry/text",
+  "klaseca/skerry/style",
+  "klaseca/sdl" @sdl_lib,
+  "klaseca/sdl-sys" @sdl_sys,
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/int",
+}
+
+options(
+  supported_targets: "native",
+  "native-stub": [ "d3d12_swap_chain.c" ],
+)
+
+import {
+  "klaseca/skerry/render/skia" @skia_render,
+  "klaseca/skerry/text/skia" @skia_text,
+  "klaseca/skerry/reactive",
+  "klaseca/skerry/view",
+  "klaseca/skerry/controls",
+  "moonbitlang/core/env",
+} for "test"
+
+import {
+  "klaseca/skerry/render/skia" @skia_render,
+  "klaseca/skerry/text/skia" @skia_text,
+  "klaseca/skerry/reactive",
+  "klaseca/skerry/text",
+  "klaseca/skerry/view",
+  "klaseca/skerry/controls",
+  "moonbitlang/core/env",
+} for "wbtest"

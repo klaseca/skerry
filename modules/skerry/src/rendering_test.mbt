@@ -21,13 +21,13 @@ test "default run records the rendering path at mount and in snapshots" {
       ignore(root.after_present(fn() { root.dispose() }))
     }),
   )
-  assert_eq(info.val, Some({ backend: "SDL", renderer: "Skia/CPU", }))
+  assert_eq(info.val, Some({ host: "SDL", renderer: "Skia/CPU", }))
   assert_eq(snapshot_info.val, info.val)
 }
 
 ///|
-test "explicit backend and renderer factory are used exactly once" {
-  let backends = Ref(0)
+test "explicit host and renderer factory are used exactly once" {
+  let hosts = Ref(0)
   let renderers = Ref(0)
   let mounts = Ref(0)
   @skerry.run(
@@ -40,8 +40,8 @@ test "explicit backend and renderer factory are used exactly once" {
           .background(@skerry.Color::rgb(r=255, g=0, b=0)),
       )
     }),
-    backend=(app, create_renderer, create_text) => {
-      backends.val += 1
+    host=(app, create_renderer, create_text) => {
+      hosts.val += 1
       let surface = MemorySurface::{
         pixels: Bytes::make(80 * 60 * 4, b'\x00'),
       }
@@ -59,10 +59,10 @@ test "explicit backend and renderer factory are used exactly once" {
     },
     renderer=factory => {
       renderers.val += 1
-      @skia_backend.raster_renderer(factory)
+      @skia_render.raster_renderer(factory)
     },
   )
-  assert_eq(backends.val, 1)
+  assert_eq(hosts.val, 1)
   assert_eq(renderers.val, 1)
   assert_eq(mounts.val, 1)
 }
@@ -74,20 +74,20 @@ test "renderer selection tries candidates in order until one initializes" {
     preferred=[
       factory => {
         attempts.push("OpenGL")
-        @skia_backend.opengl_renderer(factory)
+        @skia_render.opengl_renderer(factory)
       },
       factory => {
         attempts.push("CPU")
-        @skia_backend.raster_renderer(factory)
+        @skia_render.raster_renderer(factory)
       },
       factory => {
         attempts.push("extra candidate")
-        @skia_backend.raster_renderer(factory)
+        @skia_render.raster_renderer(factory)
       },
     ],
     fallback=factory => {
       attempts.push("fallback")
-      @skia_backend.raster_renderer(factory)
+      @skia_render.raster_renderer(factory)
     },
   )
   let renderer = create_renderer(MemoryFactory::{
@@ -101,15 +101,15 @@ test "renderer selection tries candidates in order until one initializes" {
 ///|
 test "a desktop renderer list takes precedence and falls back to CPU" {
   let attempts = []
-  let candidate : @backend.RendererFactory = factory => {
+  let candidate : @render.RendererFactory = factory => {
     attempts.push("OpenGL")
-    @skia_backend.opengl_renderer(factory)
+    @skia_render.opengl_renderer(factory)
   }
   let create_renderer = @skerry.renderers(
     preferred=[
       factory => {
         attempts.push("shared")
-        @skia_backend.raster_renderer(factory)
+        @skia_render.raster_renderer(factory)
       },
     ],
     windows=[candidate],
@@ -125,7 +125,7 @@ test "a desktop renderer list takes precedence and falls back to CPU" {
 }
 
 ///|
-// This backend has no SDL dependency or native window. The same Skia renderer
+// This host has no SDL dependency or native window. The same Skia renderer
 // negotiates its raster target through the common protocol.
 struct MemorySurface {
   pixels : Bytes
@@ -137,39 +137,39 @@ struct MemoryFactory {
 }
 
 ///|
-impl @backend.SurfaceFactory for MemoryFactory with fn raster(self) {
+impl @render.SurfaceFactory for MemoryFactory with fn raster(self) {
   self.surface
 }
 
 ///|
-impl @backend.Surface for MemorySurface with fn output_size(_) {
+impl @render.Surface for MemorySurface with fn output_size(_) {
   { width: 80, height: 60, }
 }
 
 ///|
-impl @backend.Surface for MemorySurface with fn resize(_, _, _, _) {
+impl @render.Surface for MemorySurface with fn resize(_, _, _, _) {
   false
 }
 
 ///|
-impl @backend.Surface for MemorySurface with fn present(_, _, _) {
+impl @render.Surface for MemorySurface with fn present(_, _, _) {
   ()
 }
 
 ///|
-impl @backend.Surface for MemorySurface with fn restore(_, _, _) {
+impl @render.Surface for MemorySurface with fn restore(_, _, _) {
   true
 }
 
 ///|
-impl @backend.RasterSurface for MemorySurface with fn with_pixels(
+impl @render.RasterSurface for MemorySurface with fn with_pixels(
   self,
   _region,
   scale,
   draw,
 ) {
   draw(
-    @backend.RasterTarget(
+    @render.RasterTarget(
       memory=memory_pointer(self.pixels),
       width=80,
       height=60,
@@ -181,4 +181,4 @@ impl @backend.RasterSurface for MemorySurface with fn with_pixels(
 }
 
 ///|
-fn memory_pointer(bytes : Bytes) -> @backend.RasterMemory = "%identity"
+fn memory_pointer(bytes : Bytes) -> @render.RasterMemory = "%identity"

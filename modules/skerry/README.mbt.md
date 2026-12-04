@@ -1,7 +1,7 @@
 # Skerry
 
 `klaseca/skerry` is an experimental native desktop UI framework for MoonBit. The
-default backend uses SDL 3 for windows and input. Skia provides CPU rendering
+default host uses SDL 3 for windows and input. Skia provides CPU rendering
 (the default), OpenGL rendering and Windows D3D12 rendering.
 
 Applications are composed declaratively from views. Reactive state updates their
@@ -95,33 +95,41 @@ import {
 
 ## Rendering
 
+Extension packages are grouped by responsibility:
+
+| Contract | Default implementation | Responsibility |
+| --- | --- | --- |
+| `host.AppHost` | `host/sdl` | Window management, input, event loop and resource lifetime |
+| `render.Renderer` | `render/skia` | Drawing through host-provided surfaces |
+| `text.TextEngine` and `text.TextLayoutSystem` | `text/skia` | Text measurement, layout and editing geometry |
+
 `run(app)` uses SDL and the Skia CPU renderer. GPU rendering is selected through
-the `renderer` argument. The backend owns windows, input, presentation resources
+the `renderer` argument. The host owns windows, input, presentation resources
 and the event loop. The renderer factory requests a
-compatible surface through `backend.SurfaceFactory` before the app mounts.
-You can supply a backend and renderer factory independently. With imports for
-`backend/sdl` and `backend/skia` in `moon.pkg`:
+compatible surface through `render.SurfaceFactory` before the app mounts.
+You can supply a host and renderer factory independently. With imports for
+`host/sdl` and `render/skia` in `moon.pkg`:
 
 ```mbt nocheck
 ///|
 import {
   "klaseca/skerry",
-  "klaseca/skerry/backend/sdl" @sdl_backend,
-  "klaseca/skerry/backend/skia" @skia_backend,
+  "klaseca/skerry/host/sdl" @sdl_host,
+  "klaseca/skerry/render/skia" @skia_render,
 }
 ```
 
 The first call uses the default settings and the second enables OpenGL:
 
 ```mbt nocheck
-@skerry.run(app, backend=@sdl_backend.run, renderer=@skia_backend.raster_renderer)
-@skerry.run(app, renderer=@skia_backend.opengl_renderer)
+@skerry.run(app, host=@sdl_host.run, renderer=@skia_render.raster_renderer)
+@skerry.run(app, renderer=@skia_render.opengl_renderer)
 ```
 
 The `text` argument selects a text-service factory independently of the renderer.
 It defaults to `text_layout_system` from `klaseca/skerry/text/skia`. This adapter
-depends on the text interfaces and Skia; it does not depend on SDL or a rendering
-backend and works with both raster and GPU renderers. For example:
+depends on the text interfaces and Skia; it does not depend on a host or renderer
+and works with both raster and GPU renderers. For example:
 
 ```mbt nocheck
 @skerry.run(app, renderer=my_renderer, text=my_text_service)
@@ -145,9 +153,9 @@ context, which supports both X11 and Wayland on Linux. Set
 the window framebuffer and SDL swaps buffers. Initialization errors reach the
 caller before the app mounts.
 
-On Windows, `renderer=@skia_backend.d3d12_renderer` selects D3D12. It requires a
+On Windows, `renderer=@skia_render.d3d12_renderer` selects D3D12. It requires a
 hardware adapter and Skia built with `python scripts/build_skia.py --d3d12`.
-Run that build command in the `skia-mbt` repository. The SDL backend owns the
+Run that build command in the `skia-mbt` repository. The SDL host owns the
 DXGI swap chain and Skia paints directly into its back buffers.
 Metal, Vulkan and ANGLE/D3D11 integrations are not implemented in Skerry.
 
@@ -157,8 +165,8 @@ Use `renderers` to select among several renderers during initialization:
 ///|
 test "configure platform renderer candidates without creating a window" {
   let renderer = @skerry.renderers(
-    windows=[@skia_backend.d3d12_renderer, @skia_backend.opengl_renderer],
-    linux=[@skia_backend.opengl_renderer],
+    windows=[@skia_render.d3d12_renderer, @skia_render.opengl_renderer],
+    linux=[@skia_render.opengl_renderer],
   )
   ignore(renderer)
 }
@@ -172,7 +180,7 @@ Otherwise, it uses the shared `preferred` list, which defaults to empty. An
 explicitly empty platform list goes straight to `fallback`. Skerry tries the
 chosen list in order and uses the first renderer that initializes successfully.
 When those attempts fail, it tries `fallback`, which defaults to
-`@skia_backend.raster_renderer`. If that also fails, its error reaches the caller.
+`@skia_render.raster_renderer`. If that also fails, its error reaches the caller.
 The app mounts after a renderer is selected.
 
 Fallback applies to initialization failures. Errors after mounting propagate to
@@ -186,7 +194,7 @@ does not imply that every renderer has been tested on every platform.
 The partial redraw path has currently been validated on Windows. Its Linux and
 macOS validation is pending.
 
-`root.rendering_info()` reports the backend (`SDL`) and renderer (`Skia/CPU`,
+`root.rendering_info()` reports the host (`SDL`) and renderer (`Skia/CPU`,
 `Skia/OpenGL`, or `Skia/D3D12`). It is available in `App.on_mount` and diagnostic snapshots.
 Custom hosts can supply their own information when mounting a root.
 
@@ -1338,7 +1346,7 @@ resolved palette used by the painter.
 
 Custom hosts should send `pointer_move` even without capture, `pointer_leave` when
 the pointer leaves the host, `key_up` when releasing a key, and `focus_lost` on
-window blur. Mouse leave clears hover and preserves capture. The SDL backend
+window blur. Mouse leave clears hover and preserves capture. The SDL host
 handles these events. `pointer_move`'s return value still reports capture dispatch;
 hover updates can request a frame even when it returns false. Repeated moves
 inside one target do not request frames, and states need no polling or timers.
@@ -1400,7 +1408,8 @@ resetting their state, focus, text or selection. Paint, caret hit testing and
 remain cached. Changes limited to palette/appearance retain layout. The basic
 example includes an interactive text-size control.
 
-`FontSpec` currently describes size; the backend owns the font resource.
+`FontSpec` currently describes size. The text service owns measurement fonts;
+the renderer owns its drawing fonts.
 Inherited font does not scale explicit pixel dimensions, padding or indicators.
 Containers' colors and text alignment do not inherit.
 
@@ -1489,23 +1498,23 @@ synchronously after dependency changes. `watch` records its initial value and
 calls its callback with `(new_value, old_value)` on subsequent changes.
 `batch` defers dependent reruns until the outermost batch finishes; it does not
 delay the initial execution of a newly created effect. UI state and reactive
-callbacks run on the UI thread. Layout and painting occur when the backend
+callbacks run on the UI thread. Layout and painting occur when the host
 processes the resulting dirty root.
 
 ## Frames and diagnostics
 
-The SDL backend processes queued input and synchronous reactive updates before
+The SDL host processes queued input and synchronous reactive updates before
 layout, paint and presentation. Requests accumulate in `DirtyState`: layout
 takes priority over paint, and multiple updates can be rendered in one frame.
 An update during measurement or painting requests a following frame. Calling
 `paint` recursively also requests a following frame.
 
-When there is no pending work, the backend waits for an SDL event without a
+When there is no pending work, the host waits for an SDL event without a
 periodic polling timeout. On expose, the raster surface presents the cached frame
 and the OpenGL and D3D12 surfaces composite their preserved scene into the current
 back buffer. SDL window-event
 watches can render synchronously during a platform modal resize loop. Before waiting,
-the backend finishes pending texture shrinking. Disposing the root cancels
+the host finishes pending texture shrinking. Disposing the root cancels
 pending frames and stops the application loop.
 
 Native Skia renderers record drawing commands and compare them with the previous
@@ -1647,7 +1656,7 @@ projection, drawing and its text work, excluding layout. With native scene
 recording, drawing here means command recording; damage comparison, replay,
 rasterization and GPU composition happen afterwards and are not included.
 Observer delivery, scheduling, present and
-backend-internal asynchronous work are outside these timings. A cached layout
+host-internal asynchronous work are outside these timings. A cached layout
 contributes zero layout time. Nested layout work is timed once.
 
 ```mbt nocheck
@@ -2089,7 +2098,7 @@ Hosts using `LayoutState` directly pass `HitTarget.scrollbar` to each
 on cancellation, and preserve focus/suppress activation for scrollbar targets.
 `UiRoot` handles this routing automatically.
 
-The SDL backend supports fractional vertical and horizontal wheel input,
+The SDL host supports fractional vertical and horizontal wheel input,
 including flipped direction. It currently maps one wheel unit to 40 logical UI
 units. Custom hosts call `UiRoot::scroll_at(size~, point~, delta~)` with root
 coordinates and logical deltas; positive deltas scroll down/right. The deepest
@@ -2110,7 +2119,7 @@ root `ScrollView` handles these keys. Text input retains its caret/selection
 handling for Left/Right and Home/End.
 
 `UiRoot::key_down(event, size=host_size)` accepts the current logical viewport size;
-otherwise it uses the last paint or pointer/wheel input size. The SDL backend
+otherwise it uses the last paint or pointer/wheel input size. The SDL host
 supplies the size for navigation keys. If Tab arrives before any host size is
 known, reveal is deferred to preparation of the first paint, before drawing.
 
@@ -2196,7 +2205,7 @@ option outline. Selection keeps its distinct background and check. Explicit
 `option`/`selected` state appearances can still supply their own colors or stroke.
 The arrow and check are vector strokes, independent of font glyph coverage.
 Custom renderers implement `SceneRenderer::draw_line(start, end, color, width)`
-in logical coordinates; the Skia backend scales and antialiases these strokes.
+in logical coordinates; the Skia renderer scales and antialiases these strokes.
 `SelectStyle` has `surface`, `label`, `placeholder`, `list`,
 `option` and `selected` parts. `option` and `selected` accept `ButtonStyle` for
 their surface/text declarations; `selected` layers over `option` for the committed
@@ -2478,7 +2487,7 @@ activating wrapper click handlers.
 
 ## Input lifecycle
 
-The SDL backend automatically follows the operating system's display scale.
+The SDL host automatically follows the operating system's display scale.
 App width/height, styles, font sizes, pointer positions, scroll offsets and snapshot
 geometry use logical UI units. At 150%, a 100-unit control occupies 150 physical
 pixels. No application signals or style multipliers are needed.
@@ -2520,7 +2529,7 @@ to inner, and recheck node identity after callbacks that may detach content.
 `on_pointer_cancel`. Button, checkbox, radio, text input, and interactive wrappers
 accept this optional callback. Text input stops dragging and retains its selection.
 `focus_lost` cancels capture and blurs the focused control; custom hosts should call
-it when their window loses input focus. The SDL backend handles this automatically.
+it when their window loses input focus. The SDL host handles this automatically.
 
 Removing a focused or captured control runs blur/cancel before detachment.
 Reordering a retained keyed control preserves focus and capture. `dispose` cancels
@@ -2529,7 +2538,7 @@ input and releases subscriptions once; subsequent input on that root is ignored.
 ## API stability
 
 Application code should normally use the root `klaseca/skerry` package. The
-lower-level view, runtime, text and backend packages are available for custom
+lower-level view, runtime, host, render and text packages are available for custom
 integrations, but may change during the `0.x` releases.
 
 ## Current scope

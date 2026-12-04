@@ -10,9 +10,10 @@ import {
   "klaseca/skerry/view",
   "klaseca/skerry/controls",
   "klaseca/skerry/runtime",
-  "klaseca/skerry/backend",
-  "klaseca/skerry/backend/sdl" @sdl_backend,
-  "klaseca/skerry/backend/skia" @skia_backend,
+  "klaseca/skerry/render",
+  "klaseca/skerry/host",
+  "klaseca/skerry/host/sdl" @sdl_host,
+  "klaseca/skerry/render/skia" @skia_render,
 }
 
 supported_targets = "native"
@@ -22,7 +23,7 @@ options(
 )
 
 import {
-  "klaseca/skerry/backend/skia" @skia_backend,
-  "klaseca/skerry/backend",
+  "klaseca/skerry/render/skia" @skia_render,
+  "klaseca/skerry/render",
   "moonbitlang/core/env",
 } for "test"

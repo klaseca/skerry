@@ -1,8 +1,8 @@
 # Skerry
 
 Skerry is an experimental native desktop UI framework for MoonBit, built around
-declarative composition and fine-grained reactive updates. The default backend
-uses SDL 3 for windows and input and Skia for rendering. CPU rendering is the
+declarative composition and fine-grained reactive updates. The default host
+uses SDL 3 for windows and input, with Skia as the renderer. CPU rendering is the
 default; OpenGL and Windows D3D12 renderers are available explicitly. Renderer
 selection can try platform-specific candidates with a CPU fallback.
 

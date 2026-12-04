@@ -1,0 +1,19 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "klaseca/skerry/host"
+
+import {
+  "klaseca/skerry/render",
+  "klaseca/skerry/runtime",
+  "klaseca/skerry/text",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+pub type AppHost = (@runtime.App, (&@render.SurfaceFactory) -> &@render.Renderer raise, () -> @text.TextLayoutSystem raise) -> Unit raise
+
+// Traits

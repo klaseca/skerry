@@ -15,12 +15,12 @@ extern "c" fn renderer_platform() -> RendererPlatform = "moonbit_skerry_renderer
 /// The current platform's list takes precedence over `preferred`, even when
 /// empty. If every candidate fails, tries `fallback` and propagates its error.
 pub fn renderers(
-  preferred~ : ArrayView[@backend.RendererFactory] = [],
-  windows? : ArrayView[@backend.RendererFactory],
-  macos? : ArrayView[@backend.RendererFactory],
-  linux? : ArrayView[@backend.RendererFactory],
-  fallback~ : @backend.RendererFactory = @skia_backend.raster_renderer,
-) -> @backend.RendererFactory {
+  preferred~ : ArrayView[@render.RendererFactory] = [],
+  windows? : ArrayView[@render.RendererFactory],
+  macos? : ArrayView[@render.RendererFactory],
+  linux? : ArrayView[@render.RendererFactory],
+  fallback~ : @render.RendererFactory = @skia_render.raster_renderer,
+) -> @render.RendererFactory {
   let candidates = match renderer_platform() {
     Windows => windows.unwrap_or(preferred)
     MacOS => macos.unwrap_or(preferred)

@@ -197,19 +197,19 @@ pub using @view {
 }
 
 ///|
-pub using @skia_backend {decode_image, load_image}
+pub using @skia_render {decode_image, load_image}
 
 ///|
-/// The backend supplies presentation surfaces; the renderer selects a supported
+/// The host supplies presentation surfaces; the renderer selects a supported
 /// protocol. The text service is selected separately. All three are initialized
 /// before App::mount.
 pub fn run(
   app : @runtime.App,
-  backend~ : @backend.AppBackend = @sdl_backend.run,
-  renderer~ : @backend.RendererFactory = @skia_backend.raster_renderer,
+  host~ : @host.AppHost = @sdl_host.run,
+  renderer~ : @render.RendererFactory = @skia_render.raster_renderer,
   text~ : @text.TextLayoutFactory = @skia_text.text_layout_system,
 ) -> Unit raise {
-  backend(app, renderer, text)
+  host(app, renderer, text)
 }
 
 ///|
