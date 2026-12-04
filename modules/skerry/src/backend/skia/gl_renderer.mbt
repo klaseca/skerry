@@ -52,11 +52,6 @@ fn GlRenderer::GlRenderer(
 }
 
 ///|
-fn GlRenderer::text_layout_system(self : Self) -> @text.TextLayoutSystem {
-  self.renderer.text_layout_system()
-}
-
-///|
 /// Rewrap the window framebuffer when its physical pixel extent changes.
 fn GlRenderer::resize(self : Self, width : Int32, height : Int32) -> Bool raise {
   guard !self.disposed else { raise @skia_lib.GlContextAbandoned }

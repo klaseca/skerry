@@ -2,6 +2,7 @@
 pub fn run(
   app : @runtime.App,
   create_renderer : @backend.RendererFactory,
+  create_text_layout : @text.TextLayoutFactory,
 ) -> Unit raise {
   @sdl_lib.init_lib(@sdl_lib.INIT_VIDEO)
   defer @sdl_lib.quit()
@@ -14,7 +15,9 @@ pub fn run(
       "Renderer did not request an SDL presentation surface",
     )
   }
-  run_on_surface(app, window, renderer)
+  let text_layout_system = create_text_layout()
+  defer text_layout_system.dispose()
+  run_on_surface(app, window, renderer, text_layout_system)
 }
 
 ///|
@@ -51,15 +54,15 @@ fn run_on_surface(
   app : @runtime.App,
   window : @sdl_lib.Window,
   renderer : &@backend.Renderer,
+  text_layout_system : @text.TextLayoutSystem,
 ) -> Unit raise {
   let options = app.options()
   window.start_text_input()
   defer (fn() { window.stop_text_input() catch { _ => () } })()
-  let root = app.mount(
-    text_layout_system=renderer.text_layout_system(),
-    system_theme?=system_theme(),
-    rendering={ backend: "SDL", renderer: renderer.name(), },
-  )
+  let root = app.mount(text_layout_system~, system_theme?=system_theme(), rendering={
+    backend: "SDL",
+    renderer: renderer.name(),
+  })
   defer root.dispose()
   guard !root.is_disposed() else { return }
   let state = SdlAppState(root, renderer, options.clear, display_scale=() => {

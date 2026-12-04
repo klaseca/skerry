@@ -1,4 +1,31 @@
 ///|
+/// Create a Skia text service without a window or graphics context. Root sessions
+/// keep separate measurement caches and share fonts until all are disposed.
+/// The service can be used with either raster or GPU renderers.
+///
+/// ```mbt check
+/// test {
+///   let system = @skia.text_layout_system()
+///   defer system.dispose()
+///   let layout = system.layout(@text.TextLayoutInput(text="Skerry"))
+///   assert_true(layout.size.width > 0.0)
+///   assert_eq(layout.caret_rect(0).origin.x, 0.0)
+/// }
+/// ```
+pub fn text_layout_system() -> @text.TextLayoutSystem raise {
+  let typeface = @skia_lib.Typeface::default()
+  errdefer typeface.dispose()
+  let font = @skia_lib.Font(typeface, size=16.0)
+  @text.TextLayoutSystem(
+    () => @text.metrics_engine(skia_text_metrics_provider(font)),
+    dispose=fn() {
+      font.dispose()
+      typeface.dispose()
+    },
+  )
+}
+
+///|
 fn skia_text_metrics_provider(
   font : @skia_lib.Font,
 ) -> @text.TextMetricsProvider {

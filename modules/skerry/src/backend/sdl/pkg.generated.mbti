@@ -4,11 +4,12 @@ package "klaseca/skerry/backend/sdl"
 import {
   "klaseca/skerry/backend",
   "klaseca/skerry/runtime",
+  "klaseca/skerry/text",
   "moonbitlang/core/debug",
 }
 
 // Values
-pub fn run(@runtime.App, (&@backend.SurfaceFactory) -> &@backend.Renderer raise) -> Unit raise
+pub fn run(@runtime.App, (&@backend.SurfaceFactory) -> &@backend.Renderer raise, () -> @text.TextLayoutSystem raise) -> Unit raise
 
 // Errors
 #derive(Eq, @debug.Debug)

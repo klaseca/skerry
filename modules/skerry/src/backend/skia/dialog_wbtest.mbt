@@ -1,5 +1,7 @@
 ///|
 test "dialog backdrop composites behind its surface at fractional display scales" {
+  let text_system = @skia_text.text_layout_system()
+  defer text_system.dispose()
   let renderer = Renderer()
   defer renderer.dispose()
   let white = @foundation.Color::white()
@@ -38,7 +40,7 @@ test "dialog backdrop composites behind its surface at fractional display scales
         ),
       )
     },
-    text_layout_system=renderer.text_layout_system(),
+    text_layout_system=text_system,
   )
   defer root.dispose()
   for scale in [1.0, 1.25, 1.5, 2.0] {
@@ -94,6 +96,8 @@ test "dialog backdrop composites behind its surface at fractional display scales
 
 ///|
 test "dialog input focus outline uses padding without clipping at fractional scales" {
+  let text_system = @skia_text.text_layout_system()
+  defer text_system.dispose()
   let renderer = Renderer()
   defer renderer.dispose()
   let blue = @foundation.Color::rgb(r=0, g=0, b=255)
@@ -120,7 +124,7 @@ test "dialog input focus outline uses padding without clipping at fractional sca
         )
       },
       theme=@style.Theme().token(@style.accent_token, blue),
-      text_layout_system=renderer.text_layout_system(),
+      text_layout_system=text_system,
     )
     defer root.dispose()
     for scale in [1.0, 1.25, 1.5, 2.0] {
@@ -193,6 +197,8 @@ test "dialog input focus outline uses padding without clipping at fractional sca
 test "Skia raster text input with and without a dialog at HiDPI" (
   bench : @bench.T,
 ) {
+  let text_system = @skia_text.text_layout_system()
+  defer text_system.dispose()
   let renderer = try! Renderer()
   defer renderer.dispose()
   let pixels = Bytes::make(1600 * 960 * 4, b'\x00')
@@ -226,7 +232,7 @@ test "Skia raster text input with and without a dialog at HiDPI" (
           ],
         )
       },
-      text_layout_system=renderer.text_layout_system(),
+      text_layout_system=text_system,
     )
     defer root.dispose()
     try! renderer.render(root, target, @foundation.Color::white())

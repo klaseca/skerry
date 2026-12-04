@@ -1,0 +1,12 @@
+import {
+  "moonbitlang/core/encoding/utf8",
+  "klaseca/skerry/foundation",
+  "klaseca/skerry/text",
+  "klaseca/skia" @skia_lib,
+}
+
+supported_targets = "native"
+
+import {
+  "moonbitlang/core/bench",
+} for "wbtest"

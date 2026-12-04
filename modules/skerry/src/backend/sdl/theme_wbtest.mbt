@@ -5,13 +5,6 @@ struct ThemeRecordingRenderer {
 }
 
 ///|
-impl @backend.Renderer for ThemeRecordingRenderer with fn text_layout_system(
-  self,
-) {
-  self.delegate.text_layout_system()
-}
-
-///|
 impl @backend.Renderer for ThemeRecordingRenderer with fn render(
   self,
   root,
@@ -102,11 +95,13 @@ test "SDL clear follows the root palette unless explicitly overridden and return
 
 ///|
 test "SDL system theme events update System apps without window input geometry" {
-  with_render_state(fn(_) { @view.empty() }, (state, _, _) => {
+  let text_system = @skia_text.text_layout_system()
+  defer text_system.dispose()
+  with_render_state(fn(_) { @view.empty() }, (_, _, _) => {
     let reported = system_theme()
     let app = @runtime.App(content=@view.empty)
     let root = app.mount(
-      text_layout_system=state.renderer.text_layout_system(),
+      text_layout_system=text_system,
       system_theme=if reported is Some(Dark) { Light } else { Dark },
     )
     defer root.dispose()

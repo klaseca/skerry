@@ -17,6 +17,11 @@ suberror FrameFailure {
 }
 
 ///|
+suberror TextSetupFailure {
+  TextSetupFailure
+}
+
+///|
 struct FailingRenderer {
   delegate : &@backend.Renderer
   disposals : Ref[Int32]
@@ -30,11 +35,6 @@ impl @backend.Renderer for FailingRenderer with fn surface(self) {
 ///|
 impl @backend.Renderer for FailingRenderer with fn invalidate(self) {
   self.delegate.invalidate()
-}
-
-///|
-impl @backend.Renderer for FailingRenderer with fn text_layout_system(self) {
-  self.delegate.text_layout_system()
 }
 
 ///|
@@ -70,6 +70,7 @@ test "a frame error propagates without rerunning the renderer factory or mountin
           let delegate = @skia_backend.raster_renderer(factory)
           FailingRenderer::{ delegate, disposals, }
         },
+        @skia_text.text_layout_system,
       )
       false
     } catch {
@@ -94,6 +95,7 @@ test "OpenGL initialization failure leaves the app unmounted" {
           root.dispose()
         }),
         @skia_backend.opengl_renderer,
+        @skia_text.text_layout_system,
       )
       false
     } catch {
@@ -102,6 +104,34 @@ test "OpenGL initialization failure leaves the app unmounted" {
     }
     assert_true(failed)
     assert_false(mounted.val)
+  })
+}
+
+///|
+test "text initialization failure disposes the selected renderer before mounting" {
+  with_dummy_video(fn() raise {
+    let mounts = Ref(0)
+    let disposals = Ref(0)
+    let failed = try {
+      @sdl.run(
+        @runtime.App(content=fn() {
+          mounts.val += 1
+          @view.empty()
+        }),
+        factory => {
+          let delegate = @skia_backend.raster_renderer(factory)
+          FailingRenderer::{ delegate, disposals, }
+        },
+        fn() raise { raise TextSetupFailure },
+      )
+      false
+    } catch {
+      TextSetupFailure => true
+      error => raise error
+    }
+    assert_true(failed)
+    assert_eq(mounts.val, 0)
+    assert_eq(disposals.val, 1)
   })
 }
 
@@ -131,6 +161,7 @@ test "an unavailable D3D12 surface can fall back to CPU before mounting" {
           error => raise error
         }
       },
+      @skia_text.text_layout_system,
     )
     assert_true(fell_back.val)
     assert_eq(mounts.val, 1)

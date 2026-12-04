@@ -112,10 +112,10 @@ pub(all) suberror SurfaceError {
 
 ///|
 /// A renderer attached to a backend-owned surface. Its drawing resources are
-/// disposed before the backend releases the native context and window.
+/// disposed before the backend releases the native context and window. Text
+/// services are selected and owned independently by the application host.
 pub(open) trait Renderer {
   fn surface(Self) -> &Surface
-  fn text_layout_system(Self) -> @text.TextLayoutSystem
   fn render(Self, @runtime.UiRoot, Int32, Int32, Double, @foundation.Color) -> Unit raise
   /// Discard trust in preserved pixels after target replacement or content loss.
   fn invalidate(Self) -> Unit

@@ -7,6 +7,7 @@ import {
 }
 
 // Values
+pub fn metrics_engine(TextMetricsProvider) -> &TextEngine
 
 // Errors
 
@@ -25,6 +26,15 @@ pub fn TextCacheStats::equal(Self, Self) -> Bool
 pub fn TextCacheStats::not_equal(Self, Self) -> Bool
 pub fn TextCacheStats::to_repr(Self) -> @debug.Repr
 
+pub(all) struct TextEngineStats {
+  measure_count : Int32
+  hits : Int32
+  entries : Int32
+  payload_bytes : Int32
+  evictions : Int32
+}
+pub fn TextEngineStats::TextEngineStats(measure_count? : Int32, hits? : Int32, entries? : Int32, payload_bytes? : Int32, evictions? : Int32) -> Self
+
 pub(all) struct TextLayoutInput {
   text : String
   font : @foundation.FontSpec
@@ -41,21 +51,28 @@ pub(all) struct TextLayoutLine {
   baseline : Double
 }
 
-pub(all) struct TextLayoutResult {
+pub struct TextLayoutResult {
   lines : Array[TextLayoutLine]
   size : @foundation.Size
   baseline : Double
-  caret_positions : Array[Double]
+  // private fields
 }
+pub fn TextLayoutResult::TextLayoutResult(lines~ : Array[TextLayoutLine], size~ : @foundation.Size, baseline~ : Double, geometry~ : &TextGeometry) -> Self
+pub fn TextLayoutResult::caret_rect(Self, Int32) -> @foundation.Rect
+pub fn TextLayoutResult::hit_test(Self, @foundation.Point) -> Int32
+pub fn TextLayoutResult::selection_rects(Self, Int32, Int32) -> Array[@foundation.Rect]
 
 pub struct TextLayoutSystem {
   // private fields
 }
+pub fn TextLayoutSystem::TextLayoutSystem(() -> &TextEngine, cache? : Bool, dispose? : () -> Unit) -> Self
 pub fn TextLayoutSystem::cache_stats(Self) -> TextCacheStats
 pub fn TextLayoutSystem::clear_cache(Self) -> Unit
+pub fn TextLayoutSystem::dispose(Self) -> Unit
 pub fn TextLayoutSystem::from_metrics(TextMetricsProvider, cache? : Bool) -> Self
 pub fn TextLayoutSystem::layout(Self, TextLayoutInput) -> TextLayoutResult
 pub fn TextLayoutSystem::measure_count(Self) -> Int32
+pub fn TextLayoutSystem::minimum_width(Self, String, @foundation.FontSpec) -> Double
 pub fn TextLayoutSystem::new_session(Self) -> Self
 pub fn TextLayoutSystem::set_cache_enabled(Self, Bool) -> Unit
 
@@ -79,5 +96,20 @@ pub struct TextMetricsProvider {
 pub fn TextMetricsProvider::TextMetricsProvider(measure~ : (TextMeasureInput) -> TextMetrics) -> Self
 
 // Type aliases
+pub type TextLayoutFactory = () -> TextLayoutSystem raise
 
 // Traits
+pub(open) trait TextEngine {
+  fn layout(Self, TextLayoutInput) -> TextLayoutResult
+  fn minimum_width(Self, String, @foundation.FontSpec) -> Double
+  fn dispose(Self) -> Unit
+  fn reset(Self, Bool) -> Unit = _
+  fn stats(Self) -> TextEngineStats = _
+}
+
+pub(open) trait TextGeometry {
+  fn caret_rect(Self, Int32) -> @foundation.Rect
+  fn hit_test(Self, @foundation.Point) -> Int32
+  fn selection_rects(Self, Int32, Int32) -> Array[@foundation.Rect]
+  fn payload_bytes(Self) -> Int32? = _
+}

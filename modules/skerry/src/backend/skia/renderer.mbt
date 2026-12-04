@@ -21,11 +21,6 @@ impl @backend.Renderer for RasterFrame with fn surface(self) {
 }
 
 ///|
-impl @backend.Renderer for RasterFrame with fn text_layout_system(self) {
-  self.painter.text_layout_system()
-}
-
-///|
 impl @backend.Renderer for RasterFrame with fn render(
   self,
   root,
@@ -105,11 +100,6 @@ impl @backend.Renderer for GlFrame with fn surface(self) {
 ///|
 impl @backend.Renderer for GlFrame with fn invalidate(self) {
   self.painter.invalidate()
-}
-
-///|
-impl @backend.Renderer for GlFrame with fn text_layout_system(self) {
-  self.painter.text_layout_system()
 }
 
 ///|

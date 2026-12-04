@@ -405,7 +405,6 @@ pub(all) struct TextRun {
   baseline : Double
   font : FontSpec
   color : Color
-  align : TextAlign
 }
 pub fn TextRun::equal(Self, Self) -> Bool
 pub fn TextRun::not_equal(Self, Self) -> Bool

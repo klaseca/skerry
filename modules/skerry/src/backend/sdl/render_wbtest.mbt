@@ -190,6 +190,8 @@ fn with_render_state(
   observed_clears~ : Array[@foundation.Color] = [],
   display_scale~ : () -> Double raise = () => 1.0,
 ) -> Unit raise {
+  let text_system = @skia_text.text_layout_system()
+  defer text_system.dispose()
   let driver = @env.get_env_var("SDL_VIDEODRIVER")
   @env.set_env_var("SDL_VIDEODRIVER", "dummy")
   defer (fn() {
@@ -220,7 +222,7 @@ fn with_render_state(
   defer recorder.dispose()
   let root = @runtime.mount(
     fn() { content(window) },
-    text_layout_system=recorder.text_layout_system(),
+    text_layout_system=text_system,
     clock~,
   )
   defer root.dispose()

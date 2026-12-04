@@ -45,11 +45,6 @@ fn Renderer::dispose(self : Self) -> Unit {
 }
 
 ///|
-fn Renderer::text_layout_system(self : Self) -> @text.TextLayoutSystem {
-  @text.TextLayoutSystem::from_metrics(skia_text_metrics_provider(self.font))
-}
-
-///|
 fn Renderer::render_to_raster(
   self : Self,
   target : @backend.RasterTarget,
@@ -264,31 +259,11 @@ fn draw_skia_text(
   font.set_size(Float::from_double(run.font.point_size()))
   canvas.draw_text(
     @utf8.encode(run.text),
-    x=Float::from_double(text_x(run, font)),
-    y=Float::from_double(text_baseline(run, font)),
+    x=Float::from_double(run.frame.origin.x),
+    y=Float::from_double(run.frame.origin.y + run.baseline),
     font,
     paint,
   )
-}
-
-///|
-fn text_x(run : @foundation.TextRun, font : @skia_lib.Font) -> Double {
-  match run.align {
-    TextStart => run.frame.origin.x
-    TextCenter => {
-      let width = skia_text_width(font, run.text)
-      run.frame.origin.x + (run.frame.size.width - width) * 0.5
-    }
-    TextEnd => {
-      let width = skia_text_width(font, run.text)
-      run.frame.origin.x + run.frame.size.width - width
-    }
-  }
-}
-
-///|
-fn text_baseline(run : @foundation.TextRun, _font : @skia_lib.Font) -> Double {
-  run.frame.origin.y + run.baseline
 }
 
 ///|

@@ -42,12 +42,13 @@ pub extend TextAlign with Debug::{to_repr}
 ///|
 #derive(Eq, Debug)
 pub(all) struct TextRun {
+  /// A resolved line placement. Alignment and measurement are completed before
+  /// recording; a SceneRenderer only draws at frame.origin + baseline.
   text : String
   frame : Rect
   baseline : Double
   font : FontSpec
   color : Color
-  align : TextAlign
 }
 
 ///|

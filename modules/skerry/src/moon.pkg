@@ -6,6 +6,7 @@ import {
   "klaseca/skerry/reactive",
   "klaseca/skerry/style",
   "klaseca/skerry/text",
+  "klaseca/skerry/text/skia" @skia_text,
   "klaseca/skerry/view",
   "klaseca/skerry/controls",
   "klaseca/skerry/runtime",

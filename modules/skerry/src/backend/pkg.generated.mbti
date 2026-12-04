@@ -82,7 +82,7 @@ pub fn RasterTarget::RasterTarget(memory~ : RasterMemory, width~ : Int32, height
 pub fn RasterTarget::logical_size(Self) -> @foundation.Size
 
 // Type aliases
-pub type AppBackend = (@runtime.App, (&SurfaceFactory) -> &Renderer raise) -> Unit raise
+pub type AppBackend = (@runtime.App, (&SurfaceFactory) -> &Renderer raise, () -> @text.TextLayoutSystem raise) -> Unit raise
 
 pub type RendererFactory = (&SurfaceFactory) -> &Renderer raise
 
@@ -105,7 +105,6 @@ pub(open) trait RasterSurface : Surface {
 
 pub(open) trait Renderer {
   fn surface(Self) -> &Surface
-  fn text_layout_system(Self) -> @text.TextLayoutSystem
   fn render(Self, @runtime.UiRoot, Int32, Int32, Double, @foundation.Color) -> Unit raise
   fn invalidate(Self) -> Unit
   fn dispose(Self) -> Unit

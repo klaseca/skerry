@@ -1,5 +1,7 @@
 ///|
 test "focus outline retains an even gap and separate border at fractional scales" {
+  let text_system = @skia_text.text_layout_system()
+  defer text_system.dispose()
   let renderer = Renderer()
   defer renderer.dispose()
   let red = @foundation.Color::rgb(r=255, g=0, b=0)
@@ -26,7 +28,7 @@ test "focus outline retains an even gap and separate border at fractional scales
       )
     },
     theme=@style.Theme().token(@style.accent_token, blue),
-    text_layout_system=renderer.text_layout_system(),
+    text_layout_system=text_system,
   )
   defer root.dispose()
   assert_true(root.key_down(@foundation.KeyEvent(key=KeyTab)))

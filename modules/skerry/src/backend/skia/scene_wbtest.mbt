@@ -1,5 +1,7 @@
 ///|
 test "recorded scene replay equals immediate native paint including fractional clips and glyph overhang" {
+  let text_system = @skia_text.text_layout_system()
+  defer text_system.dispose()
   let renderer = Renderer()
   defer renderer.dispose()
   let root = @runtime.mount(
@@ -57,7 +59,7 @@ test "recorded scene replay equals immediate native paint including fractional c
         }),
       )
     },
-    text_layout_system=renderer.text_layout_system(),
+    text_layout_system=text_system,
   )
   defer root.dispose()
   for scale in [0.5, 1.0, 1.25, 1.5, 1.75, 2.0] {
@@ -88,6 +90,8 @@ test "recorded scene replay equals immediate native paint including fractional c
 
 ///|
 test "preserved scene composition replaces discarded back buffers including transparent pixels" {
+  let text_system = @skia_text.text_layout_system()
+  defer text_system.dispose()
   let painter = Renderer()
   defer painter.dispose()
   let retained = RetainedFrame()
@@ -114,7 +118,7 @@ test "preserved scene composition replaces discarded back buffers including tran
         }),
       )
     },
-    text_layout_system=painter.text_layout_system(),
+    text_layout_system=text_system,
   )
   defer root.dispose()
   for scale in [0.5, 1.0, 1.25, 1.5, 1.75, 2.0] {

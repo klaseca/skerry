@@ -72,7 +72,19 @@ pub fn PaintContext::draw_text(
   align : @foundation.TextAlign,
   baseline~ : Double = font.point_size() * 0.8,
 ) -> Unit {
-  self.renderer.draw_text({ text, frame, baseline, font, color, align, })
+  let layout = self.text_layout_system.layout(TextLayoutInput(text~, font~))
+  self.draw_text_layout(
+    layout,
+    Rect(
+      x=frame.origin.x,
+      y=frame.origin.y + baseline - layout.baseline,
+      width=frame.size.width,
+      height=frame.size.height,
+    ),
+    font,
+    color,
+    align,
+  )
 }
 
 ///|
@@ -88,15 +100,30 @@ pub fn PaintContext::draw_text_block(
   let layout = self.text_layout_system.layout(
     TextLayoutInput(text~, font~, max_width=Some(frame.size.width)),
   )
+  self.draw_text_layout(layout, frame, font, color, align, center_vertical~)
+}
+
+///|
+/// Draw an already measured snapshot. Alignment and line placement are resolved
+/// before recording; scene replay never invokes the text engine.
+pub fn PaintContext::draw_text_layout(
+  self : PaintContext,
+  layout : @text.TextLayoutResult,
+  frame : @foundation.Rect,
+  font : @foundation.FontSpec,
+  color : @foundation.Color,
+  align : @foundation.TextAlign,
+  center_vertical~ : Bool = false,
+) -> Unit {
   let y_offset = if center_vertical && frame.size.height > layout.size.height {
     (frame.size.height - layout.size.height) * 0.5
   } else {
     0.0
   }
   for line in layout.lines {
-    self.draw_text(
-      line.text,
-      Rect(
+    self.renderer.draw_text({
+      text: line.text,
+      frame: Rect(
         x=aligned_line_x(frame, line, align),
         y=frame.origin.y + y_offset + line.y,
         width=line.width,
@@ -104,9 +131,8 @@ pub fn PaintContext::draw_text_block(
       ),
       font,
       color,
-      TextStart,
-      baseline=line.baseline,
-    )
+      baseline: line.baseline,
+    })
   }
 }
 

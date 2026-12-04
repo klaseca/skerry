@@ -6,11 +6,6 @@ struct FrameRenderer {
 }
 
 ///|
-impl @backend.Renderer for FrameRenderer with fn text_layout_system(self) {
-  self.renderer.text_layout_system()
-}
-
-///|
 impl @backend.Renderer for FrameRenderer with fn render(
   self,
   root,
@@ -70,6 +65,7 @@ fn with_frame_app(
       let renderer = @skia_backend.raster_renderer(factory)
       FrameRenderer::{ renderer, frames, root, }
     },
+    @skia_text.text_layout_system,
   )
   assert_eq(frames.val, 2)
   let root = root.val.unwrap()

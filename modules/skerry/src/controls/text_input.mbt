@@ -777,34 +777,13 @@ fn text_input_hit_index(
   event.padding.left +
   spec.state.scroll_x -
   text_input_alignment_offset(layout, content_width, event.align)).max(0.0)
-  closest_caret_index(layout.caret_positions, x)
-}
-
-///|
-fn closest_caret_index(carets : Array[Double], x : Double) -> Int32 {
-  if carets.is_empty() {
-    0
-  } else {
-    let mut best = 0
-    let mut best_distance = abs_double(carets[0] - x)
-    for index in 1..<carets.length() {
-      let distance = abs_double(carets[index] - x)
-      if distance < best_distance {
-        best = index
-        best_distance = distance
-      }
-    }
-    best
-  }
-}
-
-///|
-fn abs_double(value : Double) -> Double {
-  if value < 0.0 {
-    -value
-  } else {
-    value
-  }
+  let content_height = event.size.height -
+    event.padding.top -
+    event.padding.bottom
+  let y = event.position.y -
+    event.padding.top -
+    (content_height - layout.size.height) * 0.5
+  layout.hit_test(@foundation.Point(x~, y~))
 }
 
 ///|

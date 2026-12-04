@@ -93,33 +93,19 @@ fn paint_text_input_text(
   align : @foundation.TextAlign,
 ) -> Unit {
   let state = spec.state
-  let text = text_input_display_text(spec)
-  let line : @text.TextLayoutLine = if layout.lines.is_empty() {
-    {
-      text,
-      x: 0.0,
-      y: 0.0,
-      width: 0.0,
-      height: context.font.point_size() * 1.25,
-      baseline: context.font.point_size() * 0.8,
-    }
-  } else {
-    layout.lines[0]
-  }
-  context.draw_text(
-    text,
+  context.draw_text_layout(
+    layout,
     Rect(
       x=frame.origin.x -
         state.scroll_x +
         text_input_alignment_offset(layout, frame.size.width, align),
-      y=frame.origin.y + (frame.size.height - line.height) * 0.5,
-      width=line.width,
-      height=line.height,
+      y=frame.origin.y + (frame.size.height - layout.size.height) * 0.5,
+      width=layout.size.width,
+      height=layout.size.height,
     ),
     context.font,
     color,
     TextStart,
-    baseline=line.baseline,
   )
 }
 
@@ -136,20 +122,26 @@ fn paint_text_input_selection(
   let value = text_input_value(spec)
   if context.focused && state.has_selection() && !value.is_empty() {
     state.clamp_to_text(value)
-    let start = caret_position(layout, state.selection_start())
-    let end = caret_position(layout, state.selection_end())
-    context.renderer.fill_rect(
-      Rect(
-        x=frame.origin.x +
-          start -
-          state.scroll_x +
-          text_input_alignment_offset(layout, frame.size.width, align),
-        y=frame.origin.y,
-        width=(end - start).max(0.0),
-        height=frame.size.height,
-      ),
-      color,
-    )
+    for
+      rect in layout.selection_rects(
+        state.selection_start(),
+        state.selection_end(),
+      ) {
+      context.renderer.fill_rect(
+        Rect(
+          x=frame.origin.x +
+            rect.origin.x -
+            state.scroll_x +
+            text_input_alignment_offset(layout, frame.size.width, align),
+          y=frame.origin.y +
+            (frame.size.height - layout.size.height) * 0.5 +
+            rect.origin.y,
+          width=rect.size.width,
+          height=rect.size.height,
+        ),
+        color,
+      )
+    }
   }
 }
 
@@ -165,20 +157,20 @@ fn paint_text_input_caret(
   let state = spec.state
   state.clamp_to_text(text_input_value(spec))
   let caret_width = 1.0
+  let caret = layout.caret_rect(state.cursor())
   let max_x = frame.origin.x + frame.size.width - caret_width
   let caret_x = clamp_double(
     frame.origin.x +
-    caret_position(layout, state.cursor()) -
+    caret.origin.x -
     state.scroll_x +
     text_input_alignment_offset(layout, frame.size.width, align),
     frame.origin.x,
     max_x,
   )
-  let caret_height = min_double(
-    context.font.point_size() * 1.25,
-    frame.size.height,
-  )
-  let caret_y = frame.origin.y + (frame.size.height - caret_height) * 0.5
+  let caret_height = min_double(caret.size.height, frame.size.height)
+  let caret_y = frame.origin.y +
+    (frame.size.height - layout.size.height) * 0.5 +
+    caret.origin.y
   context.renderer.fill_rect(
     Rect(x=caret_x, y=caret_y, width=caret_width, height=caret_height),
     color,
@@ -194,7 +186,7 @@ fn update_text_input_scroll(
 ) -> Unit {
   let state = spec.state
   state.clamp_to_text(text_input_value(spec))
-  let caret = caret_position(layout, state.cursor())
+  let caret = layout.caret_rect(state.cursor()).origin.x
   let visible_width = (frame.size.width - text_input_caret_gutter(font)).max(
     0.0,
   )
@@ -212,16 +204,6 @@ fn update_text_input_scroll(
 ///|
 fn text_input_caret_gutter(font : @foundation.FontSpec) -> Double {
   max_double(4.0, font.point_size() * 0.5)
-}
-
-///|
-fn caret_position(layout : @text.TextLayoutResult, index : Int32) -> Double {
-  if layout.caret_positions.is_empty() {
-    0.0
-  } else {
-    let clamped = index.max(0).min(layout.caret_positions.length() - 1)
-    layout.caret_positions[clamped]
-  }
 }
 
 ///|

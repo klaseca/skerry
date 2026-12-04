@@ -77,11 +77,6 @@ impl @backend.Renderer for D3d12Frame with fn surface(self) {
 }
 
 ///|
-impl @backend.Renderer for D3d12Frame with fn text_layout_system(self) {
-  self.painter.text_layout_system()
-}
-
-///|
 impl @backend.Renderer for D3d12Frame with fn render(
   self,
   root,

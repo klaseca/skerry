@@ -7,14 +7,7 @@ pub fn text_measure(
   let natural = text_layout_system.layout(
       TextLayoutInput(text~, font~, max_width=None),
     ).size
-  // The text system wraps by character; its minimum is the widest character.
-  let mut minimum = 0.0
-  for char in text {
-    let size = text_layout_system.layout(
-        TextLayoutInput(text=String::from_array([char]), font~, max_width=None),
-      ).size
-    minimum = minimum.max(size.width)
-  }
+  let minimum = text_layout_system.minimum_width(text, font)
   fn(available_width, _available_height) {
     let max_width = if available_width > 0.0 {
       Some(available_width)

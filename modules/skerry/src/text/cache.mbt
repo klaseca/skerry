@@ -127,17 +127,20 @@ pub extend TextCacheStats with Eq::{equal, not_equal}
 pub extend TextCacheStats with Debug::{to_repr}
 
 ///|
-/// Read copied cache statistics without layout, metrics, tracking or callbacks.
+/// Read copied statistics without creating an engine or requesting layout.
+/// Implementation-owned counters come from the engine's pure stats method.
 pub fn TextLayoutSystem::cache_stats(self : TextLayoutSystem) -> TextCacheStats {
+  let stats = self.engine
+    .map(engine => engine.stats())
+    .unwrap_or(TextEngineStats())
   {
     enabled: self.cache_enabled,
-    measure_hits: self.metrics_cache.hits,
+    measure_hits: stats.hits,
     layout_hits: self.layout_cache.hits,
-    measure_entries: self.metrics_cache.entries.length(),
+    measure_entries: stats.entries,
     layout_entries: self.layout_cache.entries.length(),
-    payload_bytes: self.metrics_cache.payload_bytes +
-    self.layout_cache.payload_bytes,
-    evictions: self.metrics_cache.evictions + self.layout_cache.evictions,
+    payload_bytes: stats.payload_bytes + self.layout_cache.payload_bytes,
+    evictions: stats.evictions + self.layout_cache.evictions,
   }
 }
 
@@ -171,7 +174,15 @@ pub fn TextLayoutSystem::cache_stats(self : TextLayoutSystem) -> TextCacheStats 
 /// ```
 pub fn TextLayoutSystem::clear_cache(self : TextLayoutSystem) -> Unit {
   self.cache_generation += 1
-  self.metrics_cache.clear()
+  guard !self.disposed else {
+    self.layout_cache.clear()
+    return
+  }
+  self.active_calls += 1
+  defer self.finish_call()
+  if self.engine is Some(engine) && !self.disposed {
+    engine.reset(self.cache_enabled)
+  }
   self.layout_cache.clear()
 }
 
@@ -183,6 +194,7 @@ pub fn TextLayoutSystem::set_cache_enabled(
   self : TextLayoutSystem,
   enabled : Bool,
 ) -> Unit {
+  guard !self.disposed else { return }
   if self.cache_enabled != enabled {
     self.cache_enabled = enabled
     self.clear_cache()
@@ -223,10 +235,12 @@ fn layout_payload_bytes(
   guard cache_payload_add(0, input.text.length(), 2) is Some(bytes) else {
     return None
   }
-  guard cache_payload_add(bytes, layout.caret_positions.length(), 8)
-    is Some(bytes) else {
+  guard layout.geometry.payload_bytes() is Some(geometry_bytes) &&
+    geometry_bytes >= 0 &&
+    geometry_bytes <= CACHE_PAYLOAD_LIMIT - bytes else {
     return None
   }
+  let bytes = bytes + geometry_bytes
   guard cache_payload_add(bytes, layout.lines.length(), 48) is Some(initial) else {
     return None
   }
@@ -242,9 +256,5 @@ fn layout_payload_bytes(
 
 ///|
 fn TextLayoutResult::copy(self : TextLayoutResult) -> TextLayoutResult {
-  {
-    ..self,
-    lines: self.lines.copy(),
-    caret_positions: self.caret_positions.copy(),
-  }
+  { ..self, lines: self.lines.copy(), }
 }

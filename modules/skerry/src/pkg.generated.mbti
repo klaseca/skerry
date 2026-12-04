@@ -93,7 +93,7 @@ pub fn renderers(preferred? : ArrayView[(&@backend.SurfaceFactory) -> &@backend.
 
 pub fn row(style? : @view.FlexStyle, Array[@view.View], disabled? : &@klaseca/skerry/reactive/value.BoolValue) -> @view.View
 
-pub fn run(@runtime.App, backend? : (@runtime.App, (&@backend.SurfaceFactory) -> &@backend.Renderer raise) -> Unit raise, renderer? : (&@backend.SurfaceFactory) -> &@backend.Renderer raise) -> Unit raise
+pub fn run(@runtime.App, backend? : (@runtime.App, (&@backend.SurfaceFactory) -> &@backend.Renderer raise, () -> @text.TextLayoutSystem raise) -> Unit raise, renderer? : (&@backend.SurfaceFactory) -> &@backend.Renderer raise, text? : () -> @text.TextLayoutSystem raise) -> Unit raise
 
 pub fn scroll_view(@view.View, axis? : @foundation.Axis, offset? : @reactive.Signal[Double], style? : @style.BoxStyle, disabled? : &@klaseca/skerry/reactive/value.BoolValue, scrollbar? : Bool, scrollbar_style? : @style.ScrollbarStyle, scrollbar_gutter? : Bool) -> @view.View
 
@@ -324,7 +324,11 @@ pub using @foundation {type TextEditResult}
 
 pub using @foundation {type TextEditShortcut}
 
+pub using @text {type TextEngineStats}
+
 pub using @controls {type TextInputStyle}
+
+pub type TextLayoutFactory = () -> @text.TextLayoutSystem raise
 
 pub using @text {type TextLayoutInput}
 
@@ -379,6 +383,10 @@ pub using @style {trait SourceStyle}
 pub using @klaseca/skerry/reactive/value {trait StringValue}
 
 pub using @style {trait StyleSpec}
+
+pub using @text {trait TextEngine}
+
+pub using @text {trait TextGeometry}
 
 pub using @klaseca/skerry/value {trait ThemeSource}
 

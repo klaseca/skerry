@@ -53,6 +53,10 @@ pub using @foundation {
 
 ///|
 pub using @text {
+  trait TextEngine,
+  type TextLayoutFactory,
+  type TextEngineStats,
+  trait TextGeometry,
   type TextCacheStats,
   type TextLayoutInput,
   type TextLayoutLine,
@@ -197,13 +201,15 @@ pub using @skia_backend {decode_image, load_image}
 
 ///|
 /// The backend supplies presentation surfaces; the renderer selects a supported
-/// protocol. These choices are independent and complete before App::mount.
+/// protocol. The text service is selected separately. All three are initialized
+/// before App::mount.
 pub fn run(
   app : @runtime.App,
   backend~ : @backend.AppBackend = @sdl_backend.run,
   renderer~ : @backend.RendererFactory = @skia_backend.raster_renderer,
+  text~ : @text.TextLayoutFactory = @skia_text.text_layout_system,
 ) -> Unit raise {
-  backend(app, renderer)
+  backend(app, renderer, text)
 }
 
 ///|

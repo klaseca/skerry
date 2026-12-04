@@ -101,6 +101,8 @@ suberror DamageWriteFailed {
 
 ///|
 test "partial raster frames equal full redraw with discarded lock memory at fractional scale" {
+  let text_system = @skia_text.text_layout_system()
+  defer text_system.dispose()
   for scale in [0.5, 1.0, 1.25, 1.5, 1.75, 2.0] {
     let width = (160.0 * scale).to_int()
     let height = (100.0 * scale).to_int()
@@ -153,15 +155,9 @@ test "partial raster frames equal full redraw with discarded lock memory at frac
         }),
       )
     }
-    let root = @runtime.mount(
-      build,
-      text_layout_system=incremental.text_layout_system(),
-    )
+    let root = @runtime.mount(build, text_layout_system=text_system)
     defer root.dispose()
-    let reference = @runtime.mount(
-      build,
-      text_layout_system=full.text_layout_system(),
-    )
+    let reference = @runtime.mount(build, text_layout_system=text_system)
     defer reference.dispose()
     for step in 0..<6 {
       match step {
@@ -215,6 +211,8 @@ test "partial raster frames equal full redraw with discarded lock memory at frac
 
 ///|
 test "incremental scrolling keyed removal images and nested overlays equal full frame output" {
+  let text_system = @skia_text.text_layout_system()
+  defer text_system.dispose()
   for scale in [0.5, 1.0, 1.25, 1.5, 1.75, 2.0] {
     let width = (240.0 * scale).to_int()
     let height = (180.0 * scale).to_int()
@@ -296,15 +294,9 @@ test "incremental scrolling keyed removal images and nested overlays equal full 
           .spacing(5.5),
       )
     }
-    let root = @runtime.mount(
-      build,
-      text_layout_system=renderer.text_layout_system(),
-    )
+    let root = @runtime.mount(build, text_layout_system=text_system)
     defer root.dispose()
-    let reference = @runtime.mount(
-      build,
-      text_layout_system=full.text_layout_system(),
-    )
+    let reference = @runtime.mount(build, text_layout_system=text_system)
     defer reference.dispose()
     for step in 0..<10 {
       match step {
@@ -340,6 +332,8 @@ test "incremental scrolling keyed removal images and nested overlays equal full 
 
 ///|
 test "failed partial writes discard preserved contents and fully reconstruct the next frame" {
+  let text_system = @skia_text.text_layout_system()
+  defer text_system.dispose()
   let actual = DamageSurface(120, 80)
   let expected = DamageSurface(120, 80)
   let renderer = @skia.raster_renderer(DamageFactory::{ surface: actual, })
@@ -361,15 +355,9 @@ test "failed partial writes discard preserved contents and fully reconstruct the
       }),
     )
   }
-  let root = @runtime.mount(
-    build,
-    text_layout_system=renderer.text_layout_system(),
-  )
+  let root = @runtime.mount(build, text_layout_system=text_system)
   defer root.dispose()
-  let reference = @runtime.mount(
-    build,
-    text_layout_system=full.text_layout_system(),
-  )
+  let reference = @runtime.mount(build, text_layout_system=text_system)
   defer reference.dispose()
   renderer.render(root, 120, 80, 1.0, @foundation.Color::transparent())
   visible.set(false)
@@ -393,6 +381,8 @@ test "failed partial writes discard preserved contents and fully reconstruct the
 
 ///|
 test "real input caret blinking updates only its pixels and equals a complete raster frame" {
+  let text_system = @skia_text.text_layout_system()
+  defer text_system.dispose()
   for scale in [1.0, 1.25, 1.5, 1.75, 2.0] {
     let width = (240.0 * scale).to_int()
     let height = (100.0 * scale).to_int()
@@ -424,13 +414,13 @@ test "real input caret blinking updates only its pixels and equals a complete ra
     }
     let root = @runtime.mount(
       () => build(backgrounds),
-      text_layout_system=renderer.text_layout_system(),
+      text_layout_system=text_system,
       clock=() => now.val,
     )
     defer root.dispose()
     let reference = @runtime.mount(
       () => build(Ref(0)),
-      text_layout_system=full.text_layout_system(),
+      text_layout_system=text_system,
       clock=() => now.val,
     )
     defer reference.dispose()
@@ -471,6 +461,8 @@ test "real input caret blinking updates only its pixels and equals a complete ra
 
 ///|
 test "moving hover between buttons redraws their bounds instead of unchanged text clips" {
+  let text_system = @skia_text.text_layout_system()
+  defer text_system.dispose()
   for scale in [1.0, 1.25, 1.5, 1.75, 2.0] {
     let width = (240.0 * scale).to_int()
     let height = (180.0 * scale).to_int()
@@ -493,15 +485,9 @@ test "moving hover between buttons redraws their bounds instead of unchanged tex
         @view.text("The rest of the window stays unchanged"),
       ])
     }
-    let root = @runtime.mount(
-      build,
-      text_layout_system=renderer.text_layout_system(),
-    )
+    let root = @runtime.mount(build, text_layout_system=text_system)
     defer root.dispose()
-    let reference = @runtime.mount(
-      build,
-      text_layout_system=full.text_layout_system(),
-    )
+    let reference = @runtime.mount(build, text_layout_system=text_system)
     defer reference.dispose()
     let size = @foundation.Size(width=240.0, height=180.0)
     let mut layouts = 0

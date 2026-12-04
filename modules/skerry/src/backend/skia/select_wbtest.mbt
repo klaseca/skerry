@@ -1,5 +1,7 @@
 ///|
 test "select options share edges and paint without seams at fractional scales" {
+  let text_system = @skia_text.text_layout_system()
+  defer text_system.dispose()
   let renderer = Renderer()
   defer renderer.dispose()
   let background = @foundation.Color::rgb(r=32, g=40, b=48)
@@ -27,7 +29,7 @@ test "select options share edges and paint without seams at fractional scales" {
         style=@view.FlexStyle().align_items(Start),
       )
     },
-    text_layout_system=renderer.text_layout_system(),
+    text_layout_system=text_system,
   )
   defer root.dispose()
   assert_true(root.key_down(@foundation.KeyEvent(key=KeyTab)))
@@ -78,6 +80,8 @@ test "select options share edges and paint without seams at fractional scales" {
 
 ///|
 test "select list padding protects rounded corners and border throughout scrolling" {
+  let text_system = @skia_text.text_layout_system()
+  defer text_system.dispose()
   let renderer = Renderer()
   defer renderer.dispose()
   let selected = @reactive.signal(Some(0))
@@ -114,7 +118,7 @@ test "select list padding protects rounded corners and border throughout scrolli
           .align_items(Start),
       )
     },
-    text_layout_system=renderer.text_layout_system(),
+    text_layout_system=text_system,
   )
   defer root.dispose()
   assert_true(root.key_down(@foundation.KeyEvent(key=KeyTab)))
@@ -227,6 +231,8 @@ test "select list padding protects rounded corners and border throughout scrolli
 
 ///|
 test "select arrow and selection check render as native geometry at fractional scales" {
+  let text_system = @skia_text.text_layout_system()
+  defer text_system.dispose()
   let renderer = Renderer()
   defer renderer.dispose()
   let black = @foundation.Color::black()
@@ -258,7 +264,7 @@ test "select arrow and selection check render as native geometry at fractional s
         style=@view.FlexStyle().align_items(Start),
       )
     },
-    text_layout_system=renderer.text_layout_system(),
+    text_layout_system=text_system,
   )
   defer root.dispose()
   assert_true(root.key_down(@foundation.KeyEvent(key=KeyTab)))

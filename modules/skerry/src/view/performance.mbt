@@ -33,7 +33,7 @@ pub fn LayoutState::dispose(self : LayoutState) -> Unit {
   self.disposed = true
   self.theme_overrides.clear()
   self.pointer_cancel()
-  self.text_layout_system.set_cache_enabled(false)
+  self.text_layout_system.dispose()
   self.set_profile_clock(None)
   self.invalidate()
 }

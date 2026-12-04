@@ -3,7 +3,6 @@ import {
   "moonbitlang/core/int",
   "klaseca/skerry/backend",
   "klaseca/skerry/foundation",
-  "klaseca/skerry/text",
   "klaseca/skerry/runtime",
   "klaseca/skia" @skia_lib,
   "klaseca/skia-sys" @skia_sys,
@@ -13,6 +12,7 @@ supported_targets = "native"
 
 import {
   "klaseca/skerry/backend",
+  "klaseca/skerry/text/skia" @skia_text,
   "klaseca/skerry/foundation",
   "klaseca/skerry/runtime",
   "klaseca/skerry/view",
@@ -22,6 +22,7 @@ import {
 } for "test"
 
 import {
+  "klaseca/skerry/text/skia" @skia_text,
   "moonbitlang/core/bench",
   "klaseca/skerry/view",
   "klaseca/skerry/style",

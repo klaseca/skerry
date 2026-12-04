@@ -75,7 +75,7 @@ pub fn RasterTarget::logical_size(self : Self) -> @foundation.Size {
 }
 
 ///|
-pub type AppBackend = (@runtime.App, RendererFactory) -> Unit raise
+pub type AppBackend = (@runtime.App, RendererFactory, @text.TextLayoutFactory) -> Unit raise
 
 ///|
 pub type RendererFactory = (&SurfaceFactory) -> &Renderer raise

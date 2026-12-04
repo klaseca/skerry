@@ -41,7 +41,6 @@ test "changed clips and glyphs invalidate their effective old and new drawing ar
     baseline: 8.0,
     font: @foundation.FontSpec::default(),
     color: @foundation.Color::black(),
-    align: TextStart,
   }
   let first = scene_test(fn(renderer) {
     renderer.push_clip(
@@ -86,7 +85,6 @@ test "unchanged commands between two edits do not inflate scene damage" {
         baseline: 16.0,
         font: @foundation.FontSpec::default(),
         color: @foundation.Color::black(),
-        align: TextStart,
       })
       renderer.fill_rect(
         b,

@@ -22,6 +22,8 @@ fn raster_pixel(bytes : Bytes, width : Int32, x : Int32, y : Int32) -> Bytes {
 
 ///|
 test "raster scale preserves logical geometry while Skia draws full resolution images and text" {
+  let text_system = @skia_text.text_layout_system()
+  defer text_system.dispose()
   let image = @foundation.Image(
     width=2,
     height=1,
@@ -45,7 +47,7 @@ test "raster scale preserves logical geometry while Skia draws full resolution i
           .align_items(Start),
       )
     },
-    text_layout_system=renderer.text_layout_system(),
+    text_layout_system=text_system,
   )
   defer root.dispose()
   let logical_tree = Ref(root.snapshot().map(snapshot => snapshot.tree))
@@ -124,6 +126,8 @@ test "raster scale preserves logical geometry while Skia draws full resolution i
 
 ///|
 test "raster scale transforms clips together with paint" {
+  let text_system = @skia_text.text_layout_system()
+  defer text_system.dispose()
   let renderer = Renderer()
   defer renderer.dispose()
   let root = @runtime.mount(
@@ -151,7 +155,7 @@ test "raster scale transforms clips together with paint" {
           .align_items(Start),
       )
     },
-    text_layout_system=renderer.text_layout_system(),
+    text_layout_system=text_system,
   )
   defer root.dispose()
   for scale in [1.0, 1.25, 1.5, 2.0] {

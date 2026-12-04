@@ -40,7 +40,7 @@ test "explicit backend and renderer factory are used exactly once" {
           .background(@skerry.Color::rgb(r=255, g=0, b=0)),
       )
     }),
-    backend=(app, create_renderer) => {
+    backend=(app, create_renderer, create_text) => {
       backends.val += 1
       let surface = MemorySurface::{
         pixels: Bytes::make(80 * 60 * 4, b'\x00'),
@@ -48,7 +48,9 @@ test "explicit backend and renderer factory are used exactly once" {
       let factory = MemoryFactory::{ surface, }
       let renderer = create_renderer(factory)
       defer renderer.dispose()
-      let root = app.mount(text_layout_system=renderer.text_layout_system())
+      let text_system = create_text()
+      defer text_system.dispose()
+      let root = app.mount(text_layout_system=text_system)
       defer root.dispose()
       renderer.render(root, 80, 60, 1.0, @skerry.Color::white())
       renderer.surface().present(80, 60)

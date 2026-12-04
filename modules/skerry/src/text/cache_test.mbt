@@ -5,7 +5,12 @@ fn assert_same_layout(
 ) -> Unit raise {
   assert_eq(actual.size, expected.size)
   assert_eq(actual.baseline, expected.baseline)
-  assert_eq(actual.caret_positions, expected.caret_positions)
+  let count = actual.lines.fold(init=0, (n, line) => {
+    n + line.text.char_length() + 1
+  })
+  for index in 0..<=count {
+    assert_eq(actual.caret_rect(index), expected.caret_rect(index))
+  }
   assert_eq(
     actual.lines.map(line => {
       (line.text, line.x, line.y, line.width, line.height, line.baseline)
@@ -98,20 +103,21 @@ test "cached arrays are isolated from callers and provider-owned arrays" {
   let input = @text.TextLayoutInput(text="ab")
   let first = system.layout(input)
   first.lines.clear()
-  first.caret_positions[1] = -100.0
+  let selection = first.selection_rects(0, 2)
+  selection.clear()
   provider_carets[1] = -200.0
   let hit = system.layout(input)
   assert_eq(hit.lines.length(), 1)
   assert_eq(hit.lines[0].text, "ab")
-  assert_eq(hit.caret_positions, [0.0, 10.0, 20.0])
-  hit.caret_positions.clear()
+  assert_eq(hit.caret_rect(1).origin.x, 10.0)
+  assert_eq(hit.caret_rect(2).origin.x, 20.0)
   hit.lines.clear()
   let metric_hit = system.layout(
     TextLayoutInput(text="ab", max_width=Some(0.0)),
   )
-  assert_eq(metric_hit.caret_positions, [0.0, 10.0, 20.0])
+  assert_eq(metric_hit.caret_rect(1).origin.x, 10.0)
   assert_eq(metric_hit.size.width, 20.0)
-  assert_eq(system.layout(input).caret_positions, [0.0, 10.0, 20.0])
+  assert_eq(system.layout(input).caret_rect(1).origin.x, 10.0)
   assert_eq(system.measure_count(), 1)
 }
 
@@ -206,7 +212,7 @@ test "oversized results and strings bypass retention without flushing useful ent
   let useful = system.cache_stats()
   for _ in 0..<2 {
     let result = system.layout(TextLayoutInput(text="large"))
-    assert_eq(result.caret_positions.length(), 40_000)
+    assert_eq(result.caret_rect(39_999).origin.x, 0.0)
   }
   let large_text = String::from_array(Array::make(140_000, 'x'))
   for _ in 0..<2 {
@@ -246,7 +252,7 @@ test "explicit invalidation and cache opt-out respect changing provider metrics"
   assert_eq(system.cache_stats().payload_bytes, 0)
   assert_eq(system.cache_stats().layout_hits, hits)
   assert_eq(system.layout(input).size.width, 40.0)
-  assert_eq(previous.caret_positions, [0.0, 20.0])
+  assert_eq(previous.caret_rect(1).origin.x, 20.0)
   system.set_cache_enabled(false)
   let session = system.new_session()
   assert_false(session.cache_stats().enabled)

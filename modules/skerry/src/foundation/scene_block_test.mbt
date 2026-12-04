@@ -71,7 +71,6 @@ test "changing one nested block leaves unrelated conservative text bounds out of
       baseline: 16.0,
       font: @foundation.FontSpec::default(),
       color: @foundation.Color::black(),
-      align: TextStart,
     })
   })
   ignore(recorder.finish())

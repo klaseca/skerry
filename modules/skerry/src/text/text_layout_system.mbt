@@ -16,11 +16,49 @@ pub(all) struct TextLayoutLine {
 }
 
 ///|
-pub(all) struct TextLayoutResult {
+pub struct TextLayoutResult {
   lines : Array[TextLayoutLine]
   size : @foundation.Size
   baseline : Double
-  caret_positions : Array[Double]
+  priv geometry : &TextGeometry
+}
+
+///|
+/// Geometry is an immutable snapshot, independent of subsequent engine requests.
+/// Lines describe the current string-drawing path; shaped glyph resources will
+/// extend that path when a shaping engine is integrated.
+pub fn TextLayoutResult::TextLayoutResult(
+  lines~ : Array[TextLayoutLine],
+  size~ : @foundation.Size,
+  baseline~ : Double,
+  geometry~ : &TextGeometry,
+) -> TextLayoutResult {
+  { lines, size, baseline, geometry, }
+}
+
+///|
+pub fn TextLayoutResult::caret_rect(
+  self : Self,
+  index : Int32,
+) -> @foundation.Rect {
+  self.geometry.caret_rect(index)
+}
+
+///|
+pub fn TextLayoutResult::hit_test(
+  self : Self,
+  point : @foundation.Point,
+) -> Int32 {
+  self.geometry.hit_test(point)
+}
+
+///|
+pub fn TextLayoutResult::selection_rects(
+  self : Self,
+  start : Int32,
+  end : Int32,
+) -> Array[@foundation.Rect] {
+  self.geometry.selection_rects(start, end)
 }
 
 ///|
@@ -40,16 +78,6 @@ pub(all) struct TextMetrics {
 ///|
 pub struct TextMetricsProvider {
   priv measure : (TextMeasureInput) -> TextMetrics
-}
-
-///|
-pub struct TextLayoutSystem {
-  priv provider : TextMetricsProvider
-  priv mut measure_count : Int32
-  priv mut cache_enabled : Bool
-  priv mut cache_generation : Int32
-  priv metrics_cache : TextCache[MeasureCacheKey, TextMetrics]
-  priv layout_cache : TextCache[LayoutCacheKey, TextLayoutResult]
 }
 
 ///|
@@ -87,76 +115,149 @@ pub fn TextMetricsProvider::TextMetricsProvider(
 }
 
 ///|
-/// Cache metrics/layout by text and font (plus width for layout). Cached providers
-/// must return stable metrics for those inputs; disable caching for dynamic
-/// providers or explicitly clear it when external font/scale resources change.
-/// Returned arrays are independent of retained cache data.
-pub fn TextLayoutSystem::from_metrics(
-  provider : TextMetricsProvider,
+/// A session owns its engine and bounded layout cache. Related sessions may
+/// share font resources; the last disposed session releases those resources.
+pub struct TextLayoutSystem {
+  priv source : TextEngineSource
+  priv mut engine : &TextEngine?
+  priv mut disposed : Bool
+  priv mut released : Bool
+  priv mut active_calls : Int32
+  priv mut cache_enabled : Bool
+  priv mut cache_generation : Int32
+  priv layout_cache : TextCache[LayoutCacheKey, TextLayoutResult]
+}
+
+///|
+priv struct TextEngineSource {
+  create_engine : () -> &TextEngine
+  release : () -> Unit
+  mut sessions : Int32
+}
+
+///|
+/// Configure per-session engines and optionally own shared resources (fonts,
+/// for example). Each factory call must return a fresh engine. `dispose` releases
+/// shared resources once, after all sessions and active requests finish.
+///
+/// ```mbt check
+/// test {
+///   let service = @text.TextLayoutSystem(() => {
+///     @text.metrics_engine(
+///       TextMetricsProvider(measure=fn(_) {
+///         TextMetrics(width=16.0, line_height=12.0, baseline=9.0, caret_positions=[
+///           0.0, 8.0, 16.0,
+///         ])
+///       }),
+///     )
+///   })
+///   let session = service.new_session()
+///   defer session.dispose()
+///   service.dispose()
+///   let layout = session.layout(TextLayoutInput(text="ab"))
+///   assert_eq(layout.hit_test(@foundation.Point(x=7.0, y=0.0)), 1)
+///   assert_eq(layout.caret_rect(1).origin.x, 8.0)
+///   assert_eq(layout.selection_rects(0, 2)[0].size.width, 16.0)
+/// }
+/// ```
+pub fn TextLayoutSystem::TextLayoutSystem(
+  create_engine : () -> &TextEngine,
   cache~ : Bool = true,
+  dispose~ : () -> Unit = fn() { () },
 ) -> TextLayoutSystem {
   {
-    provider,
-    measure_count: 0,
+    source: { create_engine, release: dispose, sessions: 1, },
+    engine: None,
+    disposed: false,
+    released: false,
+    active_calls: 0,
     cache_enabled: cache,
     cache_generation: 0,
-    metrics_cache: TextCache::new(METRICS_CACHE_CAPACITY),
     layout_cache: TextCache::new(LAYOUT_CACHE_CAPACITY),
   }
 }
 
 ///|
-/// Start an independent measurement session using the same metrics provider.
-/// Counts/caches begin empty and inherit this system's cache policy;
-/// provider behavior and application state are shared.
-/// Mounted roots use separate sessions even when supplied the same system.
-pub fn TextLayoutSystem::new_session(
-  self : TextLayoutSystem,
+/// Adapt single-line metrics using Skerry's simple character-wrapping engine.
+/// The measurement callback is borrowed by each session; it must stay valid
+/// until those sessions are disposed. Native owners use an engine factory.
+pub fn TextLayoutSystem::from_metrics(
+  provider : TextMetricsProvider,
+  cache~ : Bool = true,
 ) -> TextLayoutSystem {
-  TextLayoutSystem::from_metrics(self.provider, cache=self.cache_enabled)
+  TextLayoutSystem(() => metrics_engine(provider), cache~)
 }
 
 ///|
-/// Number of calls to the metrics provider, including wrapping and input layout.
-/// A single text layout can request many measurements. Reading is side-effect free.
-pub fn TextLayoutSystem::measure_count(self : TextLayoutSystem) -> Int32 {
-  self.measure_count
-}
-
-///|
-fn TextLayoutSystem::measure(
-  self : TextLayoutSystem,
-  input : TextMeasureInput,
-) -> TextMetrics {
-  let generation = self.cache_generation
-  let key : MeasureCacheKey = { text: input.text, font: input.font, }
-  let cacheable = self.cache_enabled &&
-    input.text.length() <= CACHE_PAYLOAD_LIMIT / 2 &&
-    key == key
-  if cacheable && self.metrics_cache.get(key) is Some(metrics) {
-    return metrics
+/// Create independent caches over the same font resources. Dispose each session;
+/// disposing its source service does not invalidate already created sessions.
+pub fn TextLayoutSystem::new_session(self : Self) -> TextLayoutSystem {
+  guard !self.disposed else { abort("Text layout session has been disposed") }
+  self.source.sessions += 1
+  {
+    source: self.source,
+    engine: None,
+    disposed: false,
+    released: false,
+    active_calls: 0,
+    cache_enabled: self.cache_enabled,
+    cache_generation: 0,
+    layout_cache: TextCache::new(LAYOUT_CACHE_CAPACITY),
   }
-  self.measure_count += 1
-  let metrics = (self.provider.measure)(input)
-  if cacheable &&
-    generation == self.cache_generation &&
-    metrics_payload_bytes(input, metrics) is Some(bytes) {
-    let retained = {
-      ..metrics,
-      caret_positions: metrics.caret_positions.copy(),
+}
+
+///|
+fn TextLayoutSystem::get_engine(self : Self) -> &TextEngine {
+  guard !self.disposed else { abort("Text layout session has been disposed") }
+  match self.engine {
+    Some(engine) => engine
+    None => {
+      let engine = (self.source.create_engine)()
+      self.engine = Some(engine)
+      engine.reset(self.cache_enabled)
+      engine
     }
-    self.metrics_cache.put(key, retained, bytes)
-    retained
-  } else {
-    metrics
   }
 }
 
 ///|
+/// Number of metric requests reported by the active engine. This is zero for
+/// engines that do not expose a separate measurement stage.
+pub fn TextLayoutSystem::measure_count(self : Self) -> Int32 {
+  self.engine.map(engine => engine.stats().measure_count).unwrap_or(0)
+}
+
+///|
+/// The active engine's minimum unbreakable width, in logical units.
+pub fn TextLayoutSystem::minimum_width(
+  self : Self,
+  text : String,
+  font : @foundation.FontSpec,
+) -> Double {
+  guard !self.disposed else { return 0.0 }
+  self.active_calls += 1
+  defer self.finish_call()
+  self.get_engine().minimum_width(text, font)
+}
+
+///|
+/// Layout is cached by text, font and width. A disposed session returns an empty
+/// result, allowing an in-flight UI measurement to finish after root disposal.
 pub fn TextLayoutSystem::layout(
-  self : TextLayoutSystem,
+  self : Self,
   input : TextLayoutInput,
 ) -> TextLayoutResult {
+  guard !self.disposed else {
+    return TextLayoutResult(
+      lines=[],
+      size=@foundation.Size::zero(),
+      baseline=0.0,
+      geometry=MetricsTextGeometry::{ lines: [], },
+    )
+  }
+  self.active_calls += 1
+  defer self.finish_call()
+  let engine = self.get_engine()
   let generation = self.cache_generation
   let key : LayoutCacheKey = {
     text: input.text,
@@ -175,186 +276,49 @@ pub fn TextLayoutSystem::layout(
   if cacheable && self.layout_cache.get(key) is Some(layout) {
     return layout.copy()
   }
-  let layout = layout_from_metrics(self, input)
+  let layout = engine.layout(input)
   if cacheable &&
     generation == self.cache_generation &&
     layout_payload_bytes(input, layout) is Some(bytes) {
-    self.layout_cache.put(key, layout.copy(), bytes)
+    if generation == self.cache_generation {
+      self.layout_cache.put(key, layout.copy(), bytes)
+    }
   }
   layout
 }
 
 ///|
-fn layout_from_metrics(
-  system : TextLayoutSystem,
-  input : TextLayoutInput,
-) -> TextLayoutResult {
-  let base = system.measure(TextMeasureInput(text=input.text, font=input.font))
-  let lines = match input.max_width {
-    Some(max_width) =>
-      layout_lines_from_metrics(
-        system,
-        input.text,
-        input.font,
-        max_width.max(0.0),
-        base.line_height,
-        base.baseline,
-      )
-    None =>
-      unwrapped_lines_from_metrics(
-        system,
-        input.text,
-        input.font,
-        base.width,
-        base.line_height,
-        base.baseline,
-      )
+/// Release this session's native resources and cached data. Idempotent; other
+/// sessions remain usable. Diagnostic counters remain readable after disposal.
+pub fn TextLayoutSystem::dispose(self : Self) -> Unit {
+  guard !self.disposed else { return }
+  self.disposed = true
+  self.cache_enabled = false
+  self.cache_generation += 1
+  self.layout_cache.clear()
+  if self.engine is Some(engine) {
+    engine.reset(false)
   }
-  let width = lines.fold(init=0.0, fn(acc, line) { acc.max(line.width) })
-  let height = lines.length().to_double() * base.line_height
-  {
-    lines,
-    size: Size(width~, height~),
-    baseline: base.baseline,
-    caret_positions: base.caret_positions.copy(),
-  }
+  self.release_if_idle()
 }
 
 ///|
-fn unwrapped_lines_from_metrics(
-  system : TextLayoutSystem,
-  text : String,
-  font : @foundation.FontSpec,
-  width : Double,
-  line_height : Double,
-  baseline : Double,
-) -> Array[TextLayoutLine] {
-  let lines : Array[TextLayoutLine] = []
-  if !text.contains("\n") {
-    push_layout_line(lines, text, width, line_height, baseline)
-  } else {
-    for paragraph in text.split("\n") {
-      let line_text = paragraph.to_owned()
-      push_layout_line(
-        lines,
-        line_text,
-        measured_width(system, line_text, font),
-        line_height,
-        baseline,
-      )
-    }
-  }
-  if lines.is_empty() {
-    push_layout_line(lines, "", 0.0, line_height, baseline)
-  }
-  for index, line in lines {
-    lines[index] = { ..line, y: index.to_double() * line_height, }
-  }
-  lines
+fn TextLayoutSystem::finish_call(self : Self) -> Unit {
+  self.active_calls -= 1
+  self.release_if_idle()
 }
 
 ///|
-fn layout_lines_from_metrics(
-  system : TextLayoutSystem,
-  text : String,
-  font : @foundation.FontSpec,
-  max_width : Double,
-  line_height : Double,
-  baseline : Double,
-) -> Array[TextLayoutLine] {
-  let lines : Array[TextLayoutLine] = []
-  for paragraph in text.split("\n") {
-    append_paragraph_lines(
-      system,
-      lines,
-      paragraph.to_owned(),
-      font,
-      max_width,
-      line_height,
-      baseline,
-    )
+fn TextLayoutSystem::release_if_idle(self : Self) -> Unit {
+  guard self.disposed && !self.released && self.active_calls == 0 else {
+    return
   }
-  if lines.is_empty() {
-    push_layout_line(lines, "", 0.0, line_height, baseline)
+  self.released = true
+  if self.engine is Some(engine) {
+    engine.dispose()
   }
-  for index, line in lines {
-    lines[index] = { ..line, y: index.to_double() * line_height, }
+  self.source.sessions -= 1
+  if self.source.sessions == 0 {
+    (self.source.release)()
   }
-  lines
-}
-
-///|
-fn append_paragraph_lines(
-  system : TextLayoutSystem,
-  lines : Array[TextLayoutLine],
-  paragraph : String,
-  font : @foundation.FontSpec,
-  max_width : Double,
-  line_height : Double,
-  baseline : Double,
-) -> Unit {
-  if paragraph.is_empty() {
-    push_layout_line(lines, "", 0.0, line_height, baseline)
-  } else if max_width <= 0.0 {
-    push_layout_line(
-      lines,
-      paragraph,
-      measured_width(system, paragraph, font),
-      line_height,
-      baseline,
-    )
-  } else {
-    append_wrapped_paragraph(
-      system, lines, paragraph, font, max_width, line_height, baseline,
-    )
-  }
-}
-
-///|
-fn append_wrapped_paragraph(
-  system : TextLayoutSystem,
-  lines : Array[TextLayoutLine],
-  paragraph : String,
-  font : @foundation.FontSpec,
-  max_width : Double,
-  line_height : Double,
-  baseline : Double,
-) -> Unit {
-  let mut current = ""
-  let mut current_width = 0.0
-  for char in paragraph {
-    let candidate = current + String::from_array([char])
-    let candidate_width = measured_width(system, candidate, font)
-    if !current.is_empty() && candidate_width > max_width {
-      push_layout_line(lines, current, current_width, line_height, baseline)
-      current = String::from_array([char])
-      current_width = measured_width(system, current, font)
-    } else {
-      current = candidate
-      current_width = candidate_width
-    }
-  }
-  if !current.is_empty() {
-    push_layout_line(lines, current, current_width, line_height, baseline)
-  }
-}
-
-///|
-fn measured_width(
-  system : TextLayoutSystem,
-  text : String,
-  font : @foundation.FontSpec,
-) -> Double {
-  system.measure(TextMeasureInput(text~, font~)).width
-}
-
-///|
-fn push_layout_line(
-  lines : Array[TextLayoutLine],
-  text : String,
-  width : Double,
-  line_height : Double,
-  baseline : Double,
-) -> Unit {
-  lines.push({ text, x: 0.0, y: 0.0, width, height: line_height, baseline, })
 }

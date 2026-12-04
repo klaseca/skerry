@@ -3,7 +3,7 @@ fn test_text_input_x_for_caret(text : String, index : Int32) -> Double {
   let layout = test_text_layout_system().layout(
     TextLayoutInput(text~, font=@foundation.FontSpec::default(), max_width=None),
   )
-  10.0 + layout.caret_positions[index]
+  10.0 + layout.caret_rect(index).origin.x
 }
 
 ///|

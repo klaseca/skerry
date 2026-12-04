@@ -118,6 +118,26 @@ The first call uses the default settings and the second enables OpenGL:
 @skerry.run(app, renderer=@skia_backend.opengl_renderer)
 ```
 
+The `text` argument selects a text-service factory independently of the renderer.
+It defaults to `text_layout_system` from `klaseca/skerry/text/skia`. This adapter
+depends on the text interfaces and Skia; it does not depend on SDL or a rendering
+backend and works with both raster and GPU renderers. For example:
+
+```mbt nocheck
+@skerry.run(app, renderer=my_renderer, text=my_text_service)
+```
+
+The host creates the service before mounting and disposes it on exit. Each root
+owns a session with separate layout and measurement caches; shared font resources
+remain alive until the last session is disposed. Custom hosts pass the service to
+`App::mount(text_layout_system~)` and dispose both the root and their service.
+
+A custom service supplies `text.TextEngine` implementations for paragraph layout
+and intrinsic width, and `text.TextGeometry` snapshots for caret, selection and
+pointer geometry. Recorded scenes contain resolved line placements, so replay
+does not call the engine. The current Skia adapter still uses simple text drawing;
+shaping, font fallback and prepared glyph resources are a separate next step.
+
 With SDL, `opengl_renderer` requires a desktop OpenGL 3.2 core context and a
 Skia build with OpenGL support. Skia loads GL functions from the active SDL
 context, which supports both X11 and Wayland on Linux. Set

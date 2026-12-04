@@ -248,6 +248,7 @@ pub struct PaintContext {
 }
 pub fn PaintContext::draw_text(Self, String, @foundation.Rect, @foundation.FontSpec, @foundation.Color, @foundation.TextAlign, baseline? : Double) -> Unit
 pub fn PaintContext::draw_text_block(Self, String, @foundation.Rect, @foundation.FontSpec, @foundation.Color, @foundation.TextAlign, center_vertical? : Bool) -> Unit
+pub fn PaintContext::draw_text_layout(Self, @text.TextLayoutResult, @foundation.Rect, @foundation.FontSpec, @foundation.Color, @foundation.TextAlign, center_vertical? : Bool) -> Unit
 pub fn PaintContext::fill_box(Self, @foundation.Rect, @foundation.Color, Double) -> Unit
 pub fn PaintContext::stroke_appearance(Self, @foundation.Rect, Double, @diagnostics.ComputedStyle) -> Unit
 pub fn PaintContext::with_font(Self, @foundation.FontSpec) -> Self

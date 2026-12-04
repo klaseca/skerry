@@ -62,6 +62,8 @@ test "invalid image input and absent files report errors at resource initializat
 
 ///|
 test "native image paint respects contain cover and alpha over the cleared surface" {
+  let text_system = @skia_text.text_layout_system()
+  defer text_system.dispose()
   let image = load_image(image_fixture_path("colors.png"))
   let renderer = Renderer()
   defer renderer.dispose()
@@ -69,7 +71,7 @@ test "native image paint respects contain cover and alpha over the cleared surfa
   defer surface.dispose()
   let root = @runtime.mount(
     fn() { @view.image(image) },
-    text_layout_system=renderer.text_layout_system(),
+    text_layout_system=text_system,
   )
   defer root.dispose()
   renderer.draw(surface.canvas(), fn(scene) {
@@ -89,7 +91,7 @@ test "native image paint respects contain cover and alpha over the cleared surfa
     fn() {
       @view.image(image, style=@view.ImageStyle().fit(Cover).align(CenterRight))
     },
-    text_layout_system=renderer.text_layout_system(),
+    text_layout_system=text_system,
   )
   defer cover.dispose()
   renderer.draw(surface.canvas(), fn(scene) {
@@ -139,6 +141,8 @@ test "native image cache reuses uploads and releases resources absent from the n
 
 ///|
 test "removed and fully clipped image views do not retain native cache entries" {
+  let text_system = @skia_text.text_layout_system()
+  defer text_system.dispose()
   let first = load_image(image_fixture_path("colors.png"))
   let second = load_image(image_fixture_path("solid.jpg"))
   let visible = @reactive.signal(true)
@@ -168,7 +172,7 @@ test "removed and fully clipped image views do not retain native cache entries" 
         )
       })
     },
-    text_layout_system=renderer.text_layout_system(),
+    text_layout_system=text_system,
   )
   defer root.dispose()
   let draw = fn() raise {
