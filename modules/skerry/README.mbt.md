@@ -22,10 +22,11 @@ Use the MoonBit compiler version recorded in the root `.moonbit-version` file.
 Install Node.js for the native build hooks and make a native C compiler available.
 On Windows, the compiler must use an MSVC-compatible ABI.
 
-Configure the native dependencies described below, then run the basic example
-from the repository root:
+From the repository root, prepare the native libraries once and run the
+basic example.
 
 ```sh
+moonx setup.mbtx
 moon run examples/basic
 ```
 
@@ -37,6 +38,10 @@ provides the environment setup and development commands.
 The framework uses the published `klaseca/sdl` and `klaseca/skia` modules. Their
 prebuild hooks resolve the native development libraries when a native package is
 built or tested.
+
+The setup script installs both libraries under `_build/.artifacts`. If you
+already have compatible native libraries, you can skip setup and use the
+manual configuration below.
 
 Set `SDL3_INSTALL_PATH` when SDL is not discoverable through `pkg-config`,
 vcpkg, `CMAKE_PREFIX_PATH`, or the compiler toolchain. The path must point to an
@@ -56,8 +61,7 @@ instructions:
 - <https://github.com/klaseca/sdl-mbt>
 - <https://github.com/klaseca/skia-mbt>
 
-The dynamic libraries must also be available to the operating system when the
-application starts. On Windows, add the directories containing `SDL3.dll` and
+For manual Windows installations, add the directories containing `SDL3.dll` and
 `libSkiaSharp.dll` to `PATH` or place the DLLs next to the executable.
 
 ## Example
@@ -154,7 +158,8 @@ the window framebuffer and SDL swaps buffers. Initialization errors reach the
 caller before the app mounts.
 
 On Windows, `renderer=@skia_render.d3d12_renderer` selects D3D12. It requires a
-hardware adapter and Skia built with `python scripts/build_skia.py --d3d12`.
+hardware adapter and Skia built with Direct3D 12 support. See the
+[Skia build guide](https://github.com/klaseca/skia-mbt/blob/main/docs/building-skia.md).
 Run that build command in the `skia-mbt` repository. The SDL host owns the
 DXGI swap chain and Skia paints directly into its back buffers.
 Metal, Vulkan and ANGLE/D3D11 integrations are not implemented in Skerry.

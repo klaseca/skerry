@@ -15,21 +15,37 @@ git clone https://github.com/klaseca/skerry.git
 cd skerry
 ```
 
-Prepare the development environment:
+Use the MoonBit compiler version recorded in [`.moonbit-version`](.moonbit-version)
+and install Node.js for the SDL and Skia build hooks. Windows builds require
+an MSVC-compatible native toolchain.
 
-- Use the MoonBit compiler version recorded in [`.moonbit-version`](.moonbit-version).
-- Install Node.js; the SDL and Skia native build hooks use it.
-- Make a native C compiler available. Windows builds require an MSVC-compatible
-  toolchain.
+### Prepare the native libraries
+
+Run [`setup.mbtx`](setup.mbtx) once from the Skerry workspace root. It prepares
+the pinned SDL and Skia installations for ordinary Moon commands.
+
+```sh
+moonx setup.mbtx
+moon run examples/basic
+```
+
+> **Warning:** `moon clean` removes both native SDKs and their caches under
+> `_build/.artifacts`. Run `moonx setup.mbtx` again from the workspace root
+> to restore SDL and rebuild Skia from source.
+
+For source build prerequisites, see the [SDL setup instructions](https://github.com/klaseca/sdl-mbt#using-the-installed-library)
+and [Skia build guide](https://github.com/klaseca/skia-mbt/blob/main/docs/building-skia.md).
+
+### Use installed native libraries
+
 - Install the SDL 3 development headers and libraries. Set `SDL3_INSTALL_PATH` to
   their absolute installation path if SDL is not discovered automatically.
 - Set `SKIA_PATH` to an absolute dependency root containing `include/c/sk_types.h`
   and `out/<system>/<architecture>/release/libSkiaSharp.*`.
 
-See the [SDL setup instructions](https://github.com/klaseca/sdl-mbt#requirements)
-and [Skia build instructions](https://github.com/klaseca/skia-mbt#building-the-native-dependency-from-source)
-for preparing the native libraries. MoonBit downloads the published bindings
-when resolving workspace dependencies.
+See the [SDL installation instructions](https://github.com/klaseca/sdl-mbt#using-the-installed-library)
+and [Skia installation instructions](https://github.com/klaseca/skia-mbt#installation).
+MoonBit downloads the published bindings when resolving workspace dependencies.
 
 On Windows x64, configure the paths in a PowerShell session with the native
 compiler available. Adjust these example paths to your installations:

@@ -1,0 +1,12 @@
+----
+import {
+  "klaseca/sdl-setup@0.1.0" @sdl_setup,
+  "klaseca/skia-setup@0.1.0" @skia_setup,
+}
+----
+
+///|
+async fn main {
+  ignore(@sdl_setup.prepare())
+  ignore(@skia_setup.prepare())
+}
