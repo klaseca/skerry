@@ -1,14 +1,6 @@
 import {
-  "klaseca/skerry/value",
-  "klaseca/skerry/internal/environment",
-  "klaseca/skerry/diagnostics",
-  "klaseca/skerry/foundation",
-  "klaseca/skerry/reactive",
-  "klaseca/skerry/style",
   "klaseca/skerry/text",
   "klaseca/skerry/text/skia" @skia_text,
-  "klaseca/skerry/view",
-  "klaseca/skerry/legacy/controls",
   "klaseca/skerry/runtime",
   "klaseca/skerry/render",
   "klaseca/skerry/host",
@@ -23,6 +15,13 @@ options(
 )
 
 import {
+  "klaseca/skerry/value",
+  "klaseca/skerry/foundation",
+  "klaseca/skerry/reactive",
+  "klaseca/skerry/style",
+  "klaseca/skerry/view",
+  "klaseca/skerry/legacy/controls",
+  "klaseca/skerry/runtime",
   "klaseca/skerry/render/skia" @skia_render,
   "klaseca/skerry/render",
   "moonbitlang/core/env",

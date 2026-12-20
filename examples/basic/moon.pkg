@@ -1,6 +1,15 @@
 import {
   "klaseca/skerry",
+  "klaseca/skerry/foundation",
+  "klaseca/skerry/reactive",
+  "klaseca/skerry/style",
+  "klaseca/skerry/view",
+  "klaseca/skerry/legacy/controls",
 }
+
+import {
+  "klaseca/skerry/text",
+} for "wbtest"
 
 supported_targets = "native"
 

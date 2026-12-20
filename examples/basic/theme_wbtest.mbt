@@ -1,7 +1,7 @@
 ///|
 test "basic theme button cycles application modes without user theme state" {
   let app = @skerry.App(content=app_view)
-  let system = @skerry.TextLayoutSystem::from_metrics(
+  let system = @text.TextLayoutSystem::from_metrics(
     TextMetricsProvider(measure=fn(_) {
       TextMetrics(width=0.0, line_height=20.0, baseline=16.0, caret_positions=[])
     }),
@@ -22,13 +22,13 @@ test "basic theme button cycles application modes without user theme state" {
   assert_eq(app.theme_mode(), Dark)
   assert_eq(
     root.theme().tokens,
-    @skerry.Theme(palette=@skerry.Palette::dark()).tokens,
+    @style.Theme(palette=@style.Palette::dark()).tokens,
   )
   assert_eq(root.view().node_id_at_path([3, 3]), theme_control)
   root.dispose()
   app.set_theme_mode(System)
   assert_eq(
     root.theme().tokens,
-    @skerry.Theme(palette=@skerry.Palette::dark()).tokens,
+    @style.Theme(palette=@style.Palette::dark()).tokens,
   )
 }

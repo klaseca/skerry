@@ -115,3 +115,6 @@ pub fn LayoutState::set_theme_override(
   self.painted = false
   true
 }
+
+///|
+pub using @environment {current_theme, current_color_scheme}

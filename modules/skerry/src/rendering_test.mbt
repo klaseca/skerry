@@ -8,10 +8,10 @@ test "default run records the rendering path at mount and in snapshots" {
       None => @env.unset_env_var("SDL_VIDEODRIVER")
     }
   })()
-  let info : Ref[@skerry.RenderingInfo?] = Ref(None)
-  let snapshot_info : Ref[@skerry.RenderingInfo?] = Ref(None)
+  let info : Ref[@runtime.RenderingInfo?] = Ref(None)
+  let snapshot_info : Ref[@runtime.RenderingInfo?] = Ref(None)
   @skerry.run(
-    @skerry.App(width=80, height=60, content=@skerry.empty, on_mount=fn(root) {
+    @skerry.App(width=80, height=60, content=@view.empty, on_mount=fn(root) {
       info.val = root.rendering_info()
       ignore(
         root.observe_snapshots(snapshot => {
@@ -33,11 +33,11 @@ test "explicit host and renderer factory are used exactly once" {
   @skerry.run(
     @skerry.App(content=fn() {
       mounts.val += 1
-      @skerry.box(
-        style=@skerry.BoxStyle()
+      @view.box(
+        style=@style.BoxStyle()
           .width(80.0)
           .height(60.0)
-          .background(@skerry.Color::rgb(r=255, g=0, b=0)),
+          .background(@foundation.Color::rgb(r=255, g=0, b=0)),
       )
     }),
     host=(app, create_renderer, create_text) => {
@@ -52,7 +52,7 @@ test "explicit host and renderer factory are used exactly once" {
       defer text_system.dispose()
       let root = app.mount(text_layout_system=text_system)
       defer root.dispose()
-      renderer.render(root, 80, 60, 1.0, @skerry.Color::white())
+      renderer.render(root, 80, 60, 1.0, @foundation.Color::white())
       renderer.surface().present(80, 60)
       assert_eq(surface.pixels[:4], b"\x00\x00\xff\xff")
       assert_eq(renderer.name(), "Skia/CPU")

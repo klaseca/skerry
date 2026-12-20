@@ -75,27 +75,48 @@ fn main raise {
 }
 
 ///|
-fn app_view() -> @skerry.View {
-  let count = @skerry.signal(0)
-  @skerry.column(
-    style=@skerry.FlexStyle().spacing(12.0).padding(@skerry.Insets::all(24.0)),
+fn app_view() -> @view.View {
+  let count = @reactive.signal(0)
+  @view.column(
+    style=@view.FlexStyle().spacing(12.0).padding(@foundation.Insets::all(24.0)),
   ) <| [
-    @skerry.text_of(count),
-    @skerry.button("Increment", on_click=fn() {
+    @view.text_of(count),
+    @controls.button("Increment", on_click=fn() {
       count.update(fn(value) { value + 1 })
     }),
   ]
 }
 ```
 
-The executable package only imports the framework facade:
+Declare the packages used by the counter in `moon.pkg`:
 
 ```mbt nocheck
 ///|
 import {
   "klaseca/skerry",
+  "klaseca/skerry/foundation",
+  "klaseca/skerry/reactive",
+  "klaseca/skerry/view",
+  "klaseca/skerry/legacy/controls",
 }
 ```
+
+The root package provides `run`, `renderers`, `App`, `current_app`,
+`WindowOptions`, `ThemeMode` and `ColorScheme`. Component libraries can
+import the packages they use directly and leave startup to the application.
+The examples below use the following paths relative to `klaseca/skerry/`.
+
+| Import path | Example uses |
+| --- | --- |
+| `foundation` | `@foundation.Insets`, `@foundation.Color`, input events |
+| `reactive` | `@reactive.signal`, `@reactive.bind`, effects |
+| `value` | `@value.StringValue`, `@value.BoolValue` |
+| `view` | `@view.View`, layout, text, `@view.current_theme()`, `@view.current_color_scheme()` |
+| `style` | `@style.Theme`, tokens and shared styles |
+| `legacy/controls` | `@controls.button`, `@controls.ButtonStyle` and other existing controls |
+| `runtime` | `@runtime.mount`, frame events and window state |
+| `diagnostics` | `@diagnostics.ComputedStyle` and tree snapshots |
+| `render/skia` as `@skia_render` | Image decoding and Skia renderers |
 
 ## Rendering
 
@@ -231,37 +252,36 @@ asset paths resolve.
 ## Components and primitives
 
 `klaseca/skerry/view` owns `View`, layout/composition, text, images, scrolling,
-input dispatch and the shared component lifecycle. Import `klaseca/skerry`
+input dispatch and the shared component lifecycle. Import `klaseca/skerry/legacy/controls`
 for button, checkbox, radio/radio_group, text_input, select, menu, dialog
-and their styles. Applications that imported `klaseca/skerry/controls`
-directly should switch to the facade. The existing controls now live in
-`klaseca/skerry/legacy/controls` while the typed component API is developed.
+and their styles. The package keeps the default alias `@controls` while
+the typed component API is developed.
 
 Most custom components are ordinary functions composing existing views. A custom
 drawn leaf can use `element` for typed styles, content measurement and painting:
 
 ```mbt check
 ///|
-test "custom measured component through the facade" {
-  let title = @skerry.signal("Badge")
-  let text = @skerry.TextContent(title)
-  let badge = @skerry.element(
+test "custom measured component using view primitives" {
+  let title = @reactive.signal("Badge")
+  let text = @view.TextContent(title)
+  let badge = @view.element(
     component_name="Badge",
-    style=@skerry.BoxStyle().padding(@skerry.Insets::all(6.0)),
+    style=@style.BoxStyle().padding(@foundation.Insets::all(6.0)),
     measure=fn(context) {
-      @skerry.text_measure(text.get(), context.font, context.text_layout_system)
+      @view.text_measure(text.get(), context.font, context.text_layout_system)
     },
-    painter=@skerry.Painter(fn(context, frame) {
-      context.fill_box(frame, context.theme.resolve(@skerry.accent_token), 4.0)
+    painter=@view.Painter(fn(context, frame) {
+      context.fill_box(frame, context.theme.resolve(@style.accent_token), 4.0)
       context.draw_text_block(
         text.get(),
         frame.inset(context.padding),
         context.font,
-        context.theme.resolve(@skerry.on_accent_token),
+        context.theme.resolve(@style.on_accent_token),
         TextCenter,
       )
     }),
-    reactivity=@skerry.Reactivity().with_text(text),
+    reactivity=@view.Reactivity().with_text(text),
   )
   ignore(badge)
 }
@@ -274,10 +294,10 @@ such as text whose intrinsic dimensions participate in layout.
 ```mbt check
 ///|
 test "drawing sized by style" {
-  let swatch = @skerry.element(
-    style=@skerry.BoxStyle().width(60.0).height(30.0),
-    painter=@skerry.Painter(fn(context, frame) {
-      context.fill_box(frame, context.theme.resolve(@skerry.accent_token), 0.0)
+  let swatch = @view.element(
+    style=@style.BoxStyle().width(60.0).height(30.0),
+    painter=@view.Painter(fn(context, frame) {
+      context.fill_box(frame, context.theme.resolve(@style.accent_token), 0.0)
     }),
   )
   ignore(swatch)
@@ -326,7 +346,7 @@ neither styles nor behavior and do not create reactive scopes or mount lifetimes
 ```mbt check
 ///|
 test "virtual components preserve the same UI instance" {
-  let body = @skerry.column([]).debug(name="body")
+  let body = @view.column([]).debug(name="body")
   let card = body.component("Card")
   let profile = card.component("ProfileCard").debug(name="summary")
   assert_eq(profile.node_id_at_path([]), body.node_id_at_path([]))
@@ -345,8 +365,8 @@ properties; snapshots never execute the drawing callback.
 ```mbt check
 ///|
 test "pure component diagnostics" {
-  let painter = @skerry.Painter::empty().with_computed_style(fn(context) {
-    @skerry.ComputedStyle(
+  let painter = @view.Painter::empty().with_computed_style(fn(context) {
+    @diagnostics.ComputedStyle(
       font=context.font,
       indicator_size=context.content.size,
     )
@@ -361,12 +381,12 @@ Load or decode an image once, before constructing the UI. Both functions are
 synchronous and report an `ImageError` for unreadable or invalid input:
 
 ```mbt nocheck
-let photo = @skerry.load_image("assets/photo.jpg")
-// Alternatively: let photo = @skerry.decode_image(encoded_bytes)
-let selected = @skerry.signal(photo)
-@skerry.image(
+let photo = @skia_render.load_image("assets/photo.jpg")
+// Alternatively: let photo = @skia_render.decode_image(encoded_bytes)
+let selected = @reactive.signal(photo)
+@view.image(
   selected,
-  style=@skerry.ImageStyle().width(240.0).height(160.0).fit(Cover),
+  style=@view.ImageStyle().width(240.0).height(160.0).fit(Cover),
 )
 ```
 
@@ -402,21 +422,21 @@ and TextInput placeholders use `StringValue`:
 ```mbt check
 ///|
 test {
-  let busy = @skerry.signal(false)
-  let title = @skerry.signal("Title")
-  let fixed = @skerry.button("Unavailable", disabled=@skerry.val(true))
-  let direct = @skerry.button("Save", disabled=busy)
-  let derived = @skerry.button("Save", disabled=@skerry.bind(() => !busy.get()))
+  let busy = @reactive.signal(false)
+  let title = @reactive.signal("Title")
+  let fixed = @controls.button("Unavailable", disabled=@reactive.val(true))
+  let direct = @controls.button("Save", disabled=busy)
+  let derived = @controls.button("Save", disabled=@reactive.bind(() => !busy.get()))
   assert_false(fixed.is_enabled_path([]))
   ignore(direct)
   ignore(derived)
-  ignore(@skerry.text("Heading"))
-  ignore(@skerry.text(title))
-  ignore(@skerry.text(@skerry.bind(() => "Title: \{title.get()}")))
-  ignore(@skerry.button(title))
-  ignore(@skerry.checkbox(label=title))
-  ignore(@skerry.radio(label=@skerry.computed(() => "Option: \{title.get()}")))
-  ignore(@skerry.text_input(placeholder=title))
+  ignore(@view.text("Heading"))
+  ignore(@view.text(title))
+  ignore(@view.text(@reactive.bind(() => "Title: \{title.get()}")))
+  ignore(@controls.button(title))
+  ignore(@controls.checkbox(label=title))
+  ignore(@controls.radio(label=@reactive.computed(() => "Option: \{title.get()}")))
+  ignore(@controls.text_input(placeholder=title))
 }
 ```
 
@@ -433,13 +453,13 @@ changes. The factory leaves the getter unevaluated until a value is needed:
 ```mbt check
 ///|
 test {
-  let count = @skerry.signal(1)
-  let title : @skerry.Computed[String] = @skerry.computed(() => {
+  let count = @reactive.signal(1)
+  let title : @reactive.Computed[String] = @reactive.computed(() => {
     "Count: \{count.get()}"
   })
-  let blocked = @skerry.computed(() => count.get() < 2)
-  ignore(@skerry.text(title))
-  ignore(@skerry.button("Save", disabled=blocked))
+  let blocked = @reactive.computed(() => count.get() < 2)
+  ignore(@view.text(title))
+  ignore(@controls.button("Save", disabled=blocked))
   assert_eq(title.get(), "Count: 1")
   count.set(2)
   assert_eq(title.get(), "Count: 2")
@@ -460,10 +480,10 @@ type requires no new source trait:
 ```mbt check
 ///|
 test {
-  let initial = @skerry.val((7, "selected"))
-  let model = @skerry.signal((8, "current"))
-  let direct : @skerry.Binding[(Int32, String)] = model.bind()
-  let derived = @skerry.bind(() => (model.get().0 + 1, "next"))
+  let initial = @reactive.val((7, "selected"))
+  let model = @reactive.signal((8, "current"))
+  let direct : @reactive.Binding[(Int32, String)] = model.bind()
+  let derived = @reactive.bind(() => (model.get().0 + 1, "next"))
   assert_eq(initial.constant_value(), Some((7, "selected")))
   assert_eq(direct.get(), (8, "current"))
   assert_eq(derived.get(), (9, "next"))
@@ -476,7 +496,7 @@ accepts only the corresponding Double forms. Use `12.0` for DoubleValue paramete
 Numeric conversions are explicit: for an Int32 signal, use a getter such as
 `computed(() => count.get().to_double())` when a Double source is needed.
 The fixed-type adapters are defined in `klaseca/skerry/reactive/value` and
-re-exported by `klaseca/skerry/value` and the root facade. The reactive package
+re-exported by `klaseca/skerry/value`. The reactive package
 provides the generic sources.
 
 Use `bind(() => model.get())` for updates; `val(model.get())` stores a snapshot.
@@ -501,11 +521,11 @@ static label, or a Signal, Computed or Binding for a reactive label:
 ```mbt check
 ///|
 test {
-  let selected = @skerry.signal(1)
-  let prefix = @skerry.signal("Option")
+  let selected = @reactive.signal(1)
+  let prefix = @reactive.signal("Option")
   ignore(
-    @skerry.radio_group(selected, [1, 2], label=fn(option) {
-      @skerry.computed(() => "\{prefix.get()} \{option}")
+    @controls.radio_group(selected, [1, 2], label=fn(option) {
+      @reactive.computed(() => "\{prefix.get()} \{option}")
     }),
   )
 }
@@ -526,10 +546,10 @@ applied availability without evaluating the predicate:
 ```mbt check
 ///|
 test {
-  let selected = @skerry.signal(1)
-  let unavailable = @skerry.signal(2)
+  let selected = @reactive.signal(1)
+  let unavailable = @reactive.signal(2)
   ignore(
-    @skerry.radio_group(
+    @controls.radio_group(
       selected,
       [1, 2, 3],
       label=fn(option) { "Option \{option}" },
@@ -587,19 +607,19 @@ or to handle the write yourself:
 ```mbt check
 ///|
 test {
-  let name = @skerry.signal("")
+  let name = @reactive.signal("")
   ignore(
-    @skerry.text_input(value=name, on_change=fn(event) {
+    @controls.text_input(value=name, on_change=fn(event) {
       if event.value.char_length() > 40 {
         event.prevent_default()
       }
     }),
   )
-  let accepted = @skerry.signal(false)
+  let accepted = @reactive.signal(false)
   ignore(
-    @skerry.checkbox(checked=accepted, on_change=fn(event) {
+    @controls.checkbox(checked=accepted, on_change=fn(event) {
       event.prevent_default()
-      @skerry.batch(fn() {
+      @reactive.batch(fn() {
         accepted.set(event.value)
         name.set("")
       })
@@ -607,7 +627,7 @@ test {
   )
   // An observer can leave the default write to a control with local state.
   ignore(
-    @skerry.checkbox(on_change=fn(event) {
+    @controls.checkbox(on_change=fn(event) {
       println("Proposed checked: \{event.value}")
     }),
   )
@@ -640,20 +660,20 @@ plain context lookup does not subscribe or make construction-time styles reactiv
 
 ```mbt nocheck
 ///|
-let count_context : @skerry.Context[@skerry.Signal[Int32]?] = Context(None)
+let count_context : @reactive.Context[@reactive.Signal[Int32]?] = Context(None)
 
 ///|
 fn application() -> @skerry.App {
   @skerry.App(
-    providers=[count_context.provide(Some(@skerry.signal(0)))],
+    providers=[count_context.provide(Some(@reactive.signal(0)))],
     content=app_view,
   )
 }
 
 ///|
-fn app_view() -> @skerry.View {
+fn app_view() -> @view.View {
   let count = count_context.get().unwrap()
-  @skerry.text_of(count)
+  @view.text_of(count)
 }
 ```
 
@@ -691,7 +711,7 @@ Components can read the App through context and offer an optional mode selector:
 
 ```mbt nocheck
 @skerry.App(content=fn() {
-  @skerry.button("Use system theme", on_click=fn() {
+  @controls.button("Use system theme", on_click=fn() {
     @skerry.current_app().set_theme_mode(System)
   })
 })
@@ -713,15 +733,15 @@ No theme bundle or selection callback is required.
 ```mbt check
 ///|
 test {
-  let dark = @skerry.Theme(
-    palette=@skerry.Palette::dark(),
-    styles=@skerry.Styles().add(
-      @skerry.TextInputStyle()
-      .focused(@skerry.Appearance().outline(@skerry.accent_token))
-      .placeholder(@skerry.TextStyle().color(@skerry.muted_text_token)),
+  let dark = @style.Theme(
+    palette=@style.Palette::dark(),
+    styles=@style.Styles().add(
+      @controls.TextInputStyle()
+      .focused(@style.Appearance().outline(@style.accent_token))
+      .placeholder(@view.TextStyle().color(@style.muted_text_token)),
     ),
   )
-  ignore(@skerry.App(dark_theme=dark, content=@skerry.empty))
+  ignore(@skerry.App(dark_theme=dark, content=@view.empty))
 }
 ```
 
@@ -738,40 +758,40 @@ the same inputs. No `val`, `bind` or computed is needed for these references.
 
 ```mbt check
 ///|
-pub let notice_color : @skerry.ThemeToken[@skerry.Color] = ThemeToken(
+pub let notice_color : @style.ThemeToken[@foundation.Color] = ThemeToken(
   "NoticeColor",
-  fallback=@skerry.Color::rgb(r=180, g=110, b=30),
+  fallback=@foundation.Color::rgb(r=180, g=110, b=30),
 )
 
 ///|
 test {
-  let shared = @skerry.BoxStyle()
-    .background(@skerry.accent_token)
-    .color(@skerry.on_accent_token)
+  let shared = @style.BoxStyle()
+    .background(@style.accent_token)
+    .color(@style.on_accent_token)
     .stroke(notice_color)
-  let fixed = @skerry.BoxStyle().background(
-    @skerry.Color::rgb(r=150, g=50, b=60),
+  let fixed = @style.BoxStyle().background(
+    @foundation.Color::rgb(r=150, g=50, b=60),
   )
-  let light = @skerry.Theme().token(notice_color, @skerry.Color::black())
-  let dark = @skerry.Theme(palette=@skerry.Palette::dark()).token(
+  let light = @style.Theme().token(notice_color, @foundation.Color::black())
+  let dark = @style.Theme(palette=@style.Palette::dark()).token(
     notice_color,
-    @skerry.Color::white(),
+    @foundation.Color::white(),
   )
   ignore(
     @skerry.App(light_theme=light, dark_theme=dark, content=fn() {
-      @skerry.column() <| [
-        @skerry.button(
+      @view.column() <| [
+        @controls.button(
           "Theme color",
-          style=@skerry.ButtonStyle().surface(shared),
+          style=@controls.ButtonStyle().surface(shared),
         ),
-        @skerry.button(
+        @controls.button(
           "Fixed color",
-          style=@skerry.ButtonStyle().surface(fixed),
+          style=@controls.ButtonStyle().surface(fixed),
         ),
       ]
     }),
   )
-  assert_eq(dark.resolve(notice_color), @skerry.Color::white())
+  assert_eq(dark.resolve(notice_color), @foundation.Color::white())
 }
 ```
 
@@ -808,12 +828,12 @@ keys, fonts and styles. Later assignments take priority:
 ```mbt check
 ///|
 test {
-  let red = @skerry.Color::rgb(r=180, g=40, b=50)
-  let theme = @skerry.Theme()
+  let red = @foundation.Color::rgb(r=180, g=40, b=50)
+  let theme = @style.Theme()
     .token(notice_color, red)
-    .palette(@skerry.Palette::dark())
-    .token(@skerry.accent_token, red)
-  assert_eq(theme.resolve(@skerry.accent_token), red)
+    .palette(@style.Palette::dark())
+    .token(@style.accent_token, red)
+  assert_eq(theme.resolve(@style.accent_token), red)
   assert_eq(theme.resolve(notice_color), red)
 }
 ```
@@ -829,11 +849,11 @@ outer additional declarations while retaining the selected base Theme's own Styl
 ```mbt check
 ///|
 test {
-  let light = @skerry.Theme(palette=Palette(accent=@skerry.Color::black()))
+  let light = @style.Theme(palette=Palette(accent=@foundation.Color::black()))
   ignore(
     @skerry.App(content=fn() {
-      @skerry.style_scope(light_theme=light) <| fn() {
-        @skerry.button("Custom light theme; inherited dark theme")
+      @view.style_scope(light_theme=light) <| fn() {
+        @controls.button("Custom light theme; inherited dark theme")
       }
     }),
   )
@@ -858,15 +878,15 @@ only that scheme, or to both variants for a shared transformation:
 test {
   ignore(
     @skerry.App(content=fn() {
-      let font_theme = @skerry.bind(fn() {
-        let parent = @skerry.current_theme()
+      let font_theme = @reactive.bind(fn() {
+        let parent = @view.current_theme()
         { ..parent, font: parent.font.size(18.0), }
       })
-      @skerry.style_scope(
+      @view.style_scope(
         light_theme=font_theme,
         dark_theme=font_theme,
         inherit_styles=false,
-      ) <| fn() { @skerry.button("Parent palette, larger font") }
+      ) <| fn() { @controls.button("Parent palette, larger font") }
     }),
   )
 }
@@ -939,24 +959,24 @@ fragment setters merge their supplied fields; omitted properties stay unchanged.
 ```mbt check
 ///|
 test {
-  let surface = @skerry.BoxStyle().radius(12.0).height(44.0)
-  let label = @skerry.TextStyle().color(@skerry.text_token)
-  let field = @skerry.TextInputStyle()
+  let surface = @style.BoxStyle().radius(12.0).height(44.0)
+  let label = @view.TextStyle().color(@style.text_token)
+  let field = @controls.TextInputStyle()
     .surface(surface)
     .text(label)
-    .placeholder(@skerry.TextStyle().color(@skerry.muted_text_token))
-    .caret_color(@skerry.accent_token)
-  ignore(@skerry.text_input(placeholder="Name", style=field))
+    .placeholder(@view.TextStyle().color(@style.muted_text_token))
+    .caret_color(@style.accent_token)
+  ignore(@controls.text_input(placeholder="Name", style=field))
   ignore(
-    @skerry.button(
+    @controls.button(
       "Save",
-      style=@skerry.ButtonStyle().surface(surface).label(label),
+      style=@controls.ButtonStyle().surface(surface).label(label),
     ),
   )
   ignore(
-    @skerry.column(
+    @view.column(
       [],
-      style=@skerry.FlexStyle().spacing(12.0).padding(@skerry.Insets::all(16.0)),
+      style=@view.FlexStyle().spacing(12.0).padding(@foundation.Insets::all(16.0)),
     ),
   )
 }
@@ -969,31 +989,31 @@ one ordered collection:
 ```mbt check
 ///|
 test {
-  let styles = @skerry.Styles()
+  let styles = @style.Styles()
     .add(
-      @skerry.ButtonStyle().surface(
-        @skerry.BoxStyle().height(44.0).radius(22.0),
+      @controls.ButtonStyle().surface(
+        @style.BoxStyle().height(44.0).radius(22.0),
       ),
     )
     .add(
-      @skerry.TextInputStyle().surface(
-        @skerry.BoxStyle().height(44.0).radius(12.0),
+      @controls.TextInputStyle().surface(
+        @style.BoxStyle().height(44.0).radius(12.0),
       ),
     )
-    .add(@skerry.FlexStyle().spacing(12.0))
+    .add(@view.FlexStyle().spacing(12.0))
   ignore(
     @skerry.App(
-      light_theme=@skerry.Theme(styles~),
-      dark_theme=@skerry.Theme(palette=@skerry.Palette::dark(), styles~),
+      light_theme=@style.Theme(styles~),
+      dark_theme=@style.Theme(palette=@style.Palette::dark(), styles~),
       content=fn() {
-        @skerry.column() <| [
-          @skerry.text_input(placeholder="Name"),
-          @skerry.button("Save"),
+        @view.column() <| [
+          @controls.text_input(placeholder="Name"),
+          @controls.button("Save"),
         ]
       },
     ),
   )
-  let buttons : ReadOnlyArray[@skerry.ButtonStyle] = styles.get()
+  let buttons : ReadOnlyArray[@controls.ButtonStyle] = styles.get()
   assert_eq(buttons.length(), 1)
 }
 ```
@@ -1021,11 +1041,11 @@ scheme or set inherit_styles=false to isolate inherited defaults:
 test {
   ignore(
     @skerry.App(content=fn() {
-      @skerry.style_scope(
-        styles=@skerry.Styles().add(
-          @skerry.ButtonStyle().surface(@skerry.BoxStyle().radius(12.0)),
+      @view.style_scope(
+        styles=@style.Styles().add(
+          @controls.ButtonStyle().surface(@style.BoxStyle().radius(12.0)),
         ),
-      ) <| fn() { @skerry.button("Save") }
+      ) <| fn() { @controls.button("Save") }
     }),
   )
 }
@@ -1043,8 +1063,8 @@ A composition implements merge for its fields and projects them into ordinary st
 ///|
 #derive(Eq, Debug, Default)
 pub struct CardStyle {
-  surface : @skerry.FlexStyle
-  title : @skerry.TextStyle
+  surface : @view.FlexStyle
+  title : @view.TextStyle
 }
 
 ///|
@@ -1055,7 +1075,7 @@ pub fn CardStyle::CardStyle() -> CardStyle {
 ///|
 pub fn CardStyle::surface(
   self : CardStyle,
-  value : @skerry.FlexStyle,
+  value : @view.FlexStyle,
 ) -> CardStyle {
   { ..self, surface: self.surface.merge(value), }
 }
@@ -1063,13 +1083,13 @@ pub fn CardStyle::surface(
 ///|
 pub fn CardStyle::title(
   self : CardStyle,
-  value : @skerry.TextStyle,
+  value : @view.TextStyle,
 ) -> CardStyle {
   { ..self, title: self.title.merge(value), }
 }
 
 ///|
-pub impl @skerry.StyleSpec for CardStyle with fn merge(self, other) {
+pub impl @style.StyleSpec for CardStyle with fn merge(self, other) {
   {
     surface: self.surface.merge(other.surface),
     title: self.title.merge(other.title),
@@ -1077,7 +1097,7 @@ pub impl @skerry.StyleSpec for CardStyle with fn merge(self, other) {
 }
 
 ///|
-pub extend CardStyle with @skerry.StyleSpec::{
+pub extend CardStyle with @style.StyleSpec::{
   merge,
   root_style,
   metrics,
@@ -1093,13 +1113,13 @@ pub extend CardStyle with Debug::{to_repr}
 ///|
 pub fn card(
   title : String,
-  body : @skerry.View,
+  body : @view.View,
   style~ : CardStyle,
-) -> @skerry.View {
-  @skerry.column(
-    [@skerry.text(title, style=style.select(s => s.title)), body],
-    style=@skerry.FlexStyle()
-      .padding(@skerry.Insets::all(12.0))
+) -> @view.View {
+  @view.column(
+    [@view.text(title, style=style.select(s => s.title)), body],
+    style=@view.FlexStyle()
+      .padding(@foundation.Insets::all(12.0))
       .merge(style.select(s => s.surface)),
   )
 }
@@ -1107,11 +1127,11 @@ pub fn card(
 ///|
 test {
   let style = CardStyle()
-    .surface(@skerry.FlexStyle().padding(@skerry.Insets::all(16.0)))
-    .title(@skerry.TextStyle().color(@skerry.accent_token))
+    .surface(@view.FlexStyle().padding(@foundation.Insets::all(16.0)))
+    .title(@view.TextStyle().color(@style.accent_token))
   ignore(
-    @skerry.App(light_theme=@skerry.Theme(styles=@skerry.Styles().add(style)), content=fn() {
-      card("Title", @skerry.text("Body"), style=CardStyle())
+    @skerry.App(light_theme=@style.Theme(styles=@style.Styles().add(style)), content=fn() {
+      card("Title", @view.text("Body"), style=CardStyle())
     }),
   )
 }
@@ -1145,24 +1165,24 @@ its `computed` constructor:
 ```mbt check
 ///|
 test {
-  let width = @skerry.signal(120.0)
-  let spacing = @skerry.computed(fn() { width.get() / 10.0 })
-  let style = @skerry.TextStyle::computed(fn() {
-    @skerry.TextStyle().color(
+  let width = @reactive.signal(120.0)
+  let spacing = @reactive.computed(fn() { width.get() / 10.0 })
+  let style = @view.TextStyle::computed(fn() {
+    @view.TextStyle().color(
       if width.get() > 100.0 {
-        @skerry.Color::white()
+        @foundation.Color::white()
       } else {
-        @skerry.Color::black()
+        @foundation.Color::black()
       },
     )
   })
   ignore(
-    @skerry.column(
+    @view.column(
       [
-        @skerry.text("Live", style~),
-        @skerry.box(style=@skerry.BoxStyle().width(width).height(24.0)),
+        @view.text("Live", style~),
+        @view.box(style=@style.BoxStyle().width(width).height(24.0)),
       ],
-      style=@skerry.FlexStyle().spacing(spacing),
+      style=@view.FlexStyle().spacing(spacing),
     ),
   )
 }
@@ -1187,9 +1207,9 @@ concrete value; get() retrieves it by its expected type. Storage uses a private
 runtime type boundary, covered by native debug and release tests.
 
 The examples/theming package contains the complete CardStyle and component,
-separate light/dark theme functions and App configuration. It imports only the
-Skerry facade. Theme updates preserve models, node IDs, focus and selection;
-colors request paint, effective metric changes request layout.
+separate light/dark theme functions and App configuration.
+Theme updates preserve models, node IDs, focus and selection.
+Color changes request paint. Effective metric changes request layout.
 
 ```sh
 moon run examples/theming
@@ -1212,20 +1232,20 @@ only explicitly supplied fields in the later style override earlier values.
 
 ```mbt nocheck
 ///|
-let surface = @skerry.Appearance()
-  .background(@skerry.Color::accent())
+let surface = @style.Appearance()
+  .background(@foundation.Color::accent())
   .radius(6.0)
 
 ///|
-let base = @skerry.BoxStyle().appearance(surface).width(120.0)
+let base = @style.BoxStyle().appearance(surface).width(120.0)
 
 ///|
-let adjusted = base.background(@skerry.Color::black())
+let adjusted = base.background(@foundation.Color::black())
 
 ///|
 let combined = base.merge(
-  @skerry.BoxStyle().appearance(
-    @skerry.Appearance().stroke(@skerry.Color::white()),
+  @style.BoxStyle().appearance(
+    @style.Appearance().stroke(@foundation.Color::white()),
   ),
 )
 // Both derived styles preserve base's radius and width.
@@ -1237,21 +1257,21 @@ hover, pressed, focused and disabled appearances. Use paint-only overrides on
 
 ```mbt nocheck
 ///|
-let button_style = @skerry.ButtonStyle().surface(
-  @skerry.BoxStyle()
-  .background(@skerry.Color::accent())
-  .stroke(@skerry.Color::black(), width=1.0)
+let button_style = @controls.ButtonStyle().surface(
+  @style.BoxStyle()
+  .background(@foundation.Color::accent())
+  .stroke(@foundation.Color::black(), width=1.0)
   .hovered(
-    @skerry.Appearance().background(@skerry.Color::rgb(r=40, g=130, b=230)),
+    @style.Appearance().background(@foundation.Color::rgb(r=40, g=130, b=230)),
   )
-  .focused(@skerry.Appearance().outline(@skerry.accent_token))
+  .focused(@style.Appearance().outline(@style.accent_token))
   .pressed(
-    @skerry.Appearance().background(@skerry.Color::rgb(r=20, g=90, b=180)),
+    @style.Appearance().background(@foundation.Color::rgb(r=20, g=90, b=180)),
   )
   .disabled(
-    @skerry.Appearance()
-    .background(@skerry.Color::rgb(r=220, g=225, b=235))
-    .color(@skerry.Color::rgb(r=100, g=110, b=125)),
+    @style.Appearance()
+    .background(@foundation.Color::rgb(r=220, g=225, b=235))
+    .color(@foundation.Color::rgb(r=100, g=110, b=125)),
   ),
 )
 ```
@@ -1271,20 +1291,20 @@ Customize it through the existing state API:
 ```mbt check
 ///|
 test {
-  let focus = @skerry.Appearance().outline(
-    @skerry.accent_token,
+  let focus = @style.Appearance().outline(
+    @style.accent_token,
     width=3.0,
     offset=1.0,
   )
-  ignore(@skerry.button("Save", style=@skerry.ButtonStyle().focused(focus)))
+  ignore(@controls.button("Save", style=@controls.ButtonStyle().focused(focus)))
   ignore(
-    @skerry.text_input(
-      style=@skerry.TextInputStyle().surface(@skerry.BoxStyle().focused(focus)),
+    @controls.text_input(
+      style=@controls.TextInputStyle().surface(@style.BoxStyle().focused(focus)),
     ),
   )
-  let hidden = @skerry.Appearance().outline(@skerry.accent_token, width=0.0)
+  let hidden = @style.Appearance().outline(@style.accent_token, width=0.0)
   ignore(
-    @skerry.button("Custom focus", style=@skerry.ButtonStyle().focused(hidden)),
+    @controls.button("Custom focus", style=@controls.ButtonStyle().focused(hidden)),
   )
 }
 ```
@@ -1325,12 +1345,12 @@ An empty `Appearance()` preserves earlier overrides.
 
 ```mbt nocheck
 ///|
-let base = @skerry.BoxStyle().hovered(
-  @skerry.Appearance().background(@skerry.Color::accent()),
+let base = @style.BoxStyle().hovered(
+  @style.Appearance().background(@foundation.Color::accent()),
 )
 
 ///|
-let extended = base.hovered(@skerry.Appearance().color(@skerry.Color::white()))
+let extended = base.hovered(@style.Appearance().color(@foundation.Color::white()))
 // Both hover background and text color are retained.
 ```
 
@@ -1362,20 +1382,20 @@ light/dark themes or a `style_scope(light_theme=..., dark_theme=...)` subtree. T
 ```mbt check
 ///|
 test "theme and inherited fonts" {
-  let body = @skerry.FontSpec::default().size(18.0)
+  let body = @foundation.FontSpec::default().size(18.0)
   let app = @skerry.App(
-    light_theme=@skerry.Theme(font=body),
-    dark_theme=@skerry.Theme(font=body, palette=@skerry.Palette::dark()),
+    light_theme=@style.Theme(font=body),
+    dark_theme=@style.Theme(font=body, palette=@style.Palette::dark()),
     content=fn() {
-      @skerry.column([
-        @skerry.text("Inherited 18px body"),
-        @skerry.column(
+      @view.column([
+        @view.text("Inherited 18px body"),
+        @view.column(
           [
-            @skerry.text("Inherited 24px section"),
-            @skerry.button("Also 24px"),
-            @skerry.text("Local override", style=@skerry.TextStyle().font(body)),
+            @view.text("Inherited 24px section"),
+            @controls.button("Also 24px"),
+            @view.text("Local override", style=@view.TextStyle().font(body)),
           ],
-          style=@skerry.FlexStyle().font(body.size(24.0)),
+          style=@view.FlexStyle().font(body.size(24.0)),
         ),
       ])
     },
@@ -1390,17 +1410,17 @@ Without an explicit ancestor font, the closest theme supplies its default.
 A scoped theme can retain its parent's colors and change just the font:
 
 ```mbt nocheck
-let large = @skerry.signal(false)
-let font_theme = @skerry.bind(fn() {
-  let parent = @skerry.current_theme()
+let large = @reactive.signal(false)
+let font_theme = @reactive.bind(fn() {
+  let parent = @view.current_theme()
   { ..parent, font: parent.font.size(if large.get() { 22.0 } else { 16.0 }), }
 })
-@skerry.style_scope(
+@view.style_scope(
   light_theme=font_theme,
   dark_theme=font_theme,
   inherit_styles=false,
 ) <| fn() {
-  @skerry.column([@skerry.text("Body"), @skerry.button("Action")])
+  @view.column([@view.text("Body"), @controls.button("Action")])
 }
 ```
 
@@ -1453,15 +1473,15 @@ both text and event callbacks:
 
 ```mbt nocheck
 ///|
-fn list_view() -> @skerry.View {
-  let entries = @skerry.signal([(1, "First"), (2, "Second")])
-  @skerry.column([
-    @skerry.for_each(fn() { entries.get() }, fn(entry) { entry.0 }, fn(entry) {
-      @skerry.interactive(@skerry.text(@skerry.bind(fn() { entry().1 })), on_click=fn() {
+fn list_view() -> @view.View {
+  let entries = @reactive.signal([(1, "First"), (2, "Second")])
+  @view.column([
+    @view.for_each(fn() { entries.get() }, fn(entry) { entry.0 }, fn(entry) {
+      @view.interactive(@view.text(@reactive.bind(fn() { entry().1 })), on_click=fn() {
         println(entry().1)
       })
     }),
-    @skerry.button("Update", on_click=fn() {
+    @controls.button("Update", on_click=fn() {
       entries.set([(2, "Second updated"), (1, "First")])
     }),
   ])
@@ -1596,17 +1616,17 @@ caller records a fresh block. Changed drawing data also requires a fresh block.
 ```mbt check
 ///|
 test "cache an independent block of drawing commands" {
-  let size = @skerry.Size(width=120.0, height=60.0)
-  let first = @skerry.SceneRecorder(size)
-  let block : @skerry.SceneBlock = first.record_fragment(fn() {
-    @skerry.SceneRenderer::fill_rect(
+  let size = @foundation.Size(width=120.0, height=60.0)
+  let first = @foundation.SceneRecorder(size)
+  let block : @foundation.SceneBlock = first.record_fragment(fn() {
+    @foundation.SceneRenderer::fill_rect(
       first,
-      @skerry.Rect(x=10.0, y=10.0, width=20.0, height=20.0),
-      @skerry.Color::black(),
+      @foundation.Rect(x=10.0, y=10.0, width=20.0, height=20.0),
+      @foundation.Color::black(),
     )
   })
   let before = first.finish()
-  let second = @skerry.SceneRecorder(size)
+  let second = @foundation.SceneRecorder(size)
   assert_true(second.reuse_fragment(block))
   assert_eq(second.finish().damage(before), None)
 }
@@ -1665,7 +1685,7 @@ contributes zero layout time. Nested layout work is timed once.
 ///|
 let stop = root.observe_frames(
   fn(event) {
-    if event is @skerry.Painted(stats) && stats.last_paint is Some(paint) {
+    if event is @runtime.Painted(stats) && stats.last_paint is Some(paint) {
       println("layout: \{paint.layout_ms}, paint: \{paint.paint_ms}")
     }
   },
@@ -1760,8 +1780,8 @@ Callbacks run untracked, and nested painting/action/present delivery is blocked.
 
 Attachment, reads and detachment keep idle roots idle. Without an attached
 observer or explicit query, no diagnostic tree is built. Neutral value types live
-in `klaseca/skerry/diagnostics` and are re-exported by the root facade; this is the
-foundation for an optional inspector addon. Inspector UI, detailed invalidation
+in `klaseca/skerry/diagnostics` and support an optional inspector addon.
+Inspector UI, detailed invalidation
 traces and additional phase timings are subsequent steps.
 
 ### Component boundaries and diagnostic metadata
@@ -1781,13 +1801,13 @@ decorators preserve metadata, including on custom controls.
 
 ```mbt nocheck
 ///|
-let save = @skerry.button("Save").debug(
+let save = @controls.button("Save").debug(
   name="save button",
-  source=@skerry.SourceLocation(file="src/editor.mbt", line=42, column=5),
+  source=@diagnostics.SourceLocation(file="src/editor.mbt", line=42, column=5),
 )
 
 ///|
-let card = @skerry.column([])
+let card = @view.column([])
   .debug(name="body")
   .component("Card")
   .debug(name="summary")
@@ -1974,30 +1994,30 @@ example keeps its header and Run button fixed while its input and list adapt:
 
 ```mbt nocheck
 ///|
-let input = @skerry.text_input(
-  style=@skerry.TextInputStyle().surface(
-    @skerry.BoxStyle().grow(1.0).min_width(0.0).max_width(600.0).height(44.0),
+let input = @controls.text_input(
+  style=@controls.TextInputStyle().surface(
+    @style.BoxStyle().grow(1.0).min_width(0.0).max_width(600.0).height(44.0),
   ),
 )
 
 ///|
-let button = @skerry.button(
+let button = @controls.button(
   "Run",
-  style=@skerry.ButtonStyle().surface(
-    @skerry.BoxStyle().width(120.0).height(44.0).shrink(0.0),
+  style=@controls.ButtonStyle().surface(
+    @style.BoxStyle().width(120.0).height(44.0).shrink(0.0),
   ),
 )
 
 ///|
-let toolbar = @skerry.row(
+let toolbar = @view.row(
   [input, button],
-  style=@skerry.FlexStyle().spacing(12.0),
+  style=@view.FlexStyle().spacing(12.0),
 )
 
 ///|
-let list = @skerry.scroll_view(
+let list = @view.scroll_view(
   content,
-  style=@skerry.BoxStyle().grow(1.0).min_height(0.0),
+  style=@style.BoxStyle().grow(1.0).min_height(0.0),
 )
 ```
 
@@ -2019,9 +2039,9 @@ to constrain its cross-axis allocation.
 
 ```mbt nocheck
 ///|
-let toolbar = @skerry.row(
+let toolbar = @view.row(
   [input, button],
-  style=@skerry.FlexStyle()
+  style=@view.FlexStyle()
     .height(56.0)
     .spacing(12.0)
     .justify_content(SpaceBetween)
@@ -2029,10 +2049,10 @@ let toolbar = @skerry.row(
 )
 
 ///|
-let title = @skerry.text("Skerry", style=@skerry.TextStyle().align_self(Center))
+let title = @view.text("Skerry", style=@view.TextStyle().align_self(Center))
 ```
 
-The alignment enums are available from `@skerry` and `@style`. Explicit
+The alignment enums are available from `@style`. Explicit
 `Start`, `Stretch` and `Auto` overrides survive the corresponding style merge, while unspecified
 properties preserve the original values. `ScrollView` keeps its content anchored
 at the scroll origin. Set container alignment on rows/columns inside it and use
@@ -2055,13 +2075,13 @@ children. The default axis is vertical and the default offset is an internal sig
 
 ```mbt nocheck
 ///|
-let offset = @skerry.signal(0.0)
+let offset = @reactive.signal(0.0)
 
 ///|
-let list = @skerry.scroll_view(
-  @skerry.column(Array::makei(100, index => @skerry.text("Row \{index}"))),
+let list = @view.scroll_view(
+  @view.column(Array::makei(100, index => @view.text("Row \{index}"))),
   offset~,
-  style=@skerry.BoxStyle().height(240.0),
+  style=@style.BoxStyle().height(240.0),
 )
 ```
 
@@ -2084,9 +2104,9 @@ Use `ScrollbarStyle()` with methods to configure thickness, track/thumb
 colors, separate corner radii and thumb inset:
 
 ```mbt nocheck
-@skerry.scroll_view(
+@view.scroll_view(
   content,
-  scrollbar_style=@skerry.ScrollbarStyle().thickness(24.0).track_color(@skerry.Color::rgb(r=235, g=235, b=235)).thumb_color(@skerry.Color::rgb(r=100, g=100, b=100)).thumb_radius(3.0).thumb_inset(3.0),
+  scrollbar_style=@style.ScrollbarStyle().thickness(24.0).track_color(@foundation.Color::rgb(r=235, g=235, b=235)).thumb_color(@foundation.Color::rgb(r=100, g=100, b=100)).thumb_radius(3.0).thumb_inset(3.0),
 )
 ```
 
@@ -2150,20 +2170,20 @@ Without `selected`, the control owns an initially empty selection.
 ```mbt check
 ///|
 test "select with a typed model" {
-  let selected = @skerry.signal(Some("moonbit"))
-  let rust_label = @skerry.signal("Rust")
-  let go_disabled = @skerry.signal(true)
-  let control = @skerry.select(
+  let selected = @reactive.signal(Some("moonbit"))
+  let rust_label = @reactive.signal("Rust")
+  let go_disabled = @reactive.signal(true)
+  let control = @controls.select(
     [
-      @skerry.SelectOption("moonbit", label="MoonBit"),
-      @skerry.SelectOption("rust", label=rust_label),
-      @skerry.SelectOption("go", label="Go", disabled=go_disabled),
+      @controls.SelectOption("moonbit", label="MoonBit"),
+      @controls.SelectOption("rust", label=rust_label),
+      @controls.SelectOption("go", label="Go", disabled=go_disabled),
     ],
     selected~,
     placeholder="Choose a language",
-    style=@skerry.SelectStyle()
-      .surface(@skerry.BoxStyle().width(220.0))
-      .list(@skerry.BoxStyle().max_height(180.0)),
+    style=@controls.SelectStyle()
+      .surface(@style.BoxStyle().width(220.0))
+      .list(@style.BoxStyle().max_height(180.0)),
     on_change=fn(event) {
       if event.value == Some("rust") {
         event.prevent_default()
@@ -2225,17 +2245,17 @@ prevent opening or closing. Item labels and availability accept reactive sources
 ```mbt check
 ///|
 test {
-  let changed = @skerry.signal(false)
-  let view = @skerry.menu(@skerry.button("Actions"), [
-    @skerry.MenuItem(
+  let changed = @reactive.signal(false)
+  let view = @controls.menu(@controls.button("Actions"), [
+    @controls.MenuItem(
       "Save",
       on_select=fn() { changed.set(false) },
-      disabled=@skerry.bind(fn() { !changed.get() }),
+      disabled=@reactive.bind(fn() { !changed.get() }),
     ),
-    @skerry.MenuItem::separator(),
-    @skerry.MenuItem::submenu("Export", [
-      @skerry.MenuItem("Text file", on_select=fn() { () }),
-      @skerry.MenuItem("Image", on_select=fn() { () }),
+    @controls.MenuItem::separator(),
+    @controls.MenuItem::submenu("Export", [
+      @controls.MenuItem("Text file", on_select=fn() { () }),
+      @controls.MenuItem("Image", on_select=fn() { () }),
     ]),
   ])
   ignore(view)
@@ -2268,18 +2288,18 @@ share the same logical window coordinates.
 
 ```mbt nocheck
 ///|
-fn actions() -> @skerry.View {
-  @skerry.popup(@skerry.button("Actions"), placement=BottomEnd) <| fn(close) {
-    @skerry.column(
-      style=@skerry.FlexStyle()
+fn actions() -> @view.View {
+  @view.popup(@controls.button("Actions"), placement=BottomEnd) <| fn(close) {
+    @view.column(
+      style=@view.FlexStyle()
         .width(200.0)
         .spacing(8.0)
-        .padding(@skerry.Insets::all(12.0))
-        .background(@skerry.surface_token)
-        .stroke(@skerry.border_token)
+        .padding(@foundation.Insets::all(12.0))
+        .background(@style.surface_token)
+        .stroke(@style.border_token)
         .radius(8.0),
     ) <| [
-      @skerry.button("Close", on_click=close),
+      @controls.button("Close", on_click=close),
     ]
   }
 }
@@ -2341,10 +2361,10 @@ opening, following the same conventions as `popup`.
 ```mbt check
 ///|
 test "dialog with internal state" {
-  let control = @skerry.dialog(@skerry.button("Open")) <| fn(close) {
-    @skerry.column(style=@skerry.FlexStyle().spacing(16.0)) <| [
-      @skerry.text("Save changes?"),
-      @skerry.button("Close", on_click=close),
+  let control = @controls.dialog(@controls.button("Open")) <| fn(close) {
+    @view.column(style=@view.FlexStyle().spacing(16.0)) <| [
+      @view.text("Save changes?"),
+      @controls.button("Close", on_click=close),
     ]
   }
   ignore(control)
@@ -2376,15 +2396,15 @@ style system. The surface follows the current light/dark theme automatically.
 ```mbt check
 ///|
 test "dialog style and dismissal policy" {
-  let open = @skerry.signal(false)
-  let control = @skerry.dialog(
-    @skerry.button("Open"),
+  let open = @reactive.signal(false)
+  let control = @controls.dialog(
+    @controls.button("Open"),
     open~,
     close_on_backdrop=false,
-    style=@skerry.DialogStyle()
-      .surface(@skerry.BoxStyle().width(500.0).radius(16.0))
-      .backdrop(@skerry.BoxStyle().padding(@skerry.Insets::all(16.0))),
-    fn(close) { @skerry.button("Close", on_click=close) },
+    style=@controls.DialogStyle()
+      .surface(@style.BoxStyle().width(500.0).radius(16.0))
+      .backdrop(@style.BoxStyle().padding(@foundation.Insets::all(16.0))),
+    fn(close) { @controls.button("Close", on_click=close) },
   )
   ignore(control)
 }
@@ -2426,23 +2446,23 @@ Controls and containers accept the same named `disabled` property:
 
 ```mbt nocheck
 ///|
-let blocked = @skerry.signal(false)
+let blocked = @reactive.signal(false)
 
 ///|
-let permanently_disabled = @skerry.button("Unavailable", disabled=true)
+let permanently_disabled = @controls.button("Unavailable", disabled=true)
 
 ///|
-let direct = @skerry.button("Save", disabled=blocked)
+let direct = @controls.button("Save", disabled=blocked)
 
 ///|
-let derived = @skerry.button(
+let derived = @controls.button(
   "Save",
   on_click=submit,
-  disabled=@skerry.bind(fn() { !model.valid() }),
+  disabled=@reactive.bind(fn() { !model.valid() }),
 )
 
 ///|
-let section = @skerry.column(children, disabled=blocked)
+let section = @view.column(children, disabled=blocked)
 ```
 
 The property accepts a Bool, a Signal[Bool], a Computed[Bool], or a Binding[Bool]
@@ -2539,9 +2559,8 @@ input and releases subscriptions once; subsequent input on that root is ignored.
 
 ## API stability
 
-Application code should normally use the root `klaseca/skerry` package. The
-lower-level view, runtime, host, render and text packages are available for custom
-integrations, but may change during the `0.x` releases.
+Import the packages used by each part of the application. Public APIs and
+package paths may change during the `0.x` releases.
 
 ## Current scope
 

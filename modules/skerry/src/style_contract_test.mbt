@@ -1,55 +1,55 @@
 ///|
 // StyleSpec supplies patching, equality and debugging; Default is the neutral patch.
-fn[T : @skerry.StyleSpec + Default] assert_patch(
+fn[T : @style.StyleSpec + Default] assert_patch(
   base : T,
   patch : T,
   expected : T,
 ) -> Unit raise {
   let empty : T = Default::default()
-  assert_eq(@skerry.StyleSpec::merge(empty, base), base)
-  assert_eq(@skerry.StyleSpec::merge(base, empty), base)
-  assert_eq(@skerry.StyleSpec::merge(base, patch), expected)
+  assert_eq(@style.StyleSpec::merge(empty, base), base)
+  assert_eq(@style.StyleSpec::merge(base, empty), base)
+  assert_eq(@style.StyleSpec::merge(base, patch), expected)
 }
 
 ///|
 test "all built-in styles share the generic patch contract" {
-  let surface = @skerry.BoxStyle()
-    .padding(@skerry.Insets::all(9.0))
+  let surface = @style.BoxStyle()
+    .padding(@foundation.Insets::all(9.0))
     .width(120.0)
-  let font = @skerry.FontSpec::default().size(22.0)
-  let label = @skerry.TextStyle().font(font)
-  assert_patch(surface, @skerry.BoxStyle().radius(0.0), surface.radius(0.0))
+  let font = @foundation.FontSpec::default().size(22.0)
+  let label = @view.TextStyle().font(font)
+  assert_patch(surface, @style.BoxStyle().radius(0.0), surface.radius(0.0))
   assert_patch(
-    @skerry.FlexStyle().surface(surface).spacing(8.0).align_items(Center),
-    @skerry.FlexStyle().spacing(0.0),
-    @skerry.FlexStyle().surface(surface).spacing(0.0).align_items(Center),
+    @view.FlexStyle().surface(surface).spacing(8.0).align_items(Center),
+    @view.FlexStyle().spacing(0.0),
+    @view.FlexStyle().surface(surface).spacing(0.0).align_items(Center),
   )
   assert_patch(
     label,
-    @skerry.TextStyle().color(@skerry.accent_token),
-    label.color(@skerry.accent_token),
+    @view.TextStyle().color(@style.accent_token),
+    label.color(@style.accent_token),
   )
   assert_patch(
-    @skerry.ButtonStyle().surface(surface).label(label),
-    @skerry.ButtonStyle().surface(@skerry.BoxStyle().radius(0.0)),
-    @skerry.ButtonStyle().surface(surface.radius(0.0)).label(label),
+    @controls.ButtonStyle().surface(surface).label(label),
+    @controls.ButtonStyle().surface(@style.BoxStyle().radius(0.0)),
+    @controls.ButtonStyle().surface(surface.radius(0.0)).label(label),
   )
   assert_patch(
-    @skerry.TextInputStyle().surface(surface).text(label),
-    @skerry.TextInputStyle().placeholder(@skerry.TextStyle().font(font)),
-    @skerry.TextInputStyle()
+    @controls.TextInputStyle().surface(surface).text(label),
+    @controls.TextInputStyle().placeholder(@view.TextStyle().font(font)),
+    @controls.TextInputStyle()
     .surface(surface)
     .text(label)
-    .placeholder(@skerry.TextStyle().font(font)),
+    .placeholder(@view.TextStyle().font(font)),
   )
   assert_patch(
-    @skerry.CheckboxStyle().frame(surface).label(label).gap(8.0),
-    @skerry.CheckboxStyle().gap(0.0),
-    @skerry.CheckboxStyle().frame(surface).label(label).gap(0.0),
+    @controls.CheckboxStyle().frame(surface).label(label).gap(8.0),
+    @controls.CheckboxStyle().gap(0.0),
+    @controls.CheckboxStyle().frame(surface).label(label).gap(0.0),
   )
   assert_patch(
-    @skerry.RadioStyle().frame(surface).label(label).gap(8.0),
-    @skerry.RadioStyle().gap(0.0),
-    @skerry.RadioStyle().frame(surface).label(label).gap(0.0),
+    @controls.RadioStyle().frame(surface).label(label).gap(8.0),
+    @controls.RadioStyle().gap(0.0),
+    @controls.RadioStyle().frame(surface).label(label).gap(0.0),
   )
 }

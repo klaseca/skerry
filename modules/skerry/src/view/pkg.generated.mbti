@@ -20,6 +20,10 @@ pub fn box(style? : @style.BoxStyle, disabled? : &@klaseca/skerry/reactive/value
 
 pub fn column(style? : FlexStyle, Array[View], disabled? : &@klaseca/skerry/reactive/value.BoolValue) -> View
 
+pub fn current_color_scheme() -> @style.ColorScheme
+
+pub fn current_theme() -> @style.Theme
+
 pub fn[T] dispatch_change(Int32, T, ((@foundation.ChangeEvent[T]) -> Unit)?, () -> Unit, is_current? : () -> Bool) -> Bool
 
 pub fn[S : @style.StyleSpec] element(style~ : S, measure? : (MeasureContext) -> (Double, Double) -> @foundation.IntrinsicSize, painter~ : Painter, events? : ElementEvents, reactivity? : Reactivity, padding? : @foundation.Insets, component_name? : String) -> View

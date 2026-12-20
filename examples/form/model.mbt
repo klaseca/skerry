@@ -15,27 +15,27 @@ fn EmailFormat::label(self : EmailFormat) -> String {
 
 ///|
 priv struct FormModel {
-  name : @skerry.Signal[String]
-  email : @skerry.Signal[String]
-  format : @skerry.Signal[EmailFormat]
-  accepted : @skerry.Signal[Bool]
-  name_touched : @skerry.Signal[Bool]
-  email_touched : @skerry.Signal[Bool]
-  attempted : @skerry.Signal[Bool]
-  submitted : @skerry.Signal[String?]
+  name : @reactive.Signal[String]
+  email : @reactive.Signal[String]
+  format : @reactive.Signal[EmailFormat]
+  accepted : @reactive.Signal[Bool]
+  name_touched : @reactive.Signal[Bool]
+  email_touched : @reactive.Signal[Bool]
+  attempted : @reactive.Signal[Bool]
+  submitted : @reactive.Signal[String?]
 }
 
 ///|
 fn FormModel::FormModel() -> FormModel {
   {
-    name: @skerry.signal(""),
-    email: @skerry.signal(""),
-    format: @skerry.signal(PlainText),
-    accepted: @skerry.signal(false),
-    name_touched: @skerry.signal(false),
-    email_touched: @skerry.signal(false),
-    attempted: @skerry.signal(false),
-    submitted: @skerry.signal(None),
+    name: @reactive.signal(""),
+    email: @reactive.signal(""),
+    format: @reactive.signal(PlainText),
+    accepted: @reactive.signal(false),
+    name_touched: @reactive.signal(false),
+    email_touched: @reactive.signal(false),
+    attempted: @reactive.signal(false),
+    submitted: @reactive.signal(None),
   }
 }
 
@@ -77,7 +77,7 @@ fn FormModel::valid(self : FormModel) -> Bool {
 
 ///|
 fn FormModel::submit(self : FormModel) -> Unit {
-  @skerry.batch(fn() {
+  @reactive.batch(fn() {
     self.attempted.set(true)
     if self.valid() {
       self.submitted.set(

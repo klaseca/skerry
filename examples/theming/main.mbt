@@ -13,59 +13,58 @@ fn main raise {
 }
 
 ///|
-fn app_view() -> @skerry.View {
+fn app_view() -> @view.View {
   let app = @skerry.current_app()
-  let name = @skerry.signal("")
-  let saved = @skerry.signal("")
-  let shared = @skerry.BoxStyle()
-    .background(@skerry.accent_token)
-    .color(@skerry.on_accent_token)
+  let name = @reactive.signal("")
+  let saved = @reactive.signal("")
+  let shared = @style.BoxStyle()
+    .background(@style.accent_token)
+    .color(@style.on_accent_token)
     .grow(1.0)
-  @skerry.column(
-    style=@skerry.FlexStyle().spacing(14.0).padding(@skerry.Insets::all(24.0)),
+  @view.column(
+    style=@view.FlexStyle().spacing(14.0).padding(@foundation.Insets::all(24.0)),
   ) <| [
-    @skerry.text(
+    @view.text(
       "Reusable theme",
-      style=@skerry.TextStyle().font(@skerry.FontSpec::default().size(24.0)),
+      style=@view.TextStyle().font(@foundation.FontSpec::default().size(24.0)),
     ),
-    @skerry.text("Keep typing or selecting text while changing the theme."),
-    @skerry.row(style=@skerry.FlexStyle().spacing(12.0)) <| [
-      @skerry.button(
+    @view.text("Keep typing or selecting text while changing the theme."),
+    @view.row(style=@view.FlexStyle().spacing(12.0)) <| [
+      @controls.button(
         "Shared BoxStyle",
-        style=@skerry.ButtonStyle().surface(shared),
+        style=@controls.ButtonStyle().surface(shared),
       ),
-      @skerry.style_scope(
-        light_theme=preview_light(),
-        dark_theme=preview_dark(),
-      ) <| fn() {
-        @skerry.button(
+      @view.style_scope(light_theme=preview_light(), dark_theme=preview_dark()) <| fn() {
+        @controls.button(
           "Same BoxStyle, local theme",
-          style=@skerry.ButtonStyle().surface(shared),
+          style=@controls.ButtonStyle().surface(shared),
         )
       },
     ],
-    @skerry.style_scope(
-      styles=@skerry.Styles().add(
-        @skerry.ButtonStyle().surface(@skerry.BoxStyle().radius(12.0)),
+    @view.style_scope(
+      styles=@style.Styles().add(
+        @controls.ButtonStyle().surface(@style.BoxStyle().radius(12.0)),
       ),
     ) <| fn() {
       card("Account", [
-        @skerry.text_input(value=name, placeholder="Your name"),
-        @skerry.button("Save (scoped)", on_click=fn() { saved.set(name.get()) }),
-        @skerry.button(
+        @controls.text_input(value=name, placeholder="Your name"),
+        @controls.button("Save (scoped)", on_click=fn() {
+          saved.set(name.get())
+        }),
+        @controls.button(
           "Clear (fixed color)",
-          style=@skerry.ButtonStyle().surface(
-            @skerry.BoxStyle()
+          style=@controls.ButtonStyle().surface(
+            @style.BoxStyle()
             .radius(0.0)
-            .background(@skerry.Color::rgb(r=150, g=50, b=60))
-            .color(@skerry.Color::white()),
+            .background(@foundation.Color::rgb(r=150, g=50, b=60))
+            .color(@foundation.Color::white()),
           ),
           on_click=fn() { name.set("") },
         ),
       ])
     },
-    @skerry.button(
-      @skerry.bind(fn() {
+    @controls.button(
+      @reactive.bind(fn() {
         match app.theme_mode() {
           System => "Theme: System"
           Light => "Theme: Light"
@@ -82,7 +81,7 @@ fn app_view() -> @skerry.View {
         )
       },
     ),
-    @skerry.button("Disabled", disabled=true),
-    @skerry.text(@skerry.bind(() => "Saved: \{saved.get()}")),
+    @controls.button("Disabled", disabled=true),
+    @view.text(@reactive.bind(() => "Saved: \{saved.get()}")),
   ]
 }
