@@ -19,7 +19,7 @@ import {
   "klaseca/skerry/style",
   "klaseca/skerry/reactive",
   "klaseca/skerry/legacy/controls",
-  "klaseca/skerry/elements",
+  "klaseca/skerry/legacy/elements",
 } for "test"
 
 import {
@@ -29,7 +29,7 @@ import {
   "klaseca/skerry/style",
   "klaseca/skerry/reactive",
   "klaseca/skerry/legacy/controls",
-  "klaseca/skerry/elements",
+  "klaseca/skerry/legacy/elements",
   "moonbitlang/core/json",
   "moonbitlang/core/double",
   "moonbitlang/x/fs",

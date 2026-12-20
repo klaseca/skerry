@@ -1,5 +1,6 @@
 import {
-  "klaseca/skerry/diagnostics",
+  "moonbitlang/core/list",
+  "klaseca/skerry/internal/elements" @raw,
   "klaseca/skerry/value",
   "klaseca/skerry/style",
   "klaseca/skerry/view",

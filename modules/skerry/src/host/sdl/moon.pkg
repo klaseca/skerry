@@ -22,7 +22,7 @@ import {
   "klaseca/skerry/reactive",
   "klaseca/skerry/view",
   "klaseca/skerry/legacy/controls",
-  "klaseca/skerry/elements",
+  "klaseca/skerry/legacy/elements",
   "moonbitlang/core/env",
 } for "test"
 
@@ -33,6 +33,6 @@ import {
   "klaseca/skerry/text",
   "klaseca/skerry/view",
   "klaseca/skerry/legacy/controls",
-  "klaseca/skerry/elements",
+  "klaseca/skerry/legacy/elements",
   "moonbitlang/core/env",
 } for "wbtest"

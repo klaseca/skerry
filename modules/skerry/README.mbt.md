@@ -97,7 +97,7 @@ import {
   "klaseca/skerry/foundation",
   "klaseca/skerry/reactive",
   "klaseca/skerry/view",
-  "klaseca/skerry/elements",
+  "klaseca/skerry/legacy/elements",
   "klaseca/skerry/legacy/controls",
 }
 ```
@@ -113,7 +113,8 @@ The examples below use the following paths relative to `klaseca/skerry/`.
 | `reactive` | `@reactive.signal`, `@reactive.bind`, effects |
 | `value` | `@value.StringValue`, `@value.BoolValue` |
 | `view` | `@view.View`, lifecycle, `@view.current_theme()`, `@view.current_color_scheme()` |
-| `elements` | `@elements.row`, `@elements.text`, `@elements.scroll_view` and other primitives |
+| `elements` | Typed builders for layout, text, images and scrolling |
+| `legacy/elements` | Constructors returning concrete views |
 | `style` | `@style.Theme`, tokens and shared styles |
 | `legacy/controls` | `@controls.button`, `@controls.ButtonStyle` and other existing controls |
 | `runtime` | `@runtime.mount`, frame events and window state |
@@ -256,7 +257,7 @@ asset paths resolve.
 `klaseca/skerry/view` owns `View`, layout, input dispatch and the shared
 component lifecycle. Import `klaseca/skerry/elements` for `row`, `column`,
 `stack`, `fragment`, `box`, `fill_box`, `text`, `text_of`, `image` and `scroll_view`.
-These functions return `@view.View` directly. The elements package also
+These functions return typed builders implementing `@view.Content`. The elements package also
 exposes the shared `FlexStyle`, `TextStyle`, `TextAppearance`, `TextStates`
 and `ImageStyle` types from `klaseca/skerry/style`.
 
@@ -269,7 +270,27 @@ Most custom components are ordinary functions composing existing views.
 To mix typed component descriptions and existing views, accept
 `&@view.Content` and call `.build()` when constructing the parent. Building
 an existing view preserves its identity and its single-mount restriction.
-The standard `@elements` constructors still take and return concrete views.
+Use `.child(...)` to append one item or `.children(...)` for a batch.
+Both accept existing views and typed builders. The container builds its
+children in order. Call `.build()` at a boundary that requires a concrete
+`View`, such as the application content callback.
+
+With `klaseca/skerry/elements` imported as `@elements`:
+
+```mbt nocheck
+///|
+fn counter_row(count : @reactive.Signal[Int], action : &@view.Content) -> @view.View {
+  let row = @elements.row().style(@elements.FlexStyle().spacing(8.0)).children() <| [
+    @elements.text_of(count),
+    action,
+  ]
+  row.build()
+}
+```
+
+Examples using the older constructor syntax elsewhere in this guide import
+`klaseca/skerry/legacy/elements` as `@elements`. Those constructors return
+`View` directly.
 
 For a fixed group with its own event boundary or painter, use
 `@view.container` with `layout=Flex(Vertical)`, `Flex(Horizontal)` or `Stack`.

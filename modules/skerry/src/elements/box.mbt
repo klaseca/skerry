@@ -1,45 +1,38 @@
 ///|
-pub fn box(
-  style? : @style.BoxStyle,
-  disabled? : &@value.BoolValue,
-) -> @view.View {
-  @view.element(
-    component_name="Box",
-    style=style.unwrap_or(@style.BoxStyle()),
-    layout=Intrinsic,
-    measure=fn(context) {
-      let size = context.style.layout
-      fixed_size(size.width.unwrap_or(0.0), size.height.unwrap_or(0.0))
-    },
-    painter=@view.box_painter(surface=true),
-    events=@view.ElementEvents(disabled?),
-  )
+pub struct Box {
+  priv fill_height : Double?
+  priv style : @style.BoxStyle
+  priv disabled : &@value.BoolValue?
 }
 
 ///|
-pub fn fill_box(
-  height : Double,
-  style? : @style.BoxStyle,
-  disabled? : &@value.BoolValue,
-) -> @view.View {
-  @view.element(
-    component_name="FillBox",
-    style=style.unwrap_or(@style.BoxStyle()),
-    layout=FillWidth(height),
-    measure=fn(_) { fixed_size(0.0, 0.0) },
-    painter=@view.box_painter(surface=true),
-    events=@view.ElementEvents(disabled?),
-  )
+pub fn box() -> Box {
+  { fill_height: None, style: @style.BoxStyle(), disabled: None, }
 }
 
 ///|
-fn fixed_size(width : Double, height : Double) -> @view.Measure {
-  fn(_, _) {
-    {
-      min_width: width,
-      max_width: width,
-      min_height: height,
-      max_height: height,
-    }
+pub fn Box::style(self : Box, style : @style.BoxStyle) -> Box {
+  { ..self, style: self.style.merge(style), }
+}
+
+///|
+pub fn Box::disabled(self : Box, value : &@value.BoolValue) -> Box {
+  { ..self, disabled: Some(value), }
+}
+
+///|
+pub impl @view.Content for Box with fn build(self) {
+  match self.fill_height {
+    None => @raw.box(style=self.style, disabled?=self.disabled)
+    Some(height) =>
+      @raw.fill_box(height, style=self.style, disabled?=self.disabled)
   }
+}
+
+///|
+pub extend Box with @view.Content::{build}
+
+///|
+pub fn fill_box(height : Double) -> Box {
+  { ..box(), fill_height: Some(height), }
 }

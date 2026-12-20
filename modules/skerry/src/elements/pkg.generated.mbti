@@ -9,29 +9,84 @@ import {
 }
 
 // Values
-pub fn box(style? : @style.BoxStyle, disabled? : &@klaseca/skerry/reactive/value.BoolValue) -> @view.View
+pub fn box() -> Box
 
-pub fn column(style? : @style.FlexStyle, Array[@view.View], disabled? : &@klaseca/skerry/reactive/value.BoolValue) -> @view.View
+pub fn column() -> Flex
 
-pub fn fill_box(Double, style? : @style.BoxStyle, disabled? : &@klaseca/skerry/reactive/value.BoolValue) -> @view.View
+pub fn fill_box(Double) -> Box
 
-pub fn fragment(Array[@view.View], disabled? : &@klaseca/skerry/reactive/value.BoolValue) -> @view.View
+pub fn fragment() -> Stack
 
-pub fn image(&@klaseca/skerry/value.ImageValue, style? : @style.ImageStyle, disabled? : &@klaseca/skerry/reactive/value.BoolValue) -> @view.View
+pub fn image(&@klaseca/skerry/value.ImageValue) -> Image
 
-pub fn row(style? : @style.FlexStyle, Array[@view.View], disabled? : &@klaseca/skerry/reactive/value.BoolValue) -> @view.View
+pub fn row() -> Flex
 
-pub fn scroll_view(@view.View, axis? : @foundation.Axis, offset? : @reactive.Signal[Double], style? : @style.BoxStyle, disabled? : &@klaseca/skerry/reactive/value.BoolValue, scrollbar? : Bool, scrollbar_style? : @style.ScrollbarStyle, scrollbar_gutter? : Bool) -> @view.View
+pub fn scroll_view(&@view.Content) -> ScrollView
 
-pub fn stack(Array[@view.View], disabled? : &@klaseca/skerry/reactive/value.BoolValue) -> @view.View
+pub fn stack() -> Stack
 
-pub fn text(&@klaseca/skerry/reactive/value.StringValue, style? : @style.TextStyle, disabled? : &@klaseca/skerry/reactive/value.BoolValue) -> @view.View
+pub fn text(&@klaseca/skerry/reactive/value.StringValue) -> Text
 
-pub fn[T : Show] text_of(@reactive.Signal[T], style? : @style.TextStyle, disabled? : &@klaseca/skerry/reactive/value.BoolValue) -> @view.View
+pub fn[T : Show] text_of(@reactive.Signal[T]) -> Text
 
 // Errors
 
 // Types and methods
+pub struct Box {
+  // private fields
+}
+pub fn Box::build(Self) -> @view.View
+pub fn Box::disabled(Self, &@klaseca/skerry/reactive/value.BoolValue) -> Self
+pub fn Box::style(Self, @style.BoxStyle) -> Self
+pub impl @view.Content for Box
+
+pub struct Flex {
+  // private fields
+}
+pub fn Flex::build(Self) -> @view.View
+pub fn Flex::child(Self, &@view.Content) -> Self
+pub fn Flex::children(Self, Array[&@view.Content]) -> Self
+pub fn Flex::disabled(Self, &@klaseca/skerry/reactive/value.BoolValue) -> Self
+pub fn Flex::style(Self, @style.FlexStyle) -> Self
+pub impl @view.Content for Flex
+
+pub struct Image {
+  // private fields
+}
+pub fn Image::build(Self) -> @view.View
+pub fn Image::disabled(Self, &@klaseca/skerry/reactive/value.BoolValue) -> Self
+pub fn Image::style(Self, @style.ImageStyle) -> Self
+pub impl @view.Content for Image
+
+pub struct ScrollView {
+  // private fields
+}
+pub fn ScrollView::axis(Self, @foundation.Axis) -> Self
+pub fn ScrollView::build(Self) -> @view.View
+pub fn ScrollView::disabled(Self, &@klaseca/skerry/reactive/value.BoolValue) -> Self
+pub fn ScrollView::offset(Self, @reactive.Signal[Double]) -> Self
+pub fn ScrollView::scrollbar(Self, Bool) -> Self
+pub fn ScrollView::scrollbar_gutter(Self, Bool) -> Self
+pub fn ScrollView::scrollbar_style(Self, @style.ScrollbarStyle) -> Self
+pub fn ScrollView::style(Self, @style.BoxStyle) -> Self
+pub impl @view.Content for ScrollView
+
+pub struct Stack {
+  // private fields
+}
+pub fn Stack::build(Self) -> @view.View
+pub fn Stack::child(Self, &@view.Content) -> Self
+pub fn Stack::children(Self, Array[&@view.Content]) -> Self
+pub fn Stack::disabled(Self, &@klaseca/skerry/reactive/value.BoolValue) -> Self
+pub impl @view.Content for Stack
+
+pub struct Text {
+  // private fields
+}
+pub fn Text::build(Self) -> @view.View
+pub fn Text::disabled(Self, &@klaseca/skerry/reactive/value.BoolValue) -> Self
+pub fn Text::style(Self, @style.TextStyle) -> Self
+pub impl @view.Content for Text
 
 // Type aliases
 pub using @style {type FlexStyle}

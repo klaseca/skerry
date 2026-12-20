@@ -1,0 +1,47 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "klaseca/skerry/legacy/elements"
+
+import {
+  "klaseca/skerry/foundation",
+  "klaseca/skerry/reactive",
+  "klaseca/skerry/style",
+  "klaseca/skerry/view",
+}
+
+// Values
+pub fn box(style? : @style.BoxStyle, disabled? : &@klaseca/skerry/reactive/value.BoolValue) -> @view.View
+
+pub fn column(style? : @style.FlexStyle, Array[@view.View], disabled? : &@klaseca/skerry/reactive/value.BoolValue) -> @view.View
+
+pub fn fill_box(Double, style? : @style.BoxStyle, disabled? : &@klaseca/skerry/reactive/value.BoolValue) -> @view.View
+
+pub fn fragment(Array[@view.View], disabled? : &@klaseca/skerry/reactive/value.BoolValue) -> @view.View
+
+pub fn image(&@klaseca/skerry/value.ImageValue, style? : @style.ImageStyle, disabled? : &@klaseca/skerry/reactive/value.BoolValue) -> @view.View
+
+pub fn row(style? : @style.FlexStyle, Array[@view.View], disabled? : &@klaseca/skerry/reactive/value.BoolValue) -> @view.View
+
+pub fn scroll_view(@view.View, axis? : @foundation.Axis, offset? : @reactive.Signal[Double], style? : @style.BoxStyle, disabled? : &@klaseca/skerry/reactive/value.BoolValue, scrollbar? : Bool, scrollbar_style? : @style.ScrollbarStyle, scrollbar_gutter? : Bool) -> @view.View
+
+pub fn stack(Array[@view.View], disabled? : &@klaseca/skerry/reactive/value.BoolValue) -> @view.View
+
+pub fn text(&@klaseca/skerry/reactive/value.StringValue, style? : @style.TextStyle, disabled? : &@klaseca/skerry/reactive/value.BoolValue) -> @view.View
+
+pub fn[T : Show] text_of(@reactive.Signal[T], style? : @style.TextStyle, disabled? : &@klaseca/skerry/reactive/value.BoolValue) -> @view.View
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+pub using @style {type FlexStyle}
+
+pub using @style {type ImageStyle}
+
+pub using @style {type TextAppearance}
+
+pub using @style {type TextStates}
+
+pub using @style {type TextStyle}
+
+// Traits
