@@ -36,7 +36,7 @@ pub fn WindowOptions::WindowOptions(
 /// Custom visual defaults can replace either theme independently.
 /// Each variant accepts a Theme, Signal, Computed or Binding. Only the selected
 /// variant is read; a missing variant uses its corresponding built-in theme.
-pub fn App::App(
+pub fn[C : @view.Content] App::App(
   title~ : String = "Skerry",
   width~ : Int32 = 800,
   height~ : Int32 = 600,
@@ -45,7 +45,7 @@ pub fn App::App(
   light_theme? : &@value.ThemeSource,
   dark_theme? : &@value.ThemeSource,
   providers~ : Array[@reactive.ContextBinding] = [],
-  content~ : () -> @view.View,
+  content~ : () -> C,
   on_mount? : (UiRoot) -> Unit,
 ) -> App {
   {
@@ -54,7 +54,7 @@ pub fn App::App(
     light_theme: light_theme.map(theme => theme.to_binding()),
     dark_theme: dark_theme.map(theme => theme.to_binding()),
     providers: providers.copy(),
-    content,
+    content: fn() { content().build() },
     on_mount,
   }
 }

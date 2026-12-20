@@ -266,25 +266,27 @@ for button, checkbox, radio/radio_group, text_input, select, menu, dialog
 and their styles. The package keeps the default alias `@controls` while
 the typed component API is developed.
 
-Most custom components are ordinary functions composing existing views.
-To mix typed component descriptions and existing views, accept
-`&@view.Content` and call `.build()` when constructing the parent. Building
-an existing view preserves its identity and its single-mount restriction.
-Use `.child(...)` to append one item or `.children(...)` for a batch.
-Both accept existing views and typed builders. The container builds its
-children in order. Call `.build()` at a boundary that requires a concrete
-`View`, such as the application content callback.
+Custom components can return a concrete builder or a `View`. Accept
+`&@view.Content` for a slot that can contain either. Use `.child(...)` to
+append one item or `.children(...)` for a batch. Building an existing view
+preserves its identity and its single-mount restriction.
+
+The content callbacks of `App`, `mount`, `style_scope`, `show`, `for_each`,
+`popup` and `modal` build their result inside the corresponding scope.
+Hidden branches stay lazy and keyed rows retain their identity.
+`interactive`, `viewport` and overlay anchors accept content directly.
+Call `.build()` when a low-level API requires a concrete `View`, for example
+when assembling the child array for `@view.container`.
 
 With `klaseca/skerry/elements` imported as `@elements`:
 
 ```mbt nocheck
 ///|
-fn counter_row(count : @reactive.Signal[Int], action : &@view.Content) -> @view.View {
-  let row = @elements.row().style(@elements.FlexStyle().spacing(8.0)).children() <| [
+fn counter_row(count : @reactive.Signal[Int], action : &@view.Content) -> @elements.Flex {
+  @elements.row().style(@elements.FlexStyle().spacing(8.0)).children() <| [
     @elements.text_of(count),
     action,
   ]
-  row.build()
 }
 ```
 

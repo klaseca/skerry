@@ -151,9 +151,10 @@ pub fn interactive(
   on_pointer_cancel? : () -> Unit,
   handle_key_down? : (@foundation.KeyEvent) -> KeyHandling,
   editable~ : Bool = false,
-  child : View,
+  child : &Content,
   disabled? : &@value.BoolValue,
 ) -> View {
+  let child = child.build()
   let previous = child.node.events
   let next_click = on_click.map(scoped_callback)
   let on_click = chain_click(previous.on_click, next_click)

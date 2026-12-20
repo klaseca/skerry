@@ -62,10 +62,10 @@ pub struct UiRoot {
 ///|
 /// Mount a root. Custom clocks return finite, nondecreasing milliseconds;
 /// the default uses a monotonic clock, independent of wall-clock adjustments.
-/// builder runs once and must return a fresh View instance. For another root,
-/// call the component function again; a ready View cannot be mounted twice.
-pub fn mount(
-  builder : () -> @view.View,
+/// The builder runs once in the root scope. Its result must build a fresh
+/// View for each root. An existing View can only be mounted once.
+pub fn[C : @view.Content] mount(
+  builder : () -> C,
   text_layout_system~ : @text.TextLayoutSystem,
   theme~ : @style.Theme = Theme(),
   color_scheme~ : ColorScheme = Light,
@@ -73,7 +73,7 @@ pub fn mount(
   clock~ : () -> Double = monotonic_milliseconds,
 ) -> UiRoot {
   mount_configured(
-    builder,
+    fn() { builder().build() },
     text_layout_system~,
     theme~,
     color_scheme~,

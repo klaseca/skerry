@@ -91,12 +91,12 @@ pub fn[S : @style.StyleSpec] container(
 ///|
 /// Keep the current branch while condition's Bool is unchanged. A real branch
 /// transition disposes the old instance and calls render to create a fresh one.
-pub fn show(
+pub fn[C : Content] show(
   condition : () -> Bool,
-  render : () -> View,
+  render : () -> C,
   disabled? : &@value.BoolValue,
 ) -> View {
-  show_view(condition, render, disabled?)
+  show_view(condition, fn() { render().build() }, disabled?)
 }
 
 ///|
@@ -153,13 +153,14 @@ fn show_view(
 /// Optional key_label formats diagnostic text once per new entry, untracked in
 /// that entry's scope. Labels do not participate in reconciliation; reorder and
 /// payload updates retain them. Snapshots never call the formatter.
-pub fn[T, K : Eq] for_each(
+pub fn[T, K : Eq, C : Content] for_each(
   items : () -> Array[T],
   key : (T) -> K,
-  render : (() -> T) -> View,
+  render : (() -> T) -> C,
   key_label? : (K) -> String,
   disabled? : &@value.BoolValue,
 ) -> View {
+  let render = fn(item : () -> T) { render(item).build() }
   let state = {
     let scope = @reactive.Scope::new()
     let entries = scope.run(fn() {

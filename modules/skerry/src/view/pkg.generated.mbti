@@ -30,25 +30,25 @@ pub fn[S : @style.StyleSpec] element(style~ : S, layout? : LeafLayout, measure? 
 
 pub fn empty() -> View
 
-pub fn[T, K : Eq] for_each(() -> Array[T], (T) -> K, (() -> T) -> View, key_label? : (K) -> String, disabled? : &@klaseca/skerry/reactive/value.BoolValue) -> View
+pub fn[T, K : Eq, C : Content] for_each(() -> Array[T], (T) -> K, (() -> T) -> C, key_label? : (K) -> String, disabled? : &@klaseca/skerry/reactive/value.BoolValue) -> View
 
-pub fn interactive(on_click? : () -> Unit, on_focus? : () -> Unit, on_blur? : () -> Unit, on_key_down? : (@foundation.KeyEvent) -> Unit, on_text_input? : (String) -> Unit, on_pointer_down? : (@foundation.PointerEvent) -> Unit, on_pointer_move? : (@foundation.PointerEvent) -> Unit, on_pointer_up? : (@foundation.PointerEvent) -> Unit, on_pointer_cancel? : () -> Unit, handle_key_down? : (@foundation.KeyEvent) -> KeyHandling, editable? : Bool, View, disabled? : &@klaseca/skerry/reactive/value.BoolValue) -> View
+pub fn interactive(on_click? : () -> Unit, on_focus? : () -> Unit, on_blur? : () -> Unit, on_key_down? : (@foundation.KeyEvent) -> Unit, on_text_input? : (String) -> Unit, on_pointer_down? : (@foundation.PointerEvent) -> Unit, on_pointer_move? : (@foundation.PointerEvent) -> Unit, on_pointer_up? : (@foundation.PointerEvent) -> Unit, on_pointer_cancel? : () -> Unit, handle_key_down? : (@foundation.KeyEvent) -> KeyHandling, editable? : Bool, &Content, disabled? : &@klaseca/skerry/reactive/value.BoolValue) -> View
 
-pub fn modal(View, open? : @reactive.Signal[Bool], trigger? : PopupTrigger, style? : @style.FlexStyle, close_on_escape? : Bool, close_on_backdrop? : Bool, on_change? : (@foundation.ChangeEvent[Bool]) -> Unit, (() -> Unit) -> View) -> View
+pub fn[C : Content] modal(&Content, open? : @reactive.Signal[Bool], trigger? : PopupTrigger, style? : @style.FlexStyle, close_on_escape? : Bool, close_on_backdrop? : Bool, on_change? : (@foundation.ChangeEvent[Bool]) -> Unit, (() -> Unit) -> C) -> View
 
-pub fn popup(View, open? : @reactive.Signal[Bool], trigger? : PopupTrigger, placement? : PopupPlacement, gap? : Double, focus? : Bool, match_anchor_width? : Bool, on_change? : (@foundation.ChangeEvent[Bool]) -> Unit, (() -> Unit) -> View) -> View
+pub fn[C : Content] popup(&Content, open? : @reactive.Signal[Bool], trigger? : PopupTrigger, placement? : PopupPlacement, gap? : Double, focus? : Bool, match_anchor_width? : Bool, on_change? : (@foundation.ChangeEvent[Bool]) -> Unit, (() -> Unit) -> C) -> View
 
 pub fn resolve_box_style(@foundation.ControlState, @style.Theme, ReadOnlyArray[@style.StyleDeclaration], surface? : Bool) -> @diagnostics.ComputedStyle
 
 pub fn resolve_plain_style(ReadOnlyArray[@style.StyleDeclaration], @foundation.ControlState, @diagnostics.ComputedStyle, theme~ : @style.Theme) -> @diagnostics.ComputedStyle
 
-pub fn show(() -> Bool, () -> View, disabled? : &@klaseca/skerry/reactive/value.BoolValue) -> View
+pub fn[C : Content] show(() -> Bool, () -> C, disabled? : &@klaseca/skerry/reactive/value.BoolValue) -> View
 
-pub fn style_scope(light_theme? : &@klaseca/skerry/value.ThemeSource, dark_theme? : &@klaseca/skerry/value.ThemeSource, styles? : @style.Styles, inherit_styles? : Bool, () -> View) -> View
+pub fn[C : Content] style_scope(light_theme? : &@klaseca/skerry/value.ThemeSource, dark_theme? : &@klaseca/skerry/value.ThemeSource, styles? : @style.Styles, inherit_styles? : Bool, () -> C) -> View
 
 pub fn text_measure(String, @foundation.FontSpec, @text.TextLayoutSystem) -> (Double, Double) -> @foundation.IntrinsicSize
 
-pub fn viewport(View, @style.BoxStyle, ScrollSpec, component_name? : String, events? : ElementEvents, painter? : Painter) -> View
+pub fn viewport(&Content, @style.BoxStyle, ScrollSpec, component_name? : String, events? : ElementEvents, painter? : Painter) -> View
 
 // Errors
 

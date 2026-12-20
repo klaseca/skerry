@@ -17,12 +17,12 @@ priv struct ThemeSpec {
 /// appending the same additional declarations again.
 /// Build inside an active component/App scope. Signal reads in theme sources are
 /// tracked; font/metric changes reflow and appearance changes only repaint.
-pub fn style_scope(
+pub fn[C : Content] style_scope(
   light_theme? : &@value.ThemeSource,
   dark_theme? : &@value.ThemeSource,
   styles~ : @style.Styles = Styles(),
   inherit_styles~ : Bool = true,
-  content : () -> View,
+  content : () -> C,
 ) -> View {
   let light_theme = light_theme.map(theme => theme.to_binding())
   let dark_theme = dark_theme.map(theme => theme.to_binding())
@@ -58,7 +58,7 @@ pub fn style_scope(
       }),
     )
     @reactive.provide([@environment.theme_binding(value)], fn() {
-      let view = content()
+      let view = content().build()
       let geometry = view.node.geometry.unwrap_or({
         translation: Point(x=0.0, y=0.0),
         clip_frame: false,

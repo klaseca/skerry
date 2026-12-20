@@ -21,7 +21,7 @@ test "mixed content preserves order, identity and reactive state" {
     row, base,
   ]
   let system = layout_system()
-  let root = @runtime.mount(fn() { tree.build() }, text_layout_system=system)
+  let root = @runtime.mount(fn() { tree }, text_layout_system=system)
   defer root.dispose()
   let size = @foundation.Size(width=320.0, height=200.0)
   ignore(root.record_scene(size~))
@@ -47,7 +47,7 @@ test "style merges declarations without changing a shared builder" {
     .style(@elements.FlexStyle().align_items(Start))
     .children([base, base.style(@style.BoxStyle().height(20.0))])
   let system = layout_system()
-  let root = @runtime.mount(fn() { tree.build() }, text_layout_system=system)
+  let root = @runtime.mount(fn() { tree }, text_layout_system=system)
   defer root.dispose()
   ignore(root.record_scene(size=Size(width=320.0, height=200.0)))
   let nodes = root.snapshot().unwrap().tree.nodes
@@ -56,15 +56,12 @@ test "style merges declarations without changing a shared builder" {
 }
 
 ///|
-test "nested containers build only at the root and preserve scroll offset" {
+test "nested containers preserve scroll offset" {
   let offset = @reactive.signal(0.0)
   let item = @elements.fill_box(30.0)
   let body = @elements.column().children([item, item, item])
   let tree = @elements.scroll_view(body).offset(offset)
-  let root = @runtime.mount(
-    fn() { tree.build() },
-    text_layout_system=layout_system(),
-  )
+  let root = @runtime.mount(fn() { tree }, text_layout_system=layout_system())
   defer root.dispose()
   assert_true(
     root.scroll_at(
@@ -81,10 +78,7 @@ test "stack and fragment compose with text_of" {
   let count = @reactive.signal(1)
   let group = @elements.fragment().child(@elements.text_of(count))
   let tree = @elements.stack().children([group, @elements.box()])
-  let root = @runtime.mount(
-    fn() { tree.build() },
-    text_layout_system=layout_system(),
-  )
+  let root = @runtime.mount(fn() { tree }, text_layout_system=layout_system())
   defer root.dispose()
   ignore(root.record_scene(size=Size(width=120.0, height=50.0)))
   let nodes = root.snapshot().unwrap().tree.nodes
@@ -93,4 +87,89 @@ test "stack and fragment compose with text_of" {
   ])
   count.set(2)
   assert_eq(root.dirty(), NeedsLayout)
+}
+
+///|
+test "app builds mixed content in reactive branches and keyed rows" {
+  let visible = @reactive.signal(false)
+  let items = @reactive.signal([1, 2])
+  let builds = Ref(0)
+  let app = @runtime.App(content=fn() {
+    @elements.column().child(
+      @view.show(fn() { visible.get() }, fn() {
+        @elements.row().child(
+          @view.for_each(fn() { items.get() }, n => n, fn(get) {
+            builds.val += 1
+            @elements.text(get().to_string())
+          }),
+        )
+      }),
+    )
+  })
+  let root = app.mount(text_layout_system=layout_system())
+  defer root.dispose()
+  let size = @foundation.Size(width=120.0, height=50.0)
+  ignore(root.record_scene(size~))
+  assert_eq(builds.val, 0)
+  visible.set(true)
+  ignore(root.record_scene(size~))
+  assert_eq(builds.val, 2)
+  items.set([2, 1, 3])
+  ignore(root.record_scene(size~))
+  assert_eq(builds.val, 3)
+  visible.set(false)
+  ignore(root.record_scene(size~))
+  items.set([4])
+  ignore(root.record_scene(size~))
+  assert_eq(builds.val, 3)
+}
+
+///|
+test "type erased content can cross the root boundary" {
+  let content : &@view.Content = @elements.text("Hello")
+  let root = @runtime.mount(
+    fn() { content },
+    text_layout_system=layout_system(),
+  )
+  defer root.dispose()
+  ignore(root.record_scene(size=Size(width=100.0, height=40.0)))
+  assert_eq(root.snapshot().unwrap().tree.nodes[0].component_name, "Text")
+}
+
+///|
+priv struct TrackedContent(Ref[Int32])
+
+///|
+impl @view.Content for TrackedContent with fn build(self) {
+  self.0.val += 1
+  @reactive.on_cleanup(fn() { self.0.val -= 1 })
+  @elements.text("Body").build()
+}
+
+///|
+test "overlay builds content only while open and disposes its scope on close" {
+  let live = Ref(0)
+  let open = @reactive.signal(false)
+  let root = @runtime.mount(
+    fn() {
+      @view.style_scope(fn() {
+        @elements.column().child(
+          @view.popup(@view.interactive(@elements.text("Open")), open~, fn(_) {
+            TrackedContent(live)
+          }),
+        )
+      })
+    },
+    text_layout_system=layout_system(),
+  )
+  defer root.dispose()
+  let size = @foundation.Size(width=120.0, height=80.0)
+  ignore(root.record_scene(size~))
+  assert_eq(live.val, 0)
+  open.set(true)
+  ignore(root.record_scene(size~))
+  assert_eq(live.val, 1)
+  open.set(false)
+  ignore(root.record_scene(size~))
+  assert_eq(live.val, 0)
 }

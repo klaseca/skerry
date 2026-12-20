@@ -2,7 +2,7 @@
 /// Provide clipping and scroll geometry for one child. The offset is
 /// sampled during layout and paint without modifying the caller's signal.
 pub fn viewport(
-  child : View,
+  child : &Content,
   style : @style.BoxStyle,
   scroll : ScrollSpec,
   component_name~ : String = "Viewport",
@@ -10,7 +10,7 @@ pub fn viewport(
   painter~ : Painter = box_painter(),
 ) -> View {
   let { axis, offset, gutter, .. } = scroll
-  let nodes = Ref([child.node])
+  let nodes = Ref([child.build().node])
   view_from_node({
     id: next_ui_node_id(),
     lifecycle: NodeLifecycle(),
