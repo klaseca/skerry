@@ -86,17 +86,18 @@ test "shrink is weighted by preferred size and zero keeps a control fixed" {
   )
   assert_eq(layout.children.map(child => child.width), [50.0, 150.0])
   let fixed = @elements.row([
-    @controls.text_input(
-      style=@controls.TextInputStyle().surface(
+    @legacy.text_input(
+      style=@legacy.TextInputStyle().surface(
         @style.BoxStyle().width(180.0).height(32.0).min_width(0.0),
       ),
     ),
-    @controls.button(
-      "Run",
-      style=@controls.ButtonStyle().surface(
+    @controls.button("Run")
+    .style(
+      @controls.ButtonStyle().surface(
         @style.BoxStyle().width(120.0).height(32.0).shrink(0.0),
       ),
-    ),
+    )
+    .build(),
   ])
   let layout = fixed.layout(
     size=Size(width=200.0, height=32.0),
@@ -121,13 +122,12 @@ test "outer bounds apply to all styled built-ins" {
       @elements.box(style~),
       @elements.fill_box(100.0, style~),
       @elements.text("ABC", style=@elements.TextStyle().frame(style)),
-      @controls.button("ABC", style=@controls.ButtonStyle().surface(style)),
-      @controls.text_input(style=@controls.TextInputStyle().surface(style)),
-      @controls.checkbox(
-        label="ABC",
-        style=@controls.CheckboxStyle().frame(style),
-      ),
-      @controls.radio(label="ABC", style=@controls.RadioStyle().frame(style)),
+      @controls.button("ABC")
+      .style(@controls.ButtonStyle().surface(style))
+      .build(),
+      @legacy.text_input(style=@legacy.TextInputStyle().surface(style)),
+      @legacy.checkbox(label="ABC", style=@legacy.CheckboxStyle().frame(style)),
+      @legacy.radio(label="ABC", style=@legacy.RadioStyle().frame(style)),
       @elements.row([], style=@elements.FlexStyle().surface(style)),
       @elements.column([], style=@elements.FlexStyle().surface(style)),
       @elements.scroll_view(
@@ -208,22 +208,22 @@ test "flex widths reflow text and keep sibling paint and input positions consist
               .font(@foundation.FontSpec::default().size(10.0)),
             ),
           ),
-          @controls.button(
-            "Go",
-            on_click=fn() { clicks.val += 1 },
-            style=@controls.ButtonStyle().surface(
+          @controls.button("Go")
+          .on_click(fn() { clicks.val += 1 })
+          .style(
+            @controls.ButtonStyle().surface(
               @style.BoxStyle()
               .width(40.0)
               .height(12.5)
               .shrink(0.0)
               .font(@foundation.FontSpec::default().size(10.0)),
             ),
-          ),
+          )
+          .build(),
         ]),
-        @controls.button(
-          "Next",
-          style=@controls.ButtonStyle().surface(@style.BoxStyle().height(10.0)),
-        ),
+        @controls.button("Next")
+        .style(@controls.ButtonStyle().surface(@style.BoxStyle().height(10.0)))
+        .build(),
       ])
     },
     text_layout_system=test_text_layout_system(),
@@ -264,22 +264,24 @@ test "growing bounded ScrollView fills remaining height and preserves content sc
   let root = @runtime.mount(
     fn() {
       @elements.column([
-        @controls.button(
-          "Header",
-          style=@controls.ButtonStyle().surface(
+        @controls.button("Header")
+        .style(
+          @controls.ButtonStyle().surface(
             @style.BoxStyle().height(30.0).shrink(0.0),
           ),
-        ),
+        )
+        .build(),
         @elements.scroll_view(
           @elements.column(
             Array::makei(8, i => {
-              @controls.button(
-                "Row \{i}",
-                on_click=fn() { clicks.val += 1 },
-                style=@controls.ButtonStyle().surface(
+              @controls.button("Row \{i}")
+              .on_click(fn() { clicks.val += 1 })
+              .style(
+                @controls.ButtonStyle().surface(
                   @style.BoxStyle().height(20.0).shrink(0.0),
                 ),
               )
+              .build()
             }),
           ),
           offset~,

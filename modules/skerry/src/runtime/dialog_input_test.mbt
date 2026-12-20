@@ -20,8 +20,8 @@ test "dialog edits reuse background layout and background updates still reflow" 
           },
           painter=@view.Painter::empty(),
         ),
-        @controls.dialog(popup_test_button("open"), open~, fn(_close) {
-          @controls.text_input(value~)
+        @legacy.dialog(popup_test_button("open"), open~, fn(_close) {
+          @legacy.text_input(value~)
         }),
       ])
     },

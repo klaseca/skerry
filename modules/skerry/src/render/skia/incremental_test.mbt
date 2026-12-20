@@ -258,7 +258,7 @@ test "incremental scrolling keyed removal images and nested overlays equal full 
           ) {
             @elements.column(
               [
-                @controls.button(title),
+                @controls.button(title).build(),
                 @elements.image(
                   image,
                   style=@elements.ImageStyle().width(40.0).height(20.0),
@@ -269,11 +269,11 @@ test "incremental scrolling keyed removal images and nested overlays equal full 
               ),
             )
           }),
-          @controls.dialog(
+          @legacy.dialog(
             @controls.button("Dialog"),
             open=modal,
             trigger=Manual,
-            style=@controls.DialogStyle().surface(
+            style=@legacy.DialogStyle().surface(
               @style.BoxStyle()
               .width(150.0)
               .padding(@foundation.Insets::all(8.0)),
@@ -411,7 +411,7 @@ test "real input caret blinking updates only its pixels and equals a complete ra
             )
           }),
         ),
-        @controls.text_input(value=@reactive.signal("Blink")),
+        @legacy.text_input(value=@reactive.signal("Blink")),
       ])
     }
     let root = @runtime.mount(
@@ -476,14 +476,12 @@ test "moving hover between buttons redraws their bounds instead of unchanged tex
     defer full.dispose()
     let build = () => {
       @elements.column([
-        @controls.button(
-          "First",
-          style=@controls.ButtonStyle().surface(@style.BoxStyle().height(40.0)),
-        ),
-        @controls.button(
-          "Second",
-          style=@controls.ButtonStyle().surface(@style.BoxStyle().height(40.0)),
-        ),
+        @controls.button("First")
+        .style(@controls.ButtonStyle().surface(@style.BoxStyle().height(40.0)))
+        .build(),
+        @controls.button("Second")
+        .style(@controls.ButtonStyle().surface(@style.BoxStyle().height(40.0)))
+        .build(),
         @elements.text("The rest of the window stays unchanged"),
       ])
     }

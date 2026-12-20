@@ -4,7 +4,7 @@
 pub struct MenuStyle {
   priv source : @style.StyleSource[MenuStyle]?
   surface : @style.BoxStyle
-  item : ButtonStyle
+  item : @typed.ButtonStyle
   separator : @style.BoxStyle
 }
 
@@ -28,7 +28,10 @@ pub fn MenuStyle::surface(
 }
 
 ///|
-pub fn MenuStyle::item(self : MenuStyle, value : ButtonStyle) -> MenuStyle {
+pub fn MenuStyle::item(
+  self : MenuStyle,
+  value : @typed.ButtonStyle,
+) -> MenuStyle {
   { ..self, item: self.item.merge(value), }
 }
 

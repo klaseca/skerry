@@ -70,24 +70,25 @@ test "literal and computed fragments share state priority while projections reta
   let root = @runtime.mount(
     fn() {
       @elements.column([
-        @controls.button(
-          "Literal",
-          style=@controls.ButtonStyle().surface(base.merge(normal)),
-        ),
-        @controls.button(
-          "Computed",
-          style=@controls.ButtonStyle().surface(
+        @controls.button("Literal")
+        .style(@controls.ButtonStyle().surface(base.merge(normal)))
+        .build(),
+        @controls.button("Computed")
+        .style(
+          @controls.ButtonStyle().surface(
             base.merge(@style.BoxStyle::computed(fn() { normal })),
           ),
-        ),
-        @controls.button(
-          "Projected",
-          style=@controls.ButtonStyle().surface(
+        )
+        .build(),
+        @controls.button("Projected")
+        .style(
+          @controls.ButtonStyle().surface(
             base.merge(
               PanelFrameStyle::{ surface: normal, }.select(s => s.surface),
             ),
           ),
-        ),
+        )
+        .build(),
       ])
     },
     text_layout_system=test_text_layout_system(),
@@ -122,9 +123,9 @@ test "projected theme states do not override a later local normal declaration" {
   let blue = @foundation.Color::rgb(r=20, g=40, b=190)
   let root = @runtime.mount(
     fn() {
-      @controls.button(
-        "Projected",
-        style=@controls.ButtonStyle().surface(
+      @controls.button("Projected")
+      .style(
+        @controls.ButtonStyle().surface(
           @style.BoxStyle()
           .radius(3.0)
           .merge(
@@ -135,6 +136,7 @@ test "projected theme states do not override a later local normal declaration" {
           ),
         ),
       )
+      .build()
     },
     theme=@style.Theme(
       styles=@style.Styles().add(PanelFrameStyle::{

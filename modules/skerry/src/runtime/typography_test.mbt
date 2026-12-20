@@ -8,23 +8,20 @@ test "theme font measures paints and diagnoses text and every labeled control" {
           "text",
           style=@elements.TextStyle().frame(@style.BoxStyle().shrink(0.0)),
         ),
-        @controls.button(
-          "button",
-          style=@controls.ButtonStyle().surface(@style.BoxStyle().shrink(0.0)),
-        ),
-        @controls.checkbox(
+        @controls.button("button")
+        .style(@controls.ButtonStyle().surface(@style.BoxStyle().shrink(0.0)))
+        .build(),
+        @legacy.checkbox(
           label="check",
-          style=@controls.CheckboxStyle().frame(@style.BoxStyle().shrink(0.0)),
+          style=@legacy.CheckboxStyle().frame(@style.BoxStyle().shrink(0.0)),
         ),
-        @controls.radio(
+        @legacy.radio(
           label="radio",
-          style=@controls.RadioStyle().frame(@style.BoxStyle().shrink(0.0)),
+          style=@legacy.RadioStyle().frame(@style.BoxStyle().shrink(0.0)),
         ),
-        @controls.text_input(
+        @legacy.text_input(
           placeholder="hint",
-          style=@controls.TextInputStyle().surface(
-            @style.BoxStyle().shrink(0.0),
-          ),
+          style=@legacy.TextInputStyle().surface(@style.BoxStyle().shrink(0.0)),
         ),
       ])
     },
@@ -65,7 +62,7 @@ test "nearest container font wins with local overrides and no sibling leakage" {
             @elements.text("row"),
             @elements.column(
               [
-                @controls.button("nested"),
+                @controls.button("nested").build(),
                 @elements.text(
                   "local",
                   style=@elements.TextStyle().frame(
@@ -110,7 +107,7 @@ test "font changes reflow without rebuilding and retain cached font metrics" {
   let root = @runtime.mount(
     fn() {
       builds.val += 1
-      @elements.column([@elements.text("abcd"), @controls.button("ok")])
+      @elements.column([@elements.text("abcd"), @controls.button("ok").build()])
     },
     text_layout_system=test_text_layout_system(),
   )
@@ -159,7 +156,7 @@ test "scoped theme font changes preserve scope views and explicit inheritance" {
             builds.val += 1
             @elements.column([
               @elements.text("scoped"),
-              @controls.button("scoped button"),
+              @controls.button("scoped button").build(),
             ])
           },
         ),
@@ -208,7 +205,7 @@ test "component instances resolve root and scoped fonts independently" {
   let create = fn() {
     @elements.column([
       @elements.text("shared"),
-      @controls.text_input(placeholder="input"),
+      @legacy.text_input(placeholder="input"),
     ])
   }
   let first = @runtime.mount(
@@ -240,7 +237,7 @@ test "component instances resolve root and scoped fonts independently" {
 test "changing font preserves owned input text focus cursor and selection" {
   let changes = Ref(0)
   let root = @runtime.mount(
-    fn() { @controls.text_input(on_change=fn(_) { changes.val += 1 }) },
+    fn() { @legacy.text_input(on_change=fn(_) { changes.val += 1 }) },
     text_layout_system=test_text_layout_system(),
   )
   defer root.dispose()
@@ -272,9 +269,9 @@ test "pointer caret uses inherited font before a new frame is painted" {
     fn() {
       @elements.column(
         [
-          @controls.text_input(
+          @legacy.text_input(
             value~,
-            style=@controls.TextInputStyle().surface(
+            style=@legacy.TextInputStyle().surface(
               @style.BoxStyle().height(60.0).shrink(0.0),
             ),
           ),
@@ -309,7 +306,7 @@ test "pointer caret uses changed scoped font and updated horizontal scroll" {
           )
         }),
         inherit_styles=false,
-        fn() { @controls.text_input(value~) },
+        fn() { @legacy.text_input(value~) },
       )
     },
     text_layout_system=test_text_layout_system(),
@@ -434,10 +431,9 @@ test "theme font changes reflow wrapping and scroll extents" {
             "abcdefghij",
             style=@elements.TextStyle().frame(@style.BoxStyle().shrink(0.0)),
           ),
-          @controls.button(
-            "last",
-            style=@controls.ButtonStyle().surface(@style.BoxStyle().shrink(0.0)),
-          ),
+          @controls.button("last")
+          .style(@controls.ButtonStyle().surface(@style.BoxStyle().shrink(0.0)))
+          .build(),
         ]),
       )
     },
@@ -498,7 +494,7 @@ test "fonts cross stack scroll and radio groups and reach custom painters" {
         [
           @elements.stack([
             @elements.scroll_view(
-              @controls.radio_group(selected, [1, 2], label=fn(value) {
+              @legacy.radio_group(selected, [1, 2], label=fn(value) {
                 value.to_string()
               }),
               style=@style.BoxStyle().height(100.0),
@@ -558,7 +554,7 @@ test "application theme modes update typography without reconstructing content" 
 test "pointer caret updates font-dependent scroll before the next paint" {
   let value = @reactive.signal("abcdefghij")
   let root = @runtime.mount(
-    fn() { @controls.text_input(value~) },
+    fn() { @legacy.text_input(value~) },
     text_layout_system=test_text_layout_system(),
   )
   defer root.dispose()

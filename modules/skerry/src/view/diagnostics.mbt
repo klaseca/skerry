@@ -65,6 +65,15 @@ fn snapshot_node(
     children: ReadOnlyArray::from_iter(
       node.children.val.iter().map(child => child.id),
     ),
+    semantics: node.semantics.map(info => {
+      match info.role {
+        Button =>
+          @diagnostics.Button(
+            name=info.name.get(),
+            can_activate=!disabled && node.events.on_click is Some(_),
+          )
+      }
+    }),
     component_name: node.component_name,
     components: snapshot_components(node.metadata),
     style_type: node.specified_style.map(value => value.name),

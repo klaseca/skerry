@@ -8,9 +8,9 @@ test "focused keyed child keeps text input after reorder" {
     fn() {
       @view.for_each(fn() { order.get() }, fn(item) { item }, fn(item) {
         let value = if item() == "first" { first_value } else { second_value }
-        @controls.text_input(
+        @legacy.text_input(
           value~,
-          style=@controls.TextInputStyle().surface(
+          style=@legacy.TextInputStyle().surface(
             @style.BoxStyle().width(140.0).height(32.0),
           ),
         )
@@ -47,7 +47,7 @@ test "interactive preserves clipboard and observers through nested wrappers" {
     let pointers = Ref(0)
     let root = @runtime.mount(
       fn() {
-        let mut input = @controls.text_input(value~)
+        let mut input = @legacy.text_input(value~)
         for _ in 0..<depth {
           input = @view.interactive(
             input,
@@ -153,13 +153,14 @@ test "for_each updates wrapped content and preserves identity on reorder" {
           kind,
           @view.for_each(fn() { items.get() }, fn(item) { item }, fn(item) {
             renders.val += 1
-            @controls.button(
-              item(),
-              on_click=fn() { clicked.val = item() },
-              style=@controls.ButtonStyle().surface(
+            @controls.button(item())
+            .on_click(fn() { clicked.val = item() })
+            .style(
+              @controls.ButtonStyle().surface(
                 @style.BoxStyle().width(80.0).height(24.0),
               ),
             )
+            .build()
           }),
         )
       },
@@ -266,8 +267,8 @@ test "for_each preserves focus caret and selection on keyed updates" {
           kind,
           @view.for_each(fn() { items.get() }, fn(item) { item.0 }, fn(item) {
             renders.val += 1
-            @controls.text_input(
-              style=@controls.TextInputStyle().surface(
+            @legacy.text_input(
+              style=@legacy.TextInputStyle().surface(
                 @style.BoxStyle().width(140.0).height(32.0),
               ),
               on_change=fn(value) { edited.val = value.value },

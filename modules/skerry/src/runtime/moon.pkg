@@ -12,6 +12,9 @@ import {
 }
 
 import {
-  "klaseca/skerry/legacy/controls",
+  "klaseca/skerry/controls",
+  "klaseca/skerry/legacy/controls" @legacy,
   "klaseca/skerry/legacy/elements",
+  "klaseca/skerry/headless",
+  "klaseca/skerry/elements" @typed,
 } for "test"

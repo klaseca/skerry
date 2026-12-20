@@ -31,9 +31,9 @@ test "HiDPI pointer and text selection use logical units across platform densiti
       let root = input_test_root(fn() {
         @elements.column(
           [
-            @controls.text_input(
+            @legacy.text_input(
               value~,
-              style=@controls.TextInputStyle().surface(
+              style=@legacy.TextInputStyle().surface(
                 @style.BoxStyle()
                 .width(180.0)
                 .height(36.0)
@@ -147,7 +147,7 @@ test "display scale changes repaint without remounting or losing focus" {
   with_render_state(
     fn(_) {
       mounts.val += 1
-      @controls.text_input(value~)
+      @legacy.text_input(value~)
     },
     (state, _, surface) => {
       state.sync_frame()

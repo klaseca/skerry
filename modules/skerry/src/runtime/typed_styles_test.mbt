@@ -33,7 +33,7 @@ test "custom concrete styles theme their parts without rebuilding or inspection 
     fn() {
       builds.val += 1
       @elements.column([
-        panel("Title", @controls.text_input(value~)),
+        panel("Title", @legacy.text_input(value~)),
         @elements.text("Outside"),
       ])
     },
@@ -130,17 +130,15 @@ test "indicator metrics and gap affect measurement painting and theme invalidati
     let frame = @style.BoxStyle().shrink(0.0)
     @style.Theme(
       styles=@style.Styles()
-        .add(
-          @controls.CheckboxStyle().indicator(indicator).frame(frame).gap(gap),
-        )
-        .add(@controls.RadioStyle().indicator(indicator).frame(frame).gap(gap)),
+        .add(@legacy.CheckboxStyle().indicator(indicator).frame(frame).gap(gap))
+        .add(@legacy.RadioStyle().indicator(indicator).frame(frame).gap(gap)),
     )
   }
   let root = @runtime.mount(
     fn() {
       @elements.column([
-        @controls.checkbox(label="Check"),
-        @controls.radio(label="Radio"),
+        @legacy.checkbox(label="Check"),
+        @legacy.radio(label="Radio"),
       ])
     },
     theme=make_theme(30.0, 36.0, 14.0),
@@ -179,12 +177,10 @@ test "placeholder typography changes independently and its state color is paint 
   let font = @foundation.FontSpec::default().size(28.0)
   let value = @reactive.signal("")
   let root = @runtime.mount(
-    fn() {
-      @elements.column([@controls.text_input(value~, placeholder="Hint")])
-    },
+    fn() { @elements.column([@legacy.text_input(value~, placeholder="Hint")]) },
     theme=Theme(
       styles=@style.Styles().add(
-        @controls.TextInputStyle().placeholder(
+        @legacy.TextInputStyle().placeholder(
           @elements.TextStyle()
           .font(font)
           .align(TextEnd)
@@ -224,9 +220,9 @@ test "input text alignment agrees with pointer selection before painting" {
   let value = @reactive.signal("abcd")
   let root = @runtime.mount(
     fn() {
-      @controls.text_input(
+      @legacy.text_input(
         value~,
-        style=@controls.TextInputStyle().text(
+        style=@legacy.TextInputStyle().text(
           @elements.TextStyle().align(TextEnd),
         ),
       )
@@ -245,7 +241,7 @@ test "input text alignment agrees with pointer selection before painting" {
   root.set_theme(
     Theme(
       styles=@style.Styles().add(
-        @controls.TextInputStyle().text(
+        @legacy.TextInputStyle().text(
           @elements.TextStyle().font(@foundation.FontSpec::default().size(20.0)),
         ),
       ),
@@ -261,8 +257,8 @@ test "input text alignment agrees with pointer selection before painting" {
 test "nonfinite and negative indicator geometry produces empty finite boxes" {
   let root = @runtime.mount(
     fn() {
-      @controls.checkbox(
-        style=@controls.CheckboxStyle()
+      @legacy.checkbox(
+        style=@legacy.CheckboxStyle()
           .indicator(@style.BoxStyle().width(@double.infinity).height(-10.0))
           .frame(BoxStyle())
           .gap(@double.not_a_number),
@@ -444,12 +440,13 @@ test "nested concrete composition contracts forward root and child field styles"
 
 ///|
 test "a self-typed field selector terminates and retains the original node" {
-  let original = @controls.button(
-    "Button",
-    style=@controls.ButtonStyle()
+  let original = @controls.button("Button")
+    .style(
+      @controls.ButtonStyle()
       .surface(@style.BoxStyle().radius(13.0))
       .select(fn(value) { value }),
-  )
+    )
+    .build()
   let styled = original
   let root = @runtime.mount(
     fn() { styled },
@@ -495,11 +492,10 @@ pub extend ButtonChrome with @style.StyleSpec::{
 ///|
 test "a user style can wrap a built-in control without codecs keys or paint type casts" {
   let clicks = Ref(0)
-  let button = @controls.button(
-    "Button",
-    on_click=fn() { clicks.val += 1 },
-    style=ButtonChrome::{ button: ButtonStyle(), }.select(s => s.button),
-  )
+  let button = @controls.button("Button")
+    .on_click(fn() { clicks.val += 1 })
+    .style(ButtonChrome::{ button: ButtonStyle(), }.select(s => s.button))
+    .build()
   let decorated = button
   let root = @runtime.mount(
     fn() { decorated },
@@ -528,7 +524,7 @@ test "a user style can wrap a built-in control without codecs keys or paint type
 ///|
 #derive(Eq, Debug)
 pub struct InputChrome {
-  input : @controls.TextInputStyle
+  input : @legacy.TextInputStyle
 }
 
 ///|
@@ -553,7 +549,7 @@ pub extend InputChrome with @style.StyleSpec::{
 ///|
 test "input field styles share frozen alignment with pointer-to-caret mapping" {
   let value = @reactive.signal("abcd")
-  let input = @controls.text_input(
+  let input = @legacy.text_input(
     value~,
     style=InputChrome::{ input: TextInputStyle(), }.select(s => s.input),
   )
@@ -561,7 +557,7 @@ test "input field styles share frozen alignment with pointer-to-caret mapping" {
     fn() { input },
     theme=Theme(
       styles=@style.Styles().add(InputChrome::{
-        input: @controls.TextInputStyle().text(
+        input: @legacy.TextInputStyle().text(
           @elements.TextStyle().align(TextEnd),
         ),
       }),

@@ -10,9 +10,9 @@ test "focus outline retains an even gap and separate border at fractional scales
     fn() {
       @elements.column(
         [
-          @controls.button(
-            "",
-            style=@controls.ButtonStyle().surface(
+          @controls.button("")
+          .style(
+            @controls.ButtonStyle().surface(
               @style.BoxStyle()
               .width(100.0)
               .height(40.0)
@@ -20,7 +20,8 @@ test "focus outline retains an even gap and separate border at fractional scales
               .stroke(red, width=2.0)
               .radius(4.0),
             ),
-          ),
+          )
+          .build(),
         ],
         style=@elements.FlexStyle()
           .padding(@foundation.Insets::all(20.0))

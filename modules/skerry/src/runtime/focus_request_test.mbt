@@ -6,7 +6,7 @@ test "mounted controls can request focus without clearing it for invalid targets
   let root = @runtime.mount(
     fn() {
       @elements.column([
-        @controls.button("First"),
+        @controls.button("First").build(),
         @view.element(
           style=@style.BoxStyle(),
           painter=@view.Painter(fn(_, _) { () }),
@@ -15,7 +15,7 @@ test "mounted controls can request focus without clearing it for invalid targets
             fn() { () }
           }),
         ),
-        @controls.button("Blocked", disabled=blocked),
+        @controls.button("Blocked").disabled(blocked).build(),
       ])
     },
     clock=fn() { now.val },

@@ -4,12 +4,13 @@ fn navigation_button(
   width~ : Double = 100.0,
   height~ : Double = 30.0,
 ) -> @view.View {
-  @controls.button(
-    label,
-    style=@controls.ButtonStyle().surface(
+  @controls.button(label)
+  .style(
+    @controls.ButtonStyle().surface(
       @style.BoxStyle().width(width).height(height),
     ),
   )
+  .build()
 }
 
 ///|
@@ -190,9 +191,9 @@ test "text input consumes caret keys before horizontal viewport fallback" {
     fn() {
       @elements.scroll_view(
         @elements.row([
-          @controls.text_input(
+          @legacy.text_input(
             value~,
-            style=@controls.TextInputStyle().surface(
+            style=@legacy.TextInputStyle().surface(
               @style.BoxStyle().width(150.0).height(30.0),
             ),
           ),
@@ -301,13 +302,12 @@ test "focus callbacks can reorder keyed children before reveal follows the stabl
         @elements.column([
           @elements.fill_box(100.0),
           @view.for_each(fn() { keys.get() }, fn(key) { key }, fn(key) {
-            @controls.button(
-              "\{key()}",
-              style=@controls.ButtonStyle().surface(
-                @style.BoxStyle().height(30.0),
-              ),
-              on_focus=fn() { if key() == 1 { keys.set([2, 1]) } },
+            @controls.button("\{key()}")
+            .style(
+              @controls.ButtonStyle().surface(@style.BoxStyle().height(30.0)),
             )
+            .on_focus(fn() { if key() == 1 { keys.set([2, 1]) } })
+            .build()
           }),
         ]),
         offset~,

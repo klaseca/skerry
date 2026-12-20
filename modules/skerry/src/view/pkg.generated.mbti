@@ -92,6 +92,22 @@ pub struct ImageContent {
 pub fn ImageContent::ImageContent(&@klaseca/skerry/value.ImageValue) -> Self
 pub fn ImageContent::get(Self) -> @foundation.Image
 
+#derive(Default)
+pub struct Interaction {
+  on_click : (() -> Unit)?
+  on_focus : (() -> Unit)?
+  on_blur : (() -> Unit)?
+  on_key_down : ((@foundation.KeyEvent) -> Unit)?
+  on_text_input : ((String) -> Unit)?
+  on_pointer_down : ((@foundation.PointerEvent) -> Unit)?
+  on_pointer_move : ((@foundation.PointerEvent) -> Unit)?
+  on_pointer_up : ((@foundation.PointerEvent) -> Unit)?
+  on_pointer_cancel : (() -> Unit)?
+  disabled : &@klaseca/skerry/reactive/value.BoolValue?
+  on_hover : ((Bool) -> Unit)?
+}
+pub fn Interaction::apply(Self, &Content, handle_key_down? : (@foundation.KeyEvent) -> KeyHandling) -> View
+
 #derive(Eq)
 pub(all) enum KeyHandling {
   KeyIgnored
@@ -241,6 +257,10 @@ pub(all) struct ScrollSpec {
   gutter : Double
 }
 
+pub(all) enum SemanticRole {
+  Button
+}
+
 pub struct TextContent {
   id : Int32
   // private fields
@@ -275,6 +295,7 @@ pub fn View::overlay_targets(Self) -> Array[OverlayTarget]
 pub fn View::path_for_node_id(Self, Int32) -> Array[Int32]?
 pub fn View::pointer_allows_path(Self, Array[Int32]) -> Bool
 pub fn View::pointer_cancel_path(Self, Array[Int32]) -> Bool
+pub fn View::semantics(Self, SemanticRole, accessible_name? : &@klaseca/skerry/reactive/value.StringValue) -> Self
 pub fn View::tab_focus_paths(Self, focused_node_id? : Int32) -> Array[Array[Int32]]
 pub fn View::text_edit_path(Self, Array[Int32], @foundation.TextEditCommand) -> @foundation.TextEditResult
 pub fn View::text_input_path(Self, Array[Int32], String) -> Bool
@@ -287,4 +308,20 @@ pub type Measure = (Double, Double) -> @foundation.IntrinsicSize
 // Traits
 pub(open) trait Content {
   fn build(Self) -> View
+}
+
+pub(open) trait Interactive {
+  fn interaction(Self) -> Interaction
+  fn configure(Self, Interaction) -> Self
+  fn on_click(Self, () -> Unit) -> Self = _
+  fn on_focus(Self, () -> Unit) -> Self = _
+  fn on_blur(Self, () -> Unit) -> Self = _
+  fn on_key_down(Self, (@foundation.KeyEvent) -> Unit) -> Self = _
+  fn on_text_input(Self, (String) -> Unit) -> Self = _
+  fn on_pointer_down(Self, (@foundation.PointerEvent) -> Unit) -> Self = _
+  fn on_pointer_move(Self, (@foundation.PointerEvent) -> Unit) -> Self = _
+  fn on_pointer_up(Self, (@foundation.PointerEvent) -> Unit) -> Self = _
+  fn on_pointer_cancel(Self, () -> Unit) -> Self = _
+  fn disabled(Self, &@klaseca/skerry/reactive/value.BoolValue) -> Self = _
+  fn on_hover(Self, (Bool) -> Unit) -> Self = _
 }

@@ -46,11 +46,13 @@ pub extend CardStyle with Debug::{to_repr}
 ///|
 pub fn card(
   title : String,
-  children : Array[@view.View],
+  children : Array[&@view.Content],
   style~ : CardStyle = CardStyle(),
 ) -> @view.View {
-  @elements.column(
-    [@elements.text(title, style=style.select(s => s.title)), ..children],
-    style=style.select(s => s.surface),
-  ).component("Card")
+  @elements.column()
+  .style(style.select(s => s.surface))
+  .child(@elements.text(title).style(style.select(s => s.title)))
+  .children(children)
+  .build()
+  .component("Card")
 }

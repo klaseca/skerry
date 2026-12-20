@@ -7,11 +7,9 @@ test "public API exposes typed cancelable control proposals" {
   assert_false(event.default_prevented())
   event.prevent_default()
   assert_true(event.default_prevented())
-  ignore(@controls.checkbox(on_change=fn(change) { change.prevent_default() }))
-  ignore(@controls.radio(on_change=fn(change) { change.prevent_default() }))
-  ignore(
-    @controls.text_input(on_change=fn(change) { change.prevent_default() }),
-  )
+  ignore(@legacy.checkbox(on_change=fn(change) { change.prevent_default() }))
+  ignore(@legacy.radio(on_change=fn(change) { change.prevent_default() }))
+  ignore(@legacy.text_input(on_change=fn(change) { change.prevent_default() }))
 }
 
 ///|
@@ -24,7 +22,7 @@ test "public API style lookup retains concrete component types" {
     declaration,
   ])
   assert_eq(
-    (theme.styles.get() : ReadOnlyArray[@controls.TextInputStyle]).length(),
+    (theme.styles.get() : ReadOnlyArray[@legacy.TextInputStyle]).length(),
     0,
   )
 }
@@ -38,12 +36,13 @@ fn numeric_property(value : &@value.DoubleValue) -> @reactive.Binding[Double] {
 test "public API exposes direct fixed type sources and explicit constant or derived bindings" {
   let busy = @reactive.signal(false)
   let title = @reactive.signal("Title")
-  let fixed = @controls.button("Unavailable", disabled=@reactive.val(true))
-  let direct = @controls.button("Save", disabled=busy)
-  let derived = @controls.button(
-    "Save",
-    disabled=@reactive.bind(() => !busy.get()),
-  )
+  let fixed = @controls.button("Unavailable")
+    .disabled(@reactive.val(true))
+    .build()
+  let direct = @controls.button("Save").disabled(busy).build()
+  let derived = @controls.button("Save")
+    .disabled(@reactive.bind(() => !busy.get()))
+    .build()
   assert_false(fixed.is_enabled_path([]))
   ignore(direct)
   ignore(derived)
@@ -76,7 +75,7 @@ test "public API exposes Computed get direct properties and generic bind" {
   let blocked = @reactive.computed(() => count.get() < 2)
   let number = @reactive.computed(() => count.get().to_double() * 2.0)
   ignore(@elements.text(title))
-  ignore(@controls.button("Save", disabled=blocked))
+  ignore(@controls.button("Save").disabled(blocked).build())
   assert_eq(title.get(), "Count: 1")
   assert_eq(numeric_property(number).get(), 2.0)
   let payload = @reactive.computed(() => (count.get(), "selected"))
@@ -92,20 +91,20 @@ test "public API exposes reactive control labels placeholders and radio group la
   let title = @reactive.signal("Title")
   let computed = @reactive.computed(() => "Label: \{title.get()}")
   let views = [
-    @controls.button(title),
-    @controls.checkbox(label=computed),
-    @controls.radio(label=title.bind()),
-    @controls.text_input(placeholder=@reactive.bind(() => title.get())),
-    @controls.button(@reactive.val("Constant")),
+    @controls.button(title).build(),
+    @legacy.checkbox(label=computed),
+    @legacy.radio(label=title.bind()),
+    @legacy.text_input(placeholder=@reactive.bind(() => title.get())),
+    @controls.button(@reactive.val("Constant")).build(),
   ]
   assert_eq(views.length(), 5)
   let selected = @reactive.signal(1)
   let label : (Int32) -> String = option => option.to_string()
-  ignore(@controls.radio_group(selected, [1, 2], label~))
-  ignore(@controls.radio_group(selected, [1, 2], label=fn(_) { title }))
-  ignore(@controls.radio_group(selected, [1, 2], label=fn(_) { computed }))
+  ignore(@legacy.radio_group(selected, [1, 2], label~))
+  ignore(@legacy.radio_group(selected, [1, 2], label=fn(_) { title }))
+  ignore(@legacy.radio_group(selected, [1, 2], label=fn(_) { computed }))
   ignore(
-    @controls.radio_group(selected, [1, 2], label=fn(option) {
+    @legacy.radio_group(selected, [1, 2], label=fn(option) {
       @reactive.bind(() => "\{title.get()} \{option}")
     }),
   )

@@ -18,7 +18,7 @@ test "show retains input identity selection and focus while its Bool stays equal
         fn() {
           builds.val += 1
           @reactive.on_cleanup(fn() { cleanups.val += 1 })
-          @controls.text_input()
+          @legacy.text_input()
         },
       )
     },
@@ -64,7 +64,7 @@ test "show instances have independent structure subscriptions and providers" {
     @view.show(fn() { visible.get() }, fn() {
       let name = label.get()
       @reactive.on_cleanup(fn() { cleanups.val += 1 })
-      @controls.text_input(placeholder=name)
+      @legacy.text_input(placeholder=name)
     })
   }
   let first = @runtime.mount(
@@ -126,7 +126,7 @@ test "keyed instances isolate reorders cleanup and new construction" {
     @view.for_each(fn() { items.get() }, item => item.0, fn(item) {
       let label = context.get()
       @reactive.on_cleanup(fn() { cleanups.val += 1 })
-      @controls.text_input(on_submit=fn(text) {
+      @legacy.text_input(on_submit=fn(text) {
         submitted.val = label + ":" + item().1 + ":" + text
       })
     })
@@ -174,9 +174,9 @@ test "keyed removal from an input callback leaves the other instance live" {
   let items = @reactive.signal([1, 2])
   let create = fn() {
     @view.for_each(fn() { items.get() }, item => item, fn(item) {
-      @controls.button("remove", on_click=fn() {
-        items.set(items.peek().filter(x => x != item()))
-      })
+      @controls.button("remove")
+      .on_click(fn() { items.set(items.peek().filter(x => x != item())) })
+      .build()
     })
   }
   let first = @runtime.mount(

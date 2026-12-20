@@ -16,7 +16,7 @@ test "theme class styles share layout paint fonts and specified style stays loca
       )
       .add(@controls.ButtonStyle().surface(@style.BoxStyle().radius(8.0)))
       .add(
-        @controls.TextInputStyle().surface(
+        @legacy.TextInputStyle().surface(
           @style.BoxStyle()
           .width(180.0)
           .height(44.0)
@@ -29,17 +29,18 @@ test "theme class styles share layout paint fonts and specified style stays loca
     fn() {
       @elements.column(
         [
-          @controls.button("ab"),
-          @controls.text_input(value=@reactive.signal("abc")),
-          @controls.button(
-            "local",
-            style=@controls.ButtonStyle().surface(
+          @controls.button("ab").build(),
+          @legacy.text_input(value=@reactive.signal("abc")),
+          @controls.button("local")
+          .style(
+            @controls.ButtonStyle().surface(
               @style.BoxStyle()
               .width(100.0)
               .padding(@foundation.Insets::all(0.0))
               .radius(0.0),
             ),
-          ),
+          )
+          .build(),
           @elements.text("plain"),
         ],
         style=@elements.FlexStyle().surface(
@@ -92,13 +93,12 @@ test "later normal declarations beat earlier states and local styles win" {
   let root = @runtime.mount(
     fn() {
       @elements.column([
-        @controls.button("theme"),
-        @controls.button(
-          "local",
-          style=@controls.ButtonStyle().surface(
-            @style.BoxStyle().background(red),
-          ),
-        ),
+        @controls.button("theme").build(),
+        @controls.button("local")
+        .style(
+          @controls.ButtonStyle().surface(@style.BoxStyle().background(red)),
+        )
+        .build(),
       ])
     },
     theme~,
@@ -126,13 +126,14 @@ test "disabled class style colors fade once and explicit disabled overrides stay
   let white = @foundation.Color::white()
   let root = @runtime.mount(
     fn() {
-      @controls.button(
-        "disabled",
-        disabled=true,
-        style=@controls.ButtonStyle().surface(
+      @controls.button("disabled")
+      .disabled(true)
+      .style(
+        @controls.ButtonStyle().surface(
           @style.BoxStyle().disabled(@style.Appearance().radius(3.0)),
         ),
       )
+      .build()
     },
     theme=Theme(
       styles=@style.Styles()
@@ -163,7 +164,10 @@ test "theme metrics update without rebuilding and removed class styles restore d
   let root = @runtime.mount(
     fn() {
       builds.val += 1
-      @elements.column([@controls.button("ab"), @controls.text_input(value~)])
+      @elements.column([
+        @controls.button("ab").build(),
+        @legacy.text_input(value~),
+      ])
     },
     text_layout_system=test_text_layout_system(),
   )
@@ -183,7 +187,7 @@ test "theme metrics update without rebuilding and removed class styles restore d
         ),
       )
       .add(
-        @controls.TextInputStyle().surface(
+        @legacy.TextInputStyle().surface(
           @style.BoxStyle().width(180.0).padding(@foundation.Insets::all(14.0)),
         ),
       ),
@@ -253,7 +257,7 @@ test "paint only class styles and shadowed metric declarations retain layout cac
 test "pointer uses updated theme padding and font before the next paint" {
   let value = @reactive.signal("abcd")
   let root = @runtime.mount(
-    fn() { @controls.text_input(value~) },
+    fn() { @legacy.text_input(value~) },
     text_layout_system=test_text_layout_system(),
   )
   defer root.dispose()
@@ -262,7 +266,7 @@ test "pointer uses updated theme padding and font before the next paint" {
   root.set_theme(
     Theme(
       styles=@style.Styles().add(
-        @controls.TextInputStyle().surface(
+        @legacy.TextInputStyle().surface(
           @style.BoxStyle()
           .padding(@foundation.Insets::all(40.0))
           .font(@foundation.FontSpec::default().size(20.0)),
@@ -288,9 +292,9 @@ test "scoped theme class styles update their subtree without leaking to siblings
     fn() {
       @elements.column([
         @view.style_scope(light_theme=scoped, inherit_styles=false, fn() {
-          @controls.button("inside")
+          @controls.button("inside").build()
         }),
-        @controls.button("outside"),
+        @controls.button("outside").build(),
       ])
     },
     text_layout_system=test_text_layout_system(),
@@ -331,7 +335,7 @@ test "app supplied class style themes follow each host and survive another root 
     ),
     content=fn() {
       builds.val += 1
-      @elements.column([@controls.button("themed")])
+      @elements.column([@controls.button("themed").build()])
     },
   )
   let first = app.mount(

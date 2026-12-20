@@ -4,11 +4,11 @@ test "select list composes its base before component theme and explicit styles" 
   let reads = Ref(0)
   let root = @runtime.mount(
     fn() {
-      @controls.select(
-        [@controls.SelectOption(1, label="First")],
-        style=@controls.SelectStyle::computed(fn() {
+      @legacy.select(
+        [@legacy.SelectOption(1, label="First")],
+        style=@legacy.SelectStyle::computed(fn() {
           reads.val += 1
-          let style = @controls.SelectStyle().surface(
+          let style = @legacy.SelectStyle().surface(
             @style.BoxStyle().width(160.0),
           )
           match padding.get() {
@@ -44,7 +44,7 @@ test "select list composes its base before component theme and explicit styles" 
     // The Select declaration describes its argument, not the list's own base.
     for node in snapshot.tree.nodes {
       if node.specified_style is Some(declaration) &&
-        (declaration.get() : @controls.SelectStyle?) is Some(style) {
+        (declaration.get() : @legacy.SelectStyle?) is Some(style) {
         assert_eq(
           style.list.layout.padding,
           padding.peek().map(@foundation.Insets::all),
@@ -61,7 +61,7 @@ test "select list composes its base before component theme and explicit styles" 
   root.set_theme(
     Theme(
       styles=generic.add(
-        @controls.SelectStyle().list(
+        @legacy.SelectStyle().list(
           @style.BoxStyle().padding(@foundation.Insets::all(6.0)),
         ),
       ),
@@ -78,7 +78,7 @@ test "select list composes its base before component theme and explicit styles" 
   check(4.0)
   root.set_theme(Theme())
   check(4.0)
-  assert_eq(@controls.SelectStyle().list.layout.padding, None)
+  assert_eq(@legacy.SelectStyle().list.layout.padding, None)
 }
 
 ///|
@@ -90,7 +90,7 @@ test "select projects global theme rules and reactive parts into its floating li
   let list = @foundation.Color::rgb(r=120, g=130, b=140)
   let selected = @reactive.signal(Some(0))
   let rules = @style.Styles().add(
-    @controls.SelectStyle()
+    @legacy.SelectStyle()
     .surface(@style.BoxStyle().width(230.0).background(field))
     .list(@style.BoxStyle().background(list).max_height(100.0))
     .option(
@@ -104,9 +104,9 @@ test "select projects global theme rules and reactive parts into its floating li
   )
   let root = @runtime.mount(
     fn() {
-      @controls.select(
+      @legacy.select(
         [0, 1, 2].map(fn(value) {
-          @controls.SelectOption(value, label=value.to_string())
+          @legacy.SelectOption(value, label=value.to_string())
         }),
         selected~,
       )
@@ -148,11 +148,11 @@ test "select measures its placeholder font even when text equals the selected la
   let selected : @reactive.Signal[Int32?] = @reactive.signal(None)
   let root = @runtime.mount(
     fn() {
-      @controls.select(
-        [0].map(fn(option) { @controls.SelectOption(option, label="Same") }),
+      @legacy.select(
+        [0].map(fn(option) { @legacy.SelectOption(option, label="Same") }),
         selected~,
         placeholder="Same",
-        style=@controls.SelectStyle().placeholder(
+        style=@legacy.SelectStyle().placeholder(
           @elements.TextStyle().font(@foundation.FontSpec::default().size(30.0)),
         ),
       )
@@ -183,7 +183,7 @@ test "select supports structural values and locally scoped theme projections" {
   let color = @foundation.Color::accent()
   let theme = @style.Theme(
     styles=@style.Styles().add(
-      @controls.SelectStyle().selected(
+      @legacy.SelectStyle().selected(
         @controls.ButtonStyle().surface(@style.BoxStyle().background(color)),
       ),
     ),
@@ -191,9 +191,9 @@ test "select supports structural values and locally scoped theme projections" {
   let root = @runtime.mount(
     fn() {
       @view.style_scope(light_theme=theme, fn() {
-        @controls.select(
+        @legacy.select(
           [first, second].map(fn(value) {
-            @controls.SelectOption(value, label=value.1)
+            @legacy.SelectOption(value, label=value.1)
           }),
           selected~,
         )
@@ -217,11 +217,11 @@ test "select follows field width changes and remains bounded on a small viewport
   let width = @reactive.signal(200.0)
   let root = @runtime.mount(
     fn() {
-      @controls.select(
+      @legacy.select(
         Array::makei(20, i => i).map(fn(value) {
-          @controls.SelectOption(value, label=value.to_string())
+          @legacy.SelectOption(value, label=value.to_string())
         }),
-        style=@controls.SelectStyle().surface(@style.BoxStyle().width(width)),
+        style=@legacy.SelectStyle().surface(@style.BoxStyle().width(width)),
       )
     },
     text_layout_system=test_text_layout_system(),

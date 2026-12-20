@@ -10,11 +10,11 @@ test "Tab enters the selected radio and leaves the group in either direction" {
   let root = @runtime.mount(
     fn() {
       @elements.column([
-        @controls.button("Before"),
-        @controls.radio_group(selected, [0, 1, 2], label=fn(value) {
+        @controls.button("Before").build(),
+        @legacy.radio_group(selected, [0, 1, 2], label=fn(value) {
           value.to_string()
         }),
-        @controls.button("After"),
+        @controls.button("After").build(),
       ])
     },
     text_layout_system=test_text_layout_system(),
@@ -40,7 +40,7 @@ test "radio arrow keys select and focus with wrapping" {
   let changes : Array[Int32] = []
   let root = @runtime.mount(
     fn() {
-      @controls.radio_group(
+      @legacy.radio_group(
         selected,
         [0, 1, 2],
         label=fn(value) { value.to_string() },
@@ -73,7 +73,7 @@ test "a vetoed radio selection retains navigation focus and Tab exits the group"
   let root = @runtime.mount(
     fn() {
       @elements.column([
-        @controls.radio_group(
+        @legacy.radio_group(
           selected,
           [0, 1, 2],
           label=fn(value) { value.to_string() },
@@ -82,7 +82,7 @@ test "a vetoed radio selection retains navigation focus and Tab exits the group"
             event.prevent_default()
           },
         ),
-        @controls.button("After"),
+        @controls.button("After").build(),
       ])
     },
     text_layout_system=test_text_layout_system(),
@@ -105,11 +105,11 @@ test "per option disabled is cold applied and skipped by Tab arrows and pointer"
   let selected = @reactive.signal(99)
   let reads = Ref(0)
   let changes : Array[Int32] = []
-  let group = @controls.radio_group(
+  let group = @legacy.radio_group(
     selected,
     [0, 1, 2],
     label=fn(value) { value.to_string() },
-    item_style=@controls.RadioStyle().frame(
+    item_style=@legacy.RadioStyle().frame(
       @style.BoxStyle().width(160.0).height(30.0),
     ),
     item_disabled=fn(value) {
@@ -159,14 +159,14 @@ test "disabling a focused radio recovers to its neighbour without selecting it" 
   let root = @runtime.mount(
     fn() {
       @elements.column([
-        @controls.radio_group(
+        @legacy.radio_group(
           selected,
           [0, 1, 2],
           label=fn(value) { value.to_string() },
           item_disabled=fn(value) { blocked.get().contains(value) },
           on_change=fn(_) { changes.val += 1 },
         ),
-        @controls.button("After"),
+        @controls.button("After").build(),
       ])
     },
     text_layout_system=test_text_layout_system(),
@@ -201,17 +201,15 @@ test "disabled groups and empty groups have no Tab stop" {
   let root = @runtime.mount(
     fn() {
       @elements.column([
-        @controls.button("Before"),
-        @controls.radio_group(selected, [], label=fn(value) {
-          value.to_string()
-        }),
-        @controls.radio_group(
+        @controls.button("Before").build(),
+        @legacy.radio_group(selected, [], label=fn(value) { value.to_string() }),
+        @legacy.radio_group(
           selected,
           [0, 1],
           label=fn(value) { value.to_string() },
           disabled~,
         ),
-        @controls.button("After"),
+        @controls.button("After").build(),
       ])
     },
     text_layout_system=test_text_layout_system(),
@@ -236,13 +234,11 @@ test "radio navigation reveals the focused option instead of scrolling the key" 
   let root = @runtime.mount(
     fn() {
       @elements.scroll_view(
-        @controls.radio_group(
+        @legacy.radio_group(
           selected,
           [0, 1, 2],
           label=fn(value) { value.to_string() },
-          item_style=@controls.RadioStyle().frame(
-            @style.BoxStyle().height(40.0),
-          ),
+          item_style=@legacy.RadioStyle().frame(@style.BoxStyle().height(40.0)),
         ),
         offset~,
       )
@@ -275,7 +271,7 @@ test "a handler can disable the proposed radio before its default write" {
   let selected = @reactive.signal(0)
   let root = @runtime.mount(
     fn() {
-      @controls.radio_group(
+      @legacy.radio_group(
         selected,
         [0, 1, 2],
         label=fn(value) { value.to_string() },
@@ -305,7 +301,7 @@ test "a radio change handler can remove the entire group" {
   let root = @runtime.mount(
     fn() {
       @view.show(fn() { visible.get() }, fn() {
-        @controls.radio_group(
+        @legacy.radio_group(
           selected,
           [0, 1],
           label=fn(value) { value.to_string() },
@@ -328,7 +324,7 @@ test "radio group instances resolve per root item availability and focus" {
   let availability = @reactive.Context(@reactive.signal(false))
   let selected = @reactive.signal(0)
   let create = fn() {
-    @controls.radio_group(
+    @legacy.radio_group(
       selected,
       [0, 1, 2],
       label=fn(value) { value.to_string() },
@@ -363,7 +359,7 @@ test "radio group instances resolve per root item availability and focus" {
 ///|
 test "standalone radio arrows remain unhandled and repeat navigates a group" {
   let alone = @runtime.mount(
-    fn() { @controls.radio() },
+    fn() { @legacy.radio() },
     text_layout_system=test_text_layout_system(),
   )
   defer alone.dispose()
@@ -372,7 +368,7 @@ test "standalone radio arrows remain unhandled and repeat navigates a group" {
   let selected = @reactive.signal(0)
   let root = @runtime.mount(
     fn() {
-      @controls.radio_group(selected, [0, 1, 2], label=fn(value) {
+      @legacy.radio_group(selected, [0, 1, 2], label=fn(value) {
         value.to_string()
       })
     },
@@ -393,7 +389,7 @@ test "nested navigation supersedes an older proposal for another option in the s
   let proposals : Array[Int32] = []
   let root = @runtime.mount(
     fn() {
-      @controls.radio_group(
+      @legacy.radio_group(
         selected,
         [0, 1, 2],
         label=fn(value) { value.to_string() },
@@ -423,11 +419,11 @@ test "nested activation of the selected option supersedes a pending group change
   let proposals : Array[Int32] = []
   let root = @runtime.mount(
     fn() {
-      @controls.radio_group(
+      @legacy.radio_group(
         selected,
         [0, 1],
         label=fn(value) { value.to_string() },
-        item_style=@controls.RadioStyle().frame(
+        item_style=@legacy.RadioStyle().frame(
           @style.BoxStyle().width(160.0).height(30.0),
         ),
         on_change=fn(event) {

@@ -5,8 +5,8 @@ test "select option hover contrasts with light and dark backgrounds including se
       let palette = if dark { @style.Palette::dark() } else { @style.Palette() }
       let root = @runtime.mount(
         fn() {
-          @controls.select(
-            [@controls.SelectOption(1, label="Option")],
+          @legacy.select(
+            [@legacy.SelectOption(1, label="Option")],
             selected=@reactive.signal(if chosen { Some(1) } else { None }),
           )
         },
@@ -70,8 +70,8 @@ test "text input and select field retain their background during hover and press
     let root = @runtime.mount(
       fn() {
         @elements.column([
-          @controls.text_input(placeholder="Input"),
-          @controls.select([@controls.SelectOption(1, label="Option")]),
+          @legacy.text_input(placeholder="Input"),
+          @legacy.select([@legacy.SelectOption(1, label="Option")]),
         ])
       },
       theme=Theme(
@@ -123,9 +123,9 @@ test "button checkbox and radio feedback stays visible at black and preserves di
     let root = @runtime.mount(
       fn() {
         @elements.column([
-          @controls.button("Button"),
-          @controls.checkbox(label="Checkbox"),
-          @controls.radio(label="Radio"),
+          @controls.button("Button").build(),
+          @legacy.checkbox(label="Checkbox"),
+          @legacy.radio(label="Radio"),
         ])
       },
       theme=Theme(palette=@style.Palette(control_surface=color, accent=color)),
@@ -186,10 +186,10 @@ test "explicit hover pressed and disabled styles retain priority in both themes"
     let root = @runtime.mount(
       fn() {
         @elements.column([
-          @controls.button("Button", style~, disabled~),
-          @controls.select(
-            [@controls.SelectOption(1, label="Option", disabled~)],
-            style=@controls.SelectStyle().option(style),
+          @controls.button("Button").style(style).disabled(disabled).build(),
+          @legacy.select(
+            [@legacy.SelectOption(1, label="Option", disabled~)],
+            style=@legacy.SelectStyle().option(style),
           ),
         ])
       },

@@ -37,28 +37,27 @@ fn state_test_control(
 ) -> @view.View {
   match kind {
     0 =>
-      @controls.button(
-        "button",
-        style=@controls.ButtonStyle().surface(style),
-        on_click=fn() { () },
-        disabled~,
-      )
+      @controls.button("button")
+      .style(@controls.ButtonStyle().surface(style))
+      .on_click(fn() { () })
+      .disabled(disabled)
+      .build()
     1 =>
-      @controls.checkbox(
+      @legacy.checkbox(
         label="checkbox",
-        style=@controls.CheckboxStyle().frame(style),
+        style=@legacy.CheckboxStyle().frame(style),
         disabled~,
       )
     2 =>
-      @controls.radio(
+      @legacy.radio(
         label="radio",
-        style=@controls.RadioStyle().frame(style),
+        style=@legacy.RadioStyle().frame(style),
         disabled~,
       )
     _ =>
-      @controls.text_input(
+      @legacy.text_input(
         value=@reactive.signal("value"),
-        style=@controls.TextInputStyle().surface(style),
+        style=@legacy.TextInputStyle().surface(style),
         disabled~,
       )
   }
@@ -141,11 +140,10 @@ test "dragging outside clears pressed but retains capture and never activates an
     fn() {
       @elements.column(
         Array::makei(2, index => {
-          @controls.button(
-            "button",
-            style=@controls.ButtonStyle().surface(control_test_style()),
-            on_click=fn() { clicks.push(index) },
-          )
+          @controls.button("button")
+          .style(@controls.ButtonStyle().surface(control_test_style()))
+          .on_click(fn() { clicks.push(index) })
+          .build()
         }),
       )
     },
@@ -192,11 +190,10 @@ test "activation key press is paint-only and ends on matching keyup blur and rem
   let root = @runtime.mount(
     fn() {
       @view.show(fn() { visible.get() }, fn() {
-        @controls.button(
-          "button",
-          style=@controls.ButtonStyle().surface(control_test_style()),
-          on_click=fn() { clicks.val += 1 },
-        )
+        @controls.button("button")
+        .style(@controls.ButtonStyle().surface(control_test_style()))
+        .on_click(fn() { clicks.val += 1 })
+        .build()
       })
     },
     text_layout_system=test_text_layout_system(),
@@ -338,11 +335,10 @@ test "default disabled palette fades descendants and only action controls shade 
 ///|
 test "component instances have independent pointer keyboard and focus states in two roots" {
   let create = fn() {
-    @controls.button(
-      "shared",
-      style=@controls.ButtonStyle().surface(control_test_style()),
-      on_click=fn() { () },
-    )
+    @controls.button("shared")
+    .style(@controls.ButtonStyle().surface(control_test_style()))
+    .on_click(fn() { () })
+    .build()
   }
   let first = @runtime.mount(
     create,
@@ -387,12 +383,13 @@ test "stationary pointer follows scroll geometry and never hovers content throug
       @elements.scroll_view(
         @elements.column(
           Array::makei(3, _ => {
-            @controls.button(
-              "button",
-              style=@controls.ButtonStyle().surface(
+            @controls.button("button")
+            .style(
+              @controls.ButtonStyle().surface(
                 @style.BoxStyle().height(40.0).shrink(0.0),
               ),
             )
+            .build()
           }),
         ),
         offset~,
@@ -430,12 +427,11 @@ test "keyed reorder and removal reconcile hovered and pressed node identities" {
   let root = @runtime.mount(
     fn() {
       @view.for_each(fn() { keys.get() }, fn(key) { key }, fn(key) {
-        @controls.button(
-          "button",
-          style=@controls.ButtonStyle().surface(control_test_style()),
-          on_click=fn() { clicks.push(key()) },
-          on_pointer_cancel=fn() { cancelled.val += 1 },
-        )
+        @controls.button("button")
+        .style(@controls.ButtonStyle().surface(control_test_style()))
+        .on_click(fn() { clicks.push(key()) })
+        .on_pointer_cancel(fn() { cancelled.val += 1 })
+        .build()
       })
     },
     text_layout_system=test_text_layout_system(),
@@ -470,12 +466,11 @@ test "keyed reorder and removal reconcile hovered and pressed node identities" {
 test "disabling a mounted shared control ends its press and reenabling retains only pointer hover" {
   let disabled = @reactive.signal(false)
   let cancels = Ref(0)
-  let shared = @controls.button(
-    "button",
-    style=@controls.ButtonStyle().surface(control_test_style()),
-    on_click=fn() { () },
-    on_pointer_cancel=fn() { cancels.val += 1 },
-  )
+  let shared = @controls.button("button")
+    .style(@controls.ButtonStyle().surface(control_test_style()))
+    .on_click(fn() { () })
+    .on_pointer_cancel(fn() { cancels.val += 1 })
+    .build()
   let root = @runtime.mount(
     fn() {
       @view.show(
@@ -516,18 +511,20 @@ test "hover projection follows resize translation clipping and z order" {
   let root = @runtime.mount(
     fn() {
       @elements.row([
-        @controls.button(
-          "first",
-          style=@controls.ButtonStyle().surface(
+        @controls.button("first")
+        .style(
+          @controls.ButtonStyle().surface(
             @style.BoxStyle().grow(1.0).min_width(0.0),
           ),
-        ),
-        @controls.button(
-          "second",
-          style=@controls.ButtonStyle().surface(
+        )
+        .build(),
+        @controls.button("second")
+        .style(
+          @controls.ButtonStyle().surface(
             @style.BoxStyle().grow(1.0).min_width(0.0),
           ),
-        ),
+        )
+        .build(),
       ])
     },
     text_layout_system=test_text_layout_system(),
@@ -548,20 +545,22 @@ test "hover projection follows resize translation clipping and z order" {
   let clipped = @runtime.mount(
     fn() {
       @elements.stack([
-        @controls.button(
-          "under",
-          style=@controls.ButtonStyle().surface(
+        @controls.button("under")
+        .style(
+          @controls.ButtonStyle().surface(
             @style.BoxStyle().width(100.0).height(40.0),
           ),
-        ),
+        )
+        .build(),
         @elements.column(
           [
-            @controls.button(
-              "over",
-              style=@controls.ButtonStyle().surface(
+            @controls.button("over")
+            .style(
+              @controls.ButtonStyle().surface(
                 @style.BoxStyle().width(100.0).height(40.0),
               ),
-            ),
+            )
+            .build(),
           ],
           style=@elements.FlexStyle().surface(
             @style.BoxStyle().width(30.0).height(40.0),

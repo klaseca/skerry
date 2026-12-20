@@ -66,6 +66,7 @@ pub(all) struct NodeSnapshot {
   id : Int32
   parent_id : Int32?
   children : ReadOnlyArray[Int32]
+  semantics : Semantics?
   component_name : String
   components : ReadOnlyArray[ComponentSnapshot]
   style_type : String?
@@ -138,6 +139,14 @@ pub(all) struct ScrollbarSnapshot {
 pub fn ScrollbarSnapshot::equal(Self, Self) -> Bool
 pub fn ScrollbarSnapshot::not_equal(Self, Self) -> Bool
 pub fn ScrollbarSnapshot::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Semantics {
+  Button(name~ : String, can_activate~ : Bool)
+}
+pub fn Semantics::equal(Self, Self) -> Bool
+pub fn Semantics::not_equal(Self, Self) -> Bool
+pub fn Semantics::to_repr(Self) -> @debug.Repr
 
 #derive(Eq, @debug.Debug)
 pub(all) struct SourceLocation {

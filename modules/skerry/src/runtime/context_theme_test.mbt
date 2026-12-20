@@ -16,7 +16,7 @@ test "directly nested theme providers keep the closest theme on the same node" {
         inherit_styles=false,
         fn() {
           @view.style_scope(light_theme=dark, inherit_styles=false, fn() {
-            @controls.button("button")
+            @controls.button("button").build()
           })
         },
       )
@@ -54,9 +54,9 @@ test "subtree theme and nested derived theme update paint while keeping input an
         fn() {
           initial.push(@environment.current_theme())
           @elements.column([
-            @controls.text_input(
+            @legacy.text_input(
               value=@reactive.signal("input"),
-              style=@controls.TextInputStyle().surface(
+              style=@legacy.TextInputStyle().surface(
                 @style.BoxStyle().height(40.0),
               ),
             ),
@@ -67,7 +67,7 @@ test "subtree theme and nested derived theme update paint while keeping input an
               }),
               fn() {
                 initial.push(@environment.current_theme())
-                @controls.checkbox(
+                @legacy.checkbox(
                   label="checked",
                   checked=@reactive.signal(true),
                 )
@@ -142,7 +142,7 @@ test "equal subtree themes stay idle and provider source stops with its branch" 
           inherit_styles=false,
           fn() {
             builds.val += 1
-            @controls.button("button")
+            @controls.button("button").build()
           },
         )
       })
@@ -246,7 +246,7 @@ test "a subtree theme changed during paint rejects a mixed snapshot" {
                 }
               }),
             ),
-            @controls.button("button"),
+            @controls.button("button").build(),
           ])
         },
       )
@@ -273,11 +273,10 @@ test "subtree callbacks read the subtree theme rather than the root theme" {
   let root = @runtime.mount(
     fn() {
       @view.style_scope(light_theme=dark, inherit_styles=false, fn() {
-        @controls.button(
-          "button",
-          on_focus=fn() { seen.push(@environment.current_theme()) },
-          on_click=fn() { seen.push(@environment.current_theme()) },
-        )
+        @controls.button("button")
+        .on_focus(fn() { seen.push(@environment.current_theme()) })
+        .on_click(fn() { seen.push(@environment.current_theme()) })
+        .build()
       })
     },
     text_layout_system=test_text_layout_system(),

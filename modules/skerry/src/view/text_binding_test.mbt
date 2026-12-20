@@ -400,10 +400,12 @@ test "standalone text paint inside a mounted callback samples its own view" {
   defer state.dispose()
   let root = @runtime.mount(
     fn() {
-      @controls.button("Render", on_click=fn() {
+      @controls.button("Render")
+      .on_click(fn() {
         state.invalidate()
         state.paint(detached, size~, recorder, focused_path=None)
       })
+      .build()
     },
     text_layout_system=test_text_layout_system(),
   )
@@ -435,10 +437,12 @@ test "standalone subtree paint inside its root reuses the applied string" {
   let root = @runtime.mount(
     fn() {
       @elements.column([
-        @controls.button("Render", on_click=fn() {
+        @controls.button("Render")
+        .on_click(fn() {
           state.invalidate()
           state.paint(shared, size~, recorder, focused_path=None)
-        }),
+        })
+        .build(),
         shared,
       ])
     },

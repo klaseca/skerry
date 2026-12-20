@@ -55,6 +55,7 @@ pub fn[S : @style.StyleSpec] element(
     component_name,
     styles: None,
     metadata: None,
+    semantics: None,
     geometry: None,
     specified_style: Some(StyleDeclaration(style)),
     make_crater: fn(text_layout_system, styles) {

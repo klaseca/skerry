@@ -17,12 +17,14 @@ import {
 
 import {
   "klaseca/skerry/runtime",
-  "klaseca/skerry/legacy/controls",
+  "klaseca/skerry/controls",
+  "klaseca/skerry/legacy/controls" @legacy,
   "klaseca/skerry/legacy/elements",
 } for "test"
 
 import {
   "klaseca/skerry/runtime",
-  "klaseca/skerry/legacy/controls",
+  "klaseca/skerry/controls",
+  "klaseca/skerry/legacy/controls" @legacy,
   "klaseca/skerry/legacy/elements",
 } for "wbtest"

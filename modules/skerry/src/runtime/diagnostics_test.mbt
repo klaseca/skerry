@@ -26,10 +26,10 @@ test "snapshots freeze reactive styles without reading unused theme producers" {
     },
     theme=Theme(
       styles=@style.Styles().add(
-        @controls.TextInputStyle::bind(
+        @legacy.TextInputStyle::bind(
           @reactive.bind(fn() {
             unused_reads.val += 1
-            @controls.TextInputStyle()
+            @legacy.TextInputStyle()
           }),
         ),
       ),
@@ -49,13 +49,13 @@ test "snapshots freeze reactive styles without reading unused theme producers" {
   assert_false(@style.StyleSpec::has_source(declared))
   assert_eq(declared.layout.width, Some(20.0))
   assert_eq(
-    (saved.theme.styles.get() : ReadOnlyArray[@controls.TextInputStyle]).length(),
+    (saved.theme.styles.get() : ReadOnlyArray[@legacy.TextInputStyle]).length(),
     0,
   )
   assert_eq(
     (
       saved.tree.nodes[1].theme.styles.get() :
-      ReadOnlyArray[@controls.TextInputStyle]).length(),
+      ReadOnlyArray[@legacy.TextInputStyle]).length(),
     0,
   )
   width.set(40.0)
@@ -152,7 +152,7 @@ test "logical regions and disabled descendants remain inspectable" {
       @view.interactive(
         @elements.fragment([
           @view.show(fn() { true }, fn() { @controls.button("button") }),
-          @elements.stack([@controls.text_input()]),
+          @elements.stack([@legacy.text_input()]),
         ]),
         disabled=true,
       )
@@ -338,7 +338,9 @@ test "snapshots are captured before frame observers mutate the live tree" {
   let visible = @reactive.signal(true)
   let root = @runtime.mount(
     fn() {
-      @view.show(fn() { visible.get() }, fn() { @controls.button("old") })
+      @view.show(fn() { visible.get() }, fn() {
+        @controls.button("old").build()
+      })
     },
     text_layout_system=test_text_layout_system(),
   )

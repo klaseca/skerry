@@ -52,7 +52,7 @@ test "disabled text input retains value and caret but releases focus and selecti
   let blurs = Ref(0)
   let root = @runtime.mount(
     fn() {
-      @controls.text_input(value~, on_blur=fn() { blurs.val += 1 }, disabled~)
+      @legacy.text_input(value~, on_blur=fn() { blurs.val += 1 }, disabled~)
     },
     text_layout_system=test_text_layout_system(),
   )
@@ -84,16 +84,15 @@ test "disabling an ancestor cancels capture and blur even if cancel re-enables i
     fn() {
       @elements.column(
         [
-          @controls.button(
-            "press",
-            style=@controls.ButtonStyle().surface(control_test_style()),
-            on_click=fn() { events.push("click") },
-            on_pointer_cancel=fn() {
-              events.push("cancel")
-              disabled.set(false)
-            },
-            on_blur=fn() { events.push("blur") },
-          ),
+          @controls.button("press")
+          .style(@controls.ButtonStyle().surface(control_test_style()))
+          .on_click(fn() { events.push("click") })
+          .on_pointer_cancel(fn() {
+            events.push("cancel")
+            disabled.set(false)
+          })
+          .on_blur(fn() { events.push("blur") })
+          .build(),
         ],
         disabled~,
       )
@@ -127,18 +126,16 @@ test "disabled ancestors block underlying pointer targets and skip descendants i
   let root = @runtime.mount(
     fn() {
       @elements.stack([
-        @controls.button(
-          "behind",
-          style=@controls.ButtonStyle().surface(control_test_style()),
-          on_click=fn() { clicks.push("behind") },
-        ),
+        @controls.button("behind")
+        .style(@controls.ButtonStyle().surface(control_test_style()))
+        .on_click(fn() { clicks.push("behind") })
+        .build(),
         @elements.column(
           [
-            @controls.button(
-              "front",
-              style=@controls.ButtonStyle().surface(control_test_style()),
-              on_click=fn() { clicks.push("front") },
-            ),
+            @controls.button("front")
+            .style(@controls.ButtonStyle().surface(control_test_style()))
+            .on_click(fn() { clicks.push("front") })
+            .build(),
           ],
           disabled~,
         ),
@@ -172,12 +169,11 @@ test "interactive property replaces the local source and ends keyboard presses o
   let root = @runtime.mount(
     fn() {
       @view.interactive(
-        @controls.button(
-          "wrapped",
-          style=@controls.ButtonStyle().surface(control_test_style()),
-          on_click=fn() { clicks.val += 1 },
-          disabled=first,
-        ),
+        @controls.button("wrapped")
+        .style(@controls.ButtonStyle().surface(control_test_style()))
+        .on_click(fn() { clicks.val += 1 })
+        .disabled(first)
+        .build(),
         disabled=second,
       )
     },
@@ -208,7 +204,7 @@ test "interactive property replaces the local source and ends keyboard presses o
   assert_eq(clicks.val, 1)
   assert_true(root.key_down(test_key_event(KeyEnter)))
   assert_eq(clicks.val, 2)
-  let enabled = @controls.button("static", disabled=false)
+  let enabled = @controls.button("static").disabled(false).build()
 
   assert_true(enabled.is_enabled_path([]))
 }
@@ -221,13 +217,14 @@ test "equal disabled results remain idle snapshots are pure and removed bindings
   let root = @runtime.mount(
     fn() {
       @view.show(fn() { visible.get() }, fn() {
-        @controls.button(
-          "conditional",
-          disabled=@reactive.bind(fn() {
+        @controls.button("conditional")
+        .disabled(
+          @reactive.bind(fn() {
             reads.val += 1
             source.get() > 1
           }),
         )
+        .build()
       })
     },
     text_layout_system=test_text_layout_system(),
@@ -269,10 +266,9 @@ test "component instances evaluate disabled in each root and dispose subscriptio
   let first = @reactive.signal(false)
   let second = @reactive.signal(true)
   let create = fn() {
-    @controls.button(
-      "shared",
-      disabled=@reactive.bind(fn() { key.get().get() }),
-    )
+    @controls.button("shared")
+    .disabled(@reactive.bind(fn() { key.get().get() }))
+    .build()
   }
   let one = @runtime.mount(
     create,
@@ -306,7 +302,9 @@ test "custom hosts receive paint and disabled transition callbacks without layou
   let disabled = @reactive.signal(false)
   let scope = @reactive.Scope::root()
   defer scope.dispose()
-  let view = scope.run(fn() { @controls.button("host", disabled~) })
+  let view = scope.run(fn() {
+    @controls.button("host").disabled(disabled).build()
+  })
   let layouts = Ref(0)
   let paints = Ref(0)
   let changes : Array[Int32] = []
@@ -344,11 +342,10 @@ test "disable during paint defers snapshots until disabled geometry and appearan
             }
           }),
         ),
-        @controls.button(
-          "paint",
-          style=@controls.ButtonStyle().surface(control_test_style()),
-          disabled~,
-        ),
+        @controls.button("paint")
+        .style(@controls.ButtonStyle().surface(control_test_style()))
+        .disabled(disabled)
+        .build(),
       ])
     },
     text_layout_system=test_text_layout_system(),
@@ -376,16 +373,15 @@ test "disabled blur sees a pending frame and cannot revive focus through observe
   let observations : Array[Bool] = []
   let root = @runtime.mount(
     fn() {
-      @controls.button(
-        "blur",
-        on_blur=fn() {
-          let root = active.val.unwrap()
-          observations.push(root.snapshot() is None)
-          observations.push(!root.key_down(test_key_event(KeyTab)))
-          blurs.val += 1
-        },
-        disabled~,
-      )
+      @controls.button("blur")
+      .on_blur(fn() {
+        let root = active.val.unwrap()
+        observations.push(root.snapshot() is None)
+        observations.push(!root.key_down(test_key_event(KeyTab)))
+        blurs.val += 1
+      })
+      .disabled(disabled)
+      .build()
     },
     text_layout_system=test_text_layout_system(),
   )
@@ -471,14 +467,15 @@ test "disabled scroll views use root context block wheel and cancel scrollbar ca
 test "disabled sources materialize once and input paint snapshots do not call producers" {
   let source = @reactive.signal(0)
   let reads = Ref(0)
-  let view = @controls.button(
-    "cold",
-    style=@controls.ButtonStyle().surface(control_test_style()),
-    disabled=@reactive.bind(fn() {
-      reads.val += 1
-      source.get() > 1
-    }),
-  )
+  let view = @controls.button("cold")
+    .style(@controls.ButtonStyle().surface(control_test_style()))
+    .disabled(
+      @reactive.bind(fn() {
+        reads.val += 1
+        source.get() > 1
+      }),
+    )
+    .build()
   assert_eq(reads.val, 0)
   let root = @runtime.mount(
     fn() { view },
@@ -521,17 +518,15 @@ test "all disabled properties commit before invalidation observers can dispatch 
           @reactive.bind(fn() { title.get() }),
           style=@elements.TextStyle().frame(@style.BoxStyle().height(20.0)),
         ),
-        @controls.button(
-          "one",
-          disabled~,
-          style=@controls.ButtonStyle().surface(control_test_style()),
-        ),
-        @controls.button(
-          "two",
-          disabled~,
-          style=@controls.ButtonStyle().surface(control_test_style()),
-          on_click=fn() { clicks.val += 1 },
-        ),
+        @controls.button("one")
+        .disabled(disabled)
+        .style(@controls.ButtonStyle().surface(control_test_style()))
+        .build(),
+        @controls.button("two")
+        .disabled(disabled)
+        .style(@controls.ButtonStyle().surface(control_test_style()))
+        .on_click(fn() { clicks.val += 1 })
+        .build(),
       ])
     },
     text_layout_system=test_text_layout_system(),
@@ -570,7 +565,7 @@ test "a frame wakeup survives removal of the source that first requested it" {
   let root = @runtime.mount(
     fn() {
       @view.show(fn() { visible.get() }, fn() {
-        @controls.button("gone", disabled~)
+        @controls.button("gone").disabled(disabled).build()
       })
     },
     text_layout_system=test_text_layout_system(),

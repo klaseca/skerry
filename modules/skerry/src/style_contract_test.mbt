@@ -35,21 +35,21 @@ test "all built-in styles share the generic patch contract" {
     @controls.ButtonStyle().surface(surface.radius(0.0)).label(label),
   )
   assert_patch(
-    @controls.TextInputStyle().surface(surface).text(label),
-    @controls.TextInputStyle().placeholder(@elements.TextStyle().font(font)),
-    @controls.TextInputStyle()
+    @legacy.TextInputStyle().surface(surface).text(label),
+    @legacy.TextInputStyle().placeholder(@elements.TextStyle().font(font)),
+    @legacy.TextInputStyle()
     .surface(surface)
     .text(label)
     .placeholder(@elements.TextStyle().font(font)),
   )
   assert_patch(
-    @controls.CheckboxStyle().frame(surface).label(label).gap(8.0),
-    @controls.CheckboxStyle().gap(0.0),
-    @controls.CheckboxStyle().frame(surface).label(label).gap(0.0),
+    @legacy.CheckboxStyle().frame(surface).label(label).gap(8.0),
+    @legacy.CheckboxStyle().gap(0.0),
+    @legacy.CheckboxStyle().frame(surface).label(label).gap(0.0),
   )
   assert_patch(
-    @controls.RadioStyle().frame(surface).label(label).gap(8.0),
-    @controls.RadioStyle().gap(0.0),
-    @controls.RadioStyle().frame(surface).label(label).gap(0.0),
+    @legacy.RadioStyle().frame(surface).label(label).gap(8.0),
+    @legacy.RadioStyle().gap(0.0),
+    @legacy.RadioStyle().frame(surface).label(label).gap(0.0),
   )
 }

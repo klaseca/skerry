@@ -128,9 +128,9 @@ test "text input delegates pointer positions caret and disjoint selection geomet
   let selection_color = @foundation.Color::rgb(r=230, g=20, b=100)
   let root = @runtime.mount(
     fn() {
-      @controls.text_input(
+      @legacy.text_input(
         value~,
-        style=@controls.TextInputStyle()
+        style=@legacy.TextInputStyle()
           .selection_color(selection_color)
           .surface(@style.BoxStyle().width(120.0).height(36.0)),
       )

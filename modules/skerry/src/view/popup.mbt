@@ -56,8 +56,8 @@ priv struct PopupSpec {
 ///
 /// ```mbt nocheck
 /// @view.popup(
-///   @controls.button("Actions"),
-///   fn(close) { @controls.button("Close", on_click=close) },
+///   @controls.button("Actions").build(),
+///   fn(close) { @controls.button("Close").on_click(close).build() },
 /// )
 /// ```
 pub fn[C : Content] popup(

@@ -14,7 +14,7 @@ test "dialog owns visibility enters focus traps Tab and restores after closing" 
   let root = @runtime.mount(
     fn() {
       @elements.column([
-        @controls.dialog(
+        @legacy.dialog(
           popup_test_button("open", on_focus=fn() { focused.push("open") }),
           fn(close) {
             @elements.column([
@@ -56,7 +56,7 @@ test "dialog backdrop consumes presses without activating its anchor or backgrou
   let root = @runtime.mount(
     fn() {
       @elements.stack([
-        @controls.dialog(popup_test_button("open"), open~, fn(_close) {
+        @legacy.dialog(popup_test_button("open"), open~, fn(_close) {
           popup_test_button("inside")
         }),
         @view.interactive(
@@ -85,7 +85,7 @@ test "dialog dismissal policies leave explicit close available and changes cance
   let close : Ref[(() -> Unit)?] = Ref(None)
   let root = @runtime.mount(
     fn() {
-      @controls.dialog(
+      @legacy.dialog(
         popup_test_button("open"),
         open~,
         close_on_backdrop=false,
@@ -125,7 +125,7 @@ test "prevented backdrop and Escape dismissal do not release modal input" {
   let proposals = Ref(0)
   let root = @runtime.mount(
     fn() {
-      @controls.dialog(
+      @legacy.dialog(
         popup_test_button("open"),
         open~,
         on_change=fn(event) {
@@ -156,8 +156,8 @@ test "dialog without focusable content blocks background keyboard text and scrol
     fn() {
       @elements.scroll_view(
         @elements.column([
-          @controls.text_input(value~),
-          @controls.dialog(
+          @legacy.text_input(value~),
+          @legacy.dialog(
             popup_test_button("open"),
             open~,
             close_on_backdrop=false,
@@ -200,7 +200,7 @@ test "dialog geometry centers resizes and scrolls tall content without backgroun
   let root = @runtime.mount(
     fn() {
       @elements.scroll_view(
-        @controls.dialog(popup_test_button("open"), open~, fn(_close) {
+        @legacy.dialog(popup_test_button("open"), open~, fn(_close) {
           @elements.column([
             @elements.fill_box(1000.0),
             popup_test_button("last"),
@@ -250,10 +250,10 @@ test "nested dialog and popup close top first restoring each focus owner" {
   let focused : Array[String] = []
   let root = @runtime.mount(
     fn() {
-      @controls.dialog(
+      @legacy.dialog(
         popup_test_button("outer", on_focus=fn() { focused.push("outer") }),
         fn(_close) {
-          @controls.dialog(
+          @legacy.dialog(
             popup_test_button("inner", on_focus=fn() { focused.push("inner") }),
             fn(_close) {
               @view.popup(
@@ -297,7 +297,7 @@ test "dialog sessions dispose once and stale close cannot close a later session"
   let close : Ref[(() -> Unit)?] = Ref(None)
   let root = @runtime.mount(
     fn() {
-      @controls.dialog(popup_test_button("open"), open~, fn(action) {
+      @legacy.dialog(popup_test_button("open"), open~, fn(action) {
         creates.val += 1
         @reactive.on_cleanup(fn() { disposes.val += 1 })
         close.val = Some(action)
@@ -337,12 +337,14 @@ test "modal rejects background focus requests including redirects from focus cal
       outside.val = background.node_id_at_path([]).unwrap()
       @elements.column([
         background,
-        @controls.dialog(popup_test_button("open"), open~, fn(_close) {
-          @controls.button("inside", on_focus=fn() {
+        @legacy.dialog(popup_test_button("open"), open~, fn(_close) {
+          @controls.button("inside")
+          .on_focus(fn() {
             redirected.val = Some(
               context.val.unwrap().request_focus(outside.val),
             )
           })
+          .build()
         }),
         @view.element(
           style=@style.BoxStyle(),
@@ -380,11 +382,11 @@ test "modal paints above later background popups and blocks their wheel and clic
   let root = @runtime.mount(
     fn() {
       @elements.column([
-        @controls.dialog(
+        @legacy.dialog(
           popup_test_button("modal"),
           open=modal_open,
           close_on_backdrop=false,
-          style=@controls.DialogStyle()
+          style=@legacy.DialogStyle()
             .surface(@style.BoxStyle().background(surface))
             .backdrop(@style.BoxStyle().background(backdrop)),
           fn(_close) { @elements.text("Modal") },
@@ -428,10 +430,11 @@ test "opening modal during background focus stops that background activation" {
   let root = @runtime.mount(
     fn() {
       @elements.column([
-        @controls.button("outside", on_focus=fn() { open.set(true) }, on_click=fn() {
-          clicks.val += 1
-        }),
-        @controls.dialog(popup_test_button("open"), open~, fn(_close) {
+        @controls.button("outside")
+        .on_focus(fn() { open.set(true) })
+        .on_click(fn() { clicks.val += 1 })
+        .build(),
+        @legacy.dialog(popup_test_button("open"), open~, fn(_close) {
           popup_test_button("inside")
         }),
       ])

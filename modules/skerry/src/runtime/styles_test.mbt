@@ -140,7 +140,7 @@ test "text declarations preserve text and frame properties while computed report
 test "button defaults disabled colors padding and focus match renderer commands" {
   for disabled in [false, true] {
     let root = @runtime.mount(
-      fn() { @controls.button("button", disabled~) },
+      fn() { @controls.button("button").disabled(disabled) },
       text_layout_system=test_text_layout_system(),
     )
     defer root.dispose()
@@ -181,10 +181,10 @@ test "checkbox paint only updates reuse layout and separate focus outline is cap
   let checked = @reactive.signal(false)
   let root = @runtime.mount(
     fn() {
-      @controls.checkbox(
+      @legacy.checkbox(
         checked~,
         label="check",
-        style=@controls.CheckboxStyle().frame(@style.BoxStyle().radius(3.0)),
+        style=@legacy.CheckboxStyle().frame(@style.BoxStyle().radius(3.0)),
       )
     },
     text_layout_system=test_text_layout_system(),
@@ -225,9 +225,9 @@ test "checkbox paint only updates reuse layout and separate focus outline is cap
 test "radio radius follows painted geometry and marker palette matches selected paint" {
   let root = @runtime.mount(
     fn() {
-      @controls.radio(
+      @legacy.radio(
         selected=@reactive.signal(true),
-        style=@controls.RadioStyle().frame(
+        style=@legacy.RadioStyle().frame(
           @style.BoxStyle().radius(99.0).height(40.0),
         ),
         disabled=true,
@@ -257,10 +257,10 @@ test "text input distinguishes main text and placeholder palette without rereadi
   let color = @foundation.Color::accent()
   let root = @runtime.mount(
     fn() {
-      @controls.text_input(
+      @legacy.text_input(
         value~,
         placeholder="hint",
-        style=@controls.TextInputStyle().surface(@style.BoxStyle().color(color)),
+        style=@legacy.TextInputStyle().surface(@style.BoxStyle().color(color)),
       )
     },
     text_layout_system=test_text_layout_system(),
@@ -348,7 +348,7 @@ test "computed style reads keep getters tracking and idle frames unchanged" {
             text.get()
           }),
         ),
-        @controls.checkbox(checked~),
+        @legacy.checkbox(checked~),
       ])
     },
     text_layout_system=test_text_layout_system(),
@@ -389,7 +389,7 @@ test "computed style reads keep getters tracking and idle frames unchanged" {
 
 ///|
 test "roots sharing a view retain independent painted focus styles" {
-  let create = fn() { @controls.checkbox(label="shared") }
+  let create = fn() { @legacy.checkbox(label="shared") }
   let a = @runtime.mount(create, text_layout_system=test_text_layout_system())
   defer a.dispose()
   let b = @runtime.mount(create, text_layout_system=test_text_layout_system())
@@ -409,7 +409,7 @@ test "roots sharing a view retain independent painted focus styles" {
 
 ///|
 test "a custom host can reuse its focus path without changing painted styles" {
-  let view = @elements.column([@controls.checkbox(label="check")])
+  let view = @elements.column([@legacy.checkbox(label="check")])
   let state = @view.LayoutState(text_layout_system=test_text_layout_system())
   let renderer = StyleRecorder()
   let focus = [0]
@@ -438,7 +438,7 @@ test "paint callbacks keep declarations without inferred computed styles and anc
             style=@style.BoxStyle(),
             painter=@view.Painter(fn(_, _) { calls.val += 1 }),
           ),
-          @controls.button("button"),
+          @controls.button("button").build(),
           @view.empty(),
           @view.show(fn() { false }, @view.empty),
           @view.for_each(fn() { [] }, fn(item : Int32) { item }, fn(_) {

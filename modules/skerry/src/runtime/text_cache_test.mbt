@@ -5,9 +5,9 @@ test "cached and uncached roots paint the same form through updates and resize" 
   let create = fn() {
     @elements.column([
       @elements.text_of(value),
-      @controls.button("button"),
-      @controls.checkbox(checked~, label="check"),
-      @controls.text_input(value~),
+      @controls.button("button").build(),
+      @legacy.checkbox(checked~, label="check"),
+      @legacy.text_input(value~),
     ])
   }
   let cached_system = test_text_layout_system()
@@ -83,7 +83,7 @@ test "cached and uncached roots paint the same form through updates and resize" 
 test "caret hit testing and cursor paints reuse text metrics" {
   let value = @reactive.signal("abc")
   let root = @runtime.mount(
-    fn() { @controls.text_input(value~) },
+    fn() { @legacy.text_input(value~) },
     text_layout_system=test_text_layout_system(),
   )
   defer root.dispose()

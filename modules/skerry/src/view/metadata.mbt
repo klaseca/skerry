@@ -73,7 +73,7 @@ pub fn View::component(self : View, name : String) -> View {
 ///     line=42,
 ///     column=5,
 ///   )
-///   let button = @controls.button("Save")
+///   let button = @controls.button("Save").build()
 ///   let tagged = button.debug(name="save button", source~)
 ///   assert_eq(tagged.node_id_at_path([]), button.node_id_at_path([]))
 /// }

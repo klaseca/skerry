@@ -3,11 +3,11 @@ test "component instances resolve independent root themes and palette changes re
   let create = fn() {
     @elements.column([
       @elements.text("text"),
-      @controls.button("button"),
-      @controls.checkbox(label="check", checked=@reactive.signal(true)),
-      @controls.radio(label="radio", selected=@reactive.signal(true)),
-      @controls.text_input(placeholder="hint"),
-      @controls.button("disabled", disabled=true),
+      @controls.button("button").build(),
+      @legacy.checkbox(label="check", checked=@reactive.signal(true)),
+      @legacy.radio(label="radio", selected=@reactive.signal(true)),
+      @legacy.text_input(placeholder="hint"),
+      @controls.button("disabled").disabled(true).build(),
     ])
   }
   let light = @style.Theme()
@@ -46,7 +46,7 @@ test "component instances resolve independent root themes and palette changes re
   )
   assert_eq(
     other.tree.nodes[2].computed_style.unwrap().background,
-    Some(dark.resolve(@style.accent_token)),
+    Some(dark.resolve(@style.control_surface_token)),
   )
   assert_eq(
     other.tree.nodes[3].computed_style.unwrap().marker_color,
@@ -62,15 +62,15 @@ test "component instances resolve independent root themes and palette changes re
   )
   assert_eq(
     before.tree.nodes[6].computed_style.unwrap().background,
-    Some({ ..light.resolve(@style.accent_token), a: 0.45, }),
+    Some({ ..light.resolve(@style.control_surface_token), a: 0.45, }),
   )
   assert_eq(
     other.tree.nodes[6].computed_style.unwrap().background,
-    Some({ ..dark.resolve(@style.accent_token), a: 0.45, }),
+    Some({ ..dark.resolve(@style.control_surface_token), a: 0.45, }),
   )
   assert_eq(
     other.tree.nodes[6].computed_style.unwrap().color,
-    Some({ ..dark.resolve(@style.on_accent_token), a: 0.45, }),
+    Some({ ..dark.resolve(@style.text_token), a: 0.45, }),
   )
   let wakeups = Ref(0)
   a.set_wakeup(fn() { wakeups.val += 1 })
@@ -114,7 +114,7 @@ test "component instances resolve independent root themes and palette changes re
 ///|
 test "text input keeps theme surface and text colors across pointer transitions" {
   let root = @runtime.mount(
-    fn() { @controls.text_input(value=@reactive.signal("input")) },
+    fn() { @legacy.text_input(value=@reactive.signal("input")) },
     text_layout_system=test_text_layout_system(),
   )
   defer root.dispose()
@@ -172,9 +172,9 @@ test "component theme states resolve before local base and state overrides" {
   let theme = @style.Theme(
     styles=@style.Styles()
       .add(@controls.ButtonStyle().surface(component))
-      .add(@controls.CheckboxStyle().frame(component))
-      .add(@controls.RadioStyle().frame(component))
-      .add(@controls.TextInputStyle().surface(component)),
+      .add(@legacy.CheckboxStyle().frame(component))
+      .add(@legacy.RadioStyle().frame(component))
+      .add(@legacy.TextInputStyle().surface(component)),
   )
   let size = @foundation.Size(width=150.0, height=50.0)
   for kind in 0..<4 {
@@ -238,9 +238,9 @@ test "disabled theme colors remain literal while local normal colors still fade"
   let theme = @style.Theme(
     styles=@style.Styles()
       .add(@controls.ButtonStyle().surface(component))
-      .add(@controls.CheckboxStyle().frame(component))
-      .add(@controls.RadioStyle().frame(component))
-      .add(@controls.TextInputStyle().surface(component)),
+      .add(@legacy.CheckboxStyle().frame(component))
+      .add(@legacy.RadioStyle().frame(component))
+      .add(@legacy.TextInputStyle().surface(component)),
   )
   for kind in 0..<4 {
     for mode in 0..<3 {
@@ -282,7 +282,7 @@ test "disabled theme colors remain literal while local normal colors still fade"
 test "theme changes preserve text input focus capture selection and decoration geometry" {
   let value = @reactive.signal("abcdefghij")
   let root = @runtime.mount(
-    fn() { @controls.text_input(value~) },
+    fn() { @legacy.text_input(value~) },
     text_layout_system=test_text_layout_system(),
   )
   defer root.dispose()
@@ -315,7 +315,7 @@ test "theme changes preserve text input focus capture selection and decoration g
   assert_eq(palette.caret_color, Some(dark.resolve(@style.accent_token)))
   assert_eq(after.frame.layout_count, before.frame.layout_count)
   assert_eq(after.frame.text_measure_count, before.frame.text_measure_count)
-  let parts = @controls.TextInputStyle()
+  let parts = @legacy.TextInputStyle()
     .caret_color(@foundation.Color::black())
     .selection_color(@foundation.Color::white())
   root.set_theme({ ..dark, styles: dark.styles.add(parts), })
@@ -345,7 +345,7 @@ test "theme changes during paint keep one theme per frame and reject stale snaps
             }
           }),
         ),
-        @controls.button("button"),
+        @controls.button("button").build(),
       ])
     },
     text_layout_system=test_text_layout_system(),
@@ -355,12 +355,15 @@ test "theme changes during paint keep one theme per frame and reject stale snaps
   let renderer = StyleRecorder()
   let size = @foundation.Size(width=160.0, height=80.0)
   root.paint(renderer, size~)
-  assert_eq(renderer.fills[0].0, @foundation.Color::accent())
+  assert_eq(
+    renderer.fills[0].0,
+    @style.Theme().resolve(@style.control_surface_token),
+  )
   assert_eq(root.dirty(), NeedsPaint)
   assert_eq(root.snapshot(), None)
   root.paint(renderer, size~)
   assert_eq(seen, [Theme(), dark])
-  assert_eq(renderer.fills[0].0, dark.resolve(@style.accent_token))
+  assert_eq(renderer.fills[0].0, dark.resolve(@style.control_surface_token))
   assert_eq(root.snapshot().unwrap().theme, dark)
   assert_eq(root.frame_stats().layout_count, 1)
 }
@@ -471,10 +474,10 @@ test "component part colors override palette roles independently of local text s
   let theme = @style.Theme(
     palette=@style.Palette::dark(),
     styles=@style.Styles()
-      .add(@controls.CheckboxStyle().marker_color(marker))
-      .add(@controls.RadioStyle().marker_color(marker))
+      .add(@legacy.CheckboxStyle().marker_color(marker))
+      .add(@legacy.RadioStyle().marker_color(marker))
       .add(
-        @controls.TextInputStyle().placeholder(
+        @legacy.TextInputStyle().placeholder(
           @elements.TextStyle().color(placeholder),
         ),
       ),
@@ -482,11 +485,11 @@ test "component part colors override palette roles independently of local text s
   let root = @runtime.mount(
     fn() {
       @elements.column([
-        @controls.checkbox(label="check", checked=@reactive.signal(true)),
-        @controls.radio(label="radio", selected=@reactive.signal(true)),
-        @controls.text_input(
+        @legacy.checkbox(label="check", checked=@reactive.signal(true)),
+        @legacy.radio(label="radio", selected=@reactive.signal(true)),
+        @legacy.text_input(
           placeholder="hint",
-          style=@controls.TextInputStyle().surface(
+          style=@legacy.TextInputStyle().surface(
             @style.BoxStyle().color(marker),
           ),
         ),
@@ -540,8 +543,8 @@ test "snapshot delivery keeps the painted theme when a frame observer changes de
   root.paint(renderer, size~)
   assert_eq(themes, [Theme(), dark])
   assert_eq(backgrounds, [
-    Some(@foundation.Color::accent()),
-    Some(dark.resolve(@style.accent_token)),
+    Some(@style.Theme().resolve(@style.control_surface_token)),
+    Some(dark.resolve(@style.control_surface_token)),
   ])
   assert_false(root.needs_frame())
 }
@@ -589,7 +592,7 @@ test "App theme mode subscriptions belong to each root and only changed themes r
         reads.val += 1
       }),
     )
-    @controls.text_input(value=@reactive.signal("input"))
+    @legacy.text_input(value=@reactive.signal("input"))
   })
   let first = app.mount(text_layout_system=test_text_layout_system())
   defer first.dispose()
@@ -699,7 +702,7 @@ test "App mode selects complete custom themes and remains independent from anoth
   let seen : Array[@style.Theme] = []
   let app = @runtime.App(light_theme=light, dark_theme=dark, content=fn() {
     seen.push(@environment.current_theme())
-    @controls.button("button")
+    @controls.button("button").build()
   })
   let root = app.mount(
     text_layout_system=test_text_layout_system(),

@@ -167,9 +167,9 @@ test "track presses page once without changing focus or calling decorated conten
       @view.interactive(
         @elements.scroll_view(
           @elements.column([
-            @controls.text_input(
+            @legacy.text_input(
               value~,
-              style=@controls.TextInputStyle().surface(
+              style=@legacy.TextInputStyle().surface(
                 @style.BoxStyle().width(100.0).height(40.0),
               ),
             ),

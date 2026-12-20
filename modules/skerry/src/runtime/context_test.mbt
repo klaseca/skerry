@@ -22,9 +22,9 @@ test "App providers, mode, scheme and custom initial theme are available before 
         runs.val += 1
       }),
     )
-    @controls.button("toggle", on_click=fn() {
-      @runtime.current_app().set_theme_mode(Light)
-    })
+    @controls.button("toggle")
+    .on_click(fn() { @runtime.current_app().set_theme_mode(Light) })
+    .build()
   })
   bindings.clear()
   let root = app.mount(text_layout_system=test_text_layout_system())
@@ -62,29 +62,31 @@ test "nested context providers restore callback context and own callback-created
     fn() {
       @elements.row([
         @reactive.provide([key.provide("inner")], fn() {
-          @controls.button(
-            "inner",
-            style=@controls.ButtonStyle().surface(
+          @controls.button("inner")
+          .style(
+            @controls.ButtonStyle().surface(
               @style.BoxStyle().width(100.0).height(40.0),
             ),
-            on_click=fn() {
-              seen.push(key.get())
-              ignore(
-                @reactive.effect(fn() {
-                  ignore(source.get())
-                  runs.val += 1
-                }),
-              )
-            },
           )
+          .on_click(fn() {
+            seen.push(key.get())
+            ignore(
+              @reactive.effect(fn() {
+                ignore(source.get())
+                runs.val += 1
+              }),
+            )
+          })
+          .build()
         }),
-        @controls.button(
-          "outer",
-          style=@controls.ButtonStyle().surface(
+        @controls.button("outer")
+        .style(
+          @controls.ButtonStyle().surface(
             @style.BoxStyle().width(100.0).height(40.0),
           ),
-          on_click=fn() { seen.push(key.get()) },
-        ),
+        )
+        .on_click(fn() { seen.push(key.get()) })
+        .build(),
       ])
     },
     providers=[key.provide("outer")],
@@ -107,7 +109,7 @@ test "component instances restore their own callback contexts" {
   let key = @reactive.Context("default")
   let seen : Array[String] = []
   let create = fn() {
-    @controls.button("instance", on_click=fn() { seen.push(key.get()) })
+    @controls.button("instance").on_click(fn() { seen.push(key.get()) }).build()
   }
   let first = @runtime.mount(
     create,
@@ -138,15 +140,17 @@ test "mount binds retained and decorated handles to their instance context autom
   let seen : Array[String] = []
   // Construct before the host exists: the mount supplies the context to every
   // handle of this instance, including this original undecorated handle.
-  let button = @controls.button("context", on_click=fn() {
-    seen.push(key.get())
-    ignore(
-      @reactive.effect(fn() {
-        ignore(source.get())
-        runs.val += 1
-      }),
-    )
-  })
+  let button = @controls.button("context")
+    .on_click(fn() {
+      seen.push(key.get())
+      ignore(
+        @reactive.effect(fn() {
+          ignore(source.get())
+          runs.val += 1
+        }),
+      )
+    })
+    .build()
   let decorated = button.debug(name="retained")
   let root = @runtime.mount(
     fn() { @elements.column([decorated]) },
@@ -175,7 +179,8 @@ test "dynamic branch context and subscriptions end when the branch disappears" {
     fn() {
       @view.show(fn() { visible.get() }, fn() {
         @reactive.provide([key.provide("branch")], fn() {
-          @controls.button("branch", on_click=fn() {
+          @controls.button("branch")
+          .on_click(fn() {
             seen.push(key.get())
             ignore(
               @reactive.effect(fn() {
@@ -184,6 +189,7 @@ test "dynamic branch context and subscriptions end when the branch disappears" {
               }),
             )
           })
+          .build()
         })
       })
     },

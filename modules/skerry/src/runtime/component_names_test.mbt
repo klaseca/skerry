@@ -11,7 +11,7 @@ test "component names do not select layout diagnostics or theme styles" {
         @view.for_each(() => [], fn(item : Int32) { item }, fn(_) {
           @view.empty()
         }).component("Results"),
-        @controls.radio_group(selected, [1], label=fn(_) { "One" }).component(
+        @legacy.radio_group(selected, [1], label=fn(_) { "One" }).component(
           "Preferences",
         ),
       ])
@@ -56,10 +56,10 @@ test "component boundaries preserve the fitted indicators controls paint" {
   let root = @runtime.mount(
     fn() {
       @elements.column([
-        @controls.checkbox(style=@controls.CheckboxStyle().frame(frame)).component(
+        @legacy.checkbox(style=@legacy.CheckboxStyle().frame(frame)).component(
           "Column",
         ),
-        @controls.radio(style=@controls.RadioStyle().frame(frame)).component(
+        @legacy.radio(style=@legacy.RadioStyle().frame(frame)).component(
           "CustomChoice",
         ),
       ])

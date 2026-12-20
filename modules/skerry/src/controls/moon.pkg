@@ -1,0 +1,14 @@
+import {
+  "klaseca/skerry/view",
+  "klaseca/skerry/headless",
+  "klaseca/skerry/foundation",
+  "klaseca/skerry/diagnostics",
+  "klaseca/skerry/elements",
+  "klaseca/skerry/style",
+  "klaseca/skerry/value",
+  "klaseca/skerry/internal/control_style",
+}
+
+import {
+  "klaseca/skerry/reactive",
+} for "test"

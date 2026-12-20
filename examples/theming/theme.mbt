@@ -29,7 +29,7 @@ fn rounded_theme(palette : @style.Palette) -> @style.Theme {
         ),
       )
       .add(
-        @controls.TextInputStyle().surface(
+        @legacy.TextInputStyle().surface(
           @style.BoxStyle()
           .height(44.0)
           .padding(

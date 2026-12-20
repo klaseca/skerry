@@ -9,7 +9,7 @@
 ///
 /// ```mbt check
 /// test {
-///   let control = @controls.menu(@controls.button("Actions"), [
+///   let control = @controls.menu(@typed.button("Actions"), [
 ///     @controls.MenuItem("Save", on_select=fn() { () }),
 ///     @controls.MenuItem::separator(),
 ///     @controls.MenuItem::submenu("More", [
@@ -20,7 +20,7 @@
 /// }
 /// ```
 pub fn menu(
-  anchor : @view.View,
+  anchor : &@view.Content,
   items : ArrayView[MenuItem],
   open? : @reactive.Signal[Bool],
   style? : MenuStyle,
@@ -28,6 +28,7 @@ pub fn menu(
   on_change? : (@foundation.ChangeEvent[Bool]) -> Unit,
   disabled? : &@value.BoolValue,
 ) -> @view.View {
+  let anchor = anchor.build()
   let open = open.unwrap_or_else(fn() { @reactive.signal(false) })
   let last = Ref(false)
   let keyboard = Ref(true)

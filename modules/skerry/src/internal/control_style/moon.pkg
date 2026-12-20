@@ -1,0 +1,7 @@
+import {
+  "klaseca/skerry/foundation",
+  "klaseca/skerry/diagnostics",
+  "klaseca/skerry/elements",
+  "klaseca/skerry/style",
+  "klaseca/skerry/view",
+}

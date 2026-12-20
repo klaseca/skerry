@@ -10,10 +10,10 @@ test "dialog backdrop composites behind its surface at fractional display scales
     fn() {
       @elements.column(
         [
-          @controls.dialog(
+          @legacy.dialog(
             @controls.button("Open"),
             open=@reactive.signal(true),
-            style=@controls.DialogStyle()
+            style=@legacy.DialogStyle()
               .surface(
                 @style.BoxStyle()
                 .width(120.0)
@@ -104,17 +104,17 @@ test "dialog input focus outline uses padding without clipping at fractional sca
   for overflowing in [false, true] {
     let root = @runtime.mount(
       fn() {
-        @controls.dialog(
+        @legacy.dialog(
           @controls.button("open"),
           open=@reactive.signal(true),
-          style=@controls.DialogStyle().surface(
+          style=@legacy.DialogStyle().surface(
             @style.BoxStyle().width(280.0).height(200.0),
           ),
           fn(_close) {
             @elements.column(style=@elements.FlexStyle().spacing(8.0), [
               @elements.fill_box(if overflowing { 60.0 } else { 0.0 }),
-              @controls.text_input(
-                style=@controls.TextInputStyle().surface(
+              @legacy.text_input(
+                style=@legacy.TextInputStyle().surface(
                   @style.BoxStyle().height(40.0),
                 ),
               ),
@@ -216,15 +216,15 @@ test "Skia raster text input with and without a dialog at HiDPI" (
         @elements.column(
           style=@elements.FlexStyle().spacing(16.0),
           [
-            @controls.text_input(),
-            @controls.dialog(
+            @legacy.text_input(),
+            @legacy.dialog(
               @controls.button("Open"),
               open=@reactive.signal(open),
               fn(_close) {
                 @elements.column(style=@elements.FlexStyle().spacing(16.0), [
                   @elements.text("Edit name"),
-                  @controls.text_input(),
-                  @controls.button("Save"),
+                  @legacy.text_input(),
+                  @controls.button("Save").build(),
                 ])
               },
             ),

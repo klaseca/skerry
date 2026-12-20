@@ -4,10 +4,10 @@ test "select keyboard focus uses background feedback without a default option ou
     let selected = @reactive.signal(Some(0))
     let root = @runtime.mount(
       fn() {
-        @controls.select(
-          [0, 1, 2].map(value => @controls.SelectOption(value, label="")),
+        @legacy.select(
+          [0, 1, 2].map(value => @legacy.SelectOption(value, label="")),
           selected~,
-          style=@controls.SelectStyle().surface(@style.BoxStyle().width(160.0)),
+          style=@legacy.SelectStyle().surface(@style.BoxStyle().width(160.0)),
         )
       },
       theme=Theme(
@@ -68,13 +68,11 @@ test "select list theme padding overrides defaults and remains reactive includin
   let reads = Ref(0)
   let root = @runtime.mount(
     fn() {
-      @controls.select(
-        [0, 1].map(value => @controls.SelectOption(value, label="")),
-      )
+      @legacy.select([0, 1].map(value => @legacy.SelectOption(value, label="")))
     },
     theme=Theme(
       styles=@style.Styles().add(
-        @controls.SelectStyle().list(
+        @legacy.SelectStyle().list(
           @style.BoxStyle::bind(
             @reactive.bind(fn() {
               reads.val += 1
@@ -112,9 +110,9 @@ test "select explicit focus appearances still override default background feedba
   let color = @foundation.Color::rgb(r=120, g=40, b=180)
   let root = @runtime.mount(
     fn() {
-      @controls.select(
-        [@controls.SelectOption(1, label="")],
-        style=@controls.SelectStyle().option(
+      @legacy.select(
+        [@legacy.SelectOption(1, label="")],
+        style=@legacy.SelectStyle().option(
           @controls.ButtonStyle().focused(
             @style.Appearance().background(color).stroke(color, width=3.0),
           ),

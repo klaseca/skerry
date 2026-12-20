@@ -78,17 +78,18 @@ test "row and column apply frame size padding spacing and background" {
 test "button and text input include padding once in their natural size" {
   let style = @style.BoxStyle().font(@foundation.FontSpec::default().size(10.0))
   let controls = [
-    @controls.button("a", style=@controls.ButtonStyle().surface(style)),
-    @controls.text_input(
+    @controls.button("a").style(@controls.ButtonStyle().surface(style)).build(),
+    @legacy.text_input(
       value=@reactive.signal("a"),
-      style=@controls.TextInputStyle().surface(style),
+      style=@legacy.TextInputStyle().surface(style),
     ),
-    @controls.button(
-      "a",
-      style=@controls.ButtonStyle().surface(
+    @controls.button("a")
+    .style(
+      @controls.ButtonStyle().surface(
         style.padding(@foundation.Insets::all(0.0)),
       ),
-    ),
+    )
+    .build(),
   ]
   let size = @foundation.Size(width=200.0, height=150.0)
   let column = @elements.column(controls).layout(
@@ -110,10 +111,12 @@ test "control dimensions include their padding" {
     .height(36.0)
     .padding(@foundation.Insets::symmetric(horizontal=9.0, vertical=5.0))
   let view = @elements.column([
-    @controls.button("Run", style=@controls.ButtonStyle().surface(style)),
-    @controls.text_input(
+    @controls.button("Run")
+    .style(@controls.ButtonStyle().surface(style))
+    .build(),
+    @legacy.text_input(
       placeholder="Name",
-      style=@controls.TextInputStyle().surface(style),
+      style=@legacy.TextInputStyle().surface(style),
     ),
   ])
   let size = @foundation.Size(width=200.0, height=150.0)
@@ -143,7 +146,7 @@ test "button layout and paint wrap using the padded content width" {
     .width(32.0)
     .padding(@foundation.Insets::symmetric(horizontal=10.0, vertical=4.0))
   let view = @elements.column([
-    @controls.button(text, style=@controls.ButtonStyle().surface(style)),
+    @controls.button(text).style(@controls.ButtonStyle().surface(style)).build(),
   ])
   let size = @foundation.Size(width=200.0, height=150.0)
   let layout = view.layout(size~, text_layout_system=test_text_layout_system())
@@ -166,9 +169,10 @@ test "button wrapping follows parent width through resize and hit testing" {
     .padding(@foundation.Insets::symmetric(horizontal=10.0, vertical=4.0))
   let clicks : Array[String] = []
   let view = @elements.column([
-    @controls.button("abcdef", style=@controls.ButtonStyle().surface(style), on_click=fn() {
-      clicks.push("button")
-    }),
+    @controls.button("abcdef")
+    .style(@controls.ButtonStyle().surface(style))
+    .on_click(fn() { clicks.push("button") })
+    .build(),
     @view.interactive(
       @elements.box(style=@style.BoxStyle().width(20.0).height(10.0)),
       on_click=fn() { clicks.push("next") },
@@ -212,10 +216,9 @@ test "wrapped text reflows through nested rows and columns" {
     .padding(@foundation.Insets::all(0.0))
   for button in [false, true] {
     let leaf = if button {
-      @controls.button(
-        "hello moonbit ui",
-        style=@controls.ButtonStyle().surface(style),
-      )
+      @controls.button("hello moonbit ui")
+      .style(@controls.ButtonStyle().surface(style))
+      .build()
     } else {
       @elements.text(
         "hello moonbit ui",
@@ -279,10 +282,9 @@ test "wrapped auto height retains row stretching and explicit dimensions" {
     .padding(@foundation.Insets::all(0.0))
   for button in [false, true] {
     let leaf = if button {
-      @controls.button(
-        "hello moonbit ui",
-        style=@controls.ButtonStyle().surface(style),
-      )
+      @controls.button("hello moonbit ui")
+      .style(@controls.ButtonStyle().surface(style))
+      .build()
     } else {
       @elements.text(
         "hello moonbit ui",
@@ -304,10 +306,9 @@ test "wrapped auto height retains row stretching and explicit dimensions" {
       "hello moonbit ui",
       style=@elements.TextStyle().frame(style.width(44.0).height(18.0)),
     ),
-    @controls.button(
-      "abcdef",
-      style=@controls.ButtonStyle().surface(style.width(12.0).height(25.0)),
-    ),
+    @controls.button("abcdef")
+    .style(@controls.ButtonStyle().surface(style.width(12.0).height(25.0)))
+    .build(),
   ])
   let layout = view.layout(
     size=Size(width=100.0, height=150.0),
@@ -351,12 +352,13 @@ test "wrapped text measures the width remaining after row shrink" {
     .width(44.0)
   for button in [false, true] {
     let leaf = if button {
-      @controls.button(
-        "abcdef",
-        style=@controls.ButtonStyle().surface(
+      @controls.button("abcdef")
+      .style(
+        @controls.ButtonStyle().surface(
           style.padding(@foundation.Insets::all(2.0)),
         ),
       )
+      .build()
     } else {
       @elements.text("abcdef", style=@elements.TextStyle().frame(style))
     }
@@ -410,15 +412,16 @@ test "wrapped layout respects narrow frame widths and resets on style changes" {
           @style.BoxStyle().font(font).width(width),
         ),
       ),
-      @controls.button(
-        "ab",
-        style=@controls.ButtonStyle().surface(
+      @controls.button("ab")
+      .style(
+        @controls.ButtonStyle().surface(
           @style.BoxStyle()
           .font(font)
           .width(width)
           .padding(@foundation.Insets::all(0.0)),
         ),
-      ),
+      )
+      .build(),
     ])
     let layout = view.layout(
       size=Size(width=100.0, height=150.0),
@@ -452,10 +455,9 @@ test "wrapped layout respects narrow frame widths and resets on style changes" {
               @foundation.Insets::symmetric(horizontal=10.0, vertical=4.0),
             )
           }
-          @controls.button(
-            "abcdef",
-            style=@controls.ButtonStyle().surface(style),
-          )
+          @controls.button("abcdef")
+          .style(@controls.ButtonStyle().surface(style))
+          .build()
         }),
         @elements.box(style=@style.BoxStyle().width(10.0).height(10.0)),
       ])
@@ -538,7 +540,7 @@ test "wrapped auto height handles a zero advance and equal intrinsic widths" {
   let style = @style.BoxStyle().font(font).padding(@foundation.Insets::all(0.0))
   let view = @elements.column([
     @elements.text(text, style=@elements.TextStyle().frame(style)),
-    @controls.button(text, style=@controls.ButtonStyle().surface(style)),
+    @controls.button(text).style(@controls.ButtonStyle().surface(style)).build(),
   ])
   let size = @foundation.Size(width=1.0, height=150.0)
   let layout = view.layout(size~, text_layout_system~)
@@ -556,13 +558,13 @@ test "text input keeps a single line height when its value exceeds the width" {
     .width(32.0)
     .padding(@foundation.Insets::symmetric(horizontal=10.0, vertical=4.0))
   let view = @elements.column([
-    @controls.text_input(
+    @legacy.text_input(
       value=@reactive.signal("abcdef"),
-      style=@controls.TextInputStyle().surface(style),
+      style=@legacy.TextInputStyle().surface(style),
     ),
-    @controls.text_input(
+    @legacy.text_input(
       placeholder="abcdef",
-      style=@controls.TextInputStyle().surface(style),
+      style=@legacy.TextInputStyle().surface(style),
     ),
   ])
   let size = @foundation.Size(width=200.0, height=150.0)
@@ -587,11 +589,11 @@ test "checkbox and radio captions wrap at the remaining width during resize" {
   let style = @style.BoxStyle().font(@foundation.FontSpec::default().size(10.0))
   for radio in [false, true] {
     let control = if radio {
-      @controls.radio(label="abcdef", style=@controls.RadioStyle().frame(style))
+      @legacy.radio(label="abcdef", style=@legacy.RadioStyle().frame(style))
     } else {
-      @controls.checkbox(
+      @legacy.checkbox(
         label="abcdef",
-        style=@controls.CheckboxStyle().frame(style),
+        style=@legacy.CheckboxStyle().frame(style),
       )
     }
     let view = @elements.column([
@@ -628,9 +630,9 @@ test "checkbox and radio captions wrap at the remaining width during resize" {
       assert_true(root.click_at(size~, point=Point(x=5.0, y=height + 5.0)))
     }
     let empty = if radio {
-      @controls.radio(style=@controls.RadioStyle().frame(style))
+      @legacy.radio(style=@legacy.RadioStyle().frame(style))
     } else {
-      @controls.checkbox(style=@controls.CheckboxStyle().frame(style))
+      @legacy.checkbox(style=@legacy.CheckboxStyle().frame(style))
     }
     let layout = @elements.column([empty]).layout(
       size=Size(width=100.0, height=150.0),

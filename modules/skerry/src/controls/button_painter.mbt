@@ -1,5 +1,5 @@
 ///|
-fn button_painter(spec : ButtonSpec) -> @view.Painter {
+fn button_painter(label : @view.TextContent) -> @view.Painter {
   @view.Painter(fn(context, frame) {
     let palette = resolve_button_style(
       context.state,
@@ -14,7 +14,7 @@ fn button_painter(spec : ButtonSpec) -> @view.Painter {
     )
     context.stroke_appearance(frame, palette.radius.unwrap(), palette)
     context.draw_text_block(
-      spec.label.get(),
+      label.get(),
       frame.inset(context.padding),
       context.font,
       palette.color.unwrap(),
@@ -38,21 +38,19 @@ fn resolve_button_style(
   font : @foundation.FontSpec,
   layers : ReadOnlyArray[@style.StyleDeclaration],
 ) -> @diagnostics.ComputedStyle {
-  let mut result = control_defaults(
+  let mut result = @control_style.control_defaults(
     state,
-    @diagnostics.ComputedStyle(
-      font~,
-      color=theme.resolve(@style.on_accent_token),
-      background=theme.resolve(@style.accent_token),
-      radius=6.0,
-      align=TextCenter,
+    @view.apply_appearance(
+      @diagnostics.ComputedStyle(font~, align?=button_surface.text.align),
+      Some(button_surface.paint),
+      theme~,
     ),
     theme,
   )
   for layer in layers {
     let style : ButtonStyle? = layer.get()
     guard style is Some(style) else {
-      result = apply_control_style(
+      result = @control_style.apply_control_style(
         result,
         layer.layout,
         @elements.TextStyle(),
@@ -61,7 +59,7 @@ fn resolve_button_style(
       )
       continue
     }
-    result = apply_control_style(
+    result = @control_style.apply_control_style(
       result,
       style.surface,
       style.label,

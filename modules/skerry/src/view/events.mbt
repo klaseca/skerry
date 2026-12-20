@@ -191,6 +191,9 @@ fn pointer_handler(
   external : ((@foundation.PointerEvent) -> Unit)?,
   phase : @foundation.PointerPhase,
 ) -> (PointerContext) -> Unit {
+  if external is None && internal is Some(handler) {
+    return handler
+  }
   fn(event) {
     if internal is Some(handler) {
       handler(event)

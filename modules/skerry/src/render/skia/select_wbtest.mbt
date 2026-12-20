@@ -9,11 +9,11 @@ test "select options share edges and paint without seams at fractional scales" {
     fn() {
       @elements.column(
         [
-          @controls.select(
+          @legacy.select(
             ["One", "Two", "Three", "Four", "Five", "Six"].map(fn(value) {
-              @controls.SelectOption(value, label=value)
+              @legacy.SelectOption(value, label=value)
             }),
-            style=@controls.SelectStyle()
+            style=@legacy.SelectStyle()
               .surface(@style.BoxStyle().width(220.0))
               .list(@style.BoxStyle().max_height(150.0))
               .option(
@@ -91,10 +91,10 @@ test "select list padding protects rounded corners and border throughout scrolli
     fn() {
       @elements.column(
         [
-          @controls.select(
-            Array::makei(10, i => @controls.SelectOption(i, label="")),
+          @legacy.select(
+            Array::makei(10, i => @legacy.SelectOption(i, label="")),
             selected~,
-            style=@controls.SelectStyle()
+            style=@legacy.SelectStyle()
               .surface(@style.BoxStyle().width(160.0).height(40.0))
               .list(
                 @style.BoxStyle()
@@ -241,11 +241,11 @@ test "select arrow and selection check render as native geometry at fractional s
     fn() {
       @elements.column(
         [
-          @controls.select(
-            [0, 1].map(fn(option) { @controls.SelectOption(option, label="") }),
+          @legacy.select(
+            [0, 1].map(fn(option) { @legacy.SelectOption(option, label="") }),
             selected=@reactive.signal(Some(0)),
             placeholder="",
-            style=@controls.SelectStyle()
+            style=@legacy.SelectStyle()
               .surface(
                 @style.BoxStyle()
                 .width(200.0)

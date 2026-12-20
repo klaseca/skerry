@@ -17,6 +17,7 @@ pub fn viewport(
     component_name,
     styles: None,
     metadata: None,
+    semantics: None,
     specified_style: Some(StyleDeclaration(style)),
     geometry: Some({
       translation: Point(x=0.0, y=0.0),

@@ -2,7 +2,7 @@
 test "cursor and selection repaint the input without reflow or text measurement" {
   let value = @reactive.signal("one two")
   let root = @runtime.mount(
-    fn() { @controls.text_input(value~) },
+    fn() { @legacy.text_input(value~) },
     text_layout_system=test_text_layout_system(),
   )
   defer root.dispose()
@@ -56,7 +56,7 @@ test "navigation bounds repeated selection empty edits copy and submit remain id
   let value = @reactive.signal("abc")
   let root = @runtime.mount(
     fn() {
-      @controls.text_input(value~, on_change=fn(_) { changes.val += 1 }, on_submit=fn(
+      @legacy.text_input(value~, on_change=fn(_) { changes.val += 1 }, on_submit=fn(
         _,
       ) {
         submissions.val += 1
@@ -118,7 +118,7 @@ test "replacing a selection with identical text only repaints and does not emit 
   let value = @reactive.signal("abc")
   let changes = Ref(0)
   let root = @runtime.mount(
-    fn() { @controls.text_input(value~, on_change=fn(_) { changes.val += 1 }) },
+    fn() { @legacy.text_input(value~, on_change=fn(_) { changes.val += 1 }) },
     text_layout_system=test_text_layout_system(),
   )
   defer root.dispose()
@@ -155,9 +155,7 @@ test "text insert delete cut paste and external values retain layout invalidatio
   let changes : Array[String] = []
   let root = @runtime.mount(
     fn() {
-      @controls.text_input(value~, on_change=fn(text) {
-        changes.push(text.value)
-      })
+      @legacy.text_input(value~, on_change=fn(text) { changes.push(text.value) })
     },
     text_layout_system=test_text_layout_system(),
   )
@@ -198,7 +196,7 @@ test "text insert delete cut paste and external values retain layout invalidatio
 test "external truncation and equal text keep clamped cursor no-ops idle" {
   let value = @reactive.signal("abcdef")
   let root = @runtime.mount(
-    fn() { @controls.text_input(value~) },
+    fn() { @legacy.text_input(value~) },
     text_layout_system=test_text_layout_system(),
   )
   defer root.dispose()
@@ -223,8 +221,8 @@ test "input submit callback can repaint another control without reflow" {
   let root = @runtime.mount(
     fn() {
       @elements.column([
-        @controls.text_input(on_submit=fn(_) { checked.set(true) }),
-        @controls.checkbox(checked~),
+        @legacy.text_input(on_submit=fn(_) { checked.set(true) }),
+        @legacy.checkbox(checked~),
       ])
     },
     text_layout_system=test_text_layout_system(),
@@ -251,7 +249,7 @@ test "removed input stops selection and text subscriptions" {
   let root = @runtime.mount(
     fn() {
       @view.show(fn() { visible.get() }, fn() {
-        let view = @controls.text_input(value~)
+        let view = @legacy.text_input(value~)
         input.val = Some(view)
         view
       })
@@ -277,7 +275,7 @@ test "custom host receives input invalidation through View.mount_reactivity" {
   let scope = @reactive.Scope::root()
   defer scope.dispose()
   let value = @reactive.signal("abc")
-  let view = scope.run(fn() { @controls.text_input(value~) })
+  let view = scope.run(fn() { @legacy.text_input(value~) })
   let layout = @view.LayoutState(text_layout_system=test_text_layout_system())
   defer layout.dispose()
   let notifications : Array[@runtime.DirtyState] = []
@@ -315,9 +313,7 @@ test "custom host receives input invalidation through View.mount_reactivity" {
 ///|
 test "cursor navigation updates horizontal text scrolling without reflow" {
   let root = @runtime.mount(
-    fn() {
-      @controls.text_input(value=@reactive.signal("abcdefghijklmnopqrst"))
-    },
+    fn() { @legacy.text_input(value=@reactive.signal("abcdefghijklmnopqrst")) },
     text_layout_system=test_text_layout_system(),
   )
   defer root.dispose()
@@ -357,7 +353,7 @@ test "cursor changes during paint defer the snapshot until a consistent frame" {
             }
           }),
         ),
-        @controls.text_input(value=@reactive.signal("abc")),
+        @legacy.text_input(value=@reactive.signal("abc")),
       ])
     },
     text_layout_system=test_text_layout_system(),

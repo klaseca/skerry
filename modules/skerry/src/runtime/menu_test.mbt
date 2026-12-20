@@ -22,15 +22,15 @@ test "shared menu descriptions keep submenu sessions independent" {
   let label = @reactive.signal("Run")
   let actions = Ref(0)
   let items = [
-    @controls.MenuItem::separator(),
-    @controls.MenuItem::submenu("More", [
-      @controls.MenuItem::separator(),
-      @controls.MenuItem(label, on_select=fn() { actions.val += 1 }),
-      @controls.MenuItem::separator(),
+    @legacy.MenuItem::separator(),
+    @legacy.MenuItem::submenu("More", [
+      @legacy.MenuItem::separator(),
+      @legacy.MenuItem(label, on_select=fn() { actions.val += 1 }),
+      @legacy.MenuItem::separator(),
     ]),
-    @controls.MenuItem::separator(),
+    @legacy.MenuItem::separator(),
   ]
-  let build = fn() { @controls.menu(@controls.button("Actions"), items) }
+  let build = fn() { @legacy.menu(@controls.button("Actions"), items) }
   let first = @runtime.mount(
     build,
     text_layout_system=test_text_layout_system(),
@@ -79,12 +79,12 @@ test "empty submenus are unavailable and separators do not participate in naviga
   })
   let root = @runtime.mount(
     fn() {
-      @controls.menu(@controls.button("Actions"), [
-        @controls.MenuItem::separator(),
-        @controls.MenuItem::submenu("Empty", [], disabled=unavailable),
-        @controls.MenuItem::separator(),
-        @controls.MenuItem("Run", on_select=fn() { actions.val += 1 }),
-        @controls.MenuItem::separator(),
+      @legacy.menu(@controls.button("Actions"), [
+        @legacy.MenuItem::separator(),
+        @legacy.MenuItem::submenu("Empty", [], disabled=unavailable),
+        @legacy.MenuItem::separator(),
+        @legacy.MenuItem("Run", on_select=fn() { actions.val += 1 }),
+        @legacy.MenuItem::separator(),
       ])
     },
     text_layout_system=test_text_layout_system(),
@@ -114,13 +114,13 @@ test "menu owns open state and keyboard navigation activates one command" {
   let actions : Array[String] = []
   let root = @runtime.mount(
     fn() {
-      @controls.menu(@controls.button("Actions"), [
-        @controls.MenuItem("Blocked", disabled=true, on_select=fn() {
+      @legacy.menu(@controls.button("Actions"), [
+        @legacy.MenuItem("Blocked", disabled=true, on_select=fn() {
           actions.push("blocked")
         }),
-        @controls.MenuItem::separator(),
-        @controls.MenuItem("Alpha", on_select=fn() { actions.push("alpha") }),
-        @controls.MenuItem("Beta", on_select=fn() { actions.push("beta") }),
+        @legacy.MenuItem::separator(),
+        @legacy.MenuItem("Alpha", on_select=fn() { actions.push("alpha") }),
+        @legacy.MenuItem("Beta", on_select=fn() { actions.push("beta") }),
       ])
     },
     text_layout_system=test_text_layout_system(),
@@ -157,9 +157,9 @@ test "menu preserves anchor actions and allows opening and closing to be prevent
   let actions = Ref(0)
   let root = @runtime.mount(
     fn() {
-      @controls.menu(
-        @controls.button("Actions", on_click=fn() { clicks.val += 1 }),
-        [@controls.MenuItem("Run", on_select=fn() { actions.val += 1 })],
+      @legacy.menu(
+        @controls.button("Actions").on_click(fn() { clicks.val += 1 }).build(),
+        [@legacy.MenuItem("Run", on_select=fn() { actions.val += 1 })],
         open~,
         on_change=fn(event) { if prevent.val { event.prevent_default() } },
       )
@@ -189,14 +189,14 @@ test "menu submenus navigate independently and a nested command closes every lev
   let actions = Ref(0)
   let root = @runtime.mount(
     fn() {
-      @controls.menu(@controls.button("Actions"), [
-        @controls.MenuItem::submenu("More", [
-          @controls.MenuItem("First", on_select=fn() { () }),
-          @controls.MenuItem::submenu("Export", [
-            @controls.MenuItem("File", on_select=fn() { actions.val += 1 }),
+      @legacy.menu(@controls.button("Actions"), [
+        @legacy.MenuItem::submenu("More", [
+          @legacy.MenuItem("First", on_select=fn() { () }),
+          @legacy.MenuItem::submenu("Export", [
+            @legacy.MenuItem("File", on_select=fn() { actions.val += 1 }),
           ]),
         ]),
-        @controls.MenuItem("Last", on_select=fn() { () }),
+        @legacy.MenuItem("Last", on_select=fn() { () }),
       ])
     },
     text_layout_system=test_text_layout_system(),
@@ -228,9 +228,9 @@ test "menu typeahead uses reactive labels and skips unavailable commands" {
   let now = Ref(0.0)
   let root = @runtime.mount(
     fn() {
-      @controls.menu(@controls.button("Actions"), [
-        @controls.MenuItem("Apple", on_select=fn() { () }),
-        @controls.MenuItem(
+      @legacy.menu(@controls.button("Actions"), [
+        @legacy.MenuItem("Apple", on_select=fn() { () }),
+        @legacy.MenuItem(
           label,
           on_select=fn() { () },
           disabled=@reactive.bind(fn() {
@@ -238,7 +238,7 @@ test "menu typeahead uses reactive labels and skips unavailable commands" {
             blocked.get()
           }),
         ),
-        @controls.MenuItem("Banana", on_select=fn() { () }),
+        @legacy.MenuItem("Banana", on_select=fn() { () }),
       ])
     },
     clock=fn() { now.val },
@@ -275,11 +275,11 @@ test "menu typeahead uses reactive labels and skips unavailable commands" {
 test "menu hover opens a submenu and focusing a sibling closes it" {
   let root = @runtime.mount(
     fn() {
-      @controls.menu(@controls.button("Actions"), [
-        @controls.MenuItem::submenu("More", [
-          @controls.MenuItem("Nested", on_select=fn() { () }),
+      @legacy.menu(@controls.button("Actions"), [
+        @legacy.MenuItem::submenu("More", [
+          @legacy.MenuItem("Nested", on_select=fn() { () }),
         ]),
-        @controls.MenuItem("Last", on_select=fn() { () }),
+        @legacy.MenuItem("Last", on_select=fn() { () }),
       ])
     },
     text_layout_system=test_text_layout_system(),
@@ -317,18 +317,19 @@ test "outside press closes the full menu chain and consumes the background click
   let root = @runtime.mount(
     fn() {
       @elements.stack([
-        @controls.button(
-          "Background",
-          on_click=fn() { background.val += 1 },
-          style=@controls.ButtonStyle().surface(
+        @controls.button("Background")
+        .on_click(fn() { background.val += 1 })
+        .style(
+          @controls.ButtonStyle().surface(
             @style.BoxStyle().width(640.0).height(480.0),
           ),
-        ),
-        @controls.menu(
+        )
+        .build(),
+        @legacy.menu(
           @controls.button("Actions"),
           [
-            @controls.MenuItem::submenu("More", [
-              @controls.MenuItem("Nested", on_select=fn() { () }),
+            @legacy.MenuItem::submenu("More", [
+              @legacy.MenuItem("Nested", on_select=fn() { () }),
             ]),
           ],
           open~,
@@ -363,10 +364,10 @@ test "menu click invokes a command once and a handler may reopen a fresh session
   let calls = Ref(0)
   let root = @runtime.mount(
     fn() {
-      @controls.menu(
+      @legacy.menu(
         @controls.button("Actions"),
         [
-          @controls.MenuItem("Run", on_select=fn() {
+          @legacy.MenuItem("Run", on_select=fn() {
             calls.val += 1
             open.set(false)
             open.set(true)
@@ -400,9 +401,9 @@ test "menu opening cannot finish after its handler disables the anchor" {
   let blocked = @reactive.signal(false)
   let root = @runtime.mount(
     fn() {
-      @controls.menu(
+      @legacy.menu(
         @controls.button("Actions"),
-        [@controls.MenuItem("Run", on_select=fn() { () })],
+        [@legacy.MenuItem("Run", on_select=fn() { () })],
         open~,
         disabled=blocked,
         on_change=fn(event) { if event.value { blocked.set(true) } },
@@ -421,10 +422,10 @@ test "menu opening cannot finish after its handler disables the anchor" {
 test "menu keyboard navigation reveals commands in a long scrolling surface" {
   let root = @runtime.mount(
     fn() {
-      @controls.menu(
+      @legacy.menu(
         @controls.button("Actions"),
         Array::makei(60, index => {
-          @controls.MenuItem(index.to_string(), on_select=fn() { () })
+          @legacy.MenuItem(index.to_string(), on_select=fn() { () })
         }),
       )
     },
@@ -454,7 +455,7 @@ test "menu styles project theme and local parts and disabled anchors block openi
     fn() {
       @view.style_scope(
         styles=@style.Styles().add(
-          @controls.MenuStyle()
+          @legacy.MenuStyle()
           .surface(@style.BoxStyle().padding(@foundation.Insets::all(10.0)))
           .item(
             @controls.ButtonStyle().label(
@@ -465,12 +466,12 @@ test "menu styles project theme and local parts and disabled anchors block openi
           ),
         ),
         fn() {
-          @controls.menu(
+          @legacy.menu(
             @controls.button("Actions"),
-            [@controls.MenuItem("Command", on_select=fn() { () })],
+            [@legacy.MenuItem("Command", on_select=fn() { () })],
             open~,
             disabled=blocked,
-            style=@controls.MenuStyle().surface(
+            style=@legacy.MenuStyle().surface(
               @style.BoxStyle().padding(@foundation.Insets::all(6.0)),
             ),
           )
@@ -504,9 +505,9 @@ test "mouse opening leaves menu items unhighlighted until pointer or keyboard na
   let calls = Ref(0)
   let root = @runtime.mount(
     fn() {
-      @controls.menu(@controls.button("Actions"), [
-        @controls.MenuItem("First", on_select=fn() { calls.val += 1 }),
-        @controls.MenuItem("Second", on_select=fn() { () }),
+      @legacy.menu(@controls.button("Actions"), [
+        @legacy.MenuItem("First", on_select=fn() { calls.val += 1 }),
+        @legacy.MenuItem("Second", on_select=fn() { () }),
       ])
     },
     text_layout_system=test_text_layout_system(),
@@ -540,12 +541,12 @@ test "mouse opening leaves menu items unhighlighted until pointer or keyboard na
 test "hover submenu stays open inside its branch and closes when the pointer leaves" {
   let root = @runtime.mount(
     fn() {
-      @controls.menu(@controls.button("Actions"), [
-        @controls.MenuItem::submenu("More", [
-          @controls.MenuItem("First", on_select=fn() { () }),
-          @controls.MenuItem("Second", on_select=fn() { () }),
+      @legacy.menu(@controls.button("Actions"), [
+        @legacy.MenuItem::submenu("More", [
+          @legacy.MenuItem("First", on_select=fn() { () }),
+          @legacy.MenuItem("Second", on_select=fn() { () }),
         ]),
-        @controls.MenuItem("Last", on_select=fn() { () }),
+        @legacy.MenuItem("Last", on_select=fn() { () }),
       ])
     },
     text_layout_system=test_text_layout_system(),
@@ -592,11 +593,11 @@ test "hover submenu stays open inside its branch and closes when the pointer lea
 test "long menus keep text and submenu indicators clear of the overlay scrollbar" {
   let root = @runtime.mount(
     fn() {
-      @controls.menu(
+      @legacy.menu(
         @controls.button("Actions"),
         Array::makei(40, index => {
-          @controls.MenuItem::submenu("Menu \{index}", [
-            @controls.MenuItem("Nested", on_select=fn() { () }),
+          @legacy.MenuItem::submenu("Menu \{index}", [
+            @legacy.MenuItem("Nested", on_select=fn() { () }),
           ])
         }),
         open=@reactive.signal(true),

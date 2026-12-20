@@ -16,32 +16,32 @@ test "nested focus requests win and deliver exactly one matching blur" {
     let root = @runtime.mount(
       fn() {
         @elements.column([
-          @controls.button(
-            "A",
-            style~,
-            on_focus=fn() {
-              events.push("A+")
-              if phase == "focus" {
-                redirect()
-              }
-            },
-            on_blur=fn() {
-              events.push("A-")
-              if phase == "blur" {
-                redirect()
-              }
-            },
-          ),
-          @controls.button("B", style~, on_focus=fn() { events.push("B+") }, on_blur=fn() {
-            events.push("B-")
-          }),
-          @controls.button(
-            "C",
-            style~,
-            on_focus=fn() { events.push("C+") },
-            on_blur=fn() { events.push("C-") },
-            on_click=fn() { activated.val = "C" },
-          ),
+          @controls.button("A")
+          .style(style)
+          .on_focus(fn() {
+            events.push("A+")
+            if phase == "focus" {
+              redirect()
+            }
+          })
+          .on_blur(fn() {
+            events.push("A-")
+            if phase == "blur" {
+              redirect()
+            }
+          })
+          .build(),
+          @controls.button("B")
+          .style(style)
+          .on_focus(fn() { events.push("B+") })
+          .on_blur(fn() { events.push("B-") })
+          .build(),
+          @controls.button("C")
+          .style(style)
+          .on_focus(fn() { events.push("C+") })
+          .on_blur(fn() { events.push("C-") })
+          .on_click(fn() { activated.val = "C" })
+          .build(),
         ])
       },
       text_layout_system=test_text_layout_system(),
@@ -77,7 +77,10 @@ test "blur callbacks cannot focus a disabled removed or disposed target" {
     let root = @runtime.mount(
       fn() {
         @elements.column([
-          @controls.button("A", style~, on_focus=fn() { events.push("A+") }, on_blur=fn() {
+          @controls.button("A")
+          .style(style)
+          .on_focus(fn() { events.push("A+") })
+          .on_blur(fn() {
             events.push("A-")
             match action {
               "disable" => blocked.set(true)
@@ -85,15 +88,15 @@ test "blur callbacks cannot focus a disabled removed or disposed target" {
               "dispose" => slot.val.unwrap().dispose()
               _ => slot.val.unwrap().focus_lost()
             }
-          }),
+          })
+          .build(),
           @view.show(fn() { visible.get() }, fn() {
-            @controls.button(
-              "B",
-              style~,
-              disabled=blocked,
-              on_focus=fn() { events.push("B+") },
-              on_blur=fn() { events.push("B-") },
-            )
+            @controls.button("B")
+            .style(style)
+            .disabled(blocked)
+            .on_focus(fn() { events.push("B+") })
+            .on_blur(fn() { events.push("B-") })
+            .build()
           }),
         ])
       },
@@ -117,19 +120,18 @@ test "on_focus removal or disable blurs the new focus once" {
     let root = @runtime.mount(
       fn() {
         @view.show(fn() { visible.get() }, fn() {
-          @controls.button(
-            "temporary",
-            disabled=blocked,
-            on_focus=fn() {
-              events.push("focus")
-              if remove {
-                visible.set(false)
-              } else {
-                blocked.set(true)
-              }
-            },
-            on_blur=fn() { events.push("blur") },
-          )
+          @controls.button("temporary")
+          .disabled(blocked)
+          .on_focus(fn() {
+            events.push("focus")
+            if remove {
+              visible.set(false)
+            } else {
+              blocked.set(true)
+            }
+          })
+          .on_blur(fn() { events.push("blur") })
+          .build()
         })
       },
       text_layout_system=test_text_layout_system(),

@@ -68,7 +68,7 @@ test "SDL focus loss cancels and blurs only its host window" {
   let cancelled = Ref(0)
   let blurred = Ref(0)
   let root = input_test_root(fn() {
-    @controls.text_input(on_pointer_cancel=fn() { cancelled.val += 1 }, on_blur=fn() {
+    @legacy.text_input(on_pointer_cancel=fn() { cancelled.val += 1 }, on_blur=fn() {
       blurred.val += 1
     })
   })
@@ -105,7 +105,7 @@ test "SDL focus loss cancels and blurs only its host window" {
 test "SDL primary pointer keyboard and close events respect window routing" {
   let clicks = Ref(0)
   let root = input_test_root(fn() {
-    @controls.button("Button", on_click=fn() { clicks.val += 1 })
+    @controls.button("Button").on_click(fn() { clicks.val += 1 }).build()
   })
   defer root.dispose()
   let geometry_queries = Ref(0)
@@ -272,9 +272,9 @@ test "SDL text selection and caret use the same coordinates as layout" {
           @style.BoxStyle().padding(@foundation.Insets::all(40.0)),
         ),
         [
-          @controls.text_input(
+          @legacy.text_input(
             value~,
-            style=@controls.TextInputStyle().surface(
+            style=@legacy.TextInputStyle().surface(
               @style.BoxStyle()
               .width(180.0)
               .height(36.0)

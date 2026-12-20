@@ -5,19 +5,19 @@ test "select options accept mixed constant signal computed and binding sources" 
   let computed_title = @reactive.computed(fn() { title.get() + " computed" })
   let computed_blocked = @reactive.computed(fn() { blocked.get() })
   let options = [
-    @controls.SelectOption(1, label="One"),
-    @controls.SelectOption(2, label=title, disabled=blocked),
-    @controls.SelectOption(3, label=computed_title, disabled=computed_blocked),
-    @controls.SelectOption(
+    @legacy.SelectOption(1, label="One"),
+    @legacy.SelectOption(2, label=title, disabled=blocked),
+    @legacy.SelectOption(3, label=computed_title, disabled=computed_blocked),
+    @legacy.SelectOption(
       4,
       label=@reactive.bind(fn() { title.get() + " bound" }),
       disabled=@reactive.bind(fn() { blocked.get() }),
     ),
-    @controls.SelectOption(5, label="Five", disabled=true),
+    @legacy.SelectOption(5, label="Five", disabled=true),
   ]
   let selected = @reactive.signal(Some(2))
   let root = @runtime.mount(
-    fn() { @controls.select(options, selected~) },
+    fn() { @legacy.select(options, selected~) },
     text_layout_system=test_text_layout_system(),
   )
   defer root.dispose()
@@ -55,7 +55,7 @@ test "constructing reusable options is cold and each root owns applied labels an
   let blocked = @reactive.Context(@reactive.signal(false))
   let label_reads = Ref(0)
   let disabled_reads = Ref(0)
-  let option = @controls.SelectOption(
+  let option = @legacy.SelectOption(
     1,
     label=@reactive.bind(fn() {
       label_reads.val += 1
@@ -66,7 +66,7 @@ test "constructing reusable options is cold and each root owns applied labels an
       blocked.get().get()
     }),
   )
-  let options = [option, @controls.SelectOption(2, label="Fallback")]
+  let options = [option, @legacy.SelectOption(2, label="Fallback")]
   assert_eq(label_reads.val, 0)
   assert_eq(disabled_reads.val, 0)
   let first_title = @reactive.signal("First")
@@ -74,7 +74,7 @@ test "constructing reusable options is cold and each root owns applied labels an
   let first_blocked = @reactive.signal(false)
   let second_blocked = @reactive.signal(true)
   let create = fn() {
-    @controls.select(options, selected=@reactive.signal(Some(1)))
+    @legacy.select(options, selected=@reactive.signal(Some(1)))
   }
   let first = @runtime.mount(
     create,
@@ -136,10 +136,10 @@ struct SelectOptionTestValue {
 test "select copies option descriptions and compares model values without Show" {
   let selected = @reactive.signal(Some(SelectOptionTestValue::{ id: 1, }))
   let options = [
-    @controls.SelectOption(SelectOptionTestValue::{ id: 1, }, label="First"),
-    @controls.SelectOption(SelectOptionTestValue::{ id: 2, }, label="Second"),
+    @legacy.SelectOption(SelectOptionTestValue::{ id: 1, }, label="First"),
+    @legacy.SelectOption(SelectOptionTestValue::{ id: 2, }, label="Second"),
   ]
-  let control = @controls.select(options, selected~)
+  let control = @legacy.select(options, selected~)
   options.clear()
   let root = @runtime.mount(
     fn() { control },

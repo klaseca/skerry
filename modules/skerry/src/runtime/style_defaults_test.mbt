@@ -73,7 +73,7 @@ test "radio group consumes flex defaults while retaining its logical role" {
   let selected = @reactive.signal(1)
   let root = @runtime.mount(
     fn() {
-      @controls.radio_group(selected, [1, 2], label=fn(_value) { "Option" })
+      @legacy.radio_group(selected, [1, 2], label=fn(_value) { "Option" })
     },
     theme=Theme(
       styles=@style.Styles()
@@ -110,7 +110,7 @@ test "custom card metrics typography and paint update without rebuilding or losi
     fn() {
       builds.val += 1
       @elements.column([
-        styled_card([@elements.text("Title"), @controls.text_input(value~)]),
+        styled_card([@elements.text("Title"), @legacy.text_input(value~)]),
       ])
     },
     text_layout_system=test_text_layout_system(),
@@ -172,7 +172,10 @@ test "custom card metrics typography and paint update without rebuilding or losi
 test "declaration order controls repeated typed layers and only effective metrics invalidate layout" {
   let root = @runtime.mount(
     fn() {
-      @elements.column([@controls.button("one"), @controls.button("two")])
+      @elements.column([
+        @controls.button("one").build(),
+        @controls.button("two").build(),
+      ])
     },
     theme=Theme(
       styles=@style.Styles()
@@ -291,14 +294,14 @@ test "choice controls resolve custom disabled declarations through the shared pa
   let root = @runtime.mount(
     fn() {
       @elements.column([
-        @controls.checkbox(label="check", disabled=true),
-        @controls.radio(label="radio", disabled=true),
+        @legacy.checkbox(label="check", disabled=true),
+        @legacy.radio(label="radio", disabled=true),
       ])
     },
     theme=Theme(
       styles=@style.Styles()
         .add(
-          @controls.CheckboxStyle().frame(
+          @legacy.CheckboxStyle().frame(
             @style.BoxStyle()
             .color(color)
             .padding(@foundation.Insets::all(20.0))
@@ -306,7 +309,7 @@ test "choice controls resolve custom disabled declarations through the shared pa
           ),
         )
         .add(
-          @controls.RadioStyle().frame(
+          @legacy.RadioStyle().frame(
             @style.BoxStyle()
             .color(color)
             .padding(@foundation.Insets::all(20.0))
@@ -377,7 +380,7 @@ test "text typees resolve supported paint fields and direct fonts before ancesto
 test "custom input type metrics are used by pointer input before painting" {
   let value = @reactive.signal("abcd")
   let root = @runtime.mount(
-    fn() { @controls.text_input(value~) },
+    fn() { @legacy.text_input(value~) },
     text_layout_system=test_text_layout_system(),
   )
   defer root.dispose()
@@ -386,7 +389,7 @@ test "custom input type metrics are used by pointer input before painting" {
   root.set_theme(
     Theme(
       styles=@style.Styles().add(
-        @controls.TextInputStyle().surface(
+        @legacy.TextInputStyle().surface(
           @style.BoxStyle()
           .padding(@foundation.Insets::all(40.0))
           .font(@foundation.FontSpec::default().size(20.0)),
@@ -404,7 +407,9 @@ test "structural changes refresh the actual set of layout style dependencies" {
   let visible = @reactive.signal(false)
   let root = @runtime.mount(
     fn() {
-      @view.show(() => visible.get(), fn() { @controls.button("Visible") })
+      @view.show(() => visible.get(), fn() {
+        @controls.button("Visible").build()
+      })
     },
     text_layout_system=test_text_layout_system(),
   )
@@ -453,13 +458,14 @@ test "later type normal appearance overrides earlier hover and local appearance 
   let root = @runtime.mount(
     fn() {
       @elements.column([
-        @controls.button("theme"),
-        @controls.button(
-          "local",
-          style=@controls.ButtonStyle().surface(
+        @controls.button("theme").build(),
+        @controls.button("local")
+        .style(
+          @controls.ButtonStyle().surface(
             @style.BoxStyle().background(local_color),
           ),
-        ),
+        )
+        .build(),
       ])
     },
     theme=Theme(

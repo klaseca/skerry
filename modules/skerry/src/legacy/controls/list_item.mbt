@@ -47,7 +47,7 @@ fn resolve_list_item_style(
     theme,
   )
   for layer in layers {
-    let style : ButtonStyle? = layer.get()
+    let style : @typed.ButtonStyle? = layer.get()
     result = match style {
       Some(style) =>
         apply_control_style(result, style.surface, style.label, state, theme)

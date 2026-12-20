@@ -2,7 +2,9 @@
 test "caret ticks hover and focus reuse geometry while resize replaces it" {
   let now = Ref(0.0)
   let root = @runtime.mount(
-    () => @elements.column([@controls.text_input(), @controls.button("Next")]),
+    () => {
+      @elements.column([@legacy.text_input(), @controls.button("Next").build()])
+    },
     text_layout_system=test_text_layout_system(),
     clock=() => now.val,
   )

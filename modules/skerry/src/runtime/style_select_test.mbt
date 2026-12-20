@@ -135,7 +135,7 @@ test "computed concrete style updates multiple projections without rebuilding st
           ),
         )
       })
-      panel("Title", @controls.text_input(value~), style~)
+      panel("Title", @legacy.text_input(value~), style~)
     },
     text_layout_system=test_text_layout_system(),
   )
@@ -377,18 +377,20 @@ test "nested live label keeps the same state priority as a literal label" {
   let root = @runtime.mount(
     fn() {
       @elements.column([
-        @controls.button(
-          "Live",
-          style=@controls.ButtonStyle()
-            .label(label)
-            .hovered(@style.Appearance().color(black)),
-        ),
-        @controls.button(
-          "Literal",
-          style=@controls.ButtonStyle()
-            .label(@elements.TextStyle().color(white))
-            .hovered(@style.Appearance().color(black)),
-        ),
+        @controls.button("Live")
+        .style(
+          @controls.ButtonStyle()
+          .label(label)
+          .hovered(@style.Appearance().color(black)),
+        )
+        .build(),
+        @controls.button("Literal")
+        .style(
+          @controls.ButtonStyle()
+          .label(@elements.TextStyle().color(white))
+          .hovered(@style.Appearance().color(black)),
+        )
+        .build(),
       ])
     },
     text_layout_system=test_text_layout_system(),
@@ -430,13 +432,13 @@ test "nested live placeholder and indicator freeze metrics before paint" {
   let root = @runtime.mount(
     fn() {
       @elements.column([
-        @controls.text_input(
+        @legacy.text_input(
           placeholder="Hint",
-          style=@controls.TextInputStyle().placeholder(placeholder),
+          style=@legacy.TextInputStyle().placeholder(placeholder),
         ),
-        @controls.checkbox(
+        @legacy.checkbox(
           label="Check",
-          style=@controls.CheckboxStyle().indicator(indicator),
+          style=@legacy.CheckboxStyle().indicator(indicator),
         ),
       ])
     },
@@ -472,7 +474,9 @@ test "equal nested source results leave a painted root clean" {
   })
   let root = @runtime.mount(
     fn() {
-      @controls.button("Label", style=@controls.ButtonStyle().label(label))
+      @controls.button("Label")
+      .style(@controls.ButtonStyle().label(label))
+      .build()
     },
     text_layout_system=test_text_layout_system(),
   )

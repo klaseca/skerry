@@ -2,7 +2,9 @@
 test "SDL mouse leave clears hover only for its window and keeps drag capture" {
   let clicks = Ref(0)
   with_render_state(
-    fn(_) { @controls.button("button", on_click=fn() { clicks.val += 1 }) },
+    fn(_) {
+      @controls.button("button").on_click(fn() { clicks.val += 1 }).build()
+    },
     (state, _, _) => {
       state.sync_frame()
       let root = state.root
@@ -85,7 +87,9 @@ test "SDL mouse leave clears hover only for its window and keeps drag capture" {
 test "SDL keyup clears keyboard pressed without geometry queries or another activation" {
   let clicks = Ref(0)
   with_render_state(
-    fn(_) { @controls.button("button", on_click=fn() { clicks.val += 1 }) },
+    fn(_) {
+      @controls.button("button").on_click(fn() { clicks.val += 1 }).build()
+    },
     (state, _, _) => {
       state.sync_frame()
       let root = state.root

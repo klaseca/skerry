@@ -81,7 +81,7 @@ test "checkbox writes checked signal from pointer and keyboard" {
   let changes : Array[Bool] = []
   let root = @runtime.mount(
     fn() {
-      @controls.checkbox(checked~, label="Accept", on_change=fn(checked) {
+      @legacy.checkbox(checked~, label="Accept", on_change=fn(checked) {
         changes.push(checked.value)
       })
     },
@@ -112,7 +112,7 @@ test "uncontrolled checkbox keeps local checked state" {
   let changes : Array[Bool] = []
   let root = @runtime.mount(
     fn() {
-      @controls.checkbox(label="Accept", on_change=fn(checked) {
+      @legacy.checkbox(label="Accept", on_change=fn(checked) {
         changes.push(checked.value)
       })
     },
@@ -143,7 +143,7 @@ test "radio selects signal from pointer and keyboard" {
   let changes : Array[Bool] = []
   let root = @runtime.mount(
     fn() {
-      @controls.radio(selected~, label="Option", on_change=fn(selected) {
+      @legacy.radio(selected~, label="Option", on_change=fn(selected) {
         changes.push(selected.value)
       })
     },
@@ -172,7 +172,7 @@ test "uncontrolled radio keeps local selected state" {
   let changes : Array[Bool] = []
   let root = @runtime.mount(
     fn() {
-      @controls.radio(label="Option", on_change=fn(selected) {
+      @legacy.radio(label="Option", on_change=fn(selected) {
         changes.push(selected.value)
       })
     },
@@ -202,12 +202,12 @@ test "radio group selects one value from options" {
   let changes : Array[String] = []
   let root = @runtime.mount(
     fn() {
-      @controls.radio_group(
+      @legacy.radio_group(
         selected,
         ["one", "two"],
         label=fn(value) { if value == "one" { "One" } else { "Two" } },
         style=@elements.FlexStyle().spacing(4.0),
-        item_style=@controls.RadioStyle().frame(
+        item_style=@legacy.RadioStyle().frame(
           @style.BoxStyle().width(160.0).height(24.0),
         ),
         on_change=fn(value) { changes.push(value.value) },

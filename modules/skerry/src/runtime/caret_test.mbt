@@ -2,7 +2,7 @@
 test "caret blink changes only caret bounds without layout or text measurement" {
   let now = Ref(0.0)
   let root = @runtime.mount(
-    () => @controls.text_input(value=@reactive.signal("abc")),
+    () => @legacy.text_input(value=@reactive.signal("abc")),
     text_layout_system=test_text_layout_system(),
     clock=() => now.val,
   )
@@ -51,7 +51,7 @@ test "editing navigation and no-op navigation restart visible caret for a full p
   let now = Ref(0.0)
   let value = @reactive.signal("abc")
   let root = @runtime.mount(
-    () => @controls.text_input(value~),
+    () => @legacy.text_input(value~),
     text_layout_system=test_text_layout_system(),
     clock=() => now.val,
   )
@@ -117,7 +117,7 @@ test "selection dragging and disabled input do not leave a blinking timer" {
   let now = Ref(0.0)
   let disabled = @reactive.signal(false)
   let root = @runtime.mount(
-    () => @controls.text_input(value=@reactive.signal("abc"), disabled~),
+    () => @legacy.text_input(value=@reactive.signal("abc"), disabled~),
     text_layout_system=test_text_layout_system(),
     clock=() => now.val,
   )
@@ -163,8 +163,8 @@ test "moving focus replaces the timer and detaching or disposing releases it" {
     () => {
       @view.show(() => shown.get(), () => {
         @elements.column([
-          @controls.text_input(value~),
-          @controls.text_input(value~),
+          @legacy.text_input(value~),
+          @legacy.text_input(value~),
         ])
       })
     },
@@ -207,7 +207,7 @@ test "moving focus replaces the timer and detaching or disposing releases it" {
 test "activity postpones blinking without repeated scheduler notifications" {
   let now = Ref(0.0)
   let root = @runtime.mount(
-    () => @controls.text_input(value=@reactive.signal("abc")),
+    () => @legacy.text_input(value=@reactive.signal("abc")),
     text_layout_system=test_text_layout_system(),
     clock=() => now.val,
   )
@@ -237,7 +237,7 @@ test "activity postpones blinking without repeated scheduler notifications" {
 test "a blink observer can edit and blur without leaving duplicate timers" {
   let now = Ref(0.0)
   let root = @runtime.mount(
-    () => @controls.text_input(value=@reactive.signal("abc")),
+    () => @legacy.text_input(value=@reactive.signal("abc")),
     text_layout_system=test_text_layout_system(),
     clock=() => now.val,
   )

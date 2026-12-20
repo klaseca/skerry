@@ -16,24 +16,24 @@
 ///
 /// ```mbt check
 /// test {
-///   let view = @controls.dialog(@controls.button("Open"), fn(close) {
+///   let view = @controls.dialog(@typed.button("Open"), fn(close) {
 ///     @elements.column([
 ///       @elements.text("Save changes?"),
-///       @controls.button("Close", on_click=close),
+///       @typed.button("Close").on_click(close).build(),
 ///     ])
 ///   })
 ///   ignore(view)
 /// }
 /// ```
-pub fn dialog(
-  anchor : @view.View,
+pub fn[C : @view.Content] dialog(
+  anchor : &@view.Content,
   open? : @reactive.Signal[Bool],
   trigger~ : @view.PopupTrigger = Click,
   style? : DialogStyle,
   close_on_escape~ : Bool = true,
   close_on_backdrop~ : Bool = true,
   on_change? : (@foundation.ChangeEvent[Bool]) -> Unit,
-  content : (() -> Unit) -> @view.View,
+  content : (() -> Unit) -> C,
 ) -> @view.View {
   let style = style.unwrap_or(DialogStyle())
   @view.modal(
@@ -54,7 +54,7 @@ pub fn dialog(
       ),
     fn(close) {
       @elements.scroll_view(
-        content(close),
+        content(close).build(),
         style=@style.BoxStyle()
           .width(420.0)
           .min_width(0.0)

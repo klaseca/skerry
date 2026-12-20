@@ -18,7 +18,7 @@ test "computed text and disabled materialize once and preserve idle layout and I
       @elements.column([
         @elements.text(label),
         @elements.text(label),
-        @controls.button("Save", disabled=blocked),
+        @controls.button("Save").disabled(blocked).build(),
       ])
     },
     text_layout_system=test_text_layout_system(),

@@ -1,0 +1,37 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "klaseca/skerry/headless"
+
+import {
+  "klaseca/skerry/foundation",
+  "klaseca/skerry/reactive/value",
+  "klaseca/skerry/view",
+}
+
+// Values
+pub fn button(&@view.Content) -> Button
+
+// Errors
+
+// Types and methods
+pub struct Button {
+  // private fields
+}
+pub fn Button::accessible_name(Self, &@value.StringValue) -> Self
+pub fn Button::build(Self) -> @view.View
+pub fn Button::disabled(Self, &@value.BoolValue) -> Self
+pub fn Button::on_blur(Self, () -> Unit) -> Self
+pub fn Button::on_click(Self, () -> Unit) -> Self
+pub fn Button::on_focus(Self, () -> Unit) -> Self
+pub fn Button::on_hover(Self, (Bool) -> Unit) -> Self
+pub fn Button::on_key_down(Self, (@foundation.KeyEvent) -> Unit) -> Self
+pub fn Button::on_pointer_cancel(Self, () -> Unit) -> Self
+pub fn Button::on_pointer_down(Self, (@foundation.PointerEvent) -> Unit) -> Self
+pub fn Button::on_pointer_move(Self, (@foundation.PointerEvent) -> Unit) -> Self
+pub fn Button::on_pointer_up(Self, (@foundation.PointerEvent) -> Unit) -> Self
+pub fn Button::on_text_input(Self, (String) -> Unit) -> Self
+pub impl @view.Content for Button
+pub impl @view.Interactive for Button
+
+// Type aliases
+
+// Traits

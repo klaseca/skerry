@@ -4,17 +4,23 @@ fn popup_test_button(
   on_click? : () -> Unit,
   on_focus? : () -> Unit,
 ) -> @view.View {
-  @controls.button(
-    label,
-    on_click?,
-    on_focus?,
-    style=@controls.ButtonStyle().surface(
+  let button = @controls.button(label).style(
+    @controls.ButtonStyle().surface(
       @style.BoxStyle()
       .width(80.0)
       .height(24.0)
       .padding(@foundation.Insets::all(0.0)),
     ),
   )
+  let button = match on_click {
+    Some(action) => button.on_click(action)
+    None => button
+  }
+  let button = match on_focus {
+    Some(action) => button.on_focus(action)
+    None => button
+  }
+  button.build()
 }
 
 ///|
@@ -486,7 +492,7 @@ test "popup radio group keeps a single Tab stop" {
     fn() {
       @view.popup(popup_test_button("anchor"), open~, fn(_close) {
         @elements.column([
-          @controls.radio_group(selected, [1, 2], label=fn(value) {
+          @legacy.radio_group(selected, [1, 2], label=fn(value) {
             value.to_string()
           }),
           popup_test_button("last", on_focus=fn() { focused.val += 1 }),
@@ -755,9 +761,13 @@ test "disabling only the anchor suspends popup focus input and painting" {
   let clicks = Ref(0)
   let root = @runtime.mount(
     fn() {
-      @view.popup(@controls.button("anchor", disabled~), open~, fn(_close) {
-        popup_test_button("entry", on_click=fn() { clicks.val += 1 })
-      })
+      @view.popup(
+        @controls.button("anchor").disabled(disabled).build(),
+        open~,
+        fn(_close) {
+          popup_test_button("entry", on_click=fn() { clicks.val += 1 })
+        },
+      )
     },
     text_layout_system=test_text_layout_system(),
   )

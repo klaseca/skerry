@@ -37,14 +37,14 @@ fn image_demo(
       @elements.text("Images: PNG transparency and JPEG"),
       @elements.text("Change fit, crop alignment, source or visibility."),
       @elements.row().style(@elements.FlexStyle().spacing(8.0)).children() <| [
-        @controls.button("Contain", on_click=fn() { fit.set(Contain) }),
-        @controls.button("Cover", on_click=fn() { fit.set(Cover) }),
-        @controls.button("Fill", on_click=fn() { fit.set(Fill) }),
+        @controls.button("Contain").on_click(fn() { fit.set(Contain) }),
+        @controls.button("Cover").on_click(fn() { fit.set(Cover) }),
+        @controls.button("Fill").on_click(fn() { fit.set(Fill) }),
       ],
       @elements.row().style(@elements.FlexStyle().spacing(8.0)).children() <| [
-        @controls.button("JPEG", on_click=fn() { selected.set(landscape) }),
-        @controls.button("PNG", on_click=fn() { selected.set(tiles) }),
-        @controls.button("Align", on_click=fn() {
+        @controls.button("JPEG").on_click(fn() { selected.set(landscape) }),
+        @controls.button("PNG").on_click(fn() { selected.set(tiles) }),
+        @controls.button("Align").on_click(fn() {
           alignment.set(
             match alignment.get() {
               TopLeft => Center
@@ -54,7 +54,7 @@ fn image_demo(
           )
         }),
       ],
-      @controls.checkbox(checked=visible, label="Show image"),
+      @legacy.checkbox(checked=visible, label="Show image"),
       @view.show(fn() { visible.get() }, fn() {
         @elements.image(selected).style(style)
       }),

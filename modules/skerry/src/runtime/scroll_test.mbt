@@ -199,13 +199,14 @@ test "scroll offsets clamp per viewport without mutating requested values in pai
 ///|
 test "translated and clipped views keep identity and use the same paint input geometry" {
   let clicks = Ref(0)
-  let button = @controls.button(
-    "x",
-    style=@controls.ButtonStyle().surface(
-      @style.BoxStyle().width(30.0).height(30.0),
-    ),
-    on_click=fn() { clicks.val += 1 },
-  )
+  let button = @controls.button("x")
+    .style(
+      @controls.ButtonStyle().surface(
+        @style.BoxStyle().width(30.0).height(30.0),
+      ),
+    )
+    .on_click(fn() { clicks.val += 1 })
+    .build()
   let id = button.node_id_at_path([])
   let moved = button
     .translated(Point(x=20.0, y=10.0))
@@ -243,13 +244,14 @@ test "visible overflow children receive input unless their ancestor clips them" 
     let clicks : Array[Int32] = []
     let row = @elements.row(
       [
-        @controls.button(
-          "",
-          style=@controls.ButtonStyle().surface(
+        @controls.button("")
+        .style(
+          @controls.ButtonStyle().surface(
             @style.BoxStyle().width(60.0).height(30.0),
           ),
-          on_click=fn() { clicks.push(1) },
-        ),
+        )
+        .on_click(fn() { clicks.push(1) })
+        .build(),
       ],
       style=@elements.FlexStyle().surface(@style.BoxStyle().height(10.0)),
     )
@@ -548,12 +550,13 @@ test "disabled ancestors block painted overflow and explicit clips expose siblin
     let disabled = @view.interactive(
       @elements.row(
         [
-          @controls.button(
-            "",
-            style=@controls.ButtonStyle().surface(
+          @controls.button("")
+          .style(
+            @controls.ButtonStyle().surface(
               @style.BoxStyle().width(60.0).height(30.0),
             ),
-          ),
+          )
+          .build(),
         ],
         style=@elements.FlexStyle().surface(@style.BoxStyle().height(10.0)),
       ),
@@ -563,13 +566,14 @@ test "disabled ancestors block painted overflow and explicit clips expose siblin
     let root = @runtime.mount(
       fn() {
         @elements.stack([
-          @controls.button(
-            "",
-            style=@controls.ButtonStyle().surface(
+          @controls.button("")
+          .style(
+            @controls.ButtonStyle().surface(
               @style.BoxStyle().width(60.0).height(30.0),
             ),
-            on_click=fn() { clicks.val += 1 },
-          ),
+          )
+          .on_click(fn() { clicks.val += 1 })
+          .build(),
           overlay,
         ])
       },
@@ -622,12 +626,13 @@ test "scroll extent includes visible layout overflow but excludes clipped descen
     let offset = @reactive.signal(0.0)
     let content = @elements.row(
       [
-        @controls.button(
-          "",
-          style=@controls.ButtonStyle().surface(
+        @controls.button("")
+        .style(
+          @controls.ButtonStyle().surface(
             @style.BoxStyle().width(60.0).height(30.0),
           ),
-        ),
+        )
+        .build(),
       ],
       style=@elements.FlexStyle().surface(@style.BoxStyle().height(10.0)),
     )

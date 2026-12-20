@@ -1,4 +1,6 @@
 import {
+  "klaseca/skerry/controls" @typed,
+  "klaseca/skerry/internal/control_style",
   "klaseca/skerry/internal/environment",
   "klaseca/skerry/view",
   "klaseca/skerry/legacy/elements",

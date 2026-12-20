@@ -10,7 +10,7 @@ test "style scopes inherit append and isolate typed declarations" {
   let root = @runtime.mount(
     fn() {
       @elements.column([
-        @controls.button("outside"),
+        @controls.button("outside").build(),
         @view.style_scope(
           styles=@style.Styles()
             .add(
@@ -25,7 +25,7 @@ test "style scopes inherit append and isolate typed declarations" {
             ),
         ) <| fn() {
           @elements.column([
-            @controls.button("outer"),
+            @controls.button("outer").build(),
             @view.style_scope(
               styles=@style.Styles().add(
                 @controls.ButtonStyle().surface(
@@ -34,16 +34,17 @@ test "style scopes inherit append and isolate typed declarations" {
               ),
             ) <| fn() {
               styled_card([
-                @controls.button("inner"),
-                @controls.button(
-                  "local",
-                  style=@controls.ButtonStyle().surface(
+                @controls.button("inner").build(),
+                @controls.button("local")
+                .style(
+                  @controls.ButtonStyle().surface(
                     @style.BoxStyle().radius(2.0).background(blue),
                   ),
-                ),
+                )
+                .build(),
               ])
             },
-            @controls.button("outer sibling"),
+            @controls.button("outer sibling").build(),
           ])
         },
       ])
@@ -126,9 +127,9 @@ test "consecutive style scopes keep one node and settle before synchronous wakeu
           ),
         ) <| fn() {
           builds.val += 1
-          let view = @controls.button("button", on_click=fn() {
-            seen.push(@environment.current_theme())
-          })
+          let view = @controls.button("button")
+            .on_click(fn() { seen.push(@environment.current_theme()) })
+            .build()
           original_id.val = view.node_id_at_path([])
           view
         }
@@ -191,7 +192,7 @@ test "parent theme updates preserve scope state and distinguish paint from layou
   let builds = Ref(0)
   let initial_styles = @style.Styles()
     .add(
-      @controls.TextInputStyle().surface(
+      @legacy.TextInputStyle().surface(
         @style.BoxStyle().width(160.0).padding(@foundation.Insets::all(30.0)),
       ),
     )
@@ -201,7 +202,7 @@ test "parent theme updates preserve scope state and distinguish paint from layou
       @elements.column([
         @view.style_scope(
           styles=@style.Styles().add(
-            @controls.TextInputStyle().surface(
+            @legacy.TextInputStyle().surface(
               @style.BoxStyle().padding(@foundation.Insets::all(8.0)),
             ),
           ),
@@ -213,12 +214,12 @@ test "parent theme updates preserve scope state and distinguish paint from layou
           ) <| fn() {
             builds.val += 1
             @elements.column([
-              @controls.text_input(value~),
-              @controls.button("inside"),
+              @legacy.text_input(value~),
+              @controls.button("inside").build(),
             ])
           }
         },
-        @controls.button("outside"),
+        @controls.button("outside").build(),
       ])
     },
     theme=Theme(styles=initial_styles),
@@ -233,7 +234,7 @@ test "parent theme updates preserve scope state and distinguish paint from layou
   root.paint(renderer, size~)
   let before = root.snapshot().unwrap()
   let paint_styles = initial_styles.add(
-    @controls.TextInputStyle().surface(
+    @legacy.TextInputStyle().surface(
       @style.BoxStyle().padding(@foundation.Insets::all(40.0)),
     ),
   )
@@ -250,7 +251,7 @@ test "parent theme updates preserve scope state and distinguish paint from layou
     font=@foundation.FontSpec::default().size(20.0),
     palette=@style.Palette::dark(),
     styles=@style.Styles()
-      .add(@controls.TextInputStyle().surface(@style.BoxStyle().width(210.0)))
+      .add(@legacy.TextInputStyle().surface(@style.BoxStyle().width(210.0)))
       .add(@controls.ButtonStyle().surface(@style.BoxStyle().height(50.0))),
   )
   root.set_theme(changed_theme)
@@ -280,11 +281,11 @@ test "pointer input uses scope padding and updated parent font before painting" 
       @elements.column([
         @view.style_scope(
           styles=@style.Styles().add(
-            @controls.TextInputStyle().surface(
+            @legacy.TextInputStyle().surface(
               @style.BoxStyle().padding(@foundation.Insets::all(40.0)),
             ),
           ),
-        ) <| fn() { @controls.text_input(value~) },
+        ) <| fn() { @legacy.text_input(value~) },
       ])
     },
     text_layout_system=test_text_layout_system(),
@@ -298,7 +299,7 @@ test "pointer input uses scope padding and updated parent font before painting" 
     Theme(
       font=@foundation.FontSpec::default().size(20.0),
       styles=@style.Styles().add(
-        @controls.TextInputStyle().surface(
+        @legacy.TextInputStyle().surface(
           @style.BoxStyle().width(220.0).padding(@foundation.Insets::all(5.0)),
         ),
       ),
@@ -337,7 +338,7 @@ test "style scope context and subscriptions end with their dynamic branch" {
               reads.val += 1
             }),
           )
-          @controls.button("branch")
+          @controls.button("branch").build()
         }
       })
     },
@@ -382,7 +383,7 @@ test "style scopes can replace base styles or derive them explicitly" {
       ) <| fn() {
         @elements.column([
           @view.style_scope(light_theme=@style.Theme(), inherit_styles=false, fn() {
-            @controls.button("replace")
+            @controls.button("replace").build()
           }),
           @view.style_scope(
             light_theme=@reactive.bind(fn() {

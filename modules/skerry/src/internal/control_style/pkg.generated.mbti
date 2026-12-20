@@ -1,0 +1,29 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "klaseca/skerry/internal/control_style"
+
+import {
+  "klaseca/skerry/diagnostics",
+  "klaseca/skerry/foundation",
+  "klaseca/skerry/style",
+}
+
+// Values
+pub fn apply_control_style(@diagnostics.ComputedStyle, @style.BoxStyle, @style.TextStyle, @foundation.ControlState, @style.Theme) -> @diagnostics.ComputedStyle
+
+pub fn control_defaults(@foundation.ControlState, @diagnostics.ComputedStyle, @style.Theme, shade_background? : Bool) -> @diagnostics.ComputedStyle
+
+pub fn[T] merge_style_option(T?, T?) -> T?
+
+pub fn normal_part_color(@foundation.Color?, @style.StyleColor?, @foundation.ControlState, @style.Theme) -> @foundation.Color?
+
+pub fn resolve_text_part(@foundation.Color?, @style.TextStyle, @foundation.ControlState, @style.Theme) -> @foundation.Color?
+
+pub fn text_root_style(@style.BoxStyle, @style.TextStyle) -> @style.BoxStyle
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

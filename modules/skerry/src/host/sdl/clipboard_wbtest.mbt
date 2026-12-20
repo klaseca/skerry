@@ -30,7 +30,7 @@ test "SDL Cut commits clipboard and deletion only after an accepted proposal" {
     }
     let root = input_test_root(fn() {
       @view.show(fn() { visible.get() }, fn() {
-        @controls.text_input(value~, disabled=blocked, on_change=fn(event) {
+        @legacy.text_input(value~, disabled=blocked, on_change=fn(event) {
           proposals.val += 1
           match outcome {
             "cancel" => event.prevent_default()
@@ -102,7 +102,7 @@ test "clipboard adapter also handles copy and paste" {
       contents.val = text
     },
   }
-  let root = input_test_root(fn() { @controls.text_input(value~) })
+  let root = input_test_root(fn() { @legacy.text_input(value~) })
   defer root.dispose()
   assert_true(root.key_down(@foundation.KeyEvent(key=KeyTab)))
   assert_true(
@@ -134,7 +134,7 @@ test "clipboard adapter also handles copy and paste" {
 ///|
 test "nested and later cuts do not inherit a different operation's writer" {
   let inner_value = @reactive.signal("inner")
-  let inner = input_test_root(fn() { @controls.text_input(value=inner_value) })
+  let inner = input_test_root(fn() { @legacy.text_input(value=inner_value) })
   defer inner.dispose()
   assert_true(inner.key_down(@foundation.KeyEvent(key=KeyTab)))
   assert_true(
@@ -145,7 +145,7 @@ test "nested and later cuts do not inherit a different operation's writer" {
   let nested = Ref(false)
   let outer_value = @reactive.signal("outer")
   let outer = input_test_root(fn() {
-    @controls.text_input(value=outer_value, on_change=fn(_) {
+    @legacy.text_input(value=outer_value, on_change=fn(_) {
       if !nested.val {
         nested.val = true
         ignore(inner.cut_text())

@@ -9,7 +9,7 @@ test "checkbox proposals precede writes cancellation is per event and external w
   let events : Array[@foundation.ChangeEvent[Bool]] = []
   let root = @runtime.mount(
     fn() {
-      @controls.checkbox(checked~, on_change=fn(event) {
+      @legacy.checkbox(checked~, on_change=fn(event) {
         proposals.push((checked.peek(), event.value))
         events.push(event)
         if cancel.val {
@@ -49,7 +49,7 @@ test "radio and generic radio group cancel before selecting and ignore selected 
   let radio_values : Array[(Bool, Bool)] = []
   let radio = @runtime.mount(
     fn() {
-      @controls.radio(selected~, on_change=fn(event) {
+      @legacy.radio(selected~, on_change=fn(event) {
         radio_values.push((selected.peek(), event.value))
         if cancel.val {
           event.prevent_default()
@@ -72,7 +72,7 @@ test "radio and generic radio group cancel before selecting and ignore selected 
   let proposals : Array[((Int32, String), (Int32, String))] = []
   let group = @runtime.mount(
     fn() {
-      @controls.radio_group(
+      @legacy.radio_group(
         choice,
         [first, second],
         label=fn(option) { option.1 },
@@ -106,7 +106,7 @@ test "handler writes replace defaults only when explicitly canceled" {
   let seen : Array[(String, String)] = []
   let root = @runtime.mount(
     fn() {
-      @controls.text_input(value~, on_change=fn(event) {
+      @legacy.text_input(value~, on_change=fn(event) {
         seen.push((value.peek(), event.value))
         value.set("custom")
         if replace.val {
@@ -135,19 +135,19 @@ test "controls without supplied signals keep their own state with optional veto"
   let root = @runtime.mount(
     fn() {
       @elements.column([
-        @controls.checkbox(on_change=fn(event) {
+        @legacy.checkbox(on_change=fn(event) {
           checked.push(event.value)
           if cancel.val {
             event.prevent_default()
           }
         }),
-        @controls.radio(on_change=fn(event) {
+        @legacy.radio(on_change=fn(event) {
           selected.push(event.value)
           if cancel.val {
             event.prevent_default()
           }
         }),
-        @controls.text_input(on_change=fn(event) {
+        @legacy.text_input(on_change=fn(event) {
           text.push(event.value)
           if cancel.val {
             event.prevent_default()
@@ -180,9 +180,9 @@ test "canceled text edits preserve selection caret scroll and idle layout" {
   let proposals : Array[String] = []
   let root = @runtime.mount(
     fn() {
-      @controls.text_input(
+      @legacy.text_input(
         value~,
-        style=@controls.TextInputStyle().surface(@style.BoxStyle().width(95.0)),
+        style=@legacy.TextInputStyle().surface(@style.BoxStyle().width(95.0)),
         on_change=fn(event) {
           proposals.push(event.value)
           if cancel.val {
@@ -245,7 +245,7 @@ test "canceled edits without a selection preserve word boundaries and caret" {
   let proposed : Array[String] = []
   let root = @runtime.mount(
     fn() {
-      @controls.text_input(value~, on_change=fn(event) {
+      @legacy.text_input(value~, on_change=fn(event) {
         proposed.push(event.value)
         if cancel.val {
           event.prevent_default()
@@ -274,9 +274,7 @@ test "identical input replacement changes only selection without a proposal" {
   let proposals = Ref(0)
   let value = @reactive.signal("same")
   let root = @runtime.mount(
-    fn() {
-      @controls.text_input(value~, on_change=fn(_) { proposals.val += 1 })
-    },
+    fn() { @legacy.text_input(value~, on_change=fn(_) { proposals.val += 1 }) },
     text_layout_system=test_text_layout_system(),
   )
   defer root.dispose()
@@ -303,7 +301,7 @@ test "nested input supersedes the outer proposal and commits text with its selec
   let proposals : Array[String] = []
   let root = @runtime.mount(
     fn() {
-      @controls.text_input(value~, on_change=fn(event) {
+      @legacy.text_input(value~, on_change=fn(event) {
         proposals.push(event.value)
         if proposals.length() == 1 {
           ignore(active.val.unwrap().text_input("Y"))
@@ -329,7 +327,7 @@ test "handler navigation keeps its new caret when accepting a text edit" {
   let navigate = Ref(true)
   let root = @runtime.mount(
     fn() {
-      @controls.text_input(value~, on_change=fn(_) {
+      @legacy.text_input(value~, on_change=fn(_) {
         if navigate.val {
           ignore(active.val.unwrap().key_down(test_key_event(KeyHome)))
         }
@@ -353,7 +351,7 @@ test "disposing a root in a change handler skips the default write" {
   let checked = @reactive.signal(false)
   let root = @runtime.mount(
     fn() {
-      @controls.checkbox(checked~, on_change=fn(_) {
+      @legacy.checkbox(checked~, on_change=fn(_) {
         active.val.unwrap().dispose()
       })
     },
@@ -373,7 +371,7 @@ test "disabling an ancestor from a proposal blocks the default write" {
   let root = @runtime.mount(
     fn() {
       @elements.column(
-        [@controls.checkbox(checked~, on_change=fn(_) { disabled.set(true) })],
+        [@legacy.checkbox(checked~, on_change=fn(_) { disabled.set(true) })],
         disabled~,
       )
     },
@@ -391,7 +389,7 @@ test "removing and remounting a fresh View cannot revive a pending change" {
   let visible = @reactive.signal(true)
   let checked = @reactive.signal(false)
   let create = fn() {
-    @controls.checkbox(checked~, on_change=fn(_) { visible.set(false) })
+    @legacy.checkbox(checked~, on_change=fn(_) { visible.set(false) })
   }
   let root = @runtime.mount(
     fn() { @view.show(fn() { visible.get() }, create) },
@@ -411,7 +409,7 @@ test "component instances use their roots change target and callback context" {
   let active : Ref[@runtime.UiRoot?] = Ref(None)
   let checked = @reactive.signal(false)
   let create = fn() {
-    @controls.checkbox(checked~, on_change=fn(_) {
+    @legacy.checkbox(checked~, on_change=fn(_) {
       if dispose_here.get() {
         active.val.unwrap().dispose()
       }
@@ -441,7 +439,7 @@ test "component instances use their roots change target and callback context" {
 test "low level host disposal cancels a pending control update" {
   let stop = Ref(fn() { () })
   let checked = @reactive.signal(false)
-  let view = @controls.checkbox(checked~, on_change=fn(_) { (stop.val)() })
+  let view = @legacy.checkbox(checked~, on_change=fn(_) { (stop.val)() })
   stop.val = view.mount_reactivity(mark_layout_dirty=fn() { () }, mark_paint_dirty=fn() {
     ()
   })
@@ -461,12 +459,12 @@ test "replacing a control inside its handler does not commit the old proposal" {
   let stop = Ref(fn() { () })
   let remount = Ref(fn() { () })
   let checked = @reactive.signal(false)
-  let view = @controls.checkbox(checked~, on_change=fn(_) {
+  let view = @legacy.checkbox(checked~, on_change=fn(_) {
     (stop.val)()
     (remount.val)()
   })
   remount.val = fn() {
-    let replacement = @controls.checkbox(checked~)
+    let replacement = @legacy.checkbox(checked~)
     stop.val = replacement.mount_reactivity(mark_layout_dirty=fn() { () }, mark_paint_dirty=fn() {
       ()
     })
@@ -491,7 +489,7 @@ test "sequential edits inside a batch each apply before returning" {
   let seen : Array[String] = []
   let root = @runtime.mount(
     fn() {
-      @controls.text_input(value~, on_change=fn(_) { seen.push(value.peek()) })
+      @legacy.text_input(value~, on_change=fn(_) { seen.push(value.peek()) })
     },
     text_layout_system=test_text_layout_system(),
   )
@@ -516,7 +514,7 @@ test "change handler side effects and default state are materialized before wake
   let root = @runtime.mount(
     fn() {
       @elements.column([
-        @controls.text_input(value~, on_change=fn(_) { message.set("after") }),
+        @legacy.text_input(value~, on_change=fn(_) { message.set("after") }),
         @elements.text(message),
       ])
     },

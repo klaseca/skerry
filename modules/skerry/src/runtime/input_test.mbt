@@ -5,22 +5,24 @@ test "tab and shift tab move keyboard focus" {
   let root = @runtime.mount(
     fn() {
       @elements.column(style=@elements.FlexStyle().spacing(4.0)) <| [
-        @controls.button(
-          "One",
-          on_click=fn() { clicked.push("one") },
-          on_focus=fn() { focused.push("one") },
-          style=@controls.ButtonStyle().surface(
+        @controls.button("One")
+        .on_click(fn() { clicked.push("one") })
+        .on_focus(fn() { focused.push("one") })
+        .style(
+          @controls.ButtonStyle().surface(
             @style.BoxStyle().width(80.0).height(32.0),
           ),
-        ),
-        @controls.button(
-          "Two",
-          on_click=fn() { clicked.push("two") },
-          on_focus=fn() { focused.push("two") },
-          style=@controls.ButtonStyle().surface(
+        )
+        .build(),
+        @controls.button("Two")
+        .on_click(fn() { clicked.push("two") })
+        .on_focus(fn() { focused.push("two") })
+        .style(
+          @controls.ButtonStyle().surface(
             @style.BoxStyle().width(80.0).height(32.0),
           ),
-        ),
+        )
+        .build(),
       ]
     },
     text_layout_system=test_text_layout_system(),
@@ -42,20 +44,22 @@ test "shift tab focuses last element without current focus" {
   let root = @runtime.mount(
     fn() {
       @elements.column(style=@elements.FlexStyle().spacing(4.0)) <| [
-        @controls.button(
-          "One",
-          on_focus=fn() { focused.push("one") },
-          style=@controls.ButtonStyle().surface(
+        @controls.button("One")
+        .on_focus(fn() { focused.push("one") })
+        .style(
+          @controls.ButtonStyle().surface(
             @style.BoxStyle().width(80.0).height(32.0),
           ),
-        ),
-        @controls.button(
-          "Two",
-          on_focus=fn() { focused.push("two") },
-          style=@controls.ButtonStyle().surface(
+        )
+        .build(),
+        @controls.button("Two")
+        .on_focus(fn() { focused.push("two") })
+        .style(
+          @controls.ButtonStyle().surface(
             @style.BoxStyle().width(80.0).height(32.0),
           ),
-        ),
+        )
+        .build(),
       ]
     },
     text_layout_system=test_text_layout_system(),
@@ -71,20 +75,22 @@ test "modified tab does not move keyboard focus" {
   let root = @runtime.mount(
     fn() {
       @elements.column(style=@elements.FlexStyle().spacing(4.0)) <| [
-        @controls.button(
-          "One",
-          on_click=fn() { clicked.push("one") },
-          style=@controls.ButtonStyle().surface(
+        @controls.button("One")
+        .on_click(fn() { clicked.push("one") })
+        .style(
+          @controls.ButtonStyle().surface(
             @style.BoxStyle().width(80.0).height(32.0),
           ),
-        ),
-        @controls.button(
-          "Two",
-          on_click=fn() { clicked.push("two") },
-          style=@controls.ButtonStyle().surface(
+        )
+        .build(),
+        @controls.button("Two")
+        .on_click(fn() { clicked.push("two") })
+        .style(
+          @controls.ButtonStyle().surface(
             @style.BoxStyle().width(80.0).height(32.0),
           ),
-        ),
+        )
+        .build(),
       ]
     },
     text_layout_system=test_text_layout_system(),
@@ -101,13 +107,14 @@ test "focused element ignores unhandled key" {
   let clicked = Ref(0)
   let root = @runtime.mount(
     fn() {
-      @controls.button(
-        "Run",
-        on_click=fn() { clicked.val = clicked.val + 1 },
-        style=@controls.ButtonStyle().surface(
+      @controls.button("Run")
+      .on_click(fn() { clicked.val = clicked.val + 1 })
+      .style(
+        @controls.ButtonStyle().surface(
           @style.BoxStyle().width(80.0).height(32.0),
         ),
       )
+      .build()
     },
     text_layout_system=test_text_layout_system(),
   )
@@ -130,15 +137,16 @@ test "escape clears focus when focused element does not handle it" {
   let cancelled = Ref(0)
   let root = @runtime.mount(
     fn() {
-      @controls.button(
-        "Run",
-        on_click=fn() { clicked.val = clicked.val + 1 },
-        on_blur=fn() { blurred.val = blurred.val + 1 },
-        on_pointer_cancel=fn() { cancelled.val += 1 },
-        style=@controls.ButtonStyle().surface(
+      @controls.button("Run")
+      .on_click(fn() { clicked.val = clicked.val + 1 })
+      .on_blur(fn() { blurred.val = blurred.val + 1 })
+      .on_pointer_cancel(fn() { cancelled.val += 1 })
+      .style(
+        @controls.ButtonStyle().surface(
           @style.BoxStyle().width(80.0).height(32.0),
         ),
       )
+      .build()
     },
     text_layout_system=test_text_layout_system(),
   )
@@ -186,13 +194,14 @@ test "pointer up requires a matching press and consumes it once" {
   let root = @runtime.mount(
     fn() {
       @elements.column([
-        @controls.button(
-          "Button",
-          on_click=fn() { clicks.val += 1 },
-          style=@controls.ButtonStyle().surface(
+        @controls.button("Button")
+        .on_click(fn() { clicks.val += 1 })
+        .style(
+          @controls.ButtonStyle().surface(
             @style.BoxStyle().width(80.0).height(32.0),
           ),
-        ),
+        )
+        .build(),
       ])
     },
     text_layout_system=test_text_layout_system(),
@@ -220,7 +229,7 @@ test "removing a focused child blurs before subsequent input" {
     let root = @runtime.mount(
       fn() {
         let render = fn() {
-          @controls.button("Button", on_blur=fn() { blurs.val += 1 })
+          @controls.button("Button").on_blur(fn() { blurs.val += 1 }).build()
         }
         if keyed {
           @view.for_each(
@@ -253,14 +262,13 @@ test "pointer callbacks cannot activate a target removed during dispatch" {
     let root = @runtime.mount(
       fn() {
         @view.show(fn() { visible.get() }, fn() {
-          @controls.button(
-            "Button",
-            on_focus=fn() { if phase == "focus" { visible.set(false) } },
-            on_pointer_down=fn(_) { if phase == "down" { visible.set(false) } },
-            on_pointer_up=fn(_) { if phase == "up" { visible.set(false) } },
-            on_blur=fn() { blurs.val += 1 },
-            on_click=fn() { clicks.val += 1 },
-          )
+          @controls.button("Button")
+          .on_focus(fn() { if phase == "focus" { visible.set(false) } })
+          .on_pointer_down(fn(_) { if phase == "down" { visible.set(false) } })
+          .on_pointer_up(fn(_) { if phase == "up" { visible.set(false) } })
+          .on_blur(fn() { blurs.val += 1 })
+          .on_click(fn() { clicks.val += 1 })
+          .build()
         })
       },
       text_layout_system=test_text_layout_system(),
@@ -286,9 +294,9 @@ test "focus follows its target when blur removes the previous keyed child" {
       fn() {
         @view.for_each(fn() { order.get() }, fn(id) { id }, fn(item) {
           let value = if item() == 1 { first_value } else { second_value }
-          @controls.text_input(
+          @legacy.text_input(
             value~,
-            style=@controls.TextInputStyle().surface(
+            style=@legacy.TextInputStyle().surface(
               @style.BoxStyle().width(140.0).height(32.0),
             ),
             on_blur=fn() { if item() == 1 { order.set([2]) } },
@@ -319,20 +327,22 @@ test "pointer up over different target does not click it" {
   let root = @runtime.mount(
     fn() {
       @elements.column(style=@elements.FlexStyle().spacing(4.0)) <| [
-        @controls.button(
-          "One",
-          on_click=fn() { clicked.push("one") },
-          style=@controls.ButtonStyle().surface(
+        @controls.button("One")
+        .on_click(fn() { clicked.push("one") })
+        .style(
+          @controls.ButtonStyle().surface(
             @style.BoxStyle().width(80.0).height(32.0),
           ),
-        ),
-        @controls.button(
-          "Two",
-          on_click=fn() { clicked.push("two") },
-          style=@controls.ButtonStyle().surface(
+        )
+        .build(),
+        @controls.button("Two")
+        .on_click(fn() { clicked.push("two") })
+        .style(
+          @controls.ButtonStyle().surface(
             @style.BoxStyle().width(80.0).height(32.0),
           ),
-        ),
+        )
+        .build(),
       ]
     },
     text_layout_system=test_text_layout_system(),
@@ -355,10 +365,14 @@ test "cancellation focus loss and disposal finish control sessions once" {
         let on_pointer_cancel = fn() { cancelled.val += 1 }
         let on_blur = fn() { blurred.val += 1 }
         let child = match kind {
-          "button" => @controls.button("Button", on_pointer_cancel~, on_blur~)
-          "checkbox" => @controls.checkbox(on_pointer_cancel~, on_blur~)
-          "radio" => @controls.radio(on_pointer_cancel~, on_blur~)
-          _ => @controls.text_input(on_pointer_cancel~, on_blur~)
+          "button" =>
+            @controls.button("Button")
+            .on_pointer_cancel(on_pointer_cancel)
+            .on_blur(on_blur)
+            .build()
+          "checkbox" => @legacy.checkbox(on_pointer_cancel~, on_blur~)
+          "radio" => @legacy.radio(on_pointer_cancel~, on_blur~)
+          _ => @legacy.text_input(on_pointer_cancel~, on_blur~)
         }
         @view.interactive(
           @view.interactive(child, on_pointer_cancel=fn() {
@@ -411,12 +425,11 @@ test "removing a captured child cancels before replacement receives input" {
     let root = @runtime.mount(
       fn() {
         let render = fn() {
-          @controls.button(
-            "Button",
-            on_pointer_cancel=fn() { cancelled.val += 1 },
-            on_blur=fn() { blurred.val += 1 },
-            on_click=fn() { clicks.val += 1 },
-          )
+          @controls.button("Button")
+          .on_pointer_cancel(fn() { cancelled.val += 1 })
+          .on_blur(fn() { blurred.val += 1 })
+          .on_click(fn() { clicks.val += 1 })
+          .build()
         }
         @elements.stack([
           if keyed {
@@ -457,17 +470,18 @@ test "pointer capture follows keyed identity across reorder" {
   let root = @runtime.mount(
     fn() {
       @view.for_each(fn() { order.get() }, fn(id) { id }, fn(item) {
-        @controls.button(
-          "Button",
-          style=@controls.ButtonStyle().surface(
+        @controls.button("Button")
+        .style(
+          @controls.ButtonStyle().surface(
             @style.BoxStyle().width(80.0).height(32.0),
           ),
-          on_pointer_down=fn(_) { events.push("down \{item()}") },
-          on_pointer_up=fn(_) { events.push("up \{item()}") },
-          on_pointer_cancel=fn() { events.push("cancel \{item()}") },
-          on_blur=fn() { events.push("blur \{item()}") },
-          on_click=fn() { events.push("click \{item()}") },
         )
+        .on_pointer_down(fn(_) { events.push("down \{item()}") })
+        .on_pointer_up(fn(_) { events.push("up \{item()}") })
+        .on_pointer_cancel(fn() { events.push("cancel \{item()}") })
+        .on_blur(fn() { events.push("blur \{item()}") })
+        .on_click(fn() { events.push("click \{item()}") })
+        .build()
       })
     },
     text_layout_system=test_text_layout_system(),
@@ -491,12 +505,11 @@ test "synthetic activation does not dispatch pointer down or up" {
   let pointers = Ref(0)
   let root = @runtime.mount(
     fn() {
-      @controls.button(
-        "Button",
-        on_click=fn() { clicks.val += 1 },
-        on_pointer_down=fn(_) { pointers.val += 1 },
-        on_pointer_up=fn(_) { pointers.val += 1 },
-      )
+      @controls.button("Button")
+      .on_click(fn() { clicks.val += 1 })
+      .on_pointer_down(fn(_) { pointers.val += 1 })
+      .on_pointer_up(fn(_) { pointers.val += 1 })
+      .build()
     },
     text_layout_system=test_text_layout_system(),
   )
@@ -521,22 +534,21 @@ test "teardown callbacks can request teardown again without recursion" {
   let root = @runtime.mount(
     fn() {
       @view.show(fn() { visible.get() }, fn() {
-        @controls.button(
-          "Button",
-          on_pointer_cancel=fn() {
-            cancelled.val += 1
-            if root_ref.val is Some(root) {
-              ignore(root.pointer_cancel())
-            }
-            visible.set(false)
-          },
-          on_blur=fn() {
-            blurred.val += 1
-            if root_ref.val is Some(root) {
-              root.focus_lost()
-            }
-          },
-        )
+        @controls.button("Button")
+        .on_pointer_cancel(fn() {
+          cancelled.val += 1
+          if root_ref.val is Some(root) {
+            ignore(root.pointer_cancel())
+          }
+          visible.set(false)
+        })
+        .on_blur(fn() {
+          blurred.val += 1
+          if root_ref.val is Some(root) {
+            root.focus_lost()
+          }
+        })
+        .build()
       })
     },
     text_layout_system=test_text_layout_system(),
@@ -557,7 +569,7 @@ test "focus loss rejects focus requests from blur callbacks" {
   let refocused = Ref(false)
   let root = @runtime.mount(
     fn() {
-      @controls.text_input(on_blur=fn() {
+      @legacy.text_input(on_blur=fn() {
         if root_ref.val is Some(root) {
           refocused.val = root.key_down(test_key_event(KeyTab))
         }
@@ -580,12 +592,14 @@ test "cancellation that disposes the root cannot start another press" {
     let cancelled = Ref(0)
     let root = @runtime.mount(
       fn() {
-        @controls.button("Button", on_pointer_cancel=fn() {
+        @controls.button("Button")
+        .on_pointer_cancel(fn() {
           cancelled.val += 1
           if root_ref.val is Some(root) {
             root.dispose()
           }
         })
+        .build()
       },
       text_layout_system=test_text_layout_system(),
     )
@@ -608,12 +622,13 @@ test "cancellation that disposes the root cannot start another press" {
 test "focused non text input does not consume text input events" {
   let root = @runtime.mount(
     fn() {
-      @controls.button(
-        "Run",
-        style=@controls.ButtonStyle().surface(
+      @controls.button("Run")
+      .style(
+        @controls.ButtonStyle().surface(
           @style.BoxStyle().width(80.0).height(32.0),
         ),
       )
+      .build()
     },
     text_layout_system=test_text_layout_system(),
   )
@@ -635,9 +650,9 @@ test "disabling a subtree ends input sessions and skips it during focus traversa
   let blurred = Ref(0)
   let outside_clicks = Ref(0)
   let value = @reactive.signal("abc")
-  let input = @controls.text_input(
+  let input = @legacy.text_input(
     value~,
-    style=@controls.TextInputStyle().surface(
+    style=@legacy.TextInputStyle().surface(
       @style.BoxStyle().width(120.0).height(32.0),
     ),
     on_pointer_cancel=fn() { cancelled.val += 1 },
@@ -647,13 +662,14 @@ test "disabling a subtree ends input sessions and skips it during focus traversa
     fn() {
       @elements.column([
         @elements.column([input], disabled~),
-        @controls.button(
-          "Outside",
-          style=@controls.ButtonStyle().surface(
+        @controls.button("Outside")
+        .style(
+          @controls.ButtonStyle().surface(
             @style.BoxStyle().width(120.0).height(32.0),
           ),
-          on_click=fn() { outside_clicks.val += 1 },
-        ),
+        )
+        .on_click(fn() { outside_clicks.val += 1 })
+        .build(),
       ])
     },
     text_layout_system=test_text_layout_system(),
@@ -692,16 +708,17 @@ test "disabling a target during focus prevents activation while retaining its id
     let clicks = Ref(0)
     let cancelled = Ref(0)
     let blurred = Ref(0)
-    let button = @controls.button(
-      "Run",
-      style=@controls.ButtonStyle().surface(
-        @style.BoxStyle().width(120.0).height(32.0),
-      ),
-      on_click=fn() { clicks.val += 1 },
-      on_focus=fn() { disabled.set(true) },
-      on_blur=fn() { blurred.val += 1 },
-      on_pointer_cancel=fn() { cancelled.val += 1 },
-    )
+    let button = @controls.button("Run")
+      .style(
+        @controls.ButtonStyle().surface(
+          @style.BoxStyle().width(120.0).height(32.0),
+        ),
+      )
+      .on_click(fn() { clicks.val += 1 })
+      .on_focus(fn() { disabled.set(true) })
+      .on_blur(fn() { blurred.val += 1 })
+      .on_pointer_cancel(fn() { cancelled.val += 1 })
+      .build()
     let node_id = button.node_id_at_path([]).unwrap()
     let root = @runtime.mount(
       fn() { @elements.column([button], disabled~) },

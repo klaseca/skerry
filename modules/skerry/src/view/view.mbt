@@ -12,6 +12,7 @@ priv struct UiNode {
   component_name : String
   styles : NodeStyles?
   metadata : DebugMetadata?
+  semantics : SemanticInfo?
   specified_style : @style.StyleDeclaration?
   geometry : GeometrySpec?
   make_crater : (@text.TextLayoutSystem, StyleContext) -> @crater_node.Node
@@ -57,27 +58,19 @@ fn view_from_node(node : UiNode) -> View {
 }
 
 ///|
-fn chain_click(previous : (() -> Unit)?, next : (() -> Unit)?) -> (() -> Unit)? {
-  match (previous, next) {
-    (None, None) => None
-    _ =>
-      Some(fn() {
-        if previous is Some(action) {
-          action()
-        }
-        if next is Some(action) {
-          action()
-        }
-      })
-  }
-}
-
-///|
 fn chain_action(
   previous : (() -> Unit)?,
   next : (() -> Unit)?,
 ) -> (() -> Unit)? {
-  chain_click(previous, next)
+  match (previous, next) {
+    (None, _) => next
+    (_, None) => previous
+    (Some(first), Some(second)) =>
+      Some(fn() {
+        first()
+        second()
+      })
+  }
 }
 
 ///|
@@ -123,6 +116,7 @@ pub fn empty() -> View {
     component_name: "Empty",
     styles: None,
     metadata: None,
+    semantics: None,
     geometry: None,
     specified_style: Some(StyleDeclaration(@style.BoxStyle())),
     make_crater: fn(_text_layout_system, _styles) {
@@ -157,7 +151,7 @@ pub fn interactive(
   let child = child.build()
   let previous = child.node.events
   let next_click = on_click.map(scoped_callback)
-  let on_click = chain_click(previous.on_click, next_click)
+  let on_click = chain_action(previous.on_click, next_click)
   let on_pointer_cancel = on_pointer_cancel.map(scoped_callback)
   let keyboard = keyboard_click_handler(
     previous.on_key_down,

@@ -31,7 +31,7 @@ pub fn TextContent::get(self : TextContent) -> String {
 ///|
 fn text_reactivity(
   value : TextContent,
-  needs_layout~ : () -> Bool = fn() { true },
+  invalidate~ : (MountContext) -> Unit = fn(host) { host.invalidate_layout() },
 ) -> Reactivity {
   {
     text_value: Some(value),
@@ -48,8 +48,8 @@ fn text_reactivity(
         let changed = !first_run.val
         first_run.val = false
         value.applied.val = Some(next)
-        if changed && needs_layout() {
-          (host.mark_layout_dirty)()
+        if changed {
+          invalidate(host)
         }
       })
       fn() {
@@ -68,16 +68,28 @@ pub fn Reactivity::with_text(
   value : TextContent,
   needs_layout~ : () -> Bool = fn() { true },
 ) -> Reactivity {
-  let text = text_reactivity(value, needs_layout~)
+  let text = text_reactivity(value, invalidate=fn(host) {
+    if needs_layout() {
+      host.invalidate_layout()
+    }
+  })
+  { ..self.with_subscription(text), text_value: Some(value), }
+}
+
+///|
+// Keep the original node's content identity and child ownership.
+fn Reactivity::with_subscription(
+  self : Reactivity,
+  extra : Reactivity,
+) -> Reactivity {
   {
     ..self,
-    text_value: Some(value),
     mount: fn(host) {
-      let stop_text = (text.mount)(host)
+      let stop_extra = (extra.mount)(host)
       let stop_other = (self.mount)(host)
       fn() {
         stop_other()
-        stop_text()
+        stop_extra()
       }
     },
   }

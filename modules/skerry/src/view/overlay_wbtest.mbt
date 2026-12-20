@@ -156,11 +156,13 @@ test "a nonblocking layer can consume Escape and pass outside presses without di
   let root = @runtime.mount(
     fn() {
       @elements.column([
-        @controls.button("background", on_click=fn() { clicks.val += 1 }),
+        @controls.button("background")
+        .on_click(fn() { clicks.val += 1 })
+        .build(),
         policy_overlay(
           open,
           @foundation.OverlayBehavior(focus=Cycle, escape=Consume),
-          fn() { @controls.button("inside") },
+          fn() { @controls.button("inside").build() },
         ),
       ])
     },
@@ -189,7 +191,7 @@ test "pointer blocking can preserve background keyboard focus and cancels backgr
   let root = @runtime.mount(
     fn() {
       @elements.column([
-        @controls.text_input(value~, on_pointer_cancel=fn() { cancels.val += 1 }),
+        @legacy.text_input(value~, on_pointer_cancel=fn() { cancels.val += 1 }),
         policy_overlay(
           open,
           @foundation.OverlayBehavior(pointer=BlockOutside),
@@ -221,7 +223,9 @@ test "focus containment can permit background clicks without transferring or cle
   let root = @runtime.mount(
     fn() {
       @elements.column([
-        @controls.button("background", on_click=fn() { clicks.val += 1 }),
+        @controls.button("background")
+        .on_click(fn() { clicks.val += 1 })
+        .build(),
         element(
           style=@style.BoxStyle().height(20.0),
           painter=Painter::empty(),
@@ -232,7 +236,7 @@ test "focus containment can permit background clicks without transferring or cle
         policy_overlay(
           open,
           @foundation.OverlayBehavior(focus=Contain, escape=Consume),
-          fn() { @controls.text_input(value~) },
+          fn() { @legacy.text_input(value~) },
         ),
       ])
     },
@@ -265,10 +269,10 @@ test "keyboard scope excludes later unrelated focus-taking overlays" {
         policy_overlay(
           open,
           @foundation.OverlayBehavior(focus=Contain, escape=Dismiss),
-          fn() { @controls.text_input(value~) },
+          fn() { @legacy.text_input(value~) },
         ),
-        popup(@controls.button("other"), open=other, fn(_close) {
-          @controls.button("entry")
+        popup(@controls.button("other").build(), open=other, fn(_close) {
+          @controls.button("entry").build()
         }),
       ])
     },

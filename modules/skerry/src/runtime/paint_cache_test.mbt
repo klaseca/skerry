@@ -81,7 +81,7 @@ test "caret ticks and text edits reuse the painters outside the input" {
     () => {
       @elements.column([
         paint_probe(before),
-        @controls.text_input(value~),
+        @legacy.text_input(value~),
         paint_probe(after),
       ])
     },
@@ -373,12 +373,12 @@ test "dialog typing and blinking reuse background and preserve ancestor invalida
         paint_probe(background),
         @elements.column(
           [
-            @controls.dialog(@controls.button("Open"), open~, trigger=Manual, fn(
+            @legacy.dialog(@controls.button("Open"), open~, trigger=Manual, fn(
               _,
             ) {
               @elements.column([
                 paint_probe(heading, color=() => color.val),
-                @controls.text_input(value~),
+                @legacy.text_input(value~),
               ])
             }),
           ],

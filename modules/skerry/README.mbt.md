@@ -75,13 +75,13 @@ fn main raise {
 }
 
 ///|
-fn app_view() -> @view.View {
+fn app_view() -> @elements.Flex {
   let count = @reactive.signal(0)
-  @elements.column(
-    style=@elements.FlexStyle().spacing(12.0).padding(@foundation.Insets::all(24.0)),
-  ) <| [
+  @elements.column().style(
+    @elements.FlexStyle().spacing(12.0).padding(@foundation.Insets::all(24.0)),
+  ).children() <| [
     @elements.text_of(count),
-    @controls.button("Increment", on_click=fn() {
+    @controls.button("Increment").on_click(fn() {
       count.update(fn(value) { value + 1 })
     }),
   ]
@@ -97,8 +97,8 @@ import {
   "klaseca/skerry/foundation",
   "klaseca/skerry/reactive",
   "klaseca/skerry/view",
-  "klaseca/skerry/legacy/elements",
-  "klaseca/skerry/legacy/controls",
+  "klaseca/skerry/elements",
+  "klaseca/skerry/controls",
 }
 ```
 
@@ -116,7 +116,9 @@ The examples below use the following paths relative to `klaseca/skerry/`.
 | `elements` | Typed builders for layout, text, images and scrolling |
 | `legacy/elements` | Constructors returning concrete views |
 | `style` | `@style.Theme`, tokens and shared styles |
-| `legacy/controls` | `@controls.button`, `@controls.ButtonStyle` and other existing controls |
+| `controls` | `@controls.button`, `@controls.ButtonStyle` |
+| `headless` | `@headless.button` |
+| `legacy/controls` as `@legacy` | `@legacy.checkbox`, `@legacy.select`, menus and dialogs |
 | `runtime` | `@runtime.mount`, frame events and window state |
 | `diagnostics` | `@diagnostics.ComputedStyle` and tree snapshots |
 | `render/skia` as `@skia_render` | Image decoding and Skia renderers |
@@ -261,10 +263,11 @@ These functions return typed builders implementing `@view.Content`. The elements
 exposes the shared `FlexStyle`, `TextStyle`, `TextAppearance`, `TextStates`
 and `ImageStyle` types from `klaseca/skerry/style`.
 
-Import `klaseca/skerry/legacy/controls`
-for button, checkbox, radio/radio_group, text_input, select, menu, dialog
-and their styles. The package keeps the default alias `@controls` while
-the typed component API is developed.
+Import `klaseca/skerry/controls` for buttons and `ButtonStyle`. When mixing
+buttons with controls still being migrated, import
+`"klaseca/skerry/legacy/controls" @legacy` in the same package.
+Pass `@controls.button("Save").on_click(save)` directly to a container. The legacy package no longer exports a button constructor
+or style.
 
 Custom components can return a concrete builder or a `View`. Accept
 `&@view.Content` for a slot that can contain either. Use `.child(...)` to
@@ -489,19 +492,19 @@ and TextInput placeholders use `StringValue`:
 test {
   let busy = @reactive.signal(false)
   let title = @reactive.signal("Title")
-  let fixed = @controls.button("Unavailable", disabled=@reactive.val(true))
-  let direct = @controls.button("Save", disabled=busy)
-  let derived = @controls.button("Save", disabled=@reactive.bind(() => !busy.get()))
-  assert_false(fixed.is_enabled_path([]))
+  let fixed = @controls.button("Unavailable").disabled(@reactive.val(true))
+  let direct = @controls.button("Save").disabled(busy)
+  let derived = @controls.button("Save").disabled(@reactive.bind(() => !busy.get()))
+  assert_false(fixed.build().is_enabled_path([]))
   ignore(direct)
   ignore(derived)
   ignore(@elements.text("Heading"))
   ignore(@elements.text(title))
   ignore(@elements.text(@reactive.bind(() => "Title: \{title.get()}")))
   ignore(@controls.button(title))
-  ignore(@controls.checkbox(label=title))
-  ignore(@controls.radio(label=@reactive.computed(() => "Option: \{title.get()}")))
-  ignore(@controls.text_input(placeholder=title))
+  ignore(@legacy.checkbox(label=title))
+  ignore(@legacy.radio(label=@reactive.computed(() => "Option: \{title.get()}")))
+  ignore(@legacy.text_input(placeholder=title))
 }
 ```
 
@@ -524,7 +527,7 @@ test {
   })
   let blocked = @reactive.computed(() => count.get() < 2)
   ignore(@elements.text(title))
-  ignore(@controls.button("Save", disabled=blocked))
+  ignore(@controls.button("Save").disabled(blocked))
   assert_eq(title.get(), "Count: 1")
   count.set(2)
   assert_eq(title.get(), "Count: 2")
@@ -589,7 +592,7 @@ test {
   let selected = @reactive.signal(1)
   let prefix = @reactive.signal("Option")
   ignore(
-    @controls.radio_group(selected, [1, 2], label=fn(option) {
+    @legacy.radio_group(selected, [1, 2], label=fn(option) {
       @reactive.computed(() => "\{prefix.get()} \{option}")
     }),
   )
@@ -614,7 +617,7 @@ test {
   let selected = @reactive.signal(1)
   let unavailable = @reactive.signal(2)
   ignore(
-    @controls.radio_group(
+    @legacy.radio_group(
       selected,
       [1, 2, 3],
       label=fn(option) { "Option \{option}" },
@@ -674,7 +677,7 @@ or to handle the write yourself:
 test {
   let name = @reactive.signal("")
   ignore(
-    @controls.text_input(value=name, on_change=fn(event) {
+    @legacy.text_input(value=name, on_change=fn(event) {
       if event.value.char_length() > 40 {
         event.prevent_default()
       }
@@ -682,7 +685,7 @@ test {
   )
   let accepted = @reactive.signal(false)
   ignore(
-    @controls.checkbox(checked=accepted, on_change=fn(event) {
+    @legacy.checkbox(checked=accepted, on_change=fn(event) {
       event.prevent_default()
       @reactive.batch(fn() {
         accepted.set(event.value)
@@ -692,7 +695,7 @@ test {
   )
   // An observer can leave the default write to a control with local state.
   ignore(
-    @controls.checkbox(on_change=fn(event) {
+    @legacy.checkbox(on_change=fn(event) {
       println("Proposed checked: \{event.value}")
     }),
   )
@@ -776,9 +779,9 @@ Components can read the App through context and offer an optional mode selector:
 
 ```mbt nocheck
 @skerry.App(content=fn() {
-  @controls.button("Use system theme", on_click=fn() {
+  @controls.button("Use system theme").on_click(fn() {
     @skerry.current_app().set_theme_mode(System)
-  })
+  }).build()
 })
 ```
 
@@ -801,7 +804,7 @@ test {
   let dark = @style.Theme(
     palette=@style.Palette::dark(),
     styles=@style.Styles().add(
-      @controls.TextInputStyle()
+      @legacy.TextInputStyle()
       .focused(@style.Appearance().outline(@style.accent_token))
       .placeholder(@elements.TextStyle().color(@style.muted_text_token)),
     ),
@@ -845,14 +848,8 @@ test {
   ignore(
     @skerry.App(light_theme=light, dark_theme=dark, content=fn() {
       @elements.column() <| [
-        @controls.button(
-          "Theme color",
-          style=@controls.ButtonStyle().surface(shared),
-        ),
-        @controls.button(
-          "Fixed color",
-          style=@controls.ButtonStyle().surface(fixed),
-        ),
+        @controls.button("Theme color").style(@controls.ButtonStyle().surface(shared)).build(),
+        @controls.button("Fixed color").style(@controls.ButtonStyle().surface(fixed)).build(),
       ]
     }),
   )
@@ -918,7 +915,7 @@ test {
   ignore(
     @skerry.App(content=fn() {
       @view.style_scope(light_theme=light) <| fn() {
-        @controls.button("Custom light theme; inherited dark theme")
+        @controls.button("Custom light theme; inherited dark theme").build()
       }
     }),
   )
@@ -1009,6 +1006,56 @@ Custom painters receive `PaintContext.theme`. `UiSnapshot.theme` describes the
 completed paint; computed styles include resolved marker, placeholder, caret and
 selection colors. Snapshot reads never invoke custom painters or control getters.
 
+### Buttons and custom content
+
+`@controls.button` uses the theme's control surface and text colors. Its
+label doubles as its accessible name, including when a signal changes.
+Use `ButtonStyle` locally or add it to `Styles` for a whole scope.
+
+In this example, import `"klaseca/skerry/elements" @typed` alongside the legacy elements.
+Return a concrete `@controls.Button` or `@headless.Button` from helpers so
+callers can attach handlers without forwarding arguments. Repeated
+`.style()` calls merge declarations. Repeating an event setter replaces
+its callback. Call `.build()` where a concrete `@view.View` is required.
+
+`@headless.button` makes its child the focus and activation target.
+It adds no layout box, padding or paint. Give the child a visible focus
+style and supply `accessible_name` for icons and compositions. Keep the
+contents decorative. Nested interactive children are unsupported.
+
+```mbt check
+///|
+fn primary_button(title : String) -> @controls.Button {
+  let accent = @style.BoxStyle()
+    .background(@style.accent_token)
+    .color(@style.on_accent_token)
+  @controls.button(title).style(@controls.ButtonStyle().surface(accent))
+}
+
+///|
+test {
+  let count = @reactive.signal(0)
+  let add = fn() { count.update(n => n + 1) }
+  let compact = @style.BoxStyle().padding(@foundation.Insets::all(4.0))
+  let action = primary_button("Add")
+    .style(@controls.ButtonStyle().surface(compact))
+    .on_click(add)
+  let style = @elements.FlexStyle()
+    .spacing(6.0)
+    .focused(@style.Appearance().outline(@style.accent_token))
+  let icon = @headless.button(@typed.row().style(style).child(@typed.text("+")))
+    .accessible_name("Add item")
+    .on_click(add)
+  ignore(@typed.row().children([action, icon]))
+}
+```
+
+Both buttons activate once per click or press of Enter or Space.
+Holding a key does not repeat the action. A painted node's
+`semantics` reports its button name and whether it can activate. Focus and
+effective disabled state live on that same snapshot. Native accessibility
+bridges are still pending.
+
 ### Concrete component styles and defaults
 
 Factories accept their concrete styles: ButtonStyle, TextInputStyle,
@@ -1026,17 +1073,14 @@ fragment setters merge their supplied fields; omitted properties stay unchanged.
 test {
   let surface = @style.BoxStyle().radius(12.0).height(44.0)
   let label = @elements.TextStyle().color(@style.text_token)
-  let field = @controls.TextInputStyle()
+  let field = @legacy.TextInputStyle()
     .surface(surface)
     .text(label)
     .placeholder(@elements.TextStyle().color(@style.muted_text_token))
     .caret_color(@style.accent_token)
-  ignore(@controls.text_input(placeholder="Name", style=field))
+  ignore(@legacy.text_input(placeholder="Name", style=field))
   ignore(
-    @controls.button(
-      "Save",
-      style=@controls.ButtonStyle().surface(surface).label(label),
-    ),
+    @controls.button("Save").style(@controls.ButtonStyle().surface(surface).label(label)).build(),
   )
   ignore(
     @elements.column(
@@ -1061,7 +1105,7 @@ test {
       ),
     )
     .add(
-      @controls.TextInputStyle().surface(
+      @legacy.TextInputStyle().surface(
         @style.BoxStyle().height(44.0).radius(12.0),
       ),
     )
@@ -1072,8 +1116,8 @@ test {
       dark_theme=@style.Theme(palette=@style.Palette::dark(), styles~),
       content=fn() {
         @elements.column() <| [
-          @controls.text_input(placeholder="Name"),
-          @controls.button("Save"),
+          @legacy.text_input(placeholder="Name"),
+          @controls.button("Save").build(),
         ]
       },
     ),
@@ -1361,15 +1405,15 @@ test {
     width=3.0,
     offset=1.0,
   )
-  ignore(@controls.button("Save", style=@controls.ButtonStyle().focused(focus)))
+  ignore(@controls.button("Save").style(@controls.ButtonStyle().focused(focus)))
   ignore(
-    @controls.text_input(
-      style=@controls.TextInputStyle().surface(@style.BoxStyle().focused(focus)),
+    @legacy.text_input(
+      style=@legacy.TextInputStyle().surface(@style.BoxStyle().focused(focus)),
     ),
   )
   let hidden = @style.Appearance().outline(@style.accent_token, width=0.0)
   ignore(
-    @controls.button("Custom focus", style=@controls.ButtonStyle().focused(hidden)),
+    @controls.button("Custom focus").style(@controls.ButtonStyle().focused(hidden)).build(),
   )
 }
 ```
@@ -1457,7 +1501,7 @@ test "theme and inherited fonts" {
         @elements.column(
           [
             @elements.text("Inherited 24px section"),
-            @controls.button("Also 24px"),
+            @controls.button("Also 24px").build(),
             @elements.text("Local override", style=@elements.TextStyle().font(body)),
           ],
           style=@elements.FlexStyle().font(body.size(24.0)),
@@ -1485,7 +1529,7 @@ let font_theme = @reactive.bind(fn() {
   dark_theme=font_theme,
   inherit_styles=false,
 ) <| fn() {
-  @elements.column([@elements.text("Body"), @controls.button("Action")])
+  @elements.column([@elements.text("Body"), @controls.button("Action").build()])
 }
 ```
 
@@ -1546,9 +1590,9 @@ fn list_view() -> @view.View {
         println(entry().1)
       })
     }),
-    @controls.button("Update", on_click=fn() {
+    @controls.button("Update").on_click(fn() {
       entries.set([(2, "Second updated"), (1, "First")])
-    }),
+    }).build(),
   ])
 }
 ```
@@ -1866,7 +1910,7 @@ decorators preserve metadata, including on custom controls.
 
 ```mbt nocheck
 ///|
-let save = @controls.button("Save").debug(
+let save = @controls.button("Save").build().debug(
   name="save button",
   source=@diagnostics.SourceLocation(file="src/editor.mbt", line=42, column=5),
 )
@@ -2059,19 +2103,16 @@ example keeps its header and Run button fixed while its input and list adapt:
 
 ```mbt nocheck
 ///|
-let input = @controls.text_input(
-  style=@controls.TextInputStyle().surface(
+let input = @legacy.text_input(
+  style=@legacy.TextInputStyle().surface(
     @style.BoxStyle().grow(1.0).min_width(0.0).max_width(600.0).height(44.0),
   ),
 )
 
 ///|
-let button = @controls.button(
-  "Run",
-  style=@controls.ButtonStyle().surface(
+let button = @controls.button("Run").style(@controls.ButtonStyle().surface(
     @style.BoxStyle().width(120.0).height(44.0).shrink(0.0),
-  ),
-)
+  )).build()
 
 ///|
 let toolbar = @elements.row(
@@ -2238,15 +2279,15 @@ test "select with a typed model" {
   let selected = @reactive.signal(Some("moonbit"))
   let rust_label = @reactive.signal("Rust")
   let go_disabled = @reactive.signal(true)
-  let control = @controls.select(
+  let control = @legacy.select(
     [
-      @controls.SelectOption("moonbit", label="MoonBit"),
-      @controls.SelectOption("rust", label=rust_label),
-      @controls.SelectOption("go", label="Go", disabled=go_disabled),
+      @legacy.SelectOption("moonbit", label="MoonBit"),
+      @legacy.SelectOption("rust", label=rust_label),
+      @legacy.SelectOption("go", label="Go", disabled=go_disabled),
     ],
     selected~,
     placeholder="Choose a language",
-    style=@controls.SelectStyle()
+    style=@legacy.SelectStyle()
       .surface(@style.BoxStyle().width(220.0))
       .list(@style.BoxStyle().max_height(180.0)),
     on_change=fn(event) {
@@ -2311,16 +2352,16 @@ prevent opening or closing. Item labels and availability accept reactive sources
 ///|
 test {
   let changed = @reactive.signal(false)
-  let view = @controls.menu(@controls.button("Actions"), [
-    @controls.MenuItem(
+  let view = @legacy.menu(@controls.button("Actions"), [
+    @legacy.MenuItem(
       "Save",
       on_select=fn() { changed.set(false) },
       disabled=@reactive.bind(fn() { !changed.get() }),
     ),
-    @controls.MenuItem::separator(),
-    @controls.MenuItem::submenu("Export", [
-      @controls.MenuItem("Text file", on_select=fn() { () }),
-      @controls.MenuItem("Image", on_select=fn() { () }),
+    @legacy.MenuItem::separator(),
+    @legacy.MenuItem::submenu("Export", [
+      @legacy.MenuItem("Text file", on_select=fn() { () }),
+      @legacy.MenuItem("Image", on_select=fn() { () }),
     ]),
   ])
   ignore(view)
@@ -2354,7 +2395,7 @@ share the same logical window coordinates.
 ```mbt nocheck
 ///|
 fn actions() -> @view.View {
-  @view.popup(@controls.button("Actions"), placement=BottomEnd) <| fn(close) {
+  @view.popup(@controls.button("Actions").build(), placement=BottomEnd) <| fn(close) {
     @elements.column(
       style=@elements.FlexStyle()
         .width(200.0)
@@ -2364,7 +2405,7 @@ fn actions() -> @view.View {
         .stroke(@style.border_token)
         .radius(8.0),
     ) <| [
-      @controls.button("Close", on_click=close),
+      @controls.button("Close").on_click(close).build(),
     ]
   }
 }
@@ -2426,10 +2467,10 @@ opening, following the same conventions as `popup`.
 ```mbt check
 ///|
 test "dialog with internal state" {
-  let control = @controls.dialog(@controls.button("Open")) <| fn(close) {
+  let control = @legacy.dialog(@controls.button("Open")) <| fn(close) {
     @elements.column(style=@elements.FlexStyle().spacing(16.0)) <| [
       @elements.text("Save changes?"),
-      @controls.button("Close", on_click=close),
+      @controls.button("Close").on_click(close).build(),
     ]
   }
   ignore(control)
@@ -2462,14 +2503,14 @@ style system. The surface follows the current light/dark theme automatically.
 ///|
 test "dialog style and dismissal policy" {
   let open = @reactive.signal(false)
-  let control = @controls.dialog(
-    @controls.button("Open"),
+  let control = @legacy.dialog(
+    @controls.button("Open").build(),
     open~,
     close_on_backdrop=false,
-    style=@controls.DialogStyle()
+    style=@legacy.DialogStyle()
       .surface(@style.BoxStyle().width(500.0).radius(16.0))
       .backdrop(@style.BoxStyle().padding(@foundation.Insets::all(16.0))),
-    fn(close) { @controls.button("Close", on_click=close) },
+    fn(close) { @controls.button("Close").on_click(close).build() },
   )
   ignore(control)
 }
@@ -2514,17 +2555,13 @@ Controls and containers accept the same named `disabled` property:
 let blocked = @reactive.signal(false)
 
 ///|
-let permanently_disabled = @controls.button("Unavailable", disabled=true)
+let permanently_disabled = @controls.button("Unavailable").disabled(true).build()
 
 ///|
-let direct = @controls.button("Save", disabled=blocked)
+let direct = @controls.button("Save").disabled(blocked).build()
 
 ///|
-let derived = @controls.button(
-  "Save",
-  on_click=submit,
-  disabled=@reactive.bind(fn() { !model.valid() }),
-)
+let derived = @controls.button("Save").on_click(submit).disabled(@reactive.bind(fn() { !model.valid() })).build()
 
 ///|
 let section = @elements.column(children, disabled=blocked)

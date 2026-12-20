@@ -60,6 +60,7 @@ pub fn[S : @style.StyleSpec] container(
     component_name,
     styles: None,
     metadata: None,
+    semantics: None,
     geometry: None,
     specified_style: Some(StyleDeclaration(style)),
     make_crater: fn(text_layout_system, styles) {
@@ -124,6 +125,7 @@ fn show_view(
     component_name: "Show",
     styles: None,
     metadata: None,
+    semantics: None,
     geometry: None,
     specified_style: Some(StyleDeclaration(@style.FlexStyle())),
     make_crater: fn(text_layout_system, styles) {
@@ -178,6 +180,7 @@ pub fn[T, K : Eq, C : Content] for_each(
     component_name: "ForEach",
     styles: None,
     metadata: None,
+    semantics: None,
     geometry: None,
     specified_style: Some(StyleDeclaration(@style.FlexStyle())),
     make_crater: fn(text_layout_system, styles) {

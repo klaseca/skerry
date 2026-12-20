@@ -2,15 +2,14 @@
 fn controls_with_text(source : &@value.StringValue) -> @view.View {
   let style = @style.BoxStyle().height(40.0).shrink(0.0)
   @elements.column([
-    @controls.button(source, style=@controls.ButtonStyle().surface(style)),
-    @controls.checkbox(
-      label=source,
-      style=@controls.CheckboxStyle().frame(style),
-    ),
-    @controls.radio(label=source, style=@controls.RadioStyle().frame(style)),
-    @controls.text_input(
+    @controls.button(source)
+    .style(@controls.ButtonStyle().surface(style))
+    .build(),
+    @legacy.checkbox(label=source, style=@legacy.CheckboxStyle().frame(style)),
+    @legacy.radio(label=source, style=@legacy.RadioStyle().frame(style)),
+    @legacy.text_input(
       placeholder=source,
-      style=@controls.TextInputStyle().surface(style),
+      style=@legacy.TextInputStyle().surface(style),
     ),
   ])
 }
@@ -52,9 +51,9 @@ test "control labels and placeholders accept all StringValue forms" {
     ])
     title.set("before")
   }
-  ignore(@controls.checkbox())
-  ignore(@controls.radio())
-  ignore(@controls.text_input())
+  ignore(@legacy.checkbox())
+  ignore(@legacy.radio())
+  ignore(@legacy.text_input())
 }
 
 ///|
@@ -124,12 +123,11 @@ test "button label changes preserve focus pointer capture and keyboard press" {
   let cancels = Ref(0)
   let root = @runtime.mount(
     fn() {
-      @controls.button(
-        label,
-        on_click=fn() { clicks.val += 1 },
-        on_blur=fn() { blurs.val += 1 },
-        on_pointer_cancel=fn() { cancels.val += 1 },
-      )
+      @controls.button(label)
+      .on_click(fn() { clicks.val += 1 })
+      .on_blur(fn() { blurs.val += 1 })
+      .on_pointer_cancel(fn() { cancels.val += 1 })
+      .build()
     },
     text_layout_system=test_text_layout_system(),
   )
@@ -166,16 +164,18 @@ test "label wrapping and empty choice labels remeasure without changing models o
     fn() {
       let style = @style.BoxStyle().shrink(0.0)
       @elements.column([
-        @controls.button(label, style=@controls.ButtonStyle().surface(style)),
-        @controls.checkbox(
+        @controls.button(label)
+        .style(@controls.ButtonStyle().surface(style))
+        .build(),
+        @legacy.checkbox(
           checked~,
           label~,
-          style=@controls.CheckboxStyle().frame(style),
+          style=@legacy.CheckboxStyle().frame(style),
         ),
-        @controls.radio(
+        @legacy.radio(
           selected~,
           label~,
-          style=@controls.RadioStyle().frame(style),
+          style=@legacy.RadioStyle().frame(style),
         ),
       ])
     },
@@ -218,7 +218,7 @@ test "hidden placeholder updates stay idle preserve selection and appear after c
   let blurs = Ref(0)
   let root = @runtime.mount(
     fn() {
-      @controls.text_input(
+      @legacy.text_input(
         value~,
         placeholder~,
         on_change=fn(next) { changes.push(next.value) },
@@ -276,7 +276,7 @@ test "radio group label factories run once and accept reactive results" {
   let reads = Ref(0)
   let root = @runtime.mount(
     fn() {
-      @controls.radio_group(selected, [1, 2], label=fn(option) {
+      @legacy.radio_group(selected, [1, 2], label=fn(option) {
         builds.val += 1
         @reactive.bind(fn() {
           reads.val += 1
@@ -300,10 +300,10 @@ test "radio group label factories run once and accept reactive results" {
   assert_eq(root.snapshot().unwrap().tree.nodes.map(node => node.id), ids)
   assert_eq((builds.val, reads.val, selected.peek()), (2, 4, 2))
   let static_label : (Int32) -> String = option => option.to_string()
-  ignore(@controls.radio_group(selected, [1, 2], label=static_label))
-  ignore(@controls.radio_group(selected, [1, 2], label=fn(_) { prefix }))
+  ignore(@legacy.radio_group(selected, [1, 2], label=static_label))
+  ignore(@legacy.radio_group(selected, [1, 2], label=fn(_) { prefix }))
   ignore(
-    @controls.radio_group(selected, [1, 2], label=fn(option) {
+    @legacy.radio_group(selected, [1, 2], label=fn(option) {
       @reactive.computed(fn() { "\{prefix.get()} \{option}" })
     }),
   )
@@ -397,10 +397,10 @@ test "frame wakeup sees final control strings after a batch" {
   let root = @runtime.mount(
     fn() {
       @elements.column([
-        @controls.button(label),
-        @controls.checkbox(label~),
-        @controls.radio(label~),
-        @controls.text_input(value~, placeholder~),
+        @controls.button(label).build(),
+        @legacy.checkbox(label~),
+        @legacy.radio(label~),
+        @legacy.text_input(value~, placeholder~),
       ])
     },
     text_layout_system=test_text_layout_system(),

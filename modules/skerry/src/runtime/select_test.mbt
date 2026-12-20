@@ -31,9 +31,9 @@ test "select separates keyboard navigation from committing the model" {
   let changes : Array[Int32?] = []
   let root = @runtime.mount(
     fn() {
-      @controls.select(
+      @legacy.select(
         [0, 1, 2].map(fn(value) {
-          @controls.SelectOption(value, label=value.to_string())
+          @legacy.SelectOption(value, label=value.to_string())
         }),
         selected~,
         on_change=fn(event) { changes.push(event.value) },
@@ -70,9 +70,9 @@ test "select owns its selection and restores it when reopened" {
   let changes : Array[String?] = []
   let root = @runtime.mount(
     fn() {
-      @controls.select(
+      @legacy.select(
         ["One", "Two"].map(fn(value) {
-          @controls.SelectOption(value, label=value)
+          @legacy.SelectOption(value, label=value)
         }),
         on_change=fn(event) { changes.push(event.value) },
       )
@@ -96,9 +96,9 @@ test "select veto keeps the list open while Escape cancels navigation" {
   let selected = @reactive.signal(Some(0))
   let root = @runtime.mount(
     fn() {
-      @controls.select(
+      @legacy.select(
         [0, 1].map(fn(value) {
-          @controls.SelectOption(value, label=value.to_string())
+          @legacy.SelectOption(value, label=value.to_string())
         }),
         selected~,
         on_change=fn(event) { event.prevent_default() },
@@ -124,11 +124,11 @@ test "select searches Unicode labels with prefix timeout and repeated-letter cyc
   let selected : @reactive.Signal[String?] = @reactive.signal(None)
   let root = @runtime.mount(
     fn() {
-      @controls.select(
+      @legacy.select(
         ["Apple", "Apricot", "Banana", "Blueberry", "Вишня"].map(fn(
           value,
         ) {
-          @controls.SelectOption(value, label=value)
+          @legacy.SelectOption(value, label=value)
         }),
         selected~,
       )
@@ -165,9 +165,9 @@ test "select applies option availability without polling producers from input or
   let selected = @reactive.signal(Some(0))
   let root = @runtime.mount(
     fn() {
-      @controls.select(
+      @legacy.select(
         [0, 1, 2].map(fn(value) {
-          @controls.SelectOption(
+          @legacy.SelectOption(
             value,
             label=value.to_string(),
             disabled=@reactive.bind(fn() {
@@ -202,12 +202,12 @@ test "select reveals active rows and keeps its list the width of the field" {
   let selected = @reactive.signal(Some(15))
   let root = @runtime.mount(
     fn() {
-      @controls.select(
+      @legacy.select(
         Array::makei(30, i => i).map(fn(value) {
-          @controls.SelectOption(value, label=value.to_string())
+          @legacy.SelectOption(value, label=value.to_string())
         }),
         selected~,
-        style=@controls.SelectStyle()
+        style=@legacy.SelectStyle()
           .surface(@style.BoxStyle().width(260.0))
           .list(@style.BoxStyle().max_height(120.0))
           .option(
@@ -247,13 +247,15 @@ test "select pointer commits a typed option and outside presses only dismiss" {
   let root = @runtime.mount(
     fn() {
       @elements.column([
-        @controls.select(
+        @legacy.select(
           ["One", "Two"].map(fn(value) {
-            @controls.SelectOption(value, label=value)
+            @legacy.SelectOption(value, label=value)
           }),
           selected~,
         ),
-        @controls.button("Background", on_click=fn() { clicks.val += 1 }),
+        @controls.button("Background")
+        .on_click(fn() { clicks.val += 1 })
+        .build(),
       ])
     },
     text_layout_system=test_text_layout_system(),
@@ -288,9 +290,9 @@ test "select revalidates removed or disabled options before applying a proposal"
     let root = @runtime.mount(
       fn() {
         @view.show(fn() { visible.get() }, fn() {
-          @controls.select(
+          @legacy.select(
             [0, 1].map(fn(value) {
-              @controls.SelectOption(
+              @legacy.SelectOption(
                 value,
                 label=value.to_string(),
                 disabled=@reactive.bind(fn() { value == 1 && blocked.get() }),
@@ -325,9 +327,9 @@ test "select does not activate with horizontal arrows modifiers or repeat" {
   let selected = @reactive.signal(Some(0))
   let root = @runtime.mount(
     fn() {
-      @controls.select(
+      @legacy.select(
         [0, 1].map(fn(value) {
-          @controls.SelectOption(value, label=value.to_string())
+          @legacy.SelectOption(value, label=value.to_string())
         }),
         selected~,
       )
@@ -355,9 +357,9 @@ test "select closed keyboard entry handles edges search and an unknown model val
   let selected = @reactive.signal(Some("Unknown"))
   let root = @runtime.mount(
     fn() {
-      @controls.select(
+      @legacy.select(
         ["Apple", "Banana", "Cherry"].map(fn(value) {
-          @controls.SelectOption(value, label=value)
+          @legacy.SelectOption(value, label=value)
         }),
         selected~,
       )
@@ -385,9 +387,9 @@ test "select closed keyboard entry handles edges search and an unknown model val
 test "select empty options are disabled and all-disabled lists dismiss safely" {
   let empty = @runtime.mount(
     fn() {
-      @controls.select(
+      @legacy.select(
         ([] : Array[Int32]).map(fn(value) {
-          @controls.SelectOption(value, label=value.to_string())
+          @legacy.SelectOption(value, label=value.to_string())
         }),
       )
     },
@@ -403,9 +405,9 @@ test "select empty options are disabled and all-disabled lists dismiss safely" {
   )
   let root = @runtime.mount(
     fn() {
-      @controls.select(
+      @legacy.select(
         [0, 1].map(fn(value) {
-          @controls.SelectOption(value, label=value.to_string(), disabled=true)
+          @legacy.SelectOption(value, label=value.to_string(), disabled=true)
         }),
       )
     },
@@ -426,9 +428,9 @@ test "select disabled state suspends the open list and preserves its selection" 
   let changes = Ref(0)
   let root = @runtime.mount(
     fn() {
-      @controls.select(
+      @legacy.select(
         [0, 1].map(fn(value) {
-          @controls.SelectOption(value, label=value.to_string())
+          @legacy.SelectOption(value, label=value.to_string())
         }),
         selected~,
         disabled=blocked,
@@ -457,9 +459,9 @@ test "select disposes option sources on close and reads reactive labels from the
   let dependency = @reactive.signal(false)
   let root = @runtime.mount(
     fn() {
-      @controls.select(
+      @legacy.select(
         [0, 1].map(fn(index) {
-          @controls.SelectOption(
+          @legacy.SelectOption(
             index,
             label=@reactive.bind(fn() {
               label_reads.val += 1
@@ -506,9 +508,9 @@ test "select newer nested proposal and owner writes supersede an older change" {
     let proposals : Array[Int32?] = []
     let root = @runtime.mount(
       fn() {
-        @controls.select(
+        @legacy.select(
           [0, 1, 2].map(fn(value) {
-            @controls.SelectOption(value, label=value.to_string())
+            @legacy.SelectOption(value, label=value.to_string())
           }),
           selected~,
           on_change=fn(event) {
@@ -544,9 +546,9 @@ test "select external model updates paint selection without moving active focus"
   let proposals = Ref(0)
   let root = @runtime.mount(
     fn() {
-      @controls.select(
+      @legacy.select(
         [0, 1, 2].map(fn(option) {
-          @controls.SelectOption(option, label="Same label")
+          @legacy.SelectOption(option, label="Same label")
         }),
         selected~,
         on_change=fn(_) { proposals.val += 1 },
@@ -578,9 +580,9 @@ test "select external model updates paint selection without moving active focus"
 test "select shared models keep independent popup sessions across roots" {
   let selected = @reactive.signal(Some(0))
   let create = fn() {
-    @controls.select(
+    @legacy.select(
       [0, 1, 2].map(fn(value) {
-        @controls.SelectOption(value, label=value.to_string())
+        @legacy.SelectOption(value, label=value.to_string())
       }),
       selected~,
     )
@@ -615,9 +617,9 @@ test "select repeatedly closes sessions and remounts fresh options without close
   let selected = @reactive.signal(Some("MoonBit"))
   let root = @runtime.mount(
     fn() {
-      @controls.select(
+      @legacy.select(
         ["MoonBit", "Rust", "Go"].map(fn(value) {
-          @controls.SelectOption(
+          @legacy.SelectOption(
             value,
             label=value,
             disabled=@reactive.bind(fn() {

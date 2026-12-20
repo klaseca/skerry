@@ -102,6 +102,7 @@ fn overlay_view(
     component_name,
     styles: None,
     metadata: None,
+    semantics: None,
     geometry: None,
     specified_style: None,
     make_crater: fn(system, styles) {

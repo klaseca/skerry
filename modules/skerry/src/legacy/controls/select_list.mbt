@@ -18,7 +18,7 @@ fn[T : Eq] select_list(
           s.option
         }
       })
-      .merge(ButtonStyle().surface(@style.BoxStyle().shrink(0.0)))
+      .merge(@typed.ButtonStyle().surface(@style.BoxStyle().shrink(0.0)))
     let commit = fn() {
       guard session.enabled(index) else { return }
       if state.pending is Some(old) {

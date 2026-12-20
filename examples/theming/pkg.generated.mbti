@@ -8,7 +8,7 @@ import {
 }
 
 // Values
-pub fn card(String, Array[@view.View], style? : CardStyle) -> @view.View
+pub fn card(String, Array[&@view.Content], style? : CardStyle) -> @view.View
 
 // Errors
 

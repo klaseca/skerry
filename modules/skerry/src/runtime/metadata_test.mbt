@@ -12,7 +12,7 @@ test "debug decorators merge values while preserving identity geometry and alias
     column=4,
   )
   let replacement = @diagnostics.SourceLocation(file="src/actions.mbt", line=30)
-  let plain = @controls.button("Save")
+  let plain = @controls.button("Save").build()
   let tagged = plain.debug(name="old", source~)
   let decorated = @view.interactive(@view.interactive(tagged))
     .debug(name="save")
@@ -20,7 +20,7 @@ test "debug decorators merge values while preserving identity geometry and alias
     .debug()
   assert_eq(decorated.node_id_at_path([]), plain.node_id_at_path([]))
   let plain_root = @runtime.mount(
-    fn() { @elements.stack([@controls.button("Save")]) },
+    fn() { @elements.stack([@controls.button("Save").build()]) },
     text_layout_system=test_text_layout_system(),
   )
   defer plain_root.dispose()
@@ -45,7 +45,7 @@ test "debug decorators merge values while preserving identity geometry and alias
   assert_eq(original.key_label, None)
   assert_true(metadata.focusable)
   let initial = @runtime.mount(
-    fn() { @controls.button("Save").debug(name="old", source~) },
+    fn() { @controls.button("Save").build().debug(name="old", source~) },
     text_layout_system=test_text_layout_system(),
   )
   defer initial.dispose()
@@ -311,12 +311,12 @@ test "metadata stays absent without explicit tags or a key formatter" {
       @elements.column([
         @view.empty(),
         @elements.text("text"),
-        @controls.text_input(),
+        @legacy.text_input(),
         @elements.box(),
         @elements.fill_box(10.0),
-        @controls.button("button"),
-        @controls.checkbox(),
-        @controls.radio_group(@reactive.signal(1), [1], label=fn(_) { "one" }),
+        @controls.button("button").build(),
+        @legacy.checkbox(),
+        @legacy.radio_group(@reactive.signal(1), [1], label=fn(_) { "one" }),
         @elements.row([]),
         @elements.stack([]),
         @elements.fragment([]),

@@ -153,7 +153,7 @@ test "SDL run renders an update requested during paint and stops on root disposa
           }
         }),
       ),
-      @controls.checkbox(checked~),
+      @legacy.checkbox(checked~),
     ])
   })
   assert_eq(stats.layout_count, 1)

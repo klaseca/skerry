@@ -11,10 +11,10 @@ test "text input receives focused text events" {
   let value = @reactive.signal("")
   let root = @runtime.mount(
     fn() {
-      @controls.text_input(
+      @legacy.text_input(
         value~,
         placeholder="Name",
-        style=@controls.TextInputStyle().surface(
+        style=@legacy.TextInputStyle().surface(
           @style.BoxStyle().width(120.0).height(36.0),
         ),
       )
@@ -44,10 +44,10 @@ test "text input on_change argument observes edits" {
   let changes : Array[String] = []
   let root = @runtime.mount(
     fn() {
-      @controls.text_input(
+      @legacy.text_input(
         value~,
         on_change=fn(next) { changes.push(next.value) },
-        style=@controls.TextInputStyle().surface(
+        style=@legacy.TextInputStyle().surface(
           @style.BoxStyle().width(120.0).height(36.0),
         ),
       )
@@ -72,10 +72,10 @@ test "text input on_submit handles enter with current value" {
   let submissions : Array[String] = []
   let root = @runtime.mount(
     fn() {
-      @controls.text_input(
+      @legacy.text_input(
         value~,
         on_submit=fn(text) { submissions.push(text) },
-        style=@controls.TextInputStyle().surface(
+        style=@legacy.TextInputStyle().surface(
           @style.BoxStyle().width(120.0).height(36.0),
         ),
       )
@@ -96,8 +96,8 @@ test "text input on_submit handles enter with current value" {
 test "text input enter without on_submit is unhandled" {
   let root = @runtime.mount(
     fn() {
-      @controls.text_input(
-        style=@controls.TextInputStyle().surface(
+      @legacy.text_input(
+        style=@legacy.TextInputStyle().surface(
           @style.BoxStyle().width(120.0).height(36.0),
         ),
       )
@@ -115,10 +115,10 @@ test "uncontrolled text input keeps local value" {
   let changes : Array[String] = []
   let root = @runtime.mount(
     fn() {
-      @controls.text_input(
+      @legacy.text_input(
         placeholder="Name",
         on_change=fn(value) { changes.push(value.value) },
-        style=@controls.TextInputStyle().surface(
+        style=@legacy.TextInputStyle().surface(
           @style.BoxStyle().width(120.0).height(36.0),
         ),
       )
@@ -239,10 +239,10 @@ test "focused text input paints focus border and caret" {
   let value = @reactive.signal("abc")
   let root = @runtime.mount(
     fn() {
-      @controls.text_input(
+      @legacy.text_input(
         value~,
         placeholder="Name",
-        style=@controls.TextInputStyle().surface(
+        style=@legacy.TextInputStyle().surface(
           @style.BoxStyle().width(120.0).height(36.0),
         ),
       )
@@ -300,9 +300,9 @@ test "text input paints one clipped line" {
   let value = @reactive.signal("one two three four five six seven")
   let root = @runtime.mount(
     fn() {
-      @controls.text_input(
+      @legacy.text_input(
         value~,
-        style=@controls.TextInputStyle().surface(
+        style=@legacy.TextInputStyle().surface(
           @style.BoxStyle().width(120.0).height(36.0),
         ),
       )
@@ -322,9 +322,9 @@ test "text input drag selection replaces selected text" {
   let value = @reactive.signal("hello world")
   let root = @runtime.mount(
     fn() {
-      @controls.text_input(
+      @legacy.text_input(
         value~,
-        style=@controls.TextInputStyle().surface(
+        style=@legacy.TextInputStyle().surface(
           @style.BoxStyle().width(180.0).height(36.0),
         ),
       )
@@ -347,9 +347,9 @@ test "text input cancellation ends dragging and preserves selected text" {
     let value = @reactive.signal("hello world")
     let root = @runtime.mount(
       fn() {
-        @controls.text_input(
+        @legacy.text_input(
           value~,
-          style=@controls.TextInputStyle().surface(
+          style=@legacy.TextInputStyle().surface(
             @style.BoxStyle().width(180.0).height(36.0),
           ),
         )
@@ -392,9 +392,9 @@ test "text input arrow left moves caret before inserted text" {
   let value = @reactive.signal("abc")
   let root = @runtime.mount(
     fn() {
-      @controls.text_input(
+      @legacy.text_input(
         value~,
-        style=@controls.TextInputStyle().surface(
+        style=@legacy.TextInputStyle().surface(
           @style.BoxStyle().width(180.0).height(36.0),
         ),
       )
@@ -414,9 +414,9 @@ test "text input shift arrow selects text for replacement" {
   let value = @reactive.signal("abc")
   let root = @runtime.mount(
     fn() {
-      @controls.text_input(
+      @legacy.text_input(
         value~,
-        style=@controls.TextInputStyle().surface(
+        style=@legacy.TextInputStyle().surface(
           @style.BoxStyle().width(180.0).height(36.0),
         ),
       )
@@ -440,9 +440,9 @@ test "text input shift home selects text to start" {
   let value = @reactive.signal("abc")
   let root = @runtime.mount(
     fn() {
-      @controls.text_input(
+      @legacy.text_input(
         value~,
-        style=@controls.TextInputStyle().surface(
+        style=@legacy.TextInputStyle().surface(
           @style.BoxStyle().width(180.0).height(36.0),
         ),
       )
@@ -462,9 +462,9 @@ test "text input control a selects all text" {
   let value = @reactive.signal("abc")
   let root = @runtime.mount(
     fn() {
-      @controls.text_input(
+      @legacy.text_input(
         value~,
-        style=@controls.TextInputStyle().surface(
+        style=@legacy.TextInputStyle().surface(
           @style.BoxStyle().width(180.0).height(36.0),
         ),
       )
@@ -488,10 +488,10 @@ test "text input copy cut and paste focused selection" {
   let changes : Array[String] = []
   let root = @runtime.mount(
     fn() {
-      @controls.text_input(
+      @legacy.text_input(
         value~,
         on_change=fn(next) { changes.push(next.value) },
-        style=@controls.TextInputStyle().surface(
+        style=@legacy.TextInputStyle().surface(
           @style.BoxStyle().width(180.0).height(36.0),
         ),
       )
@@ -518,9 +518,9 @@ test "text input copy and cut without selection are empty commands" {
   let value = @reactive.signal("abc")
   let root = @runtime.mount(
     fn() {
-      @controls.text_input(
+      @legacy.text_input(
         value~,
-        style=@controls.TextInputStyle().surface(
+        style=@legacy.TextInputStyle().surface(
           @style.BoxStyle().width(180.0).height(36.0),
         ),
       )
@@ -541,9 +541,9 @@ test "text input control arrows move by word" {
   let value = @reactive.signal("hello world moon")
   let root = @runtime.mount(
     fn() {
-      @controls.text_input(
+      @legacy.text_input(
         value~,
-        style=@controls.TextInputStyle().surface(
+        style=@legacy.TextInputStyle().surface(
           @style.BoxStyle().width(220.0).height(36.0),
         ),
       )
@@ -567,9 +567,9 @@ test "text input control backspace deletes previous word" {
   let value = @reactive.signal("hello world")
   let root = @runtime.mount(
     fn() {
-      @controls.text_input(
+      @legacy.text_input(
         value~,
-        style=@controls.TextInputStyle().surface(
+        style=@legacy.TextInputStyle().surface(
           @style.BoxStyle().width(180.0).height(36.0),
         ),
       )
@@ -590,9 +590,9 @@ test "text input control shift arrow selects word" {
   let value = @reactive.signal("hello world")
   let root = @runtime.mount(
     fn() {
-      @controls.text_input(
+      @legacy.text_input(
         value~,
-        style=@controls.TextInputStyle().surface(
+        style=@legacy.TextInputStyle().surface(
           @style.BoxStyle().width(180.0).height(36.0),
         ),
       )
@@ -622,9 +622,9 @@ test "text input plain key a is not handled by key down" {
   let value = @reactive.signal("abc")
   let root = @runtime.mount(
     fn() {
-      @controls.text_input(
+      @legacy.text_input(
         value~,
-        style=@controls.TextInputStyle().surface(
+        style=@legacy.TextInputStyle().surface(
           @style.BoxStyle().width(180.0).height(36.0),
         ),
       )
@@ -646,9 +646,9 @@ test "text input home delete and end edit from caret" {
   let value = @reactive.signal("abc")
   let root = @runtime.mount(
     fn() {
-      @controls.text_input(
+      @legacy.text_input(
         value~,
-        style=@controls.TextInputStyle().surface(
+        style=@legacy.TextInputStyle().surface(
           @style.BoxStyle().width(180.0).height(36.0),
         ),
       )
@@ -671,9 +671,9 @@ test "text input caret uses caret positions with spaces" {
   let value = @reactive.signal("a  b")
   let root = @runtime.mount(
     fn() {
-      @controls.text_input(
+      @legacy.text_input(
         value~,
-        style=@controls.TextInputStyle().surface(
+        style=@legacy.TextInputStyle().surface(
           @style.BoxStyle().width(180.0).height(36.0),
         ),
       )
@@ -696,10 +696,10 @@ test "text input scrolls repeated input to keep caret visible" {
   let value = @reactive.signal("")
   let root = @runtime.mount(
     fn() {
-      @controls.text_input(
+      @legacy.text_input(
         value~,
         placeholder="Name",
-        style=@controls.TextInputStyle().surface(
+        style=@legacy.TextInputStyle().surface(
           @style.BoxStyle().width(80.0).height(36.0),
         ),
       )
@@ -726,7 +726,7 @@ test "nested interactive click handlers do not activate on text input submit" {
     let clicks = Ref(0)
     let keys = Ref(0)
     let submitted : Array[String] = []
-    let mut control = @controls.text_input(value=@reactive.signal("abc"), on_submit=fn(
+    let mut control = @legacy.text_input(value=@reactive.signal("abc"), on_submit=fn(
       value,
     ) {
       submitted.push(value)

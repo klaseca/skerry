@@ -9,7 +9,7 @@ test "dialog parts follow scoped theme and reactive local declarations without r
   let backdrop_color = @foundation.Color::rgba(r=10, g=15, b=20, a=100)
   let theme = @style.Theme(
     styles=@style.Styles().add(
-      @controls.DialogStyle()
+      @legacy.DialogStyle()
       .surface(@style.BoxStyle().background(surface_color).width(500.0))
       .backdrop(
         @style.BoxStyle()
@@ -21,12 +21,12 @@ test "dialog parts follow scoped theme and reactive local declarations without r
   let root = @runtime.mount(
     fn() {
       @view.style_scope(light_theme=theme, fn() {
-        @controls.dialog(
+        @legacy.dialog(
           popup_test_button("open"),
           open~,
-          style=@controls.DialogStyle::computed(fn() {
+          style=@legacy.DialogStyle::computed(fn() {
             reads.val += 1
-            @controls.DialogStyle().surface(
+            @legacy.DialogStyle().surface(
               @style.BoxStyle()
               .width(width)
               .padding(@foundation.Insets::all(padding.get())),
@@ -72,7 +72,7 @@ test "dialog parts follow scoped theme and reactive local declarations without r
 test "dialog default surface follows light and dark palettes" {
   let root = @runtime.mount(
     fn() {
-      @controls.dialog(popup_test_button("open"), open=@reactive.signal(true), fn(
+      @legacy.dialog(popup_test_button("open"), open=@reactive.signal(true), fn(
         _close,
       ) {
         @elements.text("Theme")
@@ -107,10 +107,10 @@ test "dialog default surface follows light and dark palettes" {
 test "dialog custom maximum and minimum dimensions stay within viewport" {
   let root = @runtime.mount(
     fn() {
-      @controls.dialog(
+      @legacy.dialog(
         popup_test_button("open"),
         open=@reactive.signal(true),
-        style=@controls.DialogStyle().surface(
+        style=@legacy.DialogStyle().surface(
           @style.BoxStyle()
           .width(500.0)
           .min_width(300.0)

@@ -7,9 +7,9 @@ fn focus_test_control(
   if kind < 4 {
     state_test_control(kind, style, disabled)
   } else {
-    @controls.select(
-      [@controls.SelectOption(1, label="Select")],
-      style=@controls.SelectStyle().surface(style),
+    @legacy.select(
+      [@legacy.SelectOption(1, label="Select")],
+      style=@legacy.SelectStyle().surface(style),
       disabled~,
     )
   }
@@ -117,9 +117,9 @@ test "focus outlines compose theme and reactive local overrides without layout o
   let theme_color = @foundation.Color::rgb(r=160, g=20, b=40)
   let root = @runtime.mount(
     fn() {
-      @controls.button(
-        "Focus",
-        style=@controls.ButtonStyle::computed(fn() {
+      @controls.button("Focus")
+      .style(
+        @controls.ButtonStyle::computed(fn() {
           calls.val += 1
           @controls.ButtonStyle().focused(
             @style.Appearance().outline(
@@ -130,6 +130,7 @@ test "focus outlines compose theme and reactive local overrides without layout o
           )
         }),
       )
+      .build()
     },
     theme=@style.Theme(
       styles=@style.Styles().add(

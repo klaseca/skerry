@@ -89,18 +89,17 @@ test "unified scopes keep application overlays across a new base theme and can i
       ) <| fn() {
         @elements.column([
           @view.style_scope(light_theme=local_theme, fn() {
-            @controls.button("inherited")
+            @controls.button("inherited").build()
           }),
           @view.style_scope(light_theme=local_theme, inherit_styles=false, fn() {
-            @controls.button("isolated")
+            @controls.button("isolated").build()
           }),
           @view.style_scope(light_theme=local_theme, fn() {
-            @controls.button(
-              "local",
-              style=@controls.ButtonStyle().surface(
-                @style.BoxStyle().height(31.0),
-              ),
+            @controls.button("local")
+            .style(
+              @controls.ButtonStyle().surface(@style.BoxStyle().height(31.0)),
             )
+            .build()
           }),
         ])
       }
@@ -120,7 +119,12 @@ test "unified scopes keep application overlays across a new base theme and can i
   assert_eq(nodes[2].frame.size.height, 70.0)
   assert_eq(nodes[3].frame.size.height, 31.0)
   for i in 1..<4 {
-    assert_eq(nodes[i].computed_style.unwrap().background, Some(green))
+    let expected = if i == 2 {
+      local_theme.resolve(@style.control_surface_token)
+    } else {
+      green
+    }
+    assert_eq(nodes[i].computed_style.unwrap().background, Some(expected))
   }
 }
 
@@ -135,14 +139,14 @@ test "equal App themes still switch subtree variants and settle before wakeup" {
     dark_theme=@style.Theme(),
     content=fn() {
       @view.style_scope(
-        light_theme=@style.Theme(palette=Palette(accent=red)),
+        light_theme=@style.Theme(palette=Palette(control_surface=red)),
         dark_theme=@style.Theme(
           font=@foundation.FontSpec::default().size(22.0),
-          palette=Palette(accent=green),
+          palette=Palette(control_surface=green),
         ),
       ) <| fn() {
         builds.val += 1
-        @controls.button("variant")
+        @controls.button("variant").build()
       }
     },
   )
@@ -301,9 +305,9 @@ test "control decoration tokens and plain input colors use the same concrete pal
   let green = @foundation.Color::rgb(r=40, g=170, b=80)
   let theme = @style.Theme(
       styles=@style.Styles()
-        .add(@controls.CheckboxStyle().marker_color(marker))
+        .add(@legacy.CheckboxStyle().marker_color(marker))
         .add(
-          @controls.TextInputStyle()
+          @legacy.TextInputStyle()
           .caret_color(caret)
           .placeholder(@elements.TextStyle().color(placeholder))
           .selection_color(selection),
@@ -316,13 +320,13 @@ test "control decoration tokens and plain input colors use the same concrete pal
   let root = @runtime.mount(
     fn() {
       @elements.column([
-        @controls.checkbox(
+        @legacy.checkbox(
           checked=@reactive.signal(true),
-          style=@controls.CheckboxStyle().frame(@style.BoxStyle().height(30.0)),
+          style=@legacy.CheckboxStyle().frame(@style.BoxStyle().height(30.0)),
         ),
-        @controls.text_input(
+        @legacy.text_input(
           placeholder="Hint",
-          style=@controls.TextInputStyle().surface(
+          style=@legacy.TextInputStyle().surface(
             @style.BoxStyle().width(180.0).height(40.0),
           ),
         ),
@@ -390,7 +394,9 @@ test "active state token appearances retheme without losing focus or pointer cap
     .pressed(@style.Appearance().stroke(@style.border_token, width=3.0))
   let root = @runtime.mount(
     fn() {
-      @controls.button("active", style=@controls.ButtonStyle().surface(style))
+      @controls.button("active")
+      .style(@controls.ButtonStyle().surface(style))
+      .build()
     },
     text_layout_system=test_text_layout_system(),
   )
@@ -534,7 +540,7 @@ test "App reads only the active theme source and drops inactive dependencies" {
     dark.get()
   })
   let app = @runtime.App(theme_mode=Light, light_theme=light, dark_theme~, content=fn() {
-    @controls.button("active")
+    @controls.button("active").build()
   })
   assert_eq(reads.val, 0)
   let root = app.mount(text_layout_system=test_text_layout_system())
@@ -633,9 +639,9 @@ test "nested partial variants inherit the selected parent instead of the opposit
       @elements.column([
         @view.style_scope(dark_theme=dark) <| fn() {
           builds.val += 1
-          @controls.button("nested")
+          @controls.button("nested").build()
         },
-        @controls.button("outer"),
+        @controls.button("outer").build(),
       ])
     }
   })

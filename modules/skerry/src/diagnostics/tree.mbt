@@ -1,4 +1,17 @@
 ///|
+/// The node carries focus and effective disabled state alongside its role.
+#derive(Debug, Eq)
+pub(all) enum Semantics {
+  Button(name~ : String, can_activate~ : Bool)
+}
+
+///|
+pub extend Semantics with Debug::{to_repr}
+
+///|
+pub extend Semantics with Eq::{equal, not_equal}
+
+///|
 /// A value-only description of one UI node and its layout box.
 /// Coordinates use the same root coordinate system as paint and input.
 /// Disabled includes ancestor state; focusable and hit_testable describe the
@@ -9,6 +22,7 @@ pub(all) struct NodeSnapshot {
   id : Int32
   parent_id : Int32?
   children : ReadOnlyArray[Int32]
+  semantics : Semantics?
   // Open diagnostic name, independent of layout, behavior and style identity.
   component_name : String
   // Virtual component boundaries above this UI node, outermost first. They

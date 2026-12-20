@@ -6,9 +6,9 @@ test "select Space and Enter confirm selection and restore focus after release" 
       let proposals : Array[Int32?] = []
       let root = @runtime.mount(
         fn() {
-          @controls.select(
+          @legacy.select(
             [0, 1, 2].map(value => {
-              @controls.SelectOption(value, label=value.to_string())
+              @legacy.SelectOption(value, label=value.to_string())
             }),
             selected~,
             on_change=fn(event) { proposals.push(event.value) },
@@ -56,9 +56,9 @@ test "select Space and Enter confirm selection and restore focus after release" 
 test "select accepts independent text commits including single and embedded spaces" {
   let root = @runtime.mount(
     fn() {
-      @controls.select(
+      @legacy.select(
         ["First", "New York", " Leading space"].map(label => {
-          @controls.SelectOption(label, label~)
+          @legacy.SelectOption(label, label~)
         }),
       )
     },

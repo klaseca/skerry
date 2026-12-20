@@ -79,7 +79,7 @@ pub fn ButtonStyle::disabled(
 
 ///|
 pub impl @style.StyleSpec for ButtonStyle with fn root_style(self) {
-  text_root_style(self.surface, self.label)
+  @control_style.text_root_style(self.surface, self.label)
 }
 
 ///|
@@ -118,3 +118,16 @@ pub impl @style.StyleSpec for ButtonStyle with fn has_source(self) {
   @style.StyleSpec::has_source(self.surface) ||
   @style.StyleSpec::has_source(self.label)
 }
+
+///|
+let button_padding : @foundation.Insets = @foundation.Insets::symmetric(
+  horizontal=12.0,
+  vertical=8.0,
+)
+
+///|
+let button_surface : @style.BoxStyle = @style.BoxStyle()
+  .background(@style.control_surface_token)
+  .color(@style.text_token)
+  .radius(6.0)
+  .align(TextCenter)

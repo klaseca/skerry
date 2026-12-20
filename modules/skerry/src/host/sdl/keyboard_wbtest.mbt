@@ -69,9 +69,9 @@ test "SDL consumed Space text does not reopen Select or reset focus during repea
       let proposals : Array[Int32?] = []
       with_render_state(
         fn(_) {
-          @controls.select(
+          @legacy.select(
             [0, 1, 2].map(value => {
-              @controls.SelectOption(value, label=value.to_string())
+              @legacy.SelectOption(value, label=value.to_string())
             }),
             selected~,
             on_change=fn(event) { proposals.push(event.value) },
@@ -122,9 +122,9 @@ test "SDL consumed Space preserves active Select option after a vetoed proposal"
   let proposals = Ref(0)
   with_render_state(
     fn(_) {
-      @controls.select(
+      @legacy.select(
         [" Leading space", "Second", "Third"].mapi((value, label) => {
-          @controls.SelectOption(value, label~)
+          @legacy.SelectOption(value, label~)
         }),
         selected~,
         on_change=fn(event) {
@@ -163,11 +163,13 @@ test "SDL command consumption follows the physical key through focus changes and
   let activations = Ref(0)
   let root = input_test_root(fn() {
     @elements.column([
-      @controls.button("Focus input", on_click=fn() {
+      @controls.button("Focus input")
+      .on_click(fn() {
         activations.val += 1
         ignore(slot.val.unwrap().key_down(@foundation.KeyEvent(key=KeyTab)))
-      }),
-      @controls.text_input(value~),
+      })
+      .build(),
+      @legacy.text_input(value~),
     ])
   })
   defer root.dispose()
@@ -205,9 +207,9 @@ test "SDL command consumption follows the physical key through focus changes and
 test "SDL nontext keys and other windows do not discard text commits and focus loss clears consumption" {
   let first = @reactive.signal("")
   let second = @reactive.signal("")
-  let root = input_test_root(fn() { @controls.text_input(value=first) })
+  let root = input_test_root(fn() { @legacy.text_input(value=first) })
   defer root.dispose()
-  let other = input_test_root(fn() { @controls.text_input(value=second) })
+  let other = input_test_root(fn() { @legacy.text_input(value=second) })
   defer other.dispose()
   let dispatcher = keyboard_test_dispatcher(root)
   let other_dispatcher = keyboard_test_dispatcher(other, window_id=2)

@@ -4,9 +4,9 @@ test "checkbox and radio instances own independent values in each root" {
     let changes : Array[Bool] = []
     let create = fn() {
       if radio {
-        @controls.radio(on_change=fn(event) { changes.push(event.value) })
+        @legacy.radio(on_change=fn(event) { changes.push(event.value) })
       } else {
-        @controls.checkbox(on_change=fn(event) { changes.push(event.value) })
+        @legacy.checkbox(on_change=fn(event) { changes.push(event.value) })
       }
     }
     let first = @runtime.mount(
@@ -40,7 +40,7 @@ test "checkbox and radio instances own independent values in each root" {
 test "separate uncontrolled inputs has separate text selection and invalidation per root" {
   let proposals : Array[String] = []
   let create = fn() {
-    @controls.text_input(on_change=fn(event) { proposals.push(event.value) })
+    @legacy.text_input(on_change=fn(event) { proposals.push(event.value) })
   }
   let first = @runtime.mount(
     create,
@@ -73,7 +73,7 @@ test "separate uncontrolled inputs has separate text selection and invalidation 
 ///|
 test "an external input value shared by two instances keeps caret and selection separate per root" {
   let value = @reactive.signal("abcd")
-  let create = fn() { @controls.text_input(value~) }
+  let create = fn() { @legacy.text_input(value~) }
   let first = @runtime.mount(
     create,
     text_layout_system=test_text_layout_system(),
@@ -105,9 +105,9 @@ test "creating fresh uncontrolled controls after disposal starts a fresh state l
     let changes : Array[Bool] = []
     let create = fn() {
       if radio {
-        @controls.radio(on_change=fn(event) { changes.push(event.value) })
+        @legacy.radio(on_change=fn(event) { changes.push(event.value) })
       } else {
-        @controls.checkbox(on_change=fn(event) { changes.push(event.value) })
+        @legacy.checkbox(on_change=fn(event) { changes.push(event.value) })
       }
     }
     for _ in 0..<2 {
@@ -123,7 +123,7 @@ test "creating fresh uncontrolled controls after disposal starts a fresh state l
   }
   let proposals : Array[String] = []
   let create = fn() {
-    @controls.text_input(on_change=fn(event) { proposals.push(event.value) })
+    @legacy.text_input(on_change=fn(event) { proposals.push(event.value) })
   }
   for _ in 0..<2 {
     let root = @runtime.mount(
@@ -140,7 +140,7 @@ test "creating fresh uncontrolled controls after disposal starts a fresh state l
 ///|
 test "creating a fresh controlled input resets editor state and retains external text" {
   let value = @reactive.signal("abcd")
-  let create = fn() { @controls.text_input(value~) }
+  let create = fn() { @legacy.text_input(value~) }
   let first = @runtime.mount(
     create,
     text_layout_system=test_text_layout_system(),
@@ -165,9 +165,9 @@ test "creating a fresh controlled input resets editor state and retains external
 test "separate input instances keep horizontal scroll separate between roots" {
   let value = @reactive.signal("one two three four five six seven")
   let create = fn() {
-    @controls.text_input(
+    @legacy.text_input(
       value~,
-      style=@controls.TextInputStyle().surface(@style.BoxStyle().width(95.0)),
+      style=@legacy.TextInputStyle().surface(@style.BoxStyle().width(95.0)),
     )
   }
   let first = @runtime.mount(
@@ -204,9 +204,9 @@ test "separate input instances keep horizontal scroll separate between roots" {
 test "pointer selection in separate input instances has a separate drag lifetime per root" {
   let value = @reactive.signal("abcdef")
   let create = fn() {
-    @controls.text_input(
+    @legacy.text_input(
       value~,
-      style=@controls.TextInputStyle().surface(@style.BoxStyle().width(160.0)),
+      style=@legacy.TextInputStyle().surface(@style.BoxStyle().width(160.0)),
     )
   }
   let first = @runtime.mount(
@@ -239,9 +239,9 @@ test "shared explicit checkbox and radio signals stay shared after one root disp
     let selected = @reactive.signal(false)
     let create = fn() {
       if radio {
-        @controls.radio(selected~)
+        @legacy.radio(selected~)
       } else {
-        @controls.checkbox(checked=selected)
+        @legacy.checkbox(checked=selected)
       }
     }
     let first = @runtime.mount(
@@ -275,9 +275,9 @@ test "a fresh subtree starts with new uncontrolled state when recreated to the s
   let edits : Array[String] = []
   let create = fn() {
     @elements.column([
-      @controls.checkbox(on_change=fn(event) { checks.push(event.value) }),
-      @controls.radio(on_change=fn(event) { radios.push(event.value) }),
-      @controls.text_input(on_change=fn(event) { edits.push(event.value) }),
+      @legacy.checkbox(on_change=fn(event) { checks.push(event.value) }),
+      @legacy.radio(on_change=fn(event) { radios.push(event.value) }),
+      @legacy.text_input(on_change=fn(event) { edits.push(event.value) }),
     ])
   }
   let root = @runtime.mount(
@@ -310,10 +310,8 @@ test "keyed reorder retains control state and removing the key ends its lifetime
   let edits : Array[(Int32, String)] = []
   let create = fn(key) {
     @elements.column([
-      @controls.checkbox(on_change=fn(event) { checks.push((key, event.value)) }),
-      @controls.text_input(on_change=fn(event) {
-        edits.push((key, event.value))
-      }),
+      @legacy.checkbox(on_change=fn(event) { checks.push((key, event.value)) }),
+      @legacy.text_input(on_change=fn(event) { edits.push((key, event.value)) }),
     ])
   }
   let renders = Ref(0)
@@ -364,7 +362,7 @@ test "remount from a change handler cannot commit into the new editor state" {
   let remount = Ref(true)
   let edits : Array[String] = []
   let create = fn() {
-    @controls.text_input(on_change=fn(event) {
+    @legacy.text_input(on_change=fn(event) {
       edits.push(event.value)
       if remount.val {
         remount.val = false
@@ -392,7 +390,7 @@ test "remount from a change handler cannot commit into the new editor state" {
 test "low level controls own editor state and dispose independently" {
   let edits : Array[String] = []
   let create = fn() {
-    let view = @controls.text_input(on_change=fn(event) {
+    let view = @legacy.text_input(on_change=fn(event) {
       edits.push(event.value)
     })
     let stop = view.mount_reactivity(mark_layout_dirty=fn() { () }, mark_paint_dirty=fn() {
@@ -417,7 +415,7 @@ test "low level controls own editor state and dispose independently" {
 test "component function calls build independent control instances in each root" {
   let edits : Array[String] = []
   let create = fn() {
-    @controls.text_input(on_change=fn(event) { edits.push(event.value) })
+    @legacy.text_input(on_change=fn(event) { edits.push(event.value) })
   }
   let first = @runtime.mount(
     create,

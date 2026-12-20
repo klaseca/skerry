@@ -3,9 +3,9 @@ test "input intrinsic widths shrink after text removal and remain correct on res
   let value = @reactive.signal("")
   let view = @elements.column([
     @elements.row([
-      @controls.text_input(
+      @legacy.text_input(
         value~,
-        style=@controls.TextInputStyle().surface(
+        style=@legacy.TextInputStyle().surface(
           @style.BoxStyle()
           .font(@foundation.FontSpec::default().size(10.0))
           .padding(@foundation.Insets::all(0.0)),

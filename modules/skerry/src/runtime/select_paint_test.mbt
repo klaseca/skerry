@@ -3,12 +3,12 @@ test "select indicators use vector lines and options stop before the scrollbar" 
   let selected = @reactive.signal(Some(0))
   let root = @runtime.mount(
     fn() {
-      @controls.select(
+      @legacy.select(
         Array::makei(20, i => i).map(fn(value) {
-          @controls.SelectOption(value, label=value.to_string())
+          @legacy.SelectOption(value, label=value.to_string())
         }),
         selected~,
-        style=@controls.SelectStyle()
+        style=@legacy.SelectStyle()
           .surface(@style.BoxStyle().width(220.0))
           .list(@style.BoxStyle().max_height(120.0)),
       )
@@ -74,11 +74,11 @@ test "select indicators use vector lines and options stop before the scrollbar" 
 test "select internal list stays contiguous under global flex spacing" {
   let root = @runtime.mount(
     fn() {
-      @controls.select(
+      @legacy.select(
         ["One", "Two", "Three"].map(fn(value) {
-          @controls.SelectOption(value, label=value)
+          @legacy.SelectOption(value, label=value)
         }),
-        style=@controls.SelectStyle().list(@style.BoxStyle().max_height(200.0)),
+        style=@legacy.SelectStyle().list(@style.BoxStyle().max_height(200.0)),
       )
     },
     theme=Theme(

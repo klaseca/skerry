@@ -7,10 +7,10 @@ test "repeated typing and deletion preserve focus geometry and paint-only cache 
     let root = @runtime.mount(
       fn() {
         @elements.column([
-          @controls.text_input(
+          @legacy.text_input(
             value~,
             placeholder="empty",
-            style=@controls.TextInputStyle().surface(
+            style=@legacy.TextInputStyle().surface(
               @style.BoxStyle().width(120.0).height(36.0),
             ),
           ),

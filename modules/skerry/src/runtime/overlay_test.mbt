@@ -10,7 +10,7 @@ test "overlay host targets and frozen snapshots carry each layer's input policy"
           focus=false,
           fn(_close) { @elements.text("Passive popup") },
         ),
-        @controls.dialog(
+        @legacy.dialog(
           popup_test_button("dialog"),
           open~,
           close_on_escape=false,

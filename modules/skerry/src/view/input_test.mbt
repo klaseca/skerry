@@ -1,9 +1,9 @@
 ///|
 test "button callback can be hit tested from laid out view" {
   let clicked = Ref(0)
-  let view : @view.View = @controls.button("Increment", on_click=fn() {
-    clicked.val = clicked.val + 1
-  })
+  let view : @view.View = @controls.button("Increment")
+    .on_click(fn() { clicked.val = clicked.val + 1 })
+    .build()
   assert_true(
     view.click_at(
       size=Size(width=120.0, height=40.0),
@@ -134,11 +134,10 @@ test "interactive pointer arguments receive local pointer events" {
 ///|
 test "disabled argument removes interaction and focus" {
   let clicked = Ref(0)
-  let view = @controls.button(
-    "Disabled",
-    on_click=fn() { clicked.val = clicked.val + 1 },
-    disabled=true,
-  )
+  let view = @controls.button("Disabled")
+    .on_click(fn() { clicked.val = clicked.val + 1 })
+    .disabled(true)
+    .build()
   let root = @runtime.mount(
     fn() { view },
     text_layout_system=test_text_layout_system(),
@@ -156,20 +155,19 @@ test "disabled containers exclude descendants from every input path" {
   let value = @reactive.signal("abc")
   let style = @style.BoxStyle().width(120.0).height(32.0)
   let content = @elements.column([
-    @controls.button(
-      "Run",
-      style=@controls.ButtonStyle().surface(style),
-      on_click=fn() { callbacks.val += 1 },
-      on_focus=fn() { callbacks.val += 1 },
-      on_pointer_down=fn(_) { callbacks.val += 1 },
-      on_pointer_move=fn(_) { callbacks.val += 1 },
-      on_pointer_up=fn(_) { callbacks.val += 1 },
-    ),
-    @controls.text_input(
-      value~,
-      style=@controls.TextInputStyle().surface(style),
-      on_change=fn(_) { callbacks.val += 1 },
-    ),
+    @controls.button("Run")
+    .style(@controls.ButtonStyle().surface(style))
+    .on_click(fn() { callbacks.val += 1 })
+    .on_focus(fn() { callbacks.val += 1 })
+    .on_pointer_down(fn(_) { callbacks.val += 1 })
+    .on_pointer_move(fn(_) { callbacks.val += 1 })
+    .on_pointer_up(fn(_) { callbacks.val += 1 })
+    .build(),
+    @legacy.text_input(value~, style=@legacy.TextInputStyle().surface(style), on_change=fn(
+      _,
+    ) {
+      callbacks.val += 1
+    }),
   ])
   let paths = content.focusable_paths()
   assert_eq(paths.length(), 2)
@@ -237,37 +235,36 @@ test "interactive wrappers preserve disabled controls" {
       let style = @style.BoxStyle().width(120.0).height(32.0)
       let mut control = match kind {
         "button" =>
-          @controls.button(
-            "Run",
-            style=@controls.ButtonStyle().surface(style),
-            on_click=fn() { callbacks.val += 1 },
-            disabled=true,
-          )
+          @controls.button("Run")
+          .style(@controls.ButtonStyle().surface(style))
+          .on_click(fn() { callbacks.val += 1 })
+          .disabled(true)
+          .build()
         "checkbox" =>
-          @controls.checkbox(
+          @legacy.checkbox(
             checked~,
-            style=@controls.CheckboxStyle().frame(style),
+            style=@legacy.CheckboxStyle().frame(style),
             disabled=true,
           )
         "radio" =>
-          @controls.radio(
+          @legacy.radio(
             selected~,
-            style=@controls.RadioStyle().frame(style),
+            style=@legacy.RadioStyle().frame(style),
             disabled=true,
           )
         "radio group" =>
-          @controls.radio_group(
+          @legacy.radio_group(
             group_value,
             [0, 1],
             label=fn(_) { "Option" },
             style=@elements.FlexStyle().surface(style),
-            item_style=@controls.RadioStyle().frame(style),
+            item_style=@legacy.RadioStyle().frame(style),
             disabled=true,
           )
         _ =>
-          @controls.text_input(
+          @legacy.text_input(
             value~,
-            style=@controls.TextInputStyle().surface(style),
+            style=@legacy.TextInputStyle().surface(style),
             disabled=true,
           )
       }
@@ -303,16 +300,17 @@ test "disabled layers block only their frame and respect stack order" {
   let behind = Ref(0)
   let front = Ref(0)
   let size = @foundation.Size(width=120.0, height=64.0)
-  let back = @controls.button(
-    "Behind",
-    style=@controls.ButtonStyle().surface(
-      @style.BoxStyle().width(120.0).height(64.0),
-    ),
-    on_click=fn() { behind.val += 1 },
-  )
+  let back = @controls.button("Behind")
+    .style(
+      @controls.ButtonStyle().surface(
+        @style.BoxStyle().width(120.0).height(64.0),
+      ),
+    )
+    .on_click(fn() { behind.val += 1 })
+    .build()
   let disabled = @view.interactive(
     @elements.column(
-      [@controls.button("Disabled")],
+      [@controls.button("Disabled").build()],
       style=@elements.FlexStyle().surface(
         @style.BoxStyle().width(60.0).height(32.0),
       ),
@@ -338,13 +336,14 @@ test "disabled layers block only their frame and respect stack order" {
     ),
   )
   assert_eq(behind.val, 1)
-  let top = @controls.button(
-    "Front",
-    style=@controls.ButtonStyle().surface(
-      @style.BoxStyle().width(20.0).height(20.0),
-    ),
-    on_click=fn() { front.val += 1 },
-  )
+  let top = @controls.button("Front")
+    .style(
+      @controls.ButtonStyle().surface(
+        @style.BoxStyle().width(20.0).height(20.0),
+      ),
+    )
+    .on_click(fn() { front.val += 1 })
+    .build()
   let stacked = @elements.stack([covered, top])
   assert_true(
     stacked.click_at(
@@ -370,23 +369,22 @@ test "wrapped controls activate the same callback chain from mouse and keyboard"
         let on_key_down = fn(_) { keys.val += 1 }
         let mut control = match kind {
           "button" =>
-            @controls.button(
-              "Run",
-              style=@controls.ButtonStyle().surface(style),
-              on_key_down~,
-              on_click=fn() { calls.push("control") },
-            )
+            @controls.button("Run")
+            .style(@controls.ButtonStyle().surface(style))
+            .on_key_down(on_key_down)
+            .on_click(fn() { calls.push("control") })
+            .build()
           "checkbox" =>
-            @controls.checkbox(
+            @legacy.checkbox(
               checked~,
-              style=@controls.CheckboxStyle().frame(style),
+              style=@legacy.CheckboxStyle().frame(style),
               on_key_down~,
               on_change=fn(_) { calls.push("control") },
             )
           _ =>
-            @controls.radio(
+            @legacy.radio(
               selected~,
-              style=@controls.RadioStyle().frame(style),
+              style=@legacy.RadioStyle().frame(style),
               on_key_down~,
               on_change=fn(_) { calls.push("control") },
             )

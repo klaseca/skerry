@@ -45,7 +45,7 @@ test "paint-only signal changes during paint request another frame" {
             }
           }),
         ),
-        @controls.checkbox(checked=selected),
+        @legacy.checkbox(checked=selected),
       ])
     },
     text_layout_system=test_text_layout_system(),
@@ -65,7 +65,7 @@ test "frame requests coalesce and paint-only updates reuse layout" {
   let checked = @reactive.signal(false)
   let root = @runtime.mount(
     fn() {
-      @elements.column([@elements.text_of(value), @controls.checkbox(checked~)])
+      @elements.column([@elements.text_of(value), @legacy.checkbox(checked~)])
     },
     text_layout_system=test_text_layout_system(),
   )

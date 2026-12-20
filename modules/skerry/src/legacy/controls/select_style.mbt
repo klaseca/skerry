@@ -10,8 +10,8 @@ pub struct SelectStyle {
   label : @elements.TextStyle
   placeholder : @elements.TextStyle
   list : @style.BoxStyle
-  option : ButtonStyle
-  selected : ButtonStyle
+  option : @typed.ButtonStyle
+  selected : @typed.ButtonStyle
 }
 
 ///|
@@ -60,7 +60,7 @@ pub fn SelectStyle::list(
 ///|
 pub fn SelectStyle::option(
   self : SelectStyle,
-  value : ButtonStyle,
+  value : @typed.ButtonStyle,
 ) -> SelectStyle {
   { ..self, option: self.option.merge(value), }
 }
@@ -68,7 +68,7 @@ pub fn SelectStyle::option(
 ///|
 pub fn SelectStyle::selected(
   self : SelectStyle,
-  value : ButtonStyle,
+  value : @typed.ButtonStyle,
 ) -> SelectStyle {
   { ..self, selected: self.selected.merge(value), }
 }
