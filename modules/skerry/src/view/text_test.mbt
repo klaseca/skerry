@@ -2,9 +2,9 @@
 test "text is not focusable or hit-testable by default" {
   let root = @runtime.mount(
     fn() {
-      @view.text(
+      @elements.text(
         "Label",
-        style=@view.TextStyle().frame(
+        style=@elements.TextStyle().frame(
           @style.BoxStyle().width(80.0).height(24.0),
         ),
       )
@@ -25,7 +25,7 @@ test "text is not focusable or hit-testable by default" {
 test "text defaults to black" {
   let recorder = text_color_recorder()
   let root = @runtime.mount(
-    fn() { @view.text("default") },
+    fn() { @elements.text("default") },
     text_layout_system=test_text_layout_system(),
   )
   root.paint(recorder, size=Size(width=120.0, height=40.0))
@@ -39,9 +39,9 @@ test "text_of signal update does not rebuild root" {
   let root = @runtime.mount(
     fn() {
       builds.val = builds.val + 1
-      @view.text_of(
+      @elements.text_of(
         count,
-        style=@view.TextStyle().frame(
+        style=@elements.TextStyle().frame(
           @style.BoxStyle().width(80.0).height(24.0),
         ),
       )
@@ -68,8 +68,8 @@ test "text layout and paint wrap at the explicit width" {
   let style = @style.BoxStyle()
     .font(@foundation.FontSpec::default().size(10.0))
     .width(44.0)
-  let view = @view.column([
-    @view.text("hello moonbit ui", style=@view.TextStyle().frame(style)),
+  let view = @elements.column([
+    @elements.text("hello moonbit ui", style=@elements.TextStyle().frame(style)),
   ])
   let size = @foundation.Size(width=200.0, height=200.0)
   let layout = view.layout(size~, text_layout_system=test_text_layout_system())

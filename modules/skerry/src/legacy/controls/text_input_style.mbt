@@ -4,8 +4,8 @@
 pub struct TextInputStyle {
   priv source : @style.StyleSource[TextInputStyle]?
   surface : @style.BoxStyle
-  text : @view.TextStyle
-  placeholder : @view.TextStyle
+  text : @elements.TextStyle
+  placeholder : @elements.TextStyle
   caret_color : @style.StyleColor?
   selection_color : @style.StyleColor?
 }
@@ -32,7 +32,7 @@ pub fn TextInputStyle::surface(
 ///|
 pub fn TextInputStyle::text(
   self : TextInputStyle,
-  value : @view.TextStyle,
+  value : @elements.TextStyle,
 ) -> TextInputStyle {
   { ..self, text: self.text.merge(value), }
 }
@@ -40,7 +40,7 @@ pub fn TextInputStyle::text(
 ///|
 pub fn TextInputStyle::placeholder(
   self : TextInputStyle,
-  value : @view.TextStyle,
+  value : @elements.TextStyle,
 ) -> TextInputStyle {
   { ..self, placeholder: self.placeholder.merge(value), }
 }

@@ -2,23 +2,23 @@
 fn form_view(model : FormModel) -> @view.View {
   let app = @skerry.current_app()
   let field_style = @style.BoxStyle().height(44.0).min_width(0.0).shrink(0.0)
-  @view.scroll_view(
-    @view.column(
-      style=@view.FlexStyle()
+  @elements.scroll_view(
+    @elements.column(
+      style=@elements.FlexStyle()
         .spacing(14.0)
         .padding(@foundation.Insets::all(24.0)),
     ) <| [
-      @view.text(
+      @elements.text(
         "Contact form",
-        style=@view.TextStyle()
+        style=@elements.TextStyle()
           .font(@foundation.FontSpec::default().size(26.0))
           .shrink(0.0),
       ),
-      @view.text(
+      @elements.text(
         "Fill in both fields and accept to enable Save. Enter also submits.",
-        style=@view.TextStyle().shrink(0.0),
+        style=@elements.TextStyle().shrink(0.0),
       ),
-      @view.text("Name", style=@view.TextStyle().shrink(0.0)),
+      @elements.text("Name", style=@elements.TextStyle().shrink(0.0)),
       @controls.text_input(
         value=model.name,
         placeholder="Your name",
@@ -34,7 +34,7 @@ fn form_view(model : FormModel) -> @view.View {
           None
         }
       }),
-      @view.text("Email", style=@view.TextStyle().shrink(0.0)),
+      @elements.text("Email", style=@elements.TextStyle().shrink(0.0)),
       @controls.text_input(
         value=model.email,
         placeholder="name@example.com",
@@ -50,12 +50,12 @@ fn form_view(model : FormModel) -> @view.View {
           None
         }
       }),
-      @view.text("Email format", style=@view.TextStyle().shrink(0.0)),
+      @elements.text("Email format", style=@elements.TextStyle().shrink(0.0)),
       @controls.radio_group(
         model.format,
         [PlainText, Html],
         label=fn(format) { format.label() },
-        style=@view.FlexStyle().spacing(4.0).shrink(0.0),
+        style=@elements.FlexStyle().spacing(4.0).shrink(0.0),
         item_style=@controls.RadioStyle().frame(
           @style.BoxStyle().height(28.0).min_width(0.0).shrink(0.0),
         ),
@@ -74,7 +74,7 @@ fn form_view(model : FormModel) -> @view.View {
           None
         }
       }),
-      @view.row(style=@view.FlexStyle().spacing(12.0).shrink(0.0)) <| [
+      @elements.row(style=@elements.FlexStyle().spacing(12.0).shrink(0.0)) <| [
         @controls.button(
           @reactive.computed(fn() {
             if model.submitted.get() is Some(_) {
@@ -99,7 +99,7 @@ fn form_view(model : FormModel) -> @view.View {
               },
             )
           },
-          @view.text(
+          @elements.text(
             @reactive.bind(fn() {
               match app.theme_mode() {
                 System => "Theme: System"
@@ -110,9 +110,9 @@ fn form_view(model : FormModel) -> @view.View {
           ),
         ),
       ],
-      @view.text(
+      @elements.text(
         @reactive.bind(fn() { model.submitted.get().unwrap_or("") }),
-        style=@view.TextStyle().shrink(0.0),
+        style=@elements.TextStyle().shrink(0.0),
       ).debug(name="result"),
     ],
   ).component("ContactForm")
@@ -120,8 +120,8 @@ fn form_view(model : FormModel) -> @view.View {
 
 ///|
 fn validation_message(message : () -> String?) -> @view.View {
-  @view.text(
+  @elements.text(
     @reactive.bind(fn() { message().unwrap_or("") }),
-    style=@view.TextStyle().shrink(0.0),
+    style=@elements.TextStyle().shrink(0.0),
   ).component("ValidationMessage")
 }

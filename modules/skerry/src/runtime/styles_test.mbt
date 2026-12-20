@@ -100,7 +100,7 @@ test "text declarations preserve text and frame properties while computed report
   let root = @runtime.mount(
     fn() {
       @view.interactive(
-        @view.text("text", style=@view.TextStyle().frame(style)).debug(
+        @elements.text("text", style=@elements.TextStyle().frame(style)).debug(
           name="text",
         ),
       )
@@ -113,7 +113,7 @@ test "text declarations preserve text and frame properties while computed report
   let node = root.snapshot().unwrap().tree.nodes[0]
   assert_eq(
     node.specified_style.unwrap().get(),
-    Some(@view.TextStyle().frame(style)),
+    Some(@elements.TextStyle().frame(style)),
   )
   assert_eq(node.specified_style.unwrap().layout.layout.width, Some(120.0))
   assert_eq(node.frame.size.width, 200.0)
@@ -282,7 +282,7 @@ test "text input distinguishes main text and placeholder palette without rereadi
 
 ///|
 test "container defaults spacing and decorators preserve specified styles through resize" {
-  let style = @view.FlexStyle()
+  let style = @elements.FlexStyle()
     .spacing(7.0)
     .padding(@foundation.Insets::all(4.0))
     .background(@foundation.Color::surface())
@@ -291,10 +291,10 @@ test "container defaults spacing and decorators preserve specified styles throug
   let root = @runtime.mount(
     fn() {
       @view.interactive(
-        @view.column(
+        @elements.column(
           [
-            @view.stack([
-              @view.box(
+            @elements.stack([
+              @elements.box(
                 style=@style.BoxStyle().background(@foundation.Color::accent()),
               ),
             ]),
@@ -318,7 +318,7 @@ test "container defaults spacing and decorators preserve specified styles throug
       id = Some(node.id)
     }
     assert_eq(
-      (node.specified_style.unwrap().get() : @view.FlexStyle?),
+      (node.specified_style.unwrap().get() : @elements.FlexStyle?),
       Some(style),
     )
     assert_eq(node.frame.size.width, width)
@@ -341,8 +341,8 @@ test "computed style reads keep getters tracking and idle frames unchanged" {
   let getters = Ref(0)
   let root = @runtime.mount(
     fn() {
-      @view.column([
-        @view.text(
+      @elements.column([
+        @elements.text(
           @reactive.bind(fn() {
             getters.val += 1
             text.get()
@@ -409,7 +409,7 @@ test "roots sharing a view retain independent painted focus styles" {
 
 ///|
 test "a custom host can reuse its focus path without changing painted styles" {
-  let view = @view.column([@controls.checkbox(label="check")])
+  let view = @elements.column([@controls.checkbox(label="check")])
   let state = @view.LayoutState(text_layout_system=test_text_layout_system())
   let renderer = StyleRecorder()
   let focus = [0]
@@ -433,7 +433,7 @@ test "paint callbacks keep declarations without inferred computed styles and anc
   let root = @runtime.mount(
     fn() {
       @view.interactive(
-        @view.column([
+        @elements.column([
           @view.element(
             style=@style.BoxStyle(),
             painter=@view.Painter(fn(_, _) { calls.val += 1 }),

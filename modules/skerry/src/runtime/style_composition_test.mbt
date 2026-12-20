@@ -69,7 +69,7 @@ test "literal and computed fragments share state priority while projections reta
   let normal = @style.BoxStyle().background(blue)
   let root = @runtime.mount(
     fn() {
-      @view.column([
+      @elements.column([
         @controls.button(
           "Literal",
           style=@controls.ButtonStyle().surface(base.merge(normal)),
@@ -167,7 +167,7 @@ test "nested projections retain theme and type origins without sampling on inspe
   let sheet = @style.StyleSheet(
     @style.Styles().add(OuterPanelStyle::{
       panel: PanelStyle().title(
-        @view.TextStyle().color(@foundation.Color::accent()),
+        @elements.TextStyle().color(@foundation.Color::accent()),
       ),
     }),
   )
@@ -191,7 +191,7 @@ test "nested projections retain theme and type origins without sampling on inspe
     family == outer,
   )
   let count = reads.val
-  let specified : @view.TextStyle = declaration
+  let specified : @elements.TextStyle = declaration
     .snapshot(layers)
     .unwrap()
     .get()
@@ -209,9 +209,9 @@ test "a reactive base stays before projections and resumes when their override i
   let root = @runtime.mount(
     fn() {
       builds.val += 1
-      @view.column(
+      @elements.column(
         [
-          @view.box(
+          @elements.box(
             style=@style.BoxStyle()
               .width(width)
               .height(20.0)
@@ -222,7 +222,7 @@ test "a reactive base stays before projections and resumes when their override i
               ),
           ),
         ],
-        style=@view.FlexStyle().align_items(Start),
+        style=@elements.FlexStyle().align_items(Start),
       )
     },
     theme=@style.Theme(

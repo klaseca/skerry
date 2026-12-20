@@ -15,9 +15,9 @@ test "computed text and disabled materialize once and preserve idle layout and I
         disabled_reads.val += 1
         source.get() / 2 == 0
       })
-      @view.column([
-        @view.text(label),
-        @view.text(label),
+      @elements.column([
+        @elements.text(label),
+        @elements.text(label),
         @controls.button("Save", disabled=blocked),
       ])
     },
@@ -67,7 +67,7 @@ test "one Computed shares its model cache across independent root consumers" {
     reads.val += 1
     model.get()
   })
-  let create = fn() { @view.text(value) }
+  let create = fn() { @elements.text(value) }
   let a = @runtime.mount(create, text_layout_system=test_text_layout_system())
   defer a.dispose()
   let b = @runtime.mount(create, text_layout_system=test_text_layout_system())
@@ -105,7 +105,7 @@ test "detaching computed text stops reads and remount refreshes its shared cache
   let root = @runtime.mount(
     fn() {
       @view.show(() => visible.get(), fn() {
-        @view.column([@view.text(value), @view.text(value)])
+        @elements.column([@elements.text(value), @elements.text(value)])
       })
     },
     text_layout_system=test_text_layout_system(),

@@ -27,7 +27,7 @@ test "theme class styles share layout paint fonts and specified style stays loca
   )
   let root = @runtime.mount(
     fn() {
-      @view.column(
+      @elements.column(
         [
           @controls.button("ab"),
           @controls.text_input(value=@reactive.signal("abc")),
@@ -40,9 +40,11 @@ test "theme class styles share layout paint fonts and specified style stays loca
               .radius(0.0),
             ),
           ),
-          @view.text("plain"),
+          @elements.text("plain"),
         ],
-        style=@view.FlexStyle().surface(@style.BoxStyle().font(font.size(30.0))),
+        style=@elements.FlexStyle().surface(
+          @style.BoxStyle().font(font.size(30.0)),
+        ),
       )
     },
     theme~,
@@ -89,7 +91,7 @@ test "later normal declarations beat earlier states and local styles win" {
   )
   let root = @runtime.mount(
     fn() {
-      @view.column([
+      @elements.column([
         @controls.button("theme"),
         @controls.button(
           "local",
@@ -161,7 +163,7 @@ test "theme metrics update without rebuilding and removed class styles restore d
   let root = @runtime.mount(
     fn() {
       builds.val += 1
-      @view.column([@controls.button("ab"), @controls.text_input(value~)])
+      @elements.column([@controls.button("ab"), @controls.text_input(value~)])
     },
     text_layout_system=test_text_layout_system(),
   )
@@ -284,7 +286,7 @@ test "scoped theme class styles update their subtree without leaking to siblings
   )
   let root = @runtime.mount(
     fn() {
-      @view.column([
+      @elements.column([
         @view.style_scope(light_theme=scoped, inherit_styles=false, fn() {
           @controls.button("inside")
         }),
@@ -329,7 +331,7 @@ test "app supplied class style themes follow each host and survive another root 
     ),
     content=fn() {
       builds.val += 1
-      @view.column([@controls.button("themed")])
+      @elements.column([@controls.button("themed")])
     },
   )
   let first = app.mount(

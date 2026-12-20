@@ -4,7 +4,7 @@
 pub struct RadioStyle {
   priv source : @style.StyleSource[RadioStyle]?
   frame : @style.BoxStyle
-  label : @view.TextStyle
+  label : @elements.TextStyle
   indicator : @style.BoxStyle
   gap : Double?
   marker_color : @style.StyleColor?
@@ -32,7 +32,7 @@ pub fn RadioStyle::frame(
 ///|
 pub fn RadioStyle::label(
   self : RadioStyle,
-  value : @view.TextStyle,
+  value : @elements.TextStyle,
 ) -> RadioStyle {
   { ..self, label: self.label.merge(value), }
 }

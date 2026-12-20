@@ -153,7 +153,7 @@ test "select measures its placeholder font even when text equals the selected la
         selected~,
         placeholder="Same",
         style=@controls.SelectStyle().placeholder(
-          @view.TextStyle().font(@foundation.FontSpec::default().size(30.0)),
+          @elements.TextStyle().font(@foundation.FontSpec::default().size(30.0)),
         ),
       )
     },

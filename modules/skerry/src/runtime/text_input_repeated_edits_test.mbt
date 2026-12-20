@@ -6,7 +6,7 @@ test "repeated typing and deletion preserve focus geometry and paint-only cache 
     let value = @reactive.signal("")
     let root = @runtime.mount(
       fn() {
-        @view.column([
+        @elements.column([
           @controls.text_input(
             value~,
             placeholder="empty",

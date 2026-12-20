@@ -17,8 +17,8 @@
 /// ```mbt check
 /// test {
 ///   let view = @controls.dialog(@controls.button("Open"), fn(close) {
-///     @view.column([
-///       @view.text("Save changes?"),
+///     @elements.column([
+///       @elements.text("Save changes?"),
 ///       @controls.button("Close", on_click=close),
 ///     ])
 ///   })
@@ -43,7 +43,7 @@ pub fn dialog(
     close_on_escape~,
     close_on_backdrop~,
     on_change?,
-    style=@view.FlexStyle()
+    style=@elements.FlexStyle()
       .align_items(Center)
       .justify_content(Center)
       .surface(
@@ -53,7 +53,7 @@ pub fn dialog(
         .merge(style.select(s => s.backdrop)),
       ),
     fn(close) {
-      @view.scroll_view(
+      @elements.scroll_view(
         content(close),
         style=@style.BoxStyle()
           .width(420.0)

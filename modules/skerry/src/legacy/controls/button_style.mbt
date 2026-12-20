@@ -4,7 +4,7 @@
 pub struct ButtonStyle {
   priv source : @style.StyleSource[ButtonStyle]?
   surface : @style.BoxStyle
-  label : @view.TextStyle
+  label : @elements.TextStyle
 }
 
 ///|
@@ -29,7 +29,7 @@ pub fn ButtonStyle::surface(
 ///|
 pub fn ButtonStyle::label(
   self : ButtonStyle,
-  value : @view.TextStyle,
+  value : @elements.TextStyle,
 ) -> ButtonStyle {
   { ..self, label: self.label.merge(value), }
 }

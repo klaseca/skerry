@@ -68,12 +68,12 @@ test "show instances have independent structure subscriptions and providers" {
     })
   }
   let first = @runtime.mount(
-    fn() { @view.column([create()]) },
+    fn() { @elements.column([create()]) },
     text_layout_system=test_text_layout_system(),
     providers=[label.provide("first")],
   )
   let second = @runtime.mount(
-    fn() { @view.column([create()]) },
+    fn() { @elements.column([create()]) },
     text_layout_system=test_text_layout_system(),
     providers=[label.provide("second")],
   )
@@ -209,7 +209,7 @@ test "keyed mount samples current items and retains surviving constructed instan
       let list = @view.for_each(fn() { items.get() }, item => item.0, fn(item) {
         let key = item().0
         @reactive.on_cleanup(fn() { cleanups.push(key) })
-        let view = @view.text(@reactive.bind(fn() { item().1 }))
+        let view = @elements.text(@reactive.bind(fn() { item().1 }))
         ids.push((key, view.node_id_at_path([]).unwrap()))
         view
       })
@@ -243,10 +243,10 @@ test "dynamic instances retain their own nested construction providers" {
   let visible = @reactive.signal(true)
   let items = @reactive.signal([1])
   let create = fn() {
-    @view.column([
-      @view.show(fn() { visible.get() }, fn() { @view.text(context.get()) }),
+    @elements.column([
+      @view.show(fn() { visible.get() }, fn() { @elements.text(context.get()) }),
       @view.for_each(fn() { items.get() }, item => item, fn(_) {
-        @view.text(context.get())
+        @elements.text(context.get())
       }),
     ])
   }

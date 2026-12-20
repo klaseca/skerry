@@ -6,10 +6,10 @@ test "stable scrollbar gutter reserves its styled thickness and keeps pointer ca
     let root = @runtime.mount(
       fn() {
         let content = match axis {
-          Vertical => @view.fill_box(400.0)
-          Horizontal => @view.box(style=@style.BoxStyle().width(400.0))
+          Vertical => @elements.fill_box(400.0)
+          Horizontal => @elements.box(style=@style.BoxStyle().width(400.0))
         }
-        @view.scroll_view(
+        @elements.scroll_view(
           @view.interactive(content, on_click=fn() { clicks.val += 1 }),
           axis~,
           offset~,
@@ -72,8 +72,8 @@ test "stable gutter persists when content fits and disappears when the scrollbar
   for scrollbar in [true, false] {
     let root = @runtime.mount(
       fn() {
-        @view.scroll_view(
-          @view.fill_box(200.0),
+        @elements.scroll_view(
+          @elements.fill_box(200.0),
           scrollbar~,
           scrollbar_gutter=true,
         )

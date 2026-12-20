@@ -3,10 +3,10 @@ test "theme font measures paints and diagnoses text and every labeled control" {
   let font = @foundation.FontSpec::default().size(24.0)
   let root = @runtime.mount(
     fn() {
-      @view.column([
-        @view.text(
+      @elements.column([
+        @elements.text(
           "text",
-          style=@view.TextStyle().frame(@style.BoxStyle().shrink(0.0)),
+          style=@elements.TextStyle().frame(@style.BoxStyle().shrink(0.0)),
         ),
         @controls.button(
           "button",
@@ -58,35 +58,35 @@ test "theme font measures paints and diagnoses text and every labeled control" {
 test "nearest container font wins with local overrides and no sibling leakage" {
   let root = @runtime.mount(
     fn() {
-      @view.column([
-        @view.text("root"),
-        @view.row(
+      @elements.column([
+        @elements.text("root"),
+        @elements.row(
           [
-            @view.text("row"),
-            @view.column(
+            @elements.text("row"),
+            @elements.column(
               [
                 @controls.button("nested"),
-                @view.text(
+                @elements.text(
                   "local",
-                  style=@view.TextStyle().frame(
+                  style=@elements.TextStyle().frame(
                     @style.BoxStyle().font(
                       @foundation.FontSpec::default().size(32.0),
                     ),
                   ),
                 ),
               ],
-              style=@view.FlexStyle().surface(
+              style=@elements.FlexStyle().surface(
                 @style.BoxStyle().font(
                   @foundation.FontSpec::default().size(26.0),
                 ),
               ),
             ),
           ],
-          style=@view.FlexStyle().surface(
+          style=@elements.FlexStyle().surface(
             @style.BoxStyle().font(@foundation.FontSpec::default().size(20.0)),
           ),
         ),
-        @view.text("sibling"),
+        @elements.text("sibling"),
       ])
     },
     theme=Theme(font=@foundation.FontSpec::default().size(18.0)),
@@ -110,7 +110,7 @@ test "font changes reflow without rebuilding and retain cached font metrics" {
   let root = @runtime.mount(
     fn() {
       builds.val += 1
-      @view.column([@view.text("abcd"), @controls.button("ok")])
+      @elements.column([@elements.text("abcd"), @controls.button("ok")])
     },
     text_layout_system=test_text_layout_system(),
   )
@@ -147,7 +147,7 @@ test "scoped theme font changes preserve scope views and explicit inheritance" {
   let builds = Ref(0)
   let root = @runtime.mount(
     fn() {
-      @view.column([
+      @elements.column([
         @view.style_scope(
           light_theme=@reactive.bind(fn() {
             {
@@ -157,13 +157,13 @@ test "scoped theme font changes preserve scope views and explicit inheritance" {
           }),
           fn() {
             builds.val += 1
-            @view.column([
-              @view.text("scoped"),
+            @elements.column([
+              @elements.text("scoped"),
               @controls.button("scoped button"),
             ])
           },
         ),
-        @view.column(
+        @elements.column(
           [
             @view.style_scope(
               light_theme=@reactive.bind(fn() {
@@ -172,14 +172,14 @@ test "scoped theme font changes preserve scope views and explicit inheritance" {
                 )
               }),
               inherit_styles=false,
-              fn() { @view.text("explicit ancestor") },
+              fn() { @elements.text("explicit ancestor") },
             ),
           ],
-          style=@view.FlexStyle().surface(
+          style=@elements.FlexStyle().surface(
             @style.BoxStyle().font(@foundation.FontSpec::default().size(28.0)),
           ),
         ),
-        @view.text("outside"),
+        @elements.text("outside"),
       ])
     },
     text_layout_system=test_text_layout_system(),
@@ -206,8 +206,8 @@ test "scoped theme font changes preserve scope views and explicit inheritance" {
 ///|
 test "component instances resolve root and scoped fonts independently" {
   let create = fn() {
-    @view.column([
-      @view.text("shared"),
+    @elements.column([
+      @elements.text("shared"),
       @controls.text_input(placeholder="input"),
     ])
   }
@@ -270,7 +270,7 @@ test "pointer caret uses inherited font before a new frame is painted" {
   let value = @reactive.signal("abcd")
   let root = @runtime.mount(
     fn() {
-      @view.column(
+      @elements.column(
         [
           @controls.text_input(
             value~,
@@ -279,7 +279,7 @@ test "pointer caret uses inherited font before a new frame is painted" {
             ),
           ),
         ],
-        style=@view.FlexStyle().surface(
+        style=@elements.FlexStyle().surface(
           @style.BoxStyle().font(@foundation.FontSpec::default().size(30.0)),
         ),
       )
@@ -338,14 +338,14 @@ test "dynamic and keyed children inherit current font while retaining identity" 
   let items = @reactive.signal([1, 2])
   let root = @runtime.mount(
     fn() {
-      @view.column(
+      @elements.column(
         [
-          @view.show(fn() { visible.get() }, fn() { @view.text("late") }),
+          @view.show(fn() { visible.get() }, fn() { @elements.text("late") }),
           @view.for_each(fn() { items.get() }, fn(item) { item }, fn(item) {
-            @view.text(@reactive.bind(fn() { item().to_string() }))
+            @elements.text(@reactive.bind(fn() { item().to_string() }))
           }),
         ],
-        style=@view.FlexStyle().surface(
+        style=@elements.FlexStyle().surface(
           @style.BoxStyle().font(@foundation.FontSpec::default().size(24.0)),
         ),
       )
@@ -379,7 +379,7 @@ test "custom hosts invalidate layout for root and scoped fonts and reuse colors"
   let theme = @reactive.signal(@style.Theme())
   let view = scope.run(fn() {
     @view.style_scope(light_theme=theme, inherit_styles=false, fn() {
-      @view.text("host")
+      @elements.text("host")
     })
   })
   let state = @view.LayoutState(text_layout_system=test_text_layout_system())
@@ -413,7 +413,7 @@ test "custom hosts invalidate layout for root and scoped fonts and reuse colors"
   assert_false(state.needs_layout())
   state.paint(view, size~, renderer, focused_path=None)
   assert_eq(state.layout_count(), count)
-  let plain = @view.text("plain")
+  let plain = @elements.text("plain")
   state.invalidate()
   assert_true(
     state.set_theme(Theme(font=@foundation.FontSpec::default().size(28.0))),
@@ -428,11 +428,11 @@ test "custom hosts invalidate layout for root and scoped fonts and reuse colors"
 test "theme font changes reflow wrapping and scroll extents" {
   let root = @runtime.mount(
     fn() {
-      @view.scroll_view(
-        @view.column([
-          @view.text(
+      @elements.scroll_view(
+        @elements.column([
+          @elements.text(
             "abcdefghij",
-            style=@view.TextStyle().frame(@style.BoxStyle().shrink(0.0)),
+            style=@elements.TextStyle().frame(@style.BoxStyle().shrink(0.0)),
           ),
           @controls.button(
             "last",
@@ -469,7 +469,7 @@ test "theme font changes reflow wrapping and scroll extents" {
 ///|
 test "root theme font and scoped dependent themes settle before synchronous wakeup" {
   let root = @runtime.mount(
-    fn() { @view.style_scope(fn() { @view.text("settled") }) },
+    fn() { @view.style_scope(fn() { @elements.text("settled") }) },
     text_layout_system=test_text_layout_system(),
   )
   defer root.dispose()
@@ -494,10 +494,10 @@ test "fonts cross stack scroll and radio groups and reach custom painters" {
   let selected = @reactive.signal(1)
   let root = @runtime.mount(
     fn() {
-      @view.column(
+      @elements.column(
         [
-          @view.stack([
-            @view.scroll_view(
+          @elements.stack([
+            @elements.scroll_view(
               @controls.radio_group(selected, [1, 2], label=fn(value) {
                 value.to_string()
               }),
@@ -511,7 +511,7 @@ test "fonts cross stack scroll and radio groups and reach custom painters" {
             }),
           ),
         ],
-        style=@view.FlexStyle().surface(@style.BoxStyle().font(font)),
+        style=@elements.FlexStyle().surface(@style.BoxStyle().font(font)),
       )
     },
     text_layout_system=test_text_layout_system(),
@@ -535,7 +535,7 @@ test "application theme modes update typography without reconstructing content" 
     theme_mode=Light,
     content=fn() {
       builds.val += 1
-      @view.text("app")
+      @elements.text("app")
     },
   )
   let root = app.mount(text_layout_system=test_text_layout_system())

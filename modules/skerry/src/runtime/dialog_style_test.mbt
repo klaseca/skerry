@@ -75,7 +75,7 @@ test "dialog default surface follows light and dark palettes" {
       @controls.dialog(popup_test_button("open"), open=@reactive.signal(true), fn(
         _close,
       ) {
-        @view.text("Theme")
+        @elements.text("Theme")
       })
     },
     text_layout_system=test_text_layout_system(),
@@ -119,7 +119,7 @@ test "dialog custom maximum and minimum dimensions stay within viewport" {
           .min_height(300.0)
           .max_height(320.0),
         ),
-        fn(_close) { @view.text("Content") },
+        fn(_close) { @elements.text("Content") },
       )
     },
     text_layout_system=test_text_layout_system(),

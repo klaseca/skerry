@@ -6,7 +6,7 @@ test "dialog edits reuse background layout and background updates still reflow" 
   let background_builds = Ref(0)
   let root = @runtime.mount(
     fn() {
-      @view.column([
+      @elements.column([
         @view.element(
           component_name="Background",
           style=@style.BoxStyle().width(width).height(20.0),

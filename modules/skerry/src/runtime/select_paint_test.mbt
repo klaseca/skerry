@@ -83,7 +83,7 @@ test "select internal list stays contiguous under global flex spacing" {
     },
     theme=Theme(
       styles=@style.Styles().add(
-        @view.FlexStyle().spacing(20.0).justify_content(SpaceBetween),
+        @elements.FlexStyle().spacing(20.0).justify_content(SpaceBetween),
       ),
     ),
     text_layout_system=test_text_layout_system(),

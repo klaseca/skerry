@@ -29,20 +29,20 @@ fn app_view() -> @view.View {
     dark_theme=font_theme,
     inherit_styles=false,
     fn() {
-      @view.column(
-        style=@view.FlexStyle()
+      @elements.column(
+        style=@elements.FlexStyle()
           .spacing(12.0)
           .padding(@foundation.Insets::all(24.0)),
       ) <| [
-        @view.text(
+        @elements.text(
           "Skerry",
-          style=@view.TextStyle()
+          style=@elements.TextStyle()
             .align_self(Center)
             .shrink(0.0)
             .font(@foundation.FontSpec::default().size(24.0)),
         ),
-        @view.row(
-          style=@view.FlexStyle()
+        @elements.row(
+          style=@elements.FlexStyle()
             .spacing(12.0)
             .height(56.0)
             .shrink(0.0)
@@ -92,7 +92,7 @@ fn app_view() -> @view.View {
           ),
         ],
         @view.interactive(
-          @view.text(
+          @elements.text(
             @reactive.bind(fn() {
               if large_text.get() {
                 "Text size: 22px (activate for 16px). Tab changes focus."
@@ -100,7 +100,7 @@ fn app_view() -> @view.View {
                 "Text size: 16px (activate for 22px). Tab changes focus."
               }
             }),
-            style=@view.TextStyle()
+            style=@elements.TextStyle()
               .shrink(0.0)
               .frame(
                 @style.BoxStyle().focused(
@@ -110,12 +110,15 @@ fn app_view() -> @view.View {
           ),
           on_click=fn() { large_text.update(fn(value) { !value }) },
         ),
-        @view.row(
-          style=@view.FlexStyle().spacing(16.0).shrink(0.0).align_items(Center),
+        @elements.row(
+          style=@elements.FlexStyle()
+            .spacing(16.0)
+            .shrink(0.0)
+            .align_items(Center),
         ) <| [
-          @view.text_of(
+          @elements.text_of(
             count,
-            style=@view.TextStyle()
+            style=@elements.TextStyle()
               .min_width(32.0)
               .font(@foundation.FontSpec::default().size(18.0)),
           ),
@@ -131,7 +134,7 @@ fn app_view() -> @view.View {
                 },
               )
             },
-            @view.text(
+            @elements.text(
               @reactive.bind(fn() {
                 match app.theme_mode() {
                   System => "Theme: System"
@@ -182,8 +185,11 @@ fn app_view() -> @view.View {
             ],
           ),
         ],
-        @view.row(
-          style=@view.FlexStyle().spacing(12.0).shrink(0.0).align_items(Center),
+        @elements.row(
+          style=@elements.FlexStyle()
+            .spacing(12.0)
+            .shrink(0.0)
+            .align_items(Center),
         ) <| [
           @controls.select(
             [
@@ -209,17 +215,17 @@ fn app_view() -> @view.View {
           ),
           @controls.dialog(@controls.button("Edit name")) <| fn(close) {
             let draft = @reactive.signal(name.peek())
-            @view.column(style=@view.FlexStyle().spacing(16.0)) <| [
-              @view.text(
+            @elements.column(style=@elements.FlexStyle().spacing(16.0)) <| [
+              @elements.text(
                 "Edit name",
-                style=@view.TextStyle().font(
+                style=@elements.TextStyle().font(
                   @foundation.FontSpec::default().size(22.0),
                 ),
               ),
-              @view.text("Changes apply when you save."),
+              @elements.text("Changes apply when you save."),
               @controls.text_input(value=draft, placeholder="Your name"),
-              @view.row(
-                style=@view.FlexStyle().spacing(8.0).justify_content(End),
+              @elements.row(
+                style=@elements.FlexStyle().spacing(8.0).justify_content(End),
               ) <| [
                 @controls.button("Cancel", on_click=close),
                 @controls.button("Save", on_click=fn() {
@@ -230,13 +236,13 @@ fn app_view() -> @view.View {
             ]
           },
         ],
-        @view.scroll_view(
-          @view.column(style=@view.FlexStyle().spacing(8.0)) <| Array::makei(
+        @elements.scroll_view(
+          @elements.column(style=@elements.FlexStyle().spacing(8.0)) <| Array::makei(
             20,
             index => {
-              @view.text(
+              @elements.text(
                 "Scrollable row \{index + 1}",
-                style=@view.TextStyle().shrink(0.0),
+                style=@elements.TextStyle().shrink(0.0),
               )
             },
           ),

@@ -8,7 +8,7 @@ test "dialog backdrop composites behind its surface at fractional display scales
   let red = @foundation.Color::rgb(r=255, g=0, b=0)
   let root = @runtime.mount(
     fn() {
-      @view.column(
+      @elements.column(
         [
           @controls.dialog(
             @controls.button("Open"),
@@ -29,13 +29,13 @@ test "dialog backdrop composites behind its surface at fractional display scales
                 ),
               ),
             fn(_close) {
-              @view.box(
+              @elements.box(
                 style=@style.BoxStyle().width(60.0).height(20.0).background(red),
               )
             },
           ),
         ],
-        style=@view.FlexStyle().background(
+        style=@elements.FlexStyle().background(
           @foundation.Color::rgb(r=200, g=200, b=200),
         ),
       )
@@ -111,14 +111,14 @@ test "dialog input focus outline uses padding without clipping at fractional sca
             @style.BoxStyle().width(280.0).height(200.0),
           ),
           fn(_close) {
-            @view.column(style=@view.FlexStyle().spacing(8.0), [
-              @view.fill_box(if overflowing { 60.0 } else { 0.0 }),
+            @elements.column(style=@elements.FlexStyle().spacing(8.0), [
+              @elements.fill_box(if overflowing { 60.0 } else { 0.0 }),
               @controls.text_input(
                 style=@controls.TextInputStyle().surface(
                   @style.BoxStyle().height(40.0),
                 ),
               ),
-              @view.fill_box(if overflowing { 400.0 } else { 0.0 }),
+              @elements.fill_box(if overflowing { 400.0 } else { 0.0 }),
             ])
           },
         )
@@ -213,22 +213,22 @@ test "Skia raster text input with and without a dialog at HiDPI" (
   for open in [false, true] {
     let root = @runtime.mount(
       fn() {
-        @view.column(
-          style=@view.FlexStyle().spacing(16.0),
+        @elements.column(
+          style=@elements.FlexStyle().spacing(16.0),
           [
             @controls.text_input(),
             @controls.dialog(
               @controls.button("Open"),
               open=@reactive.signal(open),
               fn(_close) {
-                @view.column(style=@view.FlexStyle().spacing(16.0), [
-                  @view.text("Edit name"),
+                @elements.column(style=@elements.FlexStyle().spacing(16.0), [
+                  @elements.text("Edit name"),
                   @controls.text_input(),
                   @controls.button("Save"),
                 ])
               },
             ),
-            ..Array::makei(20, i => @view.text("Background row \{i}")),
+            ..Array::makei(20, i => @elements.text("Background row \{i}")),
           ],
         )
       },

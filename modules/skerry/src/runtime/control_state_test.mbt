@@ -139,7 +139,7 @@ test "dragging outside clears pressed but retains capture and never activates an
   let clicks : Array[Int32] = []
   let root = @runtime.mount(
     fn() {
-      @view.column(
+      @elements.column(
         Array::makei(2, index => {
           @controls.button(
             "button",
@@ -299,7 +299,7 @@ test "default disabled palette fades descendants and only action controls shade 
     )
     defer enabled.dispose()
     let disabled = @runtime.mount(
-      fn() { @view.interactive(@view.column([normal()]), disabled=true) },
+      fn() { @view.interactive(@elements.column([normal()]), disabled=true) },
       text_layout_system=test_text_layout_system(),
     )
     defer disabled.dispose()
@@ -384,8 +384,8 @@ test "stationary pointer follows scroll geometry and never hovers content throug
   let offset = @reactive.signal(0.0)
   let root = @runtime.mount(
     fn() {
-      @view.scroll_view(
-        @view.column(
+      @elements.scroll_view(
+        @elements.column(
           Array::makei(3, _ => {
             @controls.button(
               "button",
@@ -515,7 +515,7 @@ test "disabling a mounted shared control ends its press and reenabling retains o
 test "hover projection follows resize translation clipping and z order" {
   let root = @runtime.mount(
     fn() {
-      @view.row([
+      @elements.row([
         @controls.button(
           "first",
           style=@controls.ButtonStyle().surface(
@@ -547,14 +547,14 @@ test "hover projection follows resize translation clipping and z order" {
   assert_false(root.snapshot().unwrap().tree.nodes[2].state.hovered)
   let clipped = @runtime.mount(
     fn() {
-      @view.stack([
+      @elements.stack([
         @controls.button(
           "under",
           style=@controls.ButtonStyle().surface(
             @style.BoxStyle().width(100.0).height(40.0),
           ),
         ),
-        @view.column(
+        @elements.column(
           [
             @controls.button(
               "over",
@@ -563,7 +563,7 @@ test "hover projection follows resize translation clipping and z order" {
               ),
             ),
           ],
-          style=@view.FlexStyle().surface(
+          style=@elements.FlexStyle().surface(
             @style.BoxStyle().width(30.0).height(40.0),
           ),
         )

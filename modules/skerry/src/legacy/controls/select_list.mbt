@@ -102,9 +102,9 @@ fn[T : Eq] select_list(
     )
     session.entries.push(entry)
   }
-  let list = @view.column(
+  let list = @elements.column(
     session.entries,
-    style=@view.FlexStyle()
+    style=@elements.FlexStyle()
       .spacing(0.0)
       .justify_content(Start)
       .align_items(Stretch),
@@ -143,7 +143,7 @@ fn[T : Eq] select_list(
   let list_style = @style.BoxStyle()
     .padding(@foundation.Insets::all(4.0))
     .merge(style.select(s => s.list))
-  @view.scroll_view(list, style=list_style, scrollbar_gutter=true).component(
+  @elements.scroll_view(list, style=list_style, scrollbar_gutter=true).component(
     "SelectList",
   )
 }

@@ -21,6 +21,7 @@ import {
   "klaseca/skerry/style",
   "klaseca/skerry/view",
   "klaseca/skerry/legacy/controls",
+  "klaseca/skerry/elements",
   "klaseca/skerry/runtime",
   "klaseca/skerry/render/skia" @skia_render,
   "klaseca/skerry/render",

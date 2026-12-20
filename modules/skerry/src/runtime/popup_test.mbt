@@ -36,14 +36,14 @@ test "popup escapes ancestor clips and later siblings for paint and pointer inpu
   let blue = @foundation.Color::rgb(r=0, g=0, b=200)
   let root = @runtime.mount(
     fn() {
-      @view.stack([
-        @view.column(
+      @elements.stack([
+        @elements.column(
           [
             @view.popup(popup_test_button("anchor"), open~, focus=false, fn(
               _close,
             ) {
               @view.interactive(
-                @view.box(
+                @elements.box(
                   style=@style.BoxStyle()
                     .width(100.0)
                     .height(40.0)
@@ -53,10 +53,10 @@ test "popup escapes ancestor clips and later siblings for paint and pointer inpu
               )
             }),
           ],
-          style=@view.FlexStyle().height(24.0),
+          style=@elements.FlexStyle().height(24.0),
         ).clip(),
         @view.interactive(
-          @view.box(
+          @elements.box(
             style=@style.BoxStyle().width(180.0).height(180.0).background(blue),
           ),
           on_click=fn() { clicks.push("background") },
@@ -94,13 +94,13 @@ test "popup flips at window edges and follows translated anchors on resize" {
   let open = @reactive.signal(true)
   let root = @runtime.mount(
     fn() {
-      @view.column([
+      @elements.column([
         @view.popup(
           popup_test_button("anchor").translated(Point(x=140.0, y=150.0)),
           open~,
           focus=false,
           fn(_close) {
-            @view.box(style=@style.BoxStyle().width(100.0).height(50.0))
+            @elements.box(style=@style.BoxStyle().width(100.0).height(50.0))
           },
         ),
       ])
@@ -129,7 +129,7 @@ test "popup outside dismissal consumes the whole press and can be prevented" {
   let clicks = Ref(0)
   let root = @runtime.mount(
     fn() {
-      @view.column([
+      @elements.column([
         @view.popup(
           popup_test_button("anchor"),
           open~,
@@ -180,14 +180,14 @@ test "opening from an anchor enters popup focus Tab stays inside and Escape rest
   let focused : Array[String] = []
   let root = @runtime.mount(
     fn() {
-      @view.column([
+      @elements.column([
         @view.popup(
           popup_test_button("anchor", on_click=fn() { open.set(!open.get()) }, on_focus=fn() {
             focused.push("anchor")
           }),
           open~,
           fn(_close) {
-            @view.column([
+            @elements.column([
               popup_test_button("first", on_focus=fn() { focused.push("first") }),
               popup_test_button("second", on_focus=fn() {
                 focused.push("second")
@@ -224,7 +224,7 @@ test "passive popup preserves focus and Escape works without a focus target" {
         popup_test_button("anchor", on_focus=fn() { focused.val += 1 }),
         open~,
         focus=false,
-        fn(_close) { @view.text("hint") },
+        fn(_close) { @elements.text("hint") },
       )
     },
     text_layout_system=test_text_layout_system(),
@@ -289,7 +289,7 @@ test "popup content has one reactive lifetime per session and no work after deta
         @view.popup(popup_test_button("anchor"), open~, fn(_close) {
           builds.val += 1
           @reactive.on_cleanup(fn() { stops.val += 1 })
-          @view.text(
+          @elements.text(
             @reactive.bind(fn() {
               runs.val += 1
               value.get().to_string()
@@ -331,16 +331,16 @@ test "popup follows scroll without changing the parent's content extent" {
   let offset = @reactive.signal(0.0)
   let root = @runtime.mount(
     fn() {
-      @view.column([
-        @view.scroll_view(
-          @view.column([
-            @view.fill_box(20.0),
+      @elements.column([
+        @elements.scroll_view(
+          @elements.column([
+            @elements.fill_box(20.0),
             @view.popup(popup_test_button("anchor"), open~, focus=false, fn(
               _close,
             ) {
-              @view.box(style=@style.BoxStyle().width(100.0).height(80.0))
+              @elements.box(style=@style.BoxStyle().width(100.0).height(80.0))
             }),
-            @view.fill_box(100.0),
+            @elements.fill_box(100.0),
           ]),
           offset~,
           style=@style.BoxStyle().height(60.0),
@@ -373,7 +373,7 @@ test "popup no-op updates keep instances and layout idle" {
   let root = @runtime.mount(
     fn() {
       @view.popup(popup_test_button("anchor"), open~, fn(_close) {
-        @view.text(text)
+        @elements.text(text)
       })
     },
     text_layout_system=test_text_layout_system(),
@@ -395,7 +395,7 @@ test "popup measurement shrinks to content and wraps within the window" {
   let root = @runtime.mount(
     fn() {
       @view.popup(popup_test_button("anchor"), open~, focus=false, fn(_close) {
-        @view.text("small")
+        @elements.text("small")
       })
     },
     text_layout_system=test_text_layout_system(),
@@ -445,7 +445,7 @@ test "disabled popup ancestor suspends floating input focus and paint without lo
   let clicks = Ref(0)
   let root = @runtime.mount(
     fn() {
-      @view.column(
+      @elements.column(
         [
           @view.popup(popup_test_button("anchor"), open~, fn(_close) {
             popup_test_button("entry", on_click=fn() { clicks.val += 1 }, on_focus=fn() {
@@ -485,7 +485,7 @@ test "popup radio group keeps a single Tab stop" {
   let root = @runtime.mount(
     fn() {
       @view.popup(popup_test_button("anchor"), open~, fn(_close) {
-        @view.column([
+        @elements.column([
           @controls.radio_group(selected, [1, 2], label=fn(value) {
             value.to_string()
           }),
@@ -510,13 +510,13 @@ test "popup focus reveal and wheel never scroll the anchor's outer viewport" {
   let inner = @reactive.signal(0.0)
   let root = @runtime.mount(
     fn() {
-      @view.column([
-        @view.scroll_view(
-          @view.column([
-            @view.fill_box(20.0),
+      @elements.column([
+        @elements.scroll_view(
+          @elements.column([
+            @elements.fill_box(20.0),
             @view.popup(popup_test_button("anchor"), open~, fn(_close) {
-              @view.scroll_view(
-                @view.column([
+              @elements.scroll_view(
+                @elements.column([
                   popup_test_button("one"),
                   popup_test_button("two"),
                   popup_test_button("three"),
@@ -526,7 +526,7 @@ test "popup focus reveal and wheel never scroll the anchor's outer viewport" {
                 scrollbar=false,
               )
             }),
-            @view.fill_box(100.0),
+            @elements.fill_box(100.0),
           ]),
           offset=outer,
           style=@style.BoxStyle().height(60.0),
@@ -631,7 +631,7 @@ test "a popup opened below an existing layer does not steal its keyboard focus" 
   let clicks : Array[String] = []
   let root = @runtime.mount(
     fn() {
-      @view.column([
+      @elements.column([
         @view.popup(popup_test_button("anchor one"), open=first, fn(_close) {
           popup_test_button("one", on_click=fn() { clicks.push("one") })
         }),
@@ -664,7 +664,7 @@ test "popup keeps scoped themes and reactive local styles across the visual laye
         @view.popup(popup_test_button("anchor"), open~, focus=false, fn(
           _close,
         ) {
-          @view.box(
+          @elements.box(
             style=@style.BoxStyle()
               .width(width)
               .height(40.0)
@@ -724,17 +724,17 @@ test "popup infrastructure does not apply global flex styles a second time" {
   let open = @reactive.signal(true)
   let root = @runtime.mount(
     fn() {
-      @view.column([
+      @elements.column([
         @view.popup(popup_test_button("anchor"), open~, focus=false, fn(
           _close,
         ) {
-          @view.box(style=@style.BoxStyle().width(100.0).height(40.0))
+          @elements.box(style=@style.BoxStyle().width(100.0).height(40.0))
         }),
       ])
     },
     theme=@style.Theme(
       styles=@style.Styles().add(
-        @view.FlexStyle().padding(@foundation.Insets::all(10.0)),
+        @elements.FlexStyle().padding(@foundation.Insets::all(10.0)),
       ),
     ),
     text_layout_system=test_text_layout_system(),
@@ -786,7 +786,7 @@ test "popup outside press never calls a stale dismiss handler after measurement 
         popup_test_button("anchor"),
         open~,
         on_change=fn(_) { changes.val += 1 },
-        fn(_close) { @view.text("measured popup") },
+        fn(_close) { @elements.text("measured popup") },
       )
     },
     text_layout_system=test_text_layout_system(on_measure=fn() {
@@ -816,7 +816,7 @@ test "visible popup content overflow is inside for dismissal and pointer input" 
     fn() {
       @view.popup(popup_test_button("anchor"), open~, focus=false, fn(_close) {
         @view.interactive(
-          @view.box(style=@style.BoxStyle().width(100.0).height(40.0)),
+          @elements.box(style=@style.BoxStyle().width(100.0).height(40.0)),
           on_click=fn() { clicks.val += 1 },
         ).translated(Point(x=80.0, y=0.0))
       })

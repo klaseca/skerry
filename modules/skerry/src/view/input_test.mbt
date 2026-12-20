@@ -37,7 +37,7 @@ test "interactive exposes click focus and keyboard events" {
         key_down.val = key_down.val + 1
       }
     },
-  ) <| @view.box(style=@style.BoxStyle().width(80.0).height(32.0))
+  ) <| @elements.box(style=@style.BoxStyle().width(80.0).height(32.0))
   let root = @runtime.mount(
     fn() { view },
     text_layout_system=test_text_layout_system(),
@@ -58,7 +58,7 @@ test "interactive is focusable by default" {
   let focused = Ref(0)
   let root = @runtime.mount(
     fn() {
-      @view.interactive(on_focus=fn() { focused.val = focused.val + 1 }) <| @view.box(
+      @view.interactive(on_focus=fn() { focused.val = focused.val + 1 }) <| @elements.box(
         style=@style.BoxStyle().width(80.0).height(32.0),
       )
     },
@@ -79,7 +79,7 @@ test "interactive activates click from keyboard" {
   let clicked = Ref(0)
   let root = @runtime.mount(
     fn() {
-      @view.interactive(on_click=fn() { clicked.val = clicked.val + 1 }) <| @view.box(
+      @view.interactive(on_click=fn() { clicked.val = clicked.val + 1 }) <| @elements.box(
         style=@style.BoxStyle().width(80.0).height(32.0),
       )
     },
@@ -115,7 +115,7 @@ test "interactive pointer arguments receive local pointer events" {
         up.val = up.val + 1
       }
     },
-  ) <| @view.box(style=@style.BoxStyle().width(80.0).height(32.0))
+  ) <| @elements.box(style=@style.BoxStyle().width(80.0).height(32.0))
   let root = @runtime.mount(
     fn() { view },
     text_layout_system=test_text_layout_system(),
@@ -155,7 +155,7 @@ test "disabled containers exclude descendants from every input path" {
   let callbacks = Ref(0)
   let value = @reactive.signal("abc")
   let style = @style.BoxStyle().width(120.0).height(32.0)
-  let content = @view.column([
+  let content = @elements.column([
     @controls.button(
       "Run",
       style=@controls.ButtonStyle().surface(style),
@@ -260,7 +260,7 @@ test "interactive wrappers preserve disabled controls" {
             group_value,
             [0, 1],
             label=fn(_) { "Option" },
-            style=@view.FlexStyle().surface(style),
+            style=@elements.FlexStyle().surface(style),
             item_style=@controls.RadioStyle().frame(style),
             disabled=true,
           )
@@ -311,15 +311,15 @@ test "disabled layers block only their frame and respect stack order" {
     on_click=fn() { behind.val += 1 },
   )
   let disabled = @view.interactive(
-    @view.column(
+    @elements.column(
       [@controls.button("Disabled")],
-      style=@view.FlexStyle().surface(
+      style=@elements.FlexStyle().surface(
         @style.BoxStyle().width(60.0).height(32.0),
       ),
     ),
     disabled=true,
   )
-  let covered = @view.interactive(@view.stack([back, disabled]), on_click=fn() {
+  let covered = @view.interactive(@elements.stack([back, disabled]), on_click=fn() {
     behind.val += 100
   })
   assert_false(
@@ -345,7 +345,7 @@ test "disabled layers block only their frame and respect stack order" {
     ),
     on_click=fn() { front.val += 1 },
   )
-  let stacked = @view.stack([covered, top])
+  let stacked = @elements.stack([covered, top])
   assert_true(
     stacked.click_at(
       size~,

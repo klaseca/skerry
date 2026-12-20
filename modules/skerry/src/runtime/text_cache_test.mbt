@@ -3,8 +3,8 @@ test "cached and uncached roots paint the same form through updates and resize" 
   let value = @reactive.signal("wrapped text for the form")
   let checked = @reactive.signal(false)
   let create = fn() {
-    @view.column([
-      @view.text_of(value),
+    @elements.column([
+      @elements.text_of(value),
       @controls.button("button"),
       @controls.checkbox(checked~, label="check"),
       @controls.text_input(value~),
@@ -125,7 +125,7 @@ test "external metrics invalidation clears text and requests one layout frame" {
     }),
   )
   let root = @runtime.mount(
-    fn() { @view.text("abc") },
+    fn() { @elements.text("abc") },
     text_layout_system=system,
   )
   defer root.dispose()
@@ -162,7 +162,7 @@ test "disposal during measurement leaves text caches empty" {
   let root_ref : Ref[@runtime.UiRoot?] = Ref(None)
   let first = Ref(true)
   let root = @runtime.mount(
-    fn() { @view.text("dispose while wrapping this text") },
+    fn() { @elements.text("dispose while wrapping this text") },
     text_layout_system=test_text_layout_system(on_measure=fn() {
       if first.val && root_ref.val is Some(root) {
         first.val = false

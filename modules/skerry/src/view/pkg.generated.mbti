@@ -16,10 +16,6 @@ pub fn apply_active_control_styles(@diagnostics.ComputedStyle, @style.ControlSty
 
 pub fn apply_appearance(@diagnostics.ComputedStyle, @style.Appearance?, theme~ : @style.Theme) -> @diagnostics.ComputedStyle
 
-pub fn box(style? : @style.BoxStyle, disabled? : &@klaseca/skerry/reactive/value.BoolValue) -> View
-
-pub fn column(style? : FlexStyle, Array[View], disabled? : &@klaseca/skerry/reactive/value.BoolValue) -> View
-
 pub fn current_color_scheme() -> @style.ColorScheme
 
 pub fn current_theme() -> @style.Theme
@@ -30,35 +26,31 @@ pub fn[S : @style.StyleSpec] element(style~ : S, measure? : (MeasureContext) -> 
 
 pub fn empty() -> View
 
-pub fn fill_box(Double, style? : @style.BoxStyle, disabled? : &@klaseca/skerry/reactive/value.BoolValue) -> View
+pub fn flex_view(@foundation.Axis, Array[View], @style.FlexStyle, disabled? : &@klaseca/skerry/reactive/value.BoolValue) -> View
 
 pub fn[T, K : Eq] for_each(() -> Array[T], (T) -> K, (() -> T) -> View, key_label? : (K) -> String, disabled? : &@klaseca/skerry/reactive/value.BoolValue) -> View
 
-pub fn fragment(Array[View], disabled? : &@klaseca/skerry/reactive/value.BoolValue) -> View
-
-pub fn image(&@klaseca/skerry/value.ImageValue, style? : ImageStyle, disabled? : &@klaseca/skerry/reactive/value.BoolValue) -> View
+pub fn image_leaf(@reactive.Binding[@foundation.Image], @style.ImageStyle, disabled? : &@klaseca/skerry/reactive/value.BoolValue) -> View
 
 pub fn interactive(on_click? : () -> Unit, on_focus? : () -> Unit, on_blur? : () -> Unit, on_key_down? : (@foundation.KeyEvent) -> Unit, on_text_input? : (String) -> Unit, on_pointer_down? : (@foundation.PointerEvent) -> Unit, on_pointer_move? : (@foundation.PointerEvent) -> Unit, on_pointer_up? : (@foundation.PointerEvent) -> Unit, on_pointer_cancel? : () -> Unit, handle_key_down? : (@foundation.KeyEvent) -> KeyHandling, editable? : Bool, View, disabled? : &@klaseca/skerry/reactive/value.BoolValue) -> View
 
-pub fn modal(View, open? : @reactive.Signal[Bool], trigger? : PopupTrigger, style? : FlexStyle, close_on_escape? : Bool, close_on_backdrop? : Bool, on_change? : (@foundation.ChangeEvent[Bool]) -> Unit, (() -> Unit) -> View) -> View
+pub fn modal(View, open? : @reactive.Signal[Bool], trigger? : PopupTrigger, style? : @style.FlexStyle, close_on_escape? : Bool, close_on_backdrop? : Bool, on_change? : (@foundation.ChangeEvent[Bool]) -> Unit, (() -> Unit) -> View) -> View
 
 pub fn popup(View, open? : @reactive.Signal[Bool], trigger? : PopupTrigger, placement? : PopupPlacement, gap? : Double, focus? : Bool, match_anchor_width? : Bool, on_change? : (@foundation.ChangeEvent[Bool]) -> Unit, (() -> Unit) -> View) -> View
 
-pub fn row(style? : FlexStyle, Array[View], disabled? : &@klaseca/skerry/reactive/value.BoolValue) -> View
-
-pub fn scroll_view(View, axis? : @foundation.Axis, offset? : @reactive.Signal[Double], style? : @style.BoxStyle, disabled? : &@klaseca/skerry/reactive/value.BoolValue, scrollbar? : Bool, scrollbar_style? : @style.ScrollbarStyle, scrollbar_gutter? : Bool) -> View
-
 pub fn show(() -> Bool, () -> View, disabled? : &@klaseca/skerry/reactive/value.BoolValue) -> View
 
-pub fn stack(Array[View], disabled? : &@klaseca/skerry/reactive/value.BoolValue) -> View
+pub fn stack_view(Array[View], String, disabled? : &@klaseca/skerry/reactive/value.BoolValue) -> View
 
 pub fn style_scope(light_theme? : &@klaseca/skerry/value.ThemeSource, dark_theme? : &@klaseca/skerry/value.ThemeSource, styles? : @style.Styles, inherit_styles? : Bool, () -> View) -> View
 
-pub fn text(&@klaseca/skerry/reactive/value.StringValue, style? : TextStyle, disabled? : &@klaseca/skerry/reactive/value.BoolValue) -> View
+pub fn surface_leaf(@style.BoxStyle, fill_height? : Double, disabled? : &@klaseca/skerry/reactive/value.BoolValue) -> View
+
+pub fn text_leaf(TextContent, @style.StyleDeclaration, disabled? : &@klaseca/skerry/reactive/value.BoolValue) -> View
 
 pub fn text_measure(String, @foundation.FontSpec, @text.TextLayoutSystem) -> (Double, Double) -> @foundation.IntrinsicSize
 
-pub fn[T : Show] text_of(@reactive.Signal[T], style? : TextStyle, disabled? : &@klaseca/skerry/reactive/value.BoolValue) -> View
+pub fn viewport(View, @style.BoxStyle, ScrollSpec, disabled? : &@klaseca/skerry/reactive/value.BoolValue) -> View
 
 // Errors
 
@@ -77,52 +69,6 @@ pub struct ElementEvents {
 }
 pub fn ElementEvents::ElementEvents(focusable? : Bool, editable? : Bool, hit_testable? : Bool, disabled? : &@klaseca/skerry/reactive/value.BoolValue, focus_entry? : () -> Int32?, on_click? : () -> Unit, on_focus? : () -> Unit, on_blur? : () -> Unit, on_hover? : (Bool) -> Unit, on_key_down? : (@foundation.KeyEvent) -> Unit, on_text_input? : (String) -> Unit, on_pointer_down? : (@foundation.PointerEvent) -> Unit, on_pointer_move? : (@foundation.PointerEvent) -> Unit, on_pointer_up? : (@foundation.PointerEvent) -> Unit, on_pointer_cancel? : () -> Unit, handle_key_down? : (@foundation.KeyEvent) -> KeyHandling, handle_text_input? : (String) -> Bool, handle_text_edit? : (@foundation.TextEditCommand) -> @foundation.TextEditResult, handle_pointer_down? : (PointerContext) -> Unit, handle_pointer_move? : (PointerContext) -> Unit, handle_pointer_up? : (PointerContext) -> Unit, handle_pointer_cancel? : () -> Unit) -> Self
 
-#derive(Default, Eq, @debug.Debug)
-pub struct FlexStyle {
-  surface : @style.BoxStyle
-  spacing : Double?
-  justify_content : @style.JustifyContent?
-  align_items : @style.AlignItems?
-  // private fields
-}
-pub fn FlexStyle::FlexStyle() -> Self
-pub fn FlexStyle::align(Self, @foundation.TextAlign) -> Self
-pub fn FlexStyle::align_items(Self, @style.AlignItems) -> Self
-pub fn FlexStyle::align_self(Self, @style.AlignSelf) -> Self
-pub fn FlexStyle::background(Self, &@style.ColorValue) -> Self
-pub fn FlexStyle::bind(@reactive.Binding[Self]) -> Self
-pub fn FlexStyle::color(Self, &@style.ColorValue) -> Self
-pub fn FlexStyle::computed(() -> Self) -> Self
-pub fn FlexStyle::disabled(Self, @style.Appearance) -> Self
-pub fn FlexStyle::equal(Self, Self) -> Bool
-pub fn FlexStyle::focused(Self, @style.Appearance) -> Self
-pub fn FlexStyle::font(Self, @foundation.FontSpec) -> Self
-pub fn FlexStyle::grow(Self, &@klaseca/skerry/reactive/value.DoubleValue) -> Self
-pub fn FlexStyle::height(Self, &@klaseca/skerry/reactive/value.DoubleValue) -> Self
-pub fn FlexStyle::hovered(Self, @style.Appearance) -> Self
-pub fn FlexStyle::justify_content(Self, @style.JustifyContent) -> Self
-pub fn FlexStyle::max_height(Self, &@klaseca/skerry/reactive/value.DoubleValue) -> Self
-pub fn FlexStyle::max_width(Self, &@klaseca/skerry/reactive/value.DoubleValue) -> Self
-pub fn FlexStyle::merge(Self, Self) -> Self
-pub fn FlexStyle::metrics(Self) -> @style.StyleMetrics
-pub fn FlexStyle::min_height(Self, &@klaseca/skerry/reactive/value.DoubleValue) -> Self
-pub fn FlexStyle::min_width(Self, &@klaseca/skerry/reactive/value.DoubleValue) -> Self
-pub fn FlexStyle::not_equal(Self, Self) -> Bool
-pub fn FlexStyle::outline(Self, &@style.ColorValue, width? : Double, offset? : Double) -> Self
-pub fn FlexStyle::padding(Self, @foundation.Insets) -> Self
-pub fn FlexStyle::pressed(Self, @style.Appearance) -> Self
-pub fn FlexStyle::radius(Self, Double) -> Self
-pub fn FlexStyle::root_style(Self) -> @style.BoxStyle
-pub fn[T : @style.SourceStyle] FlexStyle::select(Self, (Self) -> T) -> T
-pub fn FlexStyle::shrink(Self, &@klaseca/skerry/reactive/value.DoubleValue) -> Self
-pub fn FlexStyle::spacing(Self, &@klaseca/skerry/reactive/value.DoubleValue) -> Self
-pub fn FlexStyle::stroke(Self, &@style.ColorValue, width? : Double) -> Self
-pub fn FlexStyle::surface(Self, @style.BoxStyle) -> Self
-pub fn FlexStyle::to_repr(Self) -> @debug.Repr
-pub fn FlexStyle::width(Self, &@klaseca/skerry/reactive/value.DoubleValue) -> Self
-pub impl @style.SourceStyle for FlexStyle
-pub impl @style.StyleSpec for FlexStyle
-
 pub(all) struct HitTarget {
   path : Array[Int32]
   node_id : Int32
@@ -135,39 +81,6 @@ pub struct HoverTarget {
   node_id : Int32
   on_change : (Bool) -> Unit
 }
-
-#derive(Default, Eq, @debug.Debug)
-pub struct ImageStyle {
-  frame : @style.BoxStyle
-  fit : @foundation.ImageFit?
-  alignment : @foundation.ImageAlignment?
-  // private fields
-}
-pub fn ImageStyle::ImageStyle() -> Self
-pub fn ImageStyle::align(Self, @foundation.ImageAlignment) -> Self
-pub fn ImageStyle::align_self(Self, @style.AlignSelf) -> Self
-pub fn ImageStyle::bind(@reactive.Binding[Self]) -> Self
-pub fn ImageStyle::computed(() -> Self) -> Self
-pub fn ImageStyle::equal(Self, Self) -> Bool
-pub fn ImageStyle::fit(Self, @foundation.ImageFit) -> Self
-pub fn ImageStyle::frame(Self, @style.BoxStyle) -> Self
-pub fn ImageStyle::grow(Self, &@klaseca/skerry/reactive/value.DoubleValue) -> Self
-pub fn ImageStyle::height(Self, &@klaseca/skerry/reactive/value.DoubleValue) -> Self
-pub fn ImageStyle::max_height(Self, &@klaseca/skerry/reactive/value.DoubleValue) -> Self
-pub fn ImageStyle::max_width(Self, &@klaseca/skerry/reactive/value.DoubleValue) -> Self
-pub fn ImageStyle::merge(Self, Self) -> Self
-pub fn ImageStyle::metrics(Self) -> @style.StyleMetrics
-pub fn ImageStyle::min_height(Self, &@klaseca/skerry/reactive/value.DoubleValue) -> Self
-pub fn ImageStyle::min_width(Self, &@klaseca/skerry/reactive/value.DoubleValue) -> Self
-pub fn ImageStyle::not_equal(Self, Self) -> Bool
-pub fn ImageStyle::padding(Self, @foundation.Insets) -> Self
-pub fn ImageStyle::root_style(Self) -> @style.BoxStyle
-pub fn[T : @style.SourceStyle] ImageStyle::select(Self, (Self) -> T) -> T
-pub fn ImageStyle::shrink(Self, &@klaseca/skerry/reactive/value.DoubleValue) -> Self
-pub fn ImageStyle::to_repr(Self) -> @debug.Repr
-pub fn ImageStyle::width(Self, &@klaseca/skerry/reactive/value.DoubleValue) -> Self
-pub impl @style.SourceStyle for ImageStyle
-pub impl @style.StyleSpec for ImageStyle
 
 #derive(Eq)
 pub(all) enum KeyHandling {
@@ -302,15 +215,13 @@ pub fn Reactivity::Reactivity(mount? : (MountContext) -> () -> Unit) -> Self
 pub fn Reactivity::paint(() -> Unit) -> Self
 pub fn Reactivity::with_text(Self, TextContent, needs_layout? : () -> Bool) -> Self
 
-#derive(Default, Eq, @debug.Debug)
-pub struct TextAppearance {
-  color : @style.StyleColor?
+pub(all) struct ScrollSpec {
+  axis : @foundation.Axis
+  offset : @reactive.Signal[Double]
+  scrollbar : Bool
+  scrollbar_style : @style.ScrollbarStyle?
+  gutter : Double
 }
-pub fn TextAppearance::TextAppearance() -> Self
-pub fn TextAppearance::color(Self, &@style.ColorValue) -> Self
-pub fn TextAppearance::equal(Self, Self) -> Bool
-pub fn TextAppearance::not_equal(Self, Self) -> Bool
-pub fn TextAppearance::to_repr(Self) -> @debug.Repr
 
 pub struct TextContent {
   id : Int32
@@ -318,57 +229,6 @@ pub struct TextContent {
 }
 pub fn TextContent::TextContent(&@klaseca/skerry/reactive/value.StringValue) -> Self
 pub fn TextContent::get(Self) -> String
-
-#derive(Default, Eq, @debug.Debug)
-pub struct TextStates {
-  hovered : TextAppearance?
-  pressed : TextAppearance?
-  focused : TextAppearance?
-  disabled : TextAppearance?
-}
-pub fn TextStates::equal(Self, Self) -> Bool
-pub fn TextStates::not_equal(Self, Self) -> Bool
-pub fn TextStates::to_repr(Self) -> @debug.Repr
-
-#derive(Default, Eq, @debug.Debug)
-pub struct TextStyle {
-  frame : @style.BoxStyle
-  font : @foundation.FontSpec?
-  color : @style.StyleColor?
-  align : @foundation.TextAlign?
-  controls : TextStates
-  // private fields
-}
-pub fn TextStyle::TextStyle() -> Self
-pub fn TextStyle::align(Self, @foundation.TextAlign) -> Self
-pub fn TextStyle::align_self(Self, @style.AlignSelf) -> Self
-pub fn TextStyle::bind(@reactive.Binding[Self]) -> Self
-pub fn TextStyle::color(Self, &@style.ColorValue) -> Self
-pub fn TextStyle::computed(() -> Self) -> Self
-pub fn TextStyle::disabled(Self, TextAppearance) -> Self
-pub fn TextStyle::equal(Self, Self) -> Bool
-pub fn TextStyle::focused(Self, TextAppearance) -> Self
-pub fn TextStyle::font(Self, @foundation.FontSpec) -> Self
-pub fn TextStyle::frame(Self, @style.BoxStyle) -> Self
-pub fn TextStyle::grow(Self, &@klaseca/skerry/reactive/value.DoubleValue) -> Self
-pub fn TextStyle::height(Self, &@klaseca/skerry/reactive/value.DoubleValue) -> Self
-pub fn TextStyle::hovered(Self, TextAppearance) -> Self
-pub fn TextStyle::max_height(Self, &@klaseca/skerry/reactive/value.DoubleValue) -> Self
-pub fn TextStyle::max_width(Self, &@klaseca/skerry/reactive/value.DoubleValue) -> Self
-pub fn TextStyle::merge(Self, Self) -> Self
-pub fn TextStyle::metrics(Self) -> @style.StyleMetrics
-pub fn TextStyle::min_height(Self, &@klaseca/skerry/reactive/value.DoubleValue) -> Self
-pub fn TextStyle::min_width(Self, &@klaseca/skerry/reactive/value.DoubleValue) -> Self
-pub fn TextStyle::not_equal(Self, Self) -> Bool
-pub fn TextStyle::padding(Self, @foundation.Insets) -> Self
-pub fn TextStyle::pressed(Self, TextAppearance) -> Self
-pub fn TextStyle::root_style(Self) -> @style.BoxStyle
-pub fn[T : @style.SourceStyle] TextStyle::select(Self, (Self) -> T) -> T
-pub fn TextStyle::shrink(Self, &@klaseca/skerry/reactive/value.DoubleValue) -> Self
-pub fn TextStyle::to_repr(Self) -> @debug.Repr
-pub fn TextStyle::width(Self, &@klaseca/skerry/reactive/value.DoubleValue) -> Self
-pub impl @style.SourceStyle for TextStyle
-pub impl @style.StyleSpec for TextStyle
 
 pub struct View {
   // private fields

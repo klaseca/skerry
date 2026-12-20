@@ -134,7 +134,7 @@ test "controls without supplied signals keep their own state with optional veto"
   let text : Array[String] = []
   let root = @runtime.mount(
     fn() {
-      @view.column([
+      @elements.column([
         @controls.checkbox(on_change=fn(event) {
           checked.push(event.value)
           if cancel.val {
@@ -372,7 +372,7 @@ test "disabling an ancestor from a proposal blocks the default write" {
   let checked = @reactive.signal(false)
   let root = @runtime.mount(
     fn() {
-      @view.column(
+      @elements.column(
         [@controls.checkbox(checked~, on_change=fn(_) { disabled.set(true) })],
         disabled~,
       )
@@ -515,9 +515,9 @@ test "change handler side effects and default state are materialized before wake
   let message = @reactive.signal("before")
   let root = @runtime.mount(
     fn() {
-      @view.column([
+      @elements.column([
         @controls.text_input(value~, on_change=fn(_) { message.set("after") }),
-        @view.text(message),
+        @elements.text(message),
       ])
     },
     text_layout_system=test_text_layout_system(),

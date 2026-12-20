@@ -274,7 +274,7 @@ test "a fresh subtree starts with new uncontrolled state when recreated to the s
   let radios : Array[Bool] = []
   let edits : Array[String] = []
   let create = fn() {
-    @view.column([
+    @elements.column([
       @controls.checkbox(on_change=fn(event) { checks.push(event.value) }),
       @controls.radio(on_change=fn(event) { radios.push(event.value) }),
       @controls.text_input(on_change=fn(event) { edits.push(event.value) }),
@@ -309,7 +309,7 @@ test "keyed reorder retains control state and removing the key ends its lifetime
   let checks : Array[(Int32, Bool)] = []
   let edits : Array[(Int32, String)] = []
   let create = fn(key) {
-    @view.column([
+    @elements.column([
       @controls.checkbox(on_change=fn(event) { checks.push((key, event.value)) }),
       @controls.text_input(on_change=fn(event) {
         edits.push((key, event.value))

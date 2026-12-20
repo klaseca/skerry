@@ -81,7 +81,7 @@ test "SDL drains actions posted during paint before the following coalesced fram
   let first = Ref(true)
   let stats = with_frame_app(
     fn() {
-      @view.column([
+      @elements.column([
         @view.element(
           style=@style.BoxStyle(),
           painter=@view.Painter(fn(_, _) {
@@ -93,7 +93,7 @@ test "SDL drains actions posted during paint before the following coalesced fram
             }
           }),
         ),
-        @view.text_of(value),
+        @elements.text_of(value),
       ])
     },
     on_mount=fn(root) { root_ref.val = Some(root) },
@@ -111,7 +111,7 @@ test "SDL run presents once then wakes at a timer deadline without input" {
   let presented = Ref(0)
   let stats = with_frame_app(
     fn() {
-      @view.column([
+      @elements.column([
         @view.element(
           style=@style.BoxStyle(),
           painter=@view.Painter(fn(_, _) {
@@ -127,7 +127,7 @@ test "SDL run presents once then wakes at a timer deadline without input" {
             }
           }),
         ),
-        @view.text_of(value),
+        @elements.text_of(value),
       ])
     },
     on_mount=fn(root) { root_ref.val = Some(root) },
@@ -143,7 +143,7 @@ test "SDL run renders an update requested during paint and stops on root disposa
   let checked = @reactive.signal(false)
   let first = Ref(true)
   let stats = with_frame_app(fn() {
-    @view.column([
+    @elements.column([
       @view.element(
         style=@style.BoxStyle(),
         painter=@view.Painter(fn(_, _) {
@@ -167,7 +167,7 @@ test "SDL run coalesces updates during paint into one following layout frame" {
   let value = @reactive.signal("first")
   let first = Ref(true)
   let stats = with_frame_app(fn() {
-    @view.column([
+    @elements.column([
       @view.element(
         style=@style.BoxStyle(),
         painter=@view.Painter(fn(_, _) {
@@ -178,7 +178,7 @@ test "SDL run coalesces updates during paint into one following layout frame" {
           }
         }),
       ),
-      @view.text_of(value),
+      @elements.text_of(value),
     ])
   })
   assert_eq(stats.layout_count, 2)

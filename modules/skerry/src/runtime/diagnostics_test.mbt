@@ -13,8 +13,8 @@ test "snapshots freeze reactive styles without reading unused theme producers" {
   let unused_reads = Ref(0)
   let root = @runtime.mount(
     fn() {
-      @view.column([
-        @view.box(
+      @elements.column([
+        @elements.box(
           style=@style.BoxStyle::bind(
             @reactive.bind(fn() {
               reads.val += 1
@@ -80,11 +80,11 @@ test "snapshots share paint input and box model geometry" {
   let padding = @foundation.Insets::symmetric(horizontal=7.0, vertical=3.0)
   let root = @runtime.mount(
     fn() {
-      @view.column(
+      @elements.column(
         [
-          @view.row(
+          @elements.row(
             [
-              @view.box(style=@style.BoxStyle().width(10.0).height(20.0)),
+              @elements.box(style=@style.BoxStyle().width(10.0).height(20.0)),
               @view.interactive(
                 @view.element(
                   style=@style.BoxStyle().width(25.0).height(20.0),
@@ -93,10 +93,13 @@ test "snapshots share paint input and box model geometry" {
                 on_click=fn() { () },
               ),
             ],
-            style=@view.FlexStyle().padding(padding).spacing(4.0).height(40.0),
+            style=@elements.FlexStyle()
+              .padding(padding)
+              .spacing(4.0)
+              .height(40.0),
           ),
         ],
-        style=@view.FlexStyle().surface(
+        style=@elements.FlexStyle().surface(
           @style.BoxStyle().padding(@foundation.Insets::all(5.0)),
         ),
       )
@@ -147,9 +150,9 @@ test "logical regions and disabled descendants remain inspectable" {
   let root = @runtime.mount(
     fn() {
       @view.interactive(
-        @view.fragment([
+        @elements.fragment([
           @view.show(fn() { true }, fn() { @controls.button("button") }),
-          @view.stack([@controls.text_input()]),
+          @elements.stack([@controls.text_input()]),
         ]),
         disabled=true,
       )
@@ -183,7 +186,7 @@ test "keyed selection survives reorder and snapshots do not retain removed lifet
         @view.for_each(fn() { items.get() }, fn(item) { item }, fn(item) {
           let key = item()
           @reactive.on_cleanup(fn() { cleanup.push(key) })
-          @view.text(@reactive.bind(fn() { item().to_string() }))
+          @elements.text(@reactive.bind(fn() { item().to_string() }))
         })
       })
     },
@@ -226,7 +229,7 @@ test "keyed selection survives reorder and snapshots do not retain removed lifet
 
 ///|
 test "snapshot identities and geometry are independent across component instances" {
-  let create = fn() { @view.text("shared") }
+  let create = fn() { @elements.text("shared") }
   let first = @runtime.mount(
     create,
     text_layout_system=test_text_layout_system(),
@@ -257,7 +260,7 @@ test "snapshot identities and geometry are independent across component instance
 test "on demand snapshots and observer attachment keep an idle root idle" {
   let measurements = Ref(0)
   let root = @runtime.mount(
-    fn() { @view.text("text") },
+    fn() { @elements.text("text") },
     text_layout_system=test_text_layout_system(on_measure=fn() {
       measurements.val += 1
     }),
@@ -300,12 +303,12 @@ test "unstable paints never publish mixed logical and layout snapshots" {
     }
     let root = @runtime.mount(
       fn() {
-        @view.column([
+        @elements.column([
           @view.element(
             style=@style.BoxStyle(),
             painter=@view.Painter(fn(_, _) { if !during_measure { change() } }),
           ),
-          @view.text_of(value),
+          @elements.text_of(value),
         ])
       },
       text_layout_system=test_text_layout_system(on_measure=fn() {

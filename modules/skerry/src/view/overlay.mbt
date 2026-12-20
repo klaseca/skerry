@@ -106,7 +106,7 @@ fn overlay_view(
     make_crater: fn(system, styles) {
       @crater_node.Node::new(
         "overlay-anchor",
-        flex_style(flex_spec(Vertical, FlexStyle())),
+        flex_style(flex_spec(Vertical, @style.FlexStyle())),
         nodes.map(node => node.crater(system, styles)),
       )
     },

@@ -6,10 +6,10 @@ test "select caches rule families independently from tokens fonts and other fami
     s.title
   })
   let rules = @style.Styles().add(
-    PanelStyle().title(@view.TextStyle().color(@foundation.Color::white())),
+    PanelStyle().title(@elements.TextStyle().color(@foundation.Color::white())),
   )
   let root = @runtime.mount(
-    fn() { @view.text("Title", style~) },
+    fn() { @elements.text("Title", style~) },
     theme=Theme(styles=rules),
     text_layout_system=test_text_layout_system(),
   )
@@ -37,7 +37,9 @@ test "select caches rule families independently from tokens fonts and other fami
   root.set_theme(
     Theme(
       styles=@style.Styles().add(
-        PanelStyle().title(@view.TextStyle().color(@foundation.Color::black())),
+        PanelStyle().title(
+          @elements.TextStyle().color(@foundation.Color::black()),
+        ),
       ),
     ),
   )
@@ -59,9 +61,9 @@ test "select tracks signals and separates layout from paint then disposes" {
   let calls = Ref(0)
   let root = @runtime.mount(
     fn() {
-      @view.column(
+      @elements.column(
         [
-          @view.box(
+          @elements.box(
             style=PanelStyle().select(fn(_) {
               calls.val += 1
               @style.BoxStyle()
@@ -77,7 +79,7 @@ test "select tracks signals and separates layout from paint then disposes" {
             }),
           ),
         ],
-        style=@view.FlexStyle().align_items(Start),
+        style=@elements.FlexStyle().align_items(Start),
       )
     },
     text_layout_system=test_text_layout_system(),
@@ -117,12 +119,12 @@ test "computed concrete style updates multiple projections without rebuilding st
         producers.val += 1
         PanelStyle()
         .surface(
-          @view.FlexStyle().padding(
+          @elements.FlexStyle().padding(
             @foundation.Insets::all(if large.get() { 20.0 } else { 8.0 }),
           ),
         )
         .title(
-          @view.TextStyle().font(
+          @elements.TextStyle().font(
             @foundation.FontSpec::default().size(
               if large.get() {
                 26.0
@@ -166,7 +168,7 @@ test "separate projected instances keep independent source state in two roots" {
   let change = @reactive.signal(0.0)
   let reads = Ref(0)
   let child = fn() {
-    @view.box(
+    @elements.box(
       style=PanelStyle().select(fn(_) {
         reads.val += 1
         @style.BoxStyle().width(key.get() + change.get()).height(20.0)
@@ -176,7 +178,10 @@ test "separate projected instances keep independent source state in two roots" {
   let make = fn(amount) {
     @runtime.mount(
       fn() {
-        @view.column([child()], style=@view.FlexStyle().align_items(Start))
+        @elements.column(
+          [child()],
+          style=@elements.FlexStyle().align_items(Start),
+        )
       },
       providers=[key.provide(amount)],
       text_layout_system=test_text_layout_system(),
@@ -210,7 +215,7 @@ test "late keyed children consume the latest projected theme" {
     @style.Theme(
       styles=@style.Styles().add(
         PanelStyle().title(
-          @view.TextStyle().font(@foundation.FontSpec::default().size(size)),
+          @elements.TextStyle().font(@foundation.FontSpec::default().size(size)),
         ),
       ),
     )
@@ -219,7 +224,7 @@ test "late keyed children consume the latest projected theme" {
   let root = @runtime.mount(
     fn() {
       @view.for_each(fn() { items.get() }, fn(item) { item }, fn(_) {
-        @view.text("Item", style=style.select(s => s.title))
+        @elements.text("Item", style=style.select(s => s.title))
       })
     },
     theme=theme(16.0),
@@ -251,7 +256,7 @@ test "scoped projected rules update independently from their parent sheet" {
     @style.Theme(
       styles=@style.Styles().add(
         PanelStyle().title(
-          @view.TextStyle().font(
+          @elements.TextStyle().font(
             @foundation.FontSpec::default().size(size.get()),
           ),
         ),
@@ -260,11 +265,11 @@ test "scoped projected rules update independently from their parent sheet" {
   })
   let root = @runtime.mount(
     fn() {
-      @view.column([
+      @elements.column([
         @view.style_scope(light_theme=theme, fn() {
-          @view.text("Scoped", style=PanelStyle().select(s => s.title))
+          @elements.text("Scoped", style=PanelStyle().select(s => s.title))
         }),
-        @view.text("Outside", style=PanelStyle().select(s => s.title)),
+        @elements.text("Outside", style=PanelStyle().select(s => s.title)),
       ])
     },
     text_layout_system=test_text_layout_system(),
@@ -293,12 +298,12 @@ test "numeric style properties accept signals and computeds directly" {
   let gap = @reactive.signal(4.0)
   let root = @runtime.mount(
     fn() {
-      @view.column(
+      @elements.column(
         [
-          @view.box(style=@style.BoxStyle().width(width).height(height)),
-          @view.text("Text", style=@view.TextStyle().width(width)),
+          @elements.box(style=@style.BoxStyle().width(width).height(height)),
+          @elements.text("Text", style=@elements.TextStyle().width(width)),
         ],
-        style=@view.FlexStyle().align_items(Start).spacing(gap),
+        style=@elements.FlexStyle().align_items(Start).spacing(gap),
       )
     },
     text_layout_system=test_text_layout_system(),
@@ -327,9 +332,9 @@ test "typed theme rules switch between static and reactive sources without leaki
   })
   let root = @runtime.mount(
     fn() {
-      @view.column(
-        [@view.box(style=@style.BoxStyle().height(20.0))],
-        style=@view.FlexStyle().align_items(Start),
+      @elements.column(
+        [@elements.box(style=@style.BoxStyle().height(20.0))],
+        style=@elements.FlexStyle().align_items(Start),
       )
     },
     text_layout_system=test_text_layout_system(),
@@ -365,13 +370,13 @@ test "nested live label keeps the same state priority as a literal label" {
   let white = @foundation.Color::white()
   let black = @foundation.Color::black()
   let calls = Ref(0)
-  let label = @view.TextStyle::computed(fn() {
+  let label = @elements.TextStyle::computed(fn() {
     calls.val += 1
-    @view.TextStyle().color(white)
+    @elements.TextStyle().color(white)
   })
   let root = @runtime.mount(
     fn() {
-      @view.column([
+      @elements.column([
         @controls.button(
           "Live",
           style=@controls.ButtonStyle()
@@ -381,7 +386,7 @@ test "nested live label keeps the same state priority as a literal label" {
         @controls.button(
           "Literal",
           style=@controls.ButtonStyle()
-            .label(@view.TextStyle().color(white))
+            .label(@elements.TextStyle().color(white))
             .hovered(@style.Appearance().color(black)),
         ),
       ])
@@ -413,9 +418,9 @@ test "nested live label keeps the same state priority as a literal label" {
 test "nested live placeholder and indicator freeze metrics before paint" {
   let value = @reactive.signal(18.0)
   let calls = Ref(0)
-  let placeholder = @view.TextStyle::computed(fn() {
+  let placeholder = @elements.TextStyle::computed(fn() {
     calls.val += 1
-    @view.TextStyle()
+    @elements.TextStyle()
     .font(@foundation.FontSpec::default().size(value.get()))
     .align(TextEnd)
   })
@@ -424,7 +429,7 @@ test "nested live placeholder and indicator freeze metrics before paint" {
   })
   let root = @runtime.mount(
     fn() {
-      @view.column([
+      @elements.column([
         @controls.text_input(
           placeholder="Hint",
           style=@controls.TextInputStyle().placeholder(placeholder),
@@ -461,9 +466,9 @@ test "nested live placeholder and indicator freeze metrics before paint" {
 ///|
 test "equal nested source results leave a painted root clean" {
   let change = @reactive.signal(0)
-  let label = @view.TextStyle::computed(fn() {
+  let label = @elements.TextStyle::computed(fn() {
     ignore(change.get())
-    @view.TextStyle().color(@foundation.Color::white())
+    @elements.TextStyle().color(@foundation.Color::white())
   })
   let root = @runtime.mount(
     fn() {
@@ -481,13 +486,13 @@ test "equal nested source results leave a painted root clean" {
 ///|
 test "custom hosts share their layout state's style sheet" {
   let size = @reactive.signal(18.0)
-  let input = @view.text("Title", style=PanelStyle().select(s => s.title))
+  let input = @elements.text("Title", style=PanelStyle().select(s => s.title))
   let state = @view.LayoutState(
     text_layout_system=test_text_layout_system(),
     theme=@style.Theme(
       styles=@style.Styles().add(
         PanelStyle().title(
-          @view.TextStyle().font(@foundation.FontSpec::default().size(22.0)),
+          @elements.TextStyle().font(@foundation.FontSpec::default().size(22.0)),
         ),
       ),
     ),
@@ -508,8 +513,8 @@ test "custom hosts share their layout state's style sheet" {
       @style.Theme(
         styles=@style.Styles().add(
           PanelStyle().title(
-            @view.TextStyle::computed(fn() {
-              @view.TextStyle().font(
+            @elements.TextStyle::computed(fn() {
+              @elements.TextStyle().font(
                 @foundation.FontSpec::default().size(size.get()),
               )
             }),
@@ -528,13 +533,16 @@ test "custom hosts share their layout state's style sheet" {
 
 ///|
 test "a prebuilt projected view follows its later visual theme scope" {
-  let child = @view.text("Prebuilt", style=PanelStyle().select(s => s.title))
+  let child = @elements.text(
+    "Prebuilt",
+    style=PanelStyle().select(s => s.title),
+  )
   let font = @reactive.signal(20.0)
   let theme = @reactive.computed(fn() {
     @style.Theme(
       styles=@style.Styles().add(
         PanelStyle().title(
-          @view.TextStyle().font(
+          @elements.TextStyle().font(
             @foundation.FontSpec::default().size(font.get()),
           ),
         ),

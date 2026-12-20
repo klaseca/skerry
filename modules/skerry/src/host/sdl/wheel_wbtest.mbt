@@ -30,10 +30,10 @@ test "SDL wheel routes fractional and flipped deltas to the correct scaled viewp
   for scale in [1.0, 1.25, 1.5, 2.0] {
     let offset = @reactive.signal(0.0)
     let root = input_test_root(fn() {
-      @view.column([
-        @view.fill_box(40.0),
-        @view.scroll_view(
-          @view.column([@view.fill_box(300.0)]),
+      @elements.column([
+        @elements.fill_box(40.0),
+        @elements.scroll_view(
+          @elements.column([@elements.fill_box(300.0)]),
           offset~,
           style=@style.BoxStyle().height(60.0),
         ),
@@ -68,8 +68,10 @@ test "SDL wheel routes fractional and flipped deltas to the correct scaled viewp
 test "SDL horizontal wheel and invalid dimensions do not use vertical steps" {
   let offset = @reactive.signal(0.0)
   let root = input_test_root(fn() {
-    @view.scroll_view(
-      @view.row([@view.box(style=@style.BoxStyle().width(300.0).height(20.0))]),
+    @elements.scroll_view(
+      @elements.row([
+        @elements.box(style=@style.BoxStyle().width(300.0).height(20.0)),
+      ]),
       axis=Horizontal,
       offset~,
     )

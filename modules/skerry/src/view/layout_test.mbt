@@ -1,11 +1,11 @@
 ///|
 test "row layout places children by measured width and spacing" {
-  let view : @view.View = @view.row(
+  let view : @view.View = @elements.row(
     [
-      @view.box(style=@style.BoxStyle().width(10.0).height(20.0)),
-      @view.box(style=@style.BoxStyle().width(30.0).height(10.0)),
+      @elements.box(style=@style.BoxStyle().width(10.0).height(20.0)),
+      @elements.box(style=@style.BoxStyle().width(30.0).height(10.0)),
     ],
-    style=@view.FlexStyle().spacing(5.0),
+    style=@elements.FlexStyle().spacing(5.0),
   )
   let layout = view.layout(
     size=Size(width=100.0, height=20.0),
@@ -27,7 +27,7 @@ test "row and column apply frame size padding spacing and background" {
     left: 11.0,
   }
   for horizontal in [true, false] {
-    let style = @view.FlexStyle()
+    let style = @elements.FlexStyle()
       .width(120.0)
       .height(60.0)
       .padding(padding)
@@ -35,15 +35,15 @@ test "row and column apply frame size padding spacing and background" {
       .background(color)
       .radius(6.0)
     let children = [
-      @view.box(style=@style.BoxStyle().width(20.0).height(10.0)),
-      @view.box(style=@style.BoxStyle().width(30.0).height(15.0)),
+      @elements.box(style=@style.BoxStyle().width(20.0).height(10.0)),
+      @elements.box(style=@style.BoxStyle().width(30.0).height(15.0)),
     ]
     let container = if horizontal {
-      @view.row(children, style~)
+      @elements.row(children, style~)
     } else {
-      @view.column(children, style~)
+      @elements.column(children, style~)
     }
-    let view = @view.column([container])
+    let view = @elements.column([container])
     let size = @foundation.Size(width=200.0, height=150.0)
     let layout = view.layout(
       size~,
@@ -91,12 +91,12 @@ test "button and text input include padding once in their natural size" {
     ),
   ]
   let size = @foundation.Size(width=200.0, height=150.0)
-  let column = @view.column(controls).layout(
+  let column = @elements.column(controls).layout(
     size~,
     text_layout_system=test_text_layout_system(),
   )
   assert_eq(column.children.map(child => child.height), [28.5, 28.5, 12.5])
-  let row = @view.row(controls).layout(
+  let row = @elements.row(controls).layout(
     size~,
     text_layout_system=test_text_layout_system(),
   )
@@ -109,7 +109,7 @@ test "control dimensions include their padding" {
     .width(80.0)
     .height(36.0)
     .padding(@foundation.Insets::symmetric(horizontal=9.0, vertical=5.0))
-  let view = @view.column([
+  let view = @elements.column([
     @controls.button("Run", style=@controls.ButtonStyle().surface(style)),
     @controls.text_input(
       placeholder="Name",
@@ -142,7 +142,7 @@ test "button layout and paint wrap using the padded content width" {
     .font(font)
     .width(32.0)
     .padding(@foundation.Insets::symmetric(horizontal=10.0, vertical=4.0))
-  let view = @view.column([
+  let view = @elements.column([
     @controls.button(text, style=@controls.ButtonStyle().surface(style)),
   ])
   let size = @foundation.Size(width=200.0, height=150.0)
@@ -165,12 +165,12 @@ test "button wrapping follows parent width through resize and hit testing" {
     .font(@foundation.FontSpec::default().size(10.0))
     .padding(@foundation.Insets::symmetric(horizontal=10.0, vertical=4.0))
   let clicks : Array[String] = []
-  let view = @view.column([
+  let view = @elements.column([
     @controls.button("abcdef", style=@controls.ButtonStyle().surface(style), on_click=fn() {
       clicks.push("button")
     }),
     @view.interactive(
-      @view.box(style=@style.BoxStyle().width(20.0).height(10.0)),
+      @elements.box(style=@style.BoxStyle().width(20.0).height(10.0)),
       on_click=fn() { clicks.push("next") },
     ),
   ])
@@ -217,23 +217,26 @@ test "wrapped text reflows through nested rows and columns" {
         style=@controls.ButtonStyle().surface(style),
       )
     } else {
-      @view.text("hello moonbit ui", style=@view.TextStyle().frame(style))
+      @elements.text(
+        "hello moonbit ui",
+        style=@elements.TextStyle().frame(style),
+      )
     }
-    let mut nested = @view.row([
+    let mut nested = @elements.row([
       leaf,
-      @view.box(style=@style.BoxStyle().width(20.0).height(10.0)),
+      @elements.box(style=@style.BoxStyle().width(20.0).height(10.0)),
     ])
     for _ in 0..<3 {
-      nested = @view.column(
+      nested = @elements.column(
         [nested],
-        style=@view.FlexStyle().surface(
+        style=@elements.FlexStyle().surface(
           @style.BoxStyle().padding(@foundation.Insets::all(2.0)),
         ),
       )
     }
-    let view = @view.column([
+    let view = @elements.column([
       nested,
-      @view.box(style=@style.BoxStyle().width(10.0).height(10.0)),
+      @elements.box(style=@style.BoxStyle().width(10.0).height(10.0)),
     ])
     let state = @view.LayoutState(text_layout_system=test_text_layout_system())
     let root = @runtime.mount(
@@ -281,11 +284,14 @@ test "wrapped auto height retains row stretching and explicit dimensions" {
         style=@controls.ButtonStyle().surface(style),
       )
     } else {
-      @view.text("hello moonbit ui", style=@view.TextStyle().frame(style))
+      @elements.text(
+        "hello moonbit ui",
+        style=@elements.TextStyle().frame(style),
+      )
     }
-    let row = @view.row([
+    let row = @elements.row([
       leaf,
-      @view.box(style=@style.BoxStyle().width(20.0).height(10.0)),
+      @elements.box(style=@style.BoxStyle().width(20.0).height(10.0)),
     ])
     let layout = row.layout(
       size=Size(width=100.0, height=80.0),
@@ -293,10 +299,10 @@ test "wrapped auto height retains row stretching and explicit dimensions" {
     )
     assert_eq(layout.children.map(child => child.height), [80.0, 80.0])
   }
-  let view = @view.column([
-    @view.text(
+  let view = @elements.column([
+    @elements.text(
       "hello moonbit ui",
-      style=@view.TextStyle().frame(style.width(44.0).height(18.0)),
+      style=@elements.TextStyle().frame(style.width(44.0).height(18.0)),
     ),
     @controls.button(
       "abcdef",
@@ -317,9 +323,9 @@ test "wrapped auto height retains row stretching and explicit dimensions" {
 ///|
 test "wrapped text preserves explicit line breaks at parent width" {
   let style = @style.BoxStyle().font(@foundation.FontSpec::default().size(10.0))
-  let view = @view.column([
-    @view.text("aaaaa\nb", style=@view.TextStyle().frame(style)),
-    @view.box(style=@style.BoxStyle().width(10.0).height(10.0)),
+  let view = @elements.column([
+    @elements.text("aaaaa\nb", style=@elements.TextStyle().frame(style)),
+    @elements.box(style=@style.BoxStyle().width(10.0).height(10.0)),
   ])
   let size = @foundation.Size(width=12.0, height=150.0)
   let layout = view.layout(size~, text_layout_system=test_text_layout_system())
@@ -352,14 +358,14 @@ test "wrapped text measures the width remaining after row shrink" {
         ),
       )
     } else {
-      @view.text("abcdef", style=@view.TextStyle().frame(style))
+      @elements.text("abcdef", style=@elements.TextStyle().frame(style))
     }
-    let view = @view.column([
-      @view.row([
+    let view = @elements.column([
+      @elements.row([
         leaf,
-        @view.box(style=@style.BoxStyle().width(20.0).height(10.0)),
+        @elements.box(style=@style.BoxStyle().width(20.0).height(10.0)),
       ]),
-      @view.box(style=@style.BoxStyle().width(10.0).height(10.0)),
+      @elements.box(style=@style.BoxStyle().width(10.0).height(10.0)),
     ])
     let state = @view.LayoutState(text_layout_system=test_text_layout_system())
     let root = @runtime.mount(
@@ -397,10 +403,12 @@ test "wrapped text measures the width remaining after row shrink" {
 test "wrapped layout respects narrow frame widths and resets on style changes" {
   let font = @foundation.FontSpec::default().size(10.0)
   for width in [0.0, 1.0, 5.0] {
-    let view = @view.column([
-      @view.text(
+    let view = @elements.column([
+      @elements.text(
         "ab",
-        style=@view.TextStyle().frame(@style.BoxStyle().font(font).width(width)),
+        style=@elements.TextStyle().frame(
+          @style.BoxStyle().font(font).width(width),
+        ),
       ),
       @controls.button(
         "ab",
@@ -429,7 +437,7 @@ test "wrapped layout respects narrow frame widths and resets on style changes" {
   let large = @reactive.signal(false)
   let root = @runtime.mount(
     fn() {
-      @view.column([
+      @elements.column([
         @view.for_each(fn() { [large.get()] }, fn(value) { value }, fn(value) {
           let style = if value() {
             @style.BoxStyle()
@@ -449,7 +457,7 @@ test "wrapped layout respects narrow frame widths and resets on style changes" {
             style=@controls.ButtonStyle().surface(style),
           )
         }),
-        @view.box(style=@style.BoxStyle().width(10.0).height(10.0)),
+        @elements.box(style=@style.BoxStyle().width(10.0).height(10.0)),
       ])
     },
     text_layout_system=test_text_layout_system(),
@@ -472,10 +480,10 @@ test "dynamic wrapped text moves sibling hit testing before paint" {
   let style = @style.BoxStyle().font(@foundation.FontSpec::default().size(10.0))
   let root = @runtime.mount(
     fn() {
-      @view.column([
-        @view.text_of(text, style=@view.TextStyle().frame(style)),
+      @elements.column([
+        @elements.text_of(text, style=@elements.TextStyle().frame(style)),
         @view.interactive(
-          @view.box(style=@style.BoxStyle().width(10.0).height(10.0)),
+          @elements.box(style=@style.BoxStyle().width(10.0).height(10.0)),
           on_click=fn() { clicks.val += 1 },
         ),
       ])
@@ -528,8 +536,8 @@ test "wrapped auto height handles a zero advance and equal intrinsic widths" {
   )
   assert_eq(expected.size.height, 25.0)
   let style = @style.BoxStyle().font(font).padding(@foundation.Insets::all(0.0))
-  let view = @view.column([
-    @view.text(text, style=@view.TextStyle().frame(style)),
+  let view = @elements.column([
+    @elements.text(text, style=@elements.TextStyle().frame(style)),
     @controls.button(text, style=@controls.ButtonStyle().surface(style)),
   ])
   let size = @foundation.Size(width=1.0, height=150.0)
@@ -547,7 +555,7 @@ test "text input keeps a single line height when its value exceeds the width" {
     .font(@foundation.FontSpec::default().size(10.0))
     .width(32.0)
     .padding(@foundation.Insets::symmetric(horizontal=10.0, vertical=4.0))
-  let view = @view.column([
+  let view = @elements.column([
     @controls.text_input(
       value=@reactive.signal("abcdef"),
       style=@controls.TextInputStyle().surface(style),
@@ -586,10 +594,10 @@ test "checkbox and radio captions wrap at the remaining width during resize" {
         style=@controls.CheckboxStyle().frame(style),
       )
     }
-    let view = @view.column([
+    let view = @elements.column([
       control,
       @view.interactive(
-        @view.box(style=@style.BoxStyle().width(10.0).height(10.0)),
+        @elements.box(style=@style.BoxStyle().width(10.0).height(10.0)),
         on_click=fn() { () },
       ),
     ])
@@ -624,7 +632,7 @@ test "checkbox and radio captions wrap at the remaining width during resize" {
     } else {
       @controls.checkbox(style=@controls.CheckboxStyle().frame(style))
     }
-    let layout = @view.column([empty]).layout(
+    let layout = @elements.column([empty]).layout(
       size=Size(width=100.0, height=150.0),
       text_layout_system=test_text_layout_system(),
     )

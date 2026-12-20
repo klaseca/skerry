@@ -15,7 +15,7 @@ priv struct ModalSpec {
 /// test {
 ///   let view = @view.modal(
 ///     @controls.button("Open"),
-///     style=@view.FlexStyle().align_items(End).justify_content(End),
+///     style=@elements.FlexStyle().align_items(End).justify_content(End),
 ///     fn(close) { @controls.button("Close", on_click=close) },
 ///   )
 ///   ignore(view)
@@ -25,7 +25,7 @@ pub fn modal(
   anchor : View,
   open? : @reactive.Signal[Bool],
   trigger~ : PopupTrigger = Click,
-  style? : FlexStyle,
+  style? : @style.FlexStyle,
   close_on_escape~ : Bool = true,
   close_on_backdrop~ : Bool = true,
   on_change? : (@foundation.ChangeEvent[Bool]) -> Unit,
@@ -44,13 +44,13 @@ pub fn modal(
     ..surface.node,
     component_name: "Modal",
     styles: None,
-    specified_style: Some(StyleDeclaration(style.unwrap_or(FlexStyle()))),
+    specified_style: Some(StyleDeclaration(style.unwrap_or(@style.FlexStyle()))),
     painter: flex_painter(),
     make_crater: fn(system, styles) {
       @crater_node.Node::new(
         "modal",
         flex_style(
-          flex_spec(Vertical, resolved_flex_style(styles.declarations)),
+          flex_spec(Vertical, @style.FlexStyle::resolve(styles.declarations)),
         ),
         children.val.map(node => node.crater(system, styles)),
       )

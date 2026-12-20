@@ -1,15 +1,29 @@
 ///|
-pub fn box(style? : @style.BoxStyle, disabled? : &@value.BoolValue) -> View {
-  let style = resolve_style(style)
+pub fn surface_leaf(
+  style : @style.BoxStyle,
+  fill_height? : Double,
+  disabled? : &@value.BoolValue,
+) -> View {
   view_from_node({
     id: next_ui_node_id(),
     lifecycle: NodeLifecycle(),
-    component_name: "Box",
+    component_name: if fill_height is Some(_) {
+      "FillBox"
+    } else {
+      "Box"
+    },
     styles: None,
     metadata: None,
     geometry: None,
     specified_style: Some(StyleDeclaration(style)),
     make_crater: fn(_text_layout_system, styles) {
+      if fill_height is Some(height) {
+        return leaf_node(
+          "fill-box",
+          fill_box_style(height),
+          @foundation.Size::zero(),
+        )
+      }
       leaf_node(
         "box",
         box_style(),
@@ -18,31 +32,6 @@ pub fn box(style? : @style.BoxStyle, disabled? : &@value.BoolValue) -> View {
           height=styles.style.layout.height.unwrap_or(0.0),
         ),
       )
-    },
-    painter: box_painter(surface=true),
-    events: ElementEvents(disabled?),
-    reactivity: empty_reactivity(),
-    children: Ref([]),
-  })
-}
-
-///|
-pub fn fill_box(
-  height : Double,
-  style? : @style.BoxStyle,
-  disabled? : &@value.BoolValue,
-) -> View {
-  let style = resolve_style(style)
-  view_from_node({
-    id: next_ui_node_id(),
-    lifecycle: NodeLifecycle(),
-    component_name: "FillBox",
-    styles: None,
-    metadata: None,
-    geometry: None,
-    specified_style: Some(StyleDeclaration(style)),
-    make_crater: fn(_text_layout_system, _styles) {
-      leaf_node("fill-box", fill_box_style(height), @foundation.Size::zero())
     },
     painter: box_painter(surface=true),
     events: ElementEvents(disabled?),

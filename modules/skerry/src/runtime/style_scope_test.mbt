@@ -4,10 +4,12 @@ test "style scopes inherit append and isolate typed declarations" {
   let green = @foundation.Color::rgb(r=20, g=150, b=50)
   let blue = @foundation.Color::rgb(r=30, g=60, b=180)
   let font = @foundation.FontSpec::default().size(18.0)
-  let component = @controls.ButtonStyle().label(@view.TextStyle().color(blue))
+  let component = @controls.ButtonStyle().label(
+    @elements.TextStyle().color(blue),
+  )
   let root = @runtime.mount(
     fn() {
-      @view.column([
+      @elements.column([
         @controls.button("outside"),
         @view.style_scope(
           styles=@style.Styles()
@@ -18,11 +20,11 @@ test "style scopes inherit append and isolate typed declarations" {
             )
             .add(
               SimpleCardStyle().surface(
-                @view.FlexStyle().padding(@foundation.Insets::all(12.0)),
+                @elements.FlexStyle().padding(@foundation.Insets::all(12.0)),
               ),
             ),
         ) <| fn() {
-          @view.column([
+          @elements.column([
             @controls.button("outer"),
             @view.style_scope(
               styles=@style.Styles().add(
@@ -196,7 +198,7 @@ test "parent theme updates preserve scope state and distinguish paint from layou
     .add(@controls.ButtonStyle().surface(@style.BoxStyle().height(40.0)))
   let root = @runtime.mount(
     fn() {
-      @view.column([
+      @elements.column([
         @view.style_scope(
           styles=@style.Styles().add(
             @controls.TextInputStyle().surface(
@@ -210,7 +212,7 @@ test "parent theme updates preserve scope state and distinguish paint from layou
             ),
           ) <| fn() {
             builds.val += 1
-            @view.column([
+            @elements.column([
               @controls.text_input(value~),
               @controls.button("inside"),
             ])
@@ -275,7 +277,7 @@ test "pointer input uses scope padding and updated parent font before painting" 
   let value = @reactive.signal("abcd")
   let root = @runtime.mount(
     fn() {
-      @view.column([
+      @elements.column([
         @view.style_scope(
           styles=@style.Styles().add(
             @controls.TextInputStyle().surface(
@@ -378,7 +380,7 @@ test "style scopes can replace base styles or derive them explicitly" {
           @controls.ButtonStyle().surface(@style.BoxStyle().radius(9.0)),
         ),
       ) <| fn() {
-        @view.column([
+        @elements.column([
           @view.style_scope(light_theme=@style.Theme(), inherit_styles=false, fn() {
             @controls.button("replace")
           }),

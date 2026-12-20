@@ -3,11 +3,11 @@
 /// properties arrange the children of this particular flex container.
 #derive(Eq, Debug, Default)
 pub struct FlexStyle {
-  priv source : @style.StyleSource[FlexStyle]?
-  surface : @style.BoxStyle
+  priv source : StyleSource[FlexStyle]?
+  surface : BoxStyle
   spacing : Double?
-  justify_content : @style.JustifyContent?
-  align_items : @style.AlignItems?
+  justify_content : JustifyContent?
+  align_items : AlignItems?
 }
 
 ///|
@@ -16,16 +16,13 @@ pub fn FlexStyle::FlexStyle() -> FlexStyle {
 }
 
 ///|
-pub fn FlexStyle::surface(
-  self : FlexStyle,
-  value : @style.BoxStyle,
-) -> FlexStyle {
+pub fn FlexStyle::surface(self : FlexStyle, value : BoxStyle) -> FlexStyle {
   { ..self, surface: self.surface.merge(value), }
 }
 
 ///|
-pub impl @style.StyleSpec for FlexStyle with fn merge(self, other) {
-  @style.merge_sources(self, other, fn(self, other) {
+pub impl StyleSpec for FlexStyle with fn merge(self, other) {
+  merge_sources(self, other, fn(self, other) {
     {
       source: None,
       surface: self.surface.merge(other.surface),
@@ -40,12 +37,12 @@ pub impl @style.StyleSpec for FlexStyle with fn merge(self, other) {
 }
 
 ///|
-pub impl @style.StyleSpec for FlexStyle with fn root_style(self) {
+pub impl StyleSpec for FlexStyle with fn root_style(self) {
   self.surface
 }
 
 ///|
-pub impl @style.StyleSpec for FlexStyle with fn metrics(self) {
+pub impl StyleSpec for FlexStyle with fn metrics(self) {
   StyleMetrics(dimensions=[self.spacing], flags=[
     self.justify_content.map(value => {
       match value {
@@ -69,7 +66,7 @@ pub impl @style.StyleSpec for FlexStyle with fn metrics(self) {
 }
 
 ///|
-pub extend FlexStyle with @style.StyleSpec::{merge, root_style, metrics, select}
+pub extend FlexStyle with StyleSpec::{merge, root_style, metrics, select}
 
 ///|
 pub extend FlexStyle with Eq::{equal, not_equal}
@@ -82,7 +79,7 @@ pub fn FlexStyle::spacing(
   self : FlexStyle,
   value : &@value.DoubleValue,
 ) -> FlexStyle {
-  @style.apply_style_value(self, value.to_binding(), fn(self, value) {
+  apply_style_value(self, value.to_binding(), fn(self, value) {
     { ..self, spacing: Some(value), }
   })
 }
@@ -90,7 +87,7 @@ pub fn FlexStyle::spacing(
 ///|
 pub fn FlexStyle::justify_content(
   self : FlexStyle,
-  value : @style.JustifyContent,
+  value : JustifyContent,
 ) -> FlexStyle {
   { ..self, justify_content: Some(value), }
 }
@@ -98,7 +95,7 @@ pub fn FlexStyle::justify_content(
 ///|
 pub fn FlexStyle::align_items(
   self : FlexStyle,
-  value : @style.AlignItems,
+  value : AlignItems,
 ) -> FlexStyle {
   { ..self, align_items: Some(value), }
 }
@@ -184,26 +181,20 @@ pub fn FlexStyle::shrink(
 }
 
 ///|
-pub fn FlexStyle::align_self(
-  self : FlexStyle,
-  value : @style.AlignSelf,
-) -> FlexStyle {
+pub fn FlexStyle::align_self(self : FlexStyle, value : AlignSelf) -> FlexStyle {
   { ..self, surface: self.surface.align_self(value), }
 }
 
 ///|
 pub fn FlexStyle::background(
   self : FlexStyle,
-  value : &@style.ColorValue,
+  value : &ColorValue,
 ) -> FlexStyle {
   { ..self, surface: self.surface.background(value), }
 }
 
 ///|
-pub fn FlexStyle::color(
-  self : FlexStyle,
-  value : &@style.ColorValue,
-) -> FlexStyle {
+pub fn FlexStyle::color(self : FlexStyle, value : &ColorValue) -> FlexStyle {
   { ..self, surface: self.surface.color(value), }
 }
 
@@ -221,41 +212,29 @@ pub fn FlexStyle::align(
 }
 
 ///|
-pub fn FlexStyle::hovered(
-  self : FlexStyle,
-  value : @style.Appearance,
-) -> FlexStyle {
+pub fn FlexStyle::hovered(self : FlexStyle, value : Appearance) -> FlexStyle {
   { ..self, surface: self.surface.hovered(value), }
 }
 
 ///|
-pub fn FlexStyle::pressed(
-  self : FlexStyle,
-  value : @style.Appearance,
-) -> FlexStyle {
+pub fn FlexStyle::pressed(self : FlexStyle, value : Appearance) -> FlexStyle {
   { ..self, surface: self.surface.pressed(value), }
 }
 
 ///|
-pub fn FlexStyle::focused(
-  self : FlexStyle,
-  value : @style.Appearance,
-) -> FlexStyle {
+pub fn FlexStyle::focused(self : FlexStyle, value : Appearance) -> FlexStyle {
   { ..self, surface: self.surface.focused(value), }
 }
 
 ///|
-pub fn FlexStyle::disabled(
-  self : FlexStyle,
-  value : @style.Appearance,
-) -> FlexStyle {
+pub fn FlexStyle::disabled(self : FlexStyle, value : Appearance) -> FlexStyle {
   { ..self, surface: self.surface.disabled(value), }
 }
 
 ///|
 pub fn FlexStyle::stroke(
   self : FlexStyle,
-  color : &@style.ColorValue,
+  color : &ColorValue,
   width~ : Double = 1.0,
 ) -> FlexStyle {
   { ..self, surface: self.surface.stroke(color, width~), }
@@ -264,7 +243,7 @@ pub fn FlexStyle::stroke(
 ///|
 pub fn FlexStyle::outline(
   self : FlexStyle,
-  color : &@style.ColorValue,
+  color : &ColorValue,
   width~ : Double = 2.0,
   offset~ : Double = 2.0,
 ) -> FlexStyle {
@@ -272,11 +251,34 @@ pub fn FlexStyle::outline(
 }
 
 ///|
-fn resolved_flex_style(
-  layers : ReadOnlyArray[@style.StyleDeclaration],
+pub impl StyleSpec for FlexStyle with fn split_source(self) {
+  ({ ..self, source: None, }, self.source)
+}
+
+///|
+pub impl SourceStyle for FlexStyle with fn with_source(self, source) {
+  { ..self, source, }
+}
+
+///|
+pub extend FlexStyle with SourceStyle::{computed, bind}
+
+///|
+pub impl StyleSpec for FlexStyle with fn freeze_fields(self, sheet) {
+  { ..self, surface: freeze_style(self.surface, sheet), }
+}
+
+///|
+pub impl StyleSpec for FlexStyle with fn has_source(self) {
+  self.source is Some(_) || StyleSpec::has_source(self.surface)
+}
+
+///|
+pub fn FlexStyle::resolve(
+  layers : ReadOnlyArray[StyleDeclaration],
 ) -> FlexStyle {
   let mut result = FlexStyle()
-  let mut surface = @style.BoxStyle()
+  let mut surface = BoxStyle()
   for layer in layers {
     let value : FlexStyle? = layer.get()
     if value is Some(value) {
@@ -287,27 +289,4 @@ fn resolved_flex_style(
     surface = surface.merge(layer.layout)
   }
   { ..result, surface, }
-}
-
-///|
-pub impl @style.StyleSpec for FlexStyle with fn split_source(self) {
-  ({ ..self, source: None, }, self.source)
-}
-
-///|
-pub impl @style.SourceStyle for FlexStyle with fn with_source(self, source) {
-  { ..self, source, }
-}
-
-///|
-pub extend FlexStyle with @style.SourceStyle::{computed, bind}
-
-///|
-pub impl @style.StyleSpec for FlexStyle with fn freeze_fields(self, sheet) {
-  { ..self, surface: @style.freeze_style(self.surface, sheet), }
-}
-
-///|
-pub impl @style.StyleSpec for FlexStyle with fn has_source(self) {
-  self.source is Some(_) || @style.StyleSpec::has_source(self.surface)
 }

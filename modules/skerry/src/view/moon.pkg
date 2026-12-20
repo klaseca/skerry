@@ -18,9 +18,11 @@ import {
 import {
   "klaseca/skerry/runtime",
   "klaseca/skerry/legacy/controls",
+  "klaseca/skerry/elements",
 } for "test"
 
 import {
   "klaseca/skerry/runtime",
   "klaseca/skerry/legacy/controls",
+  "klaseca/skerry/elements",
 } for "wbtest"

@@ -181,8 +181,8 @@ test "SDL pointer capture converts native coordinates to the current logical vie
     let clicks = Ref(0)
     let events : Array[@foundation.PointerEvent] = []
     let root = input_test_root(fn() {
-      @view.column(
-        style=@view.FlexStyle().surface(
+      @elements.column(
+        style=@elements.FlexStyle().surface(
           @style.BoxStyle().padding(@foundation.Insets::all(40.0)),
         ),
         [
@@ -191,7 +191,7 @@ test "SDL pointer capture converts native coordinates to the current logical vie
             on_pointer_down=fn(event) { events.push(event) },
             on_pointer_move=fn(event) { events.push(event) },
             on_pointer_up=fn(event) { events.push(event) },
-            @view.box(style=@style.BoxStyle().width(80.0).height(32.0)),
+            @elements.box(style=@style.BoxStyle().width(80.0).height(32.0)),
           ),
         ],
       )
@@ -267,8 +267,8 @@ test "SDL text selection and caret use the same coordinates as layout" {
   for scale in [1.0, 1.25, 1.5, 2.0] {
     let value = @reactive.signal("hello world")
     let root = input_test_root(fn() {
-      @view.column(
-        style=@view.FlexStyle().surface(
+      @elements.column(
+        style=@elements.FlexStyle().surface(
           @style.BoxStyle().padding(@foundation.Insets::all(40.0)),
         ),
         [
@@ -337,7 +337,7 @@ test "SDL pointer input follows current geometry during a captured session" {
     @view.interactive(
       on_click=fn() { clicks.val += 1 },
       on_pointer_cancel=fn() { cancelled.val += 1 },
-      @view.fill_box(40.0),
+      @elements.fill_box(40.0),
     )
   })
   defer root.dispose()
@@ -391,7 +391,7 @@ test "SDL pointer input cancels capture when its surface has no extent" {
     @view.interactive(
       on_click=fn() { clicks.val += 1 },
       on_pointer_cancel=fn() { cancelled.val += 1 },
-      @view.box(style=@style.BoxStyle().width(80.0).height(32.0)),
+      @elements.box(style=@style.BoxStyle().width(80.0).height(32.0)),
     )
   })
   defer root.dispose()

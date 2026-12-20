@@ -5,7 +5,7 @@ test "text sources are cold and mounted paint input and snapshots never read pro
   let construction_reads = Ref(-1)
   let root = @runtime.mount(
     fn() {
-      let view = @view.text(
+      let view = @elements.text(
         @reactive.bind(fn() {
           reads.val += 1
           value.get()
@@ -47,11 +47,11 @@ test "text accepts direct String signals and constant or ready bindings" {
   let title = @reactive.signal("before")
   let root = @runtime.mount(
     fn() {
-      @view.column([
-        @view.text("literal"),
-        @view.text(title),
-        @view.text(@reactive.val("constant")),
-        @view.text(title.bind()),
+      @elements.column([
+        @elements.text("literal"),
+        @elements.text(title),
+        @elements.text(@reactive.val("constant")),
+        @elements.text(title.bind()),
       ])
     },
     text_layout_system=test_text_layout_system(),
@@ -78,7 +78,7 @@ test "equal final text keeps the root idle and reuses measured layout" {
   let root = @runtime.mount(
     fn() {
       builds.val += 1
-      @view.text(@reactive.bind(fn() { (count.get() / 2).to_string() }))
+      @elements.text(@reactive.bind(fn() { (count.get() / 2).to_string() }))
     },
     text_layout_system=test_text_layout_system(),
   )
@@ -111,7 +111,7 @@ test "text instances keep separate applied strings and owners in different roots
   let two = @reactive.signal("two")
   let reads : Array[String] = []
   let create = fn() {
-    @view.text(
+    @elements.text(
       @reactive.bind(fn() {
         let next = key.get().get()
         reads.push(next)
@@ -164,7 +164,7 @@ test "text instances retain their own lexical providers" {
   let key = @reactive.Context(@reactive.signal("default"))
   let inner = @reactive.signal("inner")
   let other = @reactive.signal("other")
-  let create = fn() { @view.text(@reactive.bind(fn() { key.get().get() })) }
+  let create = fn() { @elements.text(@reactive.bind(fn() { key.get().get() })) }
   let a = @runtime.mount(
     fn() { @reactive.provide([key.provide(inner)], create) },
     text_layout_system=test_text_layout_system(),
@@ -197,7 +197,7 @@ test "detaching a text branch releases its producer and remount reads it once" {
     fn() {
       @view.interactive(
         @view.show(fn() { visible.get() }, fn() {
-          @view.text(
+          @elements.text(
             @reactive.bind(fn() {
               reads.val += 1
               value.get()
@@ -226,7 +226,7 @@ test "frame wakeup sees all applied text values after a batch" {
   let first = @reactive.signal("one")
   let second = @reactive.signal("two")
   let root = @runtime.mount(
-    fn() { @view.column([@view.text(first), @view.text(second)]) },
+    fn() { @elements.column([@elements.text(first), @elements.text(second)]) },
     text_layout_system=test_text_layout_system(),
   )
   defer root.dispose()
@@ -253,8 +253,8 @@ test "text changed during paint invalidates the frame without paint pulling the 
   let change = Ref(true)
   let root = @runtime.mount(
     fn() {
-      @view.column([
-        @view.text(
+      @elements.column([
+        @elements.text(
           @reactive.bind(fn() {
             reads.val += 1
             value.get()
@@ -291,7 +291,7 @@ test "text changed during paint invalidates the frame without paint pulling the 
 test "standalone layout and paint materialize a dynamic text once per operation" {
   let value = @reactive.signal("before")
   let reads = Ref(0)
-  let view = @view.text(
+  let view = @elements.text(
     @reactive.bind(fn() {
       reads.val += 1
       value.get()
@@ -322,7 +322,7 @@ test "standalone paint inside a root builder reads before subscriptions mount" {
   let size = @foundation.Size(width=200.0, height=40.0)
   let root = @runtime.mount(
     fn() {
-      let view = @view.text(
+      let view = @elements.text(
         @reactive.bind(fn() {
           reads.val += 1
           "during build"
@@ -349,7 +349,7 @@ test "standalone paint inside a root builder reads before subscriptions mount" {
 test "mounted low level hosts paint the applied value and release it on disposal" {
   let value = @reactive.signal("before")
   let reads = Ref(0)
-  let view = @view.text(
+  let view = @elements.text(
     @reactive.bind(fn() {
       reads.val += 1
       value.get()
@@ -388,7 +388,7 @@ test "mounted low level hosts paint the applied value and release it on disposal
 test "standalone text paint inside a mounted callback samples its own view" {
   let reads = Ref(0)
   let value = @reactive.signal("detached")
-  let detached = @view.text(
+  let detached = @elements.text(
     @reactive.bind(fn() {
       reads.val += 1
       value.get()
@@ -422,7 +422,7 @@ test "standalone text paint inside a mounted callback samples its own view" {
 test "standalone subtree paint inside its root reuses the applied string" {
   let reads = Ref(0)
   let value = @reactive.signal("mounted")
-  let shared = @view.text(
+  let shared = @elements.text(
     @reactive.bind(fn() {
       reads.val += 1
       value.get()
@@ -434,7 +434,7 @@ test "standalone subtree paint inside its root reuses the applied string" {
   defer state.dispose()
   let root = @runtime.mount(
     fn() {
-      @view.column([
+      @elements.column([
         @controls.button("Render", on_click=fn() {
           state.invalidate()
           state.paint(shared, size~, recorder, focused_path=None)

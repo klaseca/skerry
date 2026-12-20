@@ -251,8 +251,3 @@ fn keyboard_click_handler(
     }
   }
 }
-
-///|
-fn resolve_style(style : @style.BoxStyle?) -> @style.BoxStyle {
-  style.unwrap_or(BoxStyle())
-}

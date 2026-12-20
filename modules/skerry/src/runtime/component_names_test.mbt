@@ -3,10 +3,10 @@ test "component names do not select layout diagnostics or theme styles" {
   let selected = @reactive.signal(1)
   let root = @runtime.mount(
     fn() {
-      @view.column([
-        @view.row([]).component("Card").debug(name="summary"),
-        @view.stack([]).component("Row"),
-        @view.box().component("RadioGroup"),
+      @elements.column([
+        @elements.row([]).component("Card").debug(name="summary"),
+        @elements.stack([]).component("Row"),
+        @elements.box().component("RadioGroup"),
         @view.show(() => false, @view.empty).component("Status"),
         @view.for_each(() => [], fn(item : Int32) { item }, fn(_) {
           @view.empty()
@@ -16,7 +16,7 @@ test "component names do not select layout diagnostics or theme styles" {
         ),
       ])
     },
-    theme=Theme(styles=@style.Styles().add(@view.FlexStyle().spacing(7.0))),
+    theme=Theme(styles=@style.Styles().add(@elements.FlexStyle().spacing(7.0))),
     text_layout_system=test_text_layout_system(),
   )
   defer root.dispose()
@@ -55,7 +55,7 @@ test "component boundaries preserve the fitted indicators controls paint" {
     .padding(@foundation.Insets::all(7.0))
   let root = @runtime.mount(
     fn() {
-      @view.column([
+      @elements.column([
         @controls.checkbox(style=@controls.CheckboxStyle().frame(frame)).component(
           "Column",
         ),
@@ -92,7 +92,7 @@ test "nested components preserve the primitive and each level's diagnostic value
   let body_source = @diagnostics.SourceLocation(file="body.mbt", line=4)
   let card_source = @diagnostics.SourceLocation(file="card.mbt", line=8)
   let profile_source = @diagnostics.SourceLocation(file="profile.mbt", line=12)
-  let body = @view.column([@view.text("Title")]).debug(
+  let body = @elements.column([@elements.text("Title")]).debug(
     name="body",
     source=body_source,
   )
@@ -105,7 +105,7 @@ test "nested components preserve the primitive and each level's diagnostic value
     .debug()
   let decorated = @view.interactive(profile)
   let root = @runtime.mount(
-    fn() { @view.stack([decorated]) },
+    fn() { @elements.stack([decorated]) },
     text_layout_system=test_text_layout_system(),
   )
   defer root.dispose()
@@ -144,10 +144,10 @@ test "nested components preserve the primitive and each level's diagnostic value
 
 ///|
 test "equal component names still identify distinct instances and nested boundaries" {
-  let first = @view.column([]).component("Card").component("Card")
-  let second = @view.column([]).component("Card")
+  let first = @elements.column([]).component("Card").component("Card")
+  let second = @elements.column([]).component("Card")
   let root = @runtime.mount(
-    fn() { @view.row([first, second]) },
+    fn() { @elements.row([first, second]) },
     text_layout_system=test_text_layout_system(),
   )
   defer root.dispose()

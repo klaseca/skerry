@@ -3,8 +3,8 @@
 #derive(Eq, Debug, Default)
 pub struct PanelStyle {
   priv source : @style.StyleSource[PanelStyle]?
-  surface : @view.FlexStyle
-  title : @view.TextStyle
+  surface : @elements.FlexStyle
+  title : @elements.TextStyle
 }
 
 ///|
@@ -21,18 +21,20 @@ test "custom concrete styles theme their parts without rebuilding or inspection 
       styles=@style.Styles().add(
         PanelStyle()
         .surface(
-          @view.FlexStyle().padding(@foundation.Insets::all(12.0)).spacing(6.0),
+          @elements.FlexStyle()
+          .padding(@foundation.Insets::all(12.0))
+          .spacing(6.0),
         )
-        .title(@view.TextStyle().font(font).color(color)),
+        .title(@elements.TextStyle().font(font).color(color)),
       ),
     )
   }
   let root = @runtime.mount(
     fn() {
       builds.val += 1
-      @view.column([
+      @elements.column([
         panel("Title", @controls.text_input(value~)),
-        @view.text("Outside"),
+        @elements.text("Outside"),
       ])
     },
     theme=make_theme(small, @foundation.Color::black()),
@@ -86,20 +88,20 @@ test "custom concrete styles theme their parts without rebuilding or inspection 
 test "a local custom part override is isolated and wins over its theme" {
   let root = @runtime.mount(
     fn() {
-      @view.column([
-        panel("Local", @view.text("Body"), style={
+      @elements.column([
+        panel("Local", @elements.text("Body"), style={
           source: None,
           surface: FlexStyle(),
-          title: @view.TextStyle().color(@foundation.Color::white()),
+          title: @elements.TextStyle().color(@foundation.Color::white()),
         }),
-        panel("Themed", @view.text("Body")),
+        panel("Themed", @elements.text("Body")),
       ])
     },
     theme=Theme(
       styles=@style.Styles().add(
         PanelStyle()
-        .surface(@view.FlexStyle().radius(7.0))
-        .title(@view.TextStyle().color(@foundation.Color::accent())),
+        .surface(@elements.FlexStyle().radius(7.0))
+        .title(@elements.TextStyle().color(@foundation.Color::accent())),
       ),
     ),
     text_layout_system=test_text_layout_system(),
@@ -115,7 +117,9 @@ test "a local custom part override is isolated and wins over its theme" {
     nodes[5].computed_style.unwrap().color,
     Some(@foundation.Color::accent()),
   )
-  let declaration : @view.FlexStyle? = nodes[1].specified_style.unwrap().get()
+  let declaration : @elements.FlexStyle? = nodes[1].specified_style
+    .unwrap()
+    .get()
   assert_true(declaration is Some(_))
 }
 
@@ -134,7 +138,7 @@ test "indicator metrics and gap affect measurement painting and theme invalidati
   }
   let root = @runtime.mount(
     fn() {
-      @view.column([
+      @elements.column([
         @controls.checkbox(label="Check"),
         @controls.radio(label="Radio"),
       ])
@@ -175,14 +179,18 @@ test "placeholder typography changes independently and its state color is paint 
   let font = @foundation.FontSpec::default().size(28.0)
   let value = @reactive.signal("")
   let root = @runtime.mount(
-    fn() { @view.column([@controls.text_input(value~, placeholder="Hint")]) },
+    fn() {
+      @elements.column([@controls.text_input(value~, placeholder="Hint")])
+    },
     theme=Theme(
       styles=@style.Styles().add(
         @controls.TextInputStyle().placeholder(
-          @view.TextStyle()
+          @elements.TextStyle()
           .font(font)
           .align(TextEnd)
-          .focused(@view.TextAppearance().color(@foundation.Color::accent())),
+          .focused(
+            @elements.TextAppearance().color(@foundation.Color::accent()),
+          ),
         ),
       ),
     ),
@@ -218,7 +226,9 @@ test "input text alignment agrees with pointer selection before painting" {
     fn() {
       @controls.text_input(
         value~,
-        style=@controls.TextInputStyle().text(@view.TextStyle().align(TextEnd)),
+        style=@controls.TextInputStyle().text(
+          @elements.TextStyle().align(TextEnd),
+        ),
       )
     },
     text_layout_system=test_text_layout_system(),
@@ -236,7 +246,7 @@ test "input text alignment agrees with pointer selection before painting" {
     Theme(
       styles=@style.Styles().add(
         @controls.TextInputStyle().text(
-          @view.TextStyle().font(@foundation.FontSpec::default().size(20.0)),
+          @elements.TextStyle().font(@foundation.FontSpec::default().size(20.0)),
         ),
       ),
     ),
@@ -279,9 +289,9 @@ test "text parts override surface states inside a layer while later layers still
         @controls.ButtonStyle()
         .surface(@style.BoxStyle().hovered(@style.Appearance().color(red)))
         .label(
-          @view.TextStyle()
+          @elements.TextStyle()
           .color(blue)
-          .pressed(@view.TextAppearance().color(green)),
+          .pressed(@elements.TextAppearance().color(green)),
         ),
       ),
     ),
@@ -300,7 +310,7 @@ test "text parts override surface states inside a layer while later layers still
   root.set_theme({
     ..theme,
     styles: theme.styles.add(
-      @controls.ButtonStyle().label(@view.TextStyle().color(red)),
+      @controls.ButtonStyle().label(@elements.TextStyle().color(red)),
     ),
   })
   root.paint(renderer, size~)
@@ -315,13 +325,16 @@ fn PanelStyle::PanelStyle() -> PanelStyle {
 ///|
 fn PanelStyle::surface(
   self : PanelStyle,
-  value : @view.FlexStyle,
+  value : @elements.FlexStyle,
 ) -> PanelStyle {
   { ..self, surface: self.surface.merge(value), }
 }
 
 ///|
-fn PanelStyle::title(self : PanelStyle, value : @view.TextStyle) -> PanelStyle {
+fn PanelStyle::title(
+  self : PanelStyle,
+  value : @elements.TextStyle,
+) -> PanelStyle {
   { ..self, title: self.title.merge(value), }
 }
 
@@ -350,9 +363,9 @@ fn panel(
   body : @view.View,
   style~ : PanelStyle = PanelStyle(),
 ) -> @view.View {
-  @view.column(
+  @elements.column(
     [
-      @view.text(
+      @elements.text(
         title,
         style=style.select(fn(s) {
           panel_selections.val += 1
@@ -394,7 +407,7 @@ pub extend OuterPanelStyle with @style.StyleSpec::{
 test "nested concrete composition contracts forward root and child field styles" {
   let original = panel(
     "Title",
-    @view.text("Body"),
+    @elements.text("Body"),
     style=OuterPanelStyle::{ panel: PanelStyle(), }.select(s => s.panel),
   )
   let root = @runtime.mount(
@@ -403,10 +416,12 @@ test "nested concrete composition contracts forward root and child field styles"
       styles=@style.Styles().add(OuterPanelStyle::{
         panel: PanelStyle()
         .surface(
-          @view.FlexStyle().padding(@foundation.Insets::all(17.0)).spacing(9.0),
+          @elements.FlexStyle()
+          .padding(@foundation.Insets::all(17.0))
+          .spacing(9.0),
         )
         .title(
-          @view.TextStyle()
+          @elements.TextStyle()
           .font(@foundation.FontSpec::default().size(24.0))
           .color(@foundation.Color::accent()),
         ),
@@ -494,7 +509,7 @@ test "a user style can wrap a built-in control without codecs keys or paint type
         .surface(
           @style.BoxStyle().radius(15.0).background(@foundation.Color::black()),
         )
-        .label(@view.TextStyle().color(@foundation.Color::white())),
+        .label(@elements.TextStyle().color(@foundation.Color::white())),
       }),
     ),
     text_layout_system=test_text_layout_system(),
@@ -546,7 +561,9 @@ test "input field styles share frozen alignment with pointer-to-caret mapping" {
     fn() { input },
     theme=Theme(
       styles=@style.Styles().add(InputChrome::{
-        input: @controls.TextInputStyle().text(@view.TextStyle().align(TextEnd)),
+        input: @controls.TextInputStyle().text(
+          @elements.TextStyle().align(TextEnd),
+        ),
       }),
     ),
     text_layout_system=test_text_layout_system(),
@@ -589,11 +606,11 @@ test "custom root geometry composes with flex container arrangement" {
   }
   let root = @runtime.mount(
     fn() {
-      @view.column(
+      @elements.column(
         [
-          @view.column(
-            [@view.box(style=@style.BoxStyle().width(60.0).height(10.0))],
-            style=@view.FlexStyle().surface(
+          @elements.column(
+            [@elements.box(style=@style.BoxStyle().width(60.0).height(10.0))],
+            style=@elements.FlexStyle().surface(
               PanelFrameStyle::{ surface: @style.BoxStyle().width(120.0), }.select(s => {
                   s.surface
                 },
@@ -601,7 +618,7 @@ test "custom root geometry composes with flex container arrangement" {
             ),
           ),
         ],
-        style=@view.FlexStyle().align_items(Start),
+        style=@elements.FlexStyle().align_items(Start),
       )
     },
     theme=theme(10.0),

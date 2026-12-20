@@ -2,7 +2,7 @@
 test "caret ticks hover and focus reuse geometry while resize replaces it" {
   let now = Ref(0.0)
   let root = @runtime.mount(
-    () => @view.column([@controls.text_input(), @controls.button("Next")]),
+    () => @elements.column([@controls.text_input(), @controls.button("Next")]),
     text_layout_system=test_text_layout_system(),
     clock=() => now.val,
   )
@@ -53,8 +53,8 @@ test "cached geometry follows scrolling before paint and preserves frozen snapsh
   let clicks : Array[Int32] = []
   let root = @runtime.mount(
     () => {
-      @view.scroll_view(
-        @view.column([
+      @elements.scroll_view(
+        @elements.column([
           scroll_tile(1, clicks),
           scroll_tile(2, clicks),
           scroll_tile(3, clicks),
@@ -90,7 +90,7 @@ test "style disabled and theme updates refresh cached projection without relayou
   let root = @runtime.mount(
     () => {
       @view.interactive(
-        @view.box(
+        @elements.box(
           style=@style.BoxStyle::computed(() => {
             @style.BoxStyle().background(color.get())
           }),
@@ -135,8 +135,8 @@ test "scroll changes inside a painter cannot publish the previous projection" {
   let first = Ref(true)
   let root = @runtime.mount(
     () => {
-      @view.scroll_view(
-        @view.column([
+      @elements.scroll_view(
+        @elements.column([
           @view.element(
             style=@style.BoxStyle().height(80.0),
             reactivity=@view.Reactivity::paint(() => ignore(change.get())),
@@ -172,7 +172,7 @@ test "scroll changes inside a painter cannot publish the previous projection" {
 test "custom hosts share current geometry between recording and input" {
   let pulse = @reactive.signal(false)
   let offset = @reactive.signal(0.0)
-  let view = @view.scroll_view(
+  let view = @elements.scroll_view(
     @view.element(
       style=@style.BoxStyle().height(80.0),
       events=@view.ElementEvents(hit_testable=true),

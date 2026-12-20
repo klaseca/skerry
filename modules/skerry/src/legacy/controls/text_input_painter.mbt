@@ -252,7 +252,7 @@ fn resolve_text_input_style(
       result = apply_control_style(
         result,
         layer.layout,
-        @view.TextStyle(),
+        @elements.TextStyle(),
         state,
         theme,
       )

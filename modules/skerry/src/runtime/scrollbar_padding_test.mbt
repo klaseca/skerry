@@ -13,12 +13,12 @@ test "scrollbar stays at the padded viewport edge for paint wheel and captured d
       let root = @runtime.mount(
         fn() {
           let content = match axis {
-            Vertical => @view.fill_box(400.0)
-            Horizontal => @view.box(style=@style.BoxStyle().width(400.0))
+            Vertical => @elements.fill_box(400.0)
+            Horizontal => @elements.box(style=@style.BoxStyle().width(400.0))
           }
-          @view.column(
+          @elements.column(
             [
-              @view.scroll_view(
+              @elements.scroll_view(
                 @view.interactive(content, on_click=fn() { clicks.val += 1 }),
                 axis~,
                 offset~,
@@ -30,7 +30,7 @@ test "scrollbar stays at the padded viewport edge for paint wheel and captured d
                   .padding(padding),
               ).translated(Point(x=6.0, y=8.0)),
             ],
-            style=@view.FlexStyle().align_items(Start),
+            style=@elements.FlexStyle().align_items(Start),
           )
         },
         text_layout_system=test_text_layout_system(),

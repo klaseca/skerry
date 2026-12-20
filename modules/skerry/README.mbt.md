@@ -77,10 +77,10 @@ fn main raise {
 ///|
 fn app_view() -> @view.View {
   let count = @reactive.signal(0)
-  @view.column(
-    style=@view.FlexStyle().spacing(12.0).padding(@foundation.Insets::all(24.0)),
+  @elements.column(
+    style=@elements.FlexStyle().spacing(12.0).padding(@foundation.Insets::all(24.0)),
   ) <| [
-    @view.text_of(count),
+    @elements.text_of(count),
     @controls.button("Increment", on_click=fn() {
       count.update(fn(value) { value + 1 })
     }),
@@ -97,6 +97,7 @@ import {
   "klaseca/skerry/foundation",
   "klaseca/skerry/reactive",
   "klaseca/skerry/view",
+  "klaseca/skerry/elements",
   "klaseca/skerry/legacy/controls",
 }
 ```
@@ -111,7 +112,8 @@ The examples below use the following paths relative to `klaseca/skerry/`.
 | `foundation` | `@foundation.Insets`, `@foundation.Color`, input events |
 | `reactive` | `@reactive.signal`, `@reactive.bind`, effects |
 | `value` | `@value.StringValue`, `@value.BoolValue` |
-| `view` | `@view.View`, layout, text, `@view.current_theme()`, `@view.current_color_scheme()` |
+| `view` | `@view.View`, lifecycle, `@view.current_theme()`, `@view.current_color_scheme()` |
+| `elements` | `@elements.row`, `@elements.text`, `@elements.scroll_view` and other primitives |
 | `style` | `@style.Theme`, tokens and shared styles |
 | `legacy/controls` | `@controls.button`, `@controls.ButtonStyle` and other existing controls |
 | `runtime` | `@runtime.mount`, frame events and window state |
@@ -251,8 +253,14 @@ asset paths resolve.
 
 ## Components and primitives
 
-`klaseca/skerry/view` owns `View`, layout/composition, text, images, scrolling,
-input dispatch and the shared component lifecycle. Import `klaseca/skerry/legacy/controls`
+`klaseca/skerry/view` owns `View`, layout, input dispatch and the shared
+component lifecycle. Import `klaseca/skerry/elements` for `row`, `column`,
+`stack`, `fragment`, `box`, `fill_box`, `text`, `text_of`, `image` and `scroll_view`.
+These functions return `@view.View` directly. The elements package also
+exposes the shared `FlexStyle`, `TextStyle`, `TextAppearance`, `TextStates`
+and `ImageStyle` types from `klaseca/skerry/style`.
+
+Import `klaseca/skerry/legacy/controls`
 for button, checkbox, radio/radio_group, text_input, select, menu, dialog
 and their styles. The package keeps the default alias `@controls` while
 the typed component API is developed.
@@ -346,7 +354,7 @@ neither styles nor behavior and do not create reactive scopes or mount lifetimes
 ```mbt check
 ///|
 test "virtual components preserve the same UI instance" {
-  let body = @view.column([]).debug(name="body")
+  let body = @elements.column([]).debug(name="body")
   let card = body.component("Card")
   let profile = card.component("ProfileCard").debug(name="summary")
   assert_eq(profile.node_id_at_path([]), body.node_id_at_path([]))
@@ -384,9 +392,9 @@ synchronous and report an `ImageError` for unreadable or invalid input:
 let photo = @skia_render.load_image("assets/photo.jpg")
 // Alternatively: let photo = @skia_render.decode_image(encoded_bytes)
 let selected = @reactive.signal(photo)
-@view.image(
+@elements.image(
   selected,
-  style=@view.ImageStyle().width(240.0).height(160.0).fit(Cover),
+  style=@elements.ImageStyle().width(240.0).height(160.0).fit(Cover),
 )
 ```
 
@@ -430,9 +438,9 @@ test {
   assert_false(fixed.is_enabled_path([]))
   ignore(direct)
   ignore(derived)
-  ignore(@view.text("Heading"))
-  ignore(@view.text(title))
-  ignore(@view.text(@reactive.bind(() => "Title: \{title.get()}")))
+  ignore(@elements.text("Heading"))
+  ignore(@elements.text(title))
+  ignore(@elements.text(@reactive.bind(() => "Title: \{title.get()}")))
   ignore(@controls.button(title))
   ignore(@controls.checkbox(label=title))
   ignore(@controls.radio(label=@reactive.computed(() => "Option: \{title.get()}")))
@@ -458,7 +466,7 @@ test {
     "Count: \{count.get()}"
   })
   let blocked = @reactive.computed(() => count.get() < 2)
-  ignore(@view.text(title))
+  ignore(@elements.text(title))
   ignore(@controls.button("Save", disabled=blocked))
   assert_eq(title.get(), "Count: 1")
   count.set(2)
@@ -673,7 +681,7 @@ fn application() -> @skerry.App {
 ///|
 fn app_view() -> @view.View {
   let count = count_context.get().unwrap()
-  @view.text_of(count)
+  @elements.text_of(count)
 }
 ```
 
@@ -738,7 +746,7 @@ test {
     styles=@style.Styles().add(
       @controls.TextInputStyle()
       .focused(@style.Appearance().outline(@style.accent_token))
-      .placeholder(@view.TextStyle().color(@style.muted_text_token)),
+      .placeholder(@elements.TextStyle().color(@style.muted_text_token)),
     ),
   )
   ignore(@skerry.App(dark_theme=dark, content=@view.empty))
@@ -779,7 +787,7 @@ test {
   )
   ignore(
     @skerry.App(light_theme=light, dark_theme=dark, content=fn() {
-      @view.column() <| [
+      @elements.column() <| [
         @controls.button(
           "Theme color",
           style=@controls.ButtonStyle().surface(shared),
@@ -960,11 +968,11 @@ fragment setters merge their supplied fields; omitted properties stay unchanged.
 ///|
 test {
   let surface = @style.BoxStyle().radius(12.0).height(44.0)
-  let label = @view.TextStyle().color(@style.text_token)
+  let label = @elements.TextStyle().color(@style.text_token)
   let field = @controls.TextInputStyle()
     .surface(surface)
     .text(label)
-    .placeholder(@view.TextStyle().color(@style.muted_text_token))
+    .placeholder(@elements.TextStyle().color(@style.muted_text_token))
     .caret_color(@style.accent_token)
   ignore(@controls.text_input(placeholder="Name", style=field))
   ignore(
@@ -974,9 +982,9 @@ test {
     ),
   )
   ignore(
-    @view.column(
+    @elements.column(
       [],
-      style=@view.FlexStyle().spacing(12.0).padding(@foundation.Insets::all(16.0)),
+      style=@elements.FlexStyle().spacing(12.0).padding(@foundation.Insets::all(16.0)),
     ),
   )
 }
@@ -1000,13 +1008,13 @@ test {
         @style.BoxStyle().height(44.0).radius(12.0),
       ),
     )
-    .add(@view.FlexStyle().spacing(12.0))
+    .add(@elements.FlexStyle().spacing(12.0))
   ignore(
     @skerry.App(
       light_theme=@style.Theme(styles~),
       dark_theme=@style.Theme(palette=@style.Palette::dark(), styles~),
       content=fn() {
-        @view.column() <| [
+        @elements.column() <| [
           @controls.text_input(placeholder="Name"),
           @controls.button("Save"),
         ]
@@ -1063,8 +1071,8 @@ A composition implements merge for its fields and projects them into ordinary st
 ///|
 #derive(Eq, Debug, Default)
 pub struct CardStyle {
-  surface : @view.FlexStyle
-  title : @view.TextStyle
+  surface : @elements.FlexStyle
+  title : @elements.TextStyle
 }
 
 ///|
@@ -1075,7 +1083,7 @@ pub fn CardStyle::CardStyle() -> CardStyle {
 ///|
 pub fn CardStyle::surface(
   self : CardStyle,
-  value : @view.FlexStyle,
+  value : @elements.FlexStyle,
 ) -> CardStyle {
   { ..self, surface: self.surface.merge(value), }
 }
@@ -1083,7 +1091,7 @@ pub fn CardStyle::surface(
 ///|
 pub fn CardStyle::title(
   self : CardStyle,
-  value : @view.TextStyle,
+  value : @elements.TextStyle,
 ) -> CardStyle {
   { ..self, title: self.title.merge(value), }
 }
@@ -1116,9 +1124,9 @@ pub fn card(
   body : @view.View,
   style~ : CardStyle,
 ) -> @view.View {
-  @view.column(
-    [@view.text(title, style=style.select(s => s.title)), body],
-    style=@view.FlexStyle()
+  @elements.column(
+    [@elements.text(title, style=style.select(s => s.title)), body],
+    style=@elements.FlexStyle()
       .padding(@foundation.Insets::all(12.0))
       .merge(style.select(s => s.surface)),
   )
@@ -1127,11 +1135,11 @@ pub fn card(
 ///|
 test {
   let style = CardStyle()
-    .surface(@view.FlexStyle().padding(@foundation.Insets::all(16.0)))
-    .title(@view.TextStyle().color(@style.accent_token))
+    .surface(@elements.FlexStyle().padding(@foundation.Insets::all(16.0)))
+    .title(@elements.TextStyle().color(@style.accent_token))
   ignore(
     @skerry.App(light_theme=@style.Theme(styles=@style.Styles().add(style)), content=fn() {
-      card("Title", @view.text("Body"), style=CardStyle())
+      card("Title", @elements.text("Body"), style=CardStyle())
     }),
   )
 }
@@ -1167,8 +1175,8 @@ its `computed` constructor:
 test {
   let width = @reactive.signal(120.0)
   let spacing = @reactive.computed(fn() { width.get() / 10.0 })
-  let style = @view.TextStyle::computed(fn() {
-    @view.TextStyle().color(
+  let style = @elements.TextStyle::computed(fn() {
+    @elements.TextStyle().color(
       if width.get() > 100.0 {
         @foundation.Color::white()
       } else {
@@ -1177,12 +1185,12 @@ test {
     )
   })
   ignore(
-    @view.column(
+    @elements.column(
       [
-        @view.text("Live", style~),
-        @view.box(style=@style.BoxStyle().width(width).height(24.0)),
+        @elements.text("Live", style~),
+        @elements.box(style=@style.BoxStyle().width(width).height(24.0)),
       ],
-      style=@view.FlexStyle().spacing(spacing),
+      style=@elements.FlexStyle().spacing(spacing),
     ),
   )
 }
@@ -1387,15 +1395,15 @@ test "theme and inherited fonts" {
     light_theme=@style.Theme(font=body),
     dark_theme=@style.Theme(font=body, palette=@style.Palette::dark()),
     content=fn() {
-      @view.column([
-        @view.text("Inherited 18px body"),
-        @view.column(
+      @elements.column([
+        @elements.text("Inherited 18px body"),
+        @elements.column(
           [
-            @view.text("Inherited 24px section"),
+            @elements.text("Inherited 24px section"),
             @controls.button("Also 24px"),
-            @view.text("Local override", style=@view.TextStyle().font(body)),
+            @elements.text("Local override", style=@elements.TextStyle().font(body)),
           ],
-          style=@view.FlexStyle().font(body.size(24.0)),
+          style=@elements.FlexStyle().font(body.size(24.0)),
         ),
       ])
     },
@@ -1420,7 +1428,7 @@ let font_theme = @reactive.bind(fn() {
   dark_theme=font_theme,
   inherit_styles=false,
 ) <| fn() {
-  @view.column([@view.text("Body"), @controls.button("Action")])
+  @elements.column([@elements.text("Body"), @controls.button("Action")])
 }
 ```
 
@@ -1475,9 +1483,9 @@ both text and event callbacks:
 ///|
 fn list_view() -> @view.View {
   let entries = @reactive.signal([(1, "First"), (2, "Second")])
-  @view.column([
+  @elements.column([
     @view.for_each(fn() { entries.get() }, fn(entry) { entry.0 }, fn(entry) {
-      @view.interactive(@view.text(@reactive.bind(fn() { entry().1 })), on_click=fn() {
+      @view.interactive(@elements.text(@reactive.bind(fn() { entry().1 })), on_click=fn() {
         println(entry().1)
       })
     }),
@@ -1807,7 +1815,7 @@ let save = @controls.button("Save").debug(
 )
 
 ///|
-let card = @view.column([])
+let card = @elements.column([])
   .debug(name="body")
   .component("Card")
   .debug(name="summary")
@@ -2009,13 +2017,13 @@ let button = @controls.button(
 )
 
 ///|
-let toolbar = @view.row(
+let toolbar = @elements.row(
   [input, button],
-  style=@view.FlexStyle().spacing(12.0),
+  style=@elements.FlexStyle().spacing(12.0),
 )
 
 ///|
-let list = @view.scroll_view(
+let list = @elements.scroll_view(
   content,
   style=@style.BoxStyle().grow(1.0).min_height(0.0),
 )
@@ -2039,9 +2047,9 @@ to constrain its cross-axis allocation.
 
 ```mbt nocheck
 ///|
-let toolbar = @view.row(
+let toolbar = @elements.row(
   [input, button],
-  style=@view.FlexStyle()
+  style=@elements.FlexStyle()
     .height(56.0)
     .spacing(12.0)
     .justify_content(SpaceBetween)
@@ -2049,7 +2057,7 @@ let toolbar = @view.row(
 )
 
 ///|
-let title = @view.text("Skerry", style=@view.TextStyle().align_self(Center))
+let title = @elements.text("Skerry", style=@elements.TextStyle().align_self(Center))
 ```
 
 The alignment enums are available from `@style`. Explicit
@@ -2078,8 +2086,8 @@ children. The default axis is vertical and the default offset is an internal sig
 let offset = @reactive.signal(0.0)
 
 ///|
-let list = @view.scroll_view(
-  @view.column(Array::makei(100, index => @view.text("Row \{index}"))),
+let list = @elements.scroll_view(
+  @elements.column(Array::makei(100, index => @elements.text("Row \{index}"))),
   offset~,
   style=@style.BoxStyle().height(240.0),
 )
@@ -2104,7 +2112,7 @@ Use `ScrollbarStyle()` with methods to configure thickness, track/thumb
 colors, separate corner radii and thumb inset:
 
 ```mbt nocheck
-@view.scroll_view(
+@elements.scroll_view(
   content,
   scrollbar_style=@style.ScrollbarStyle().thickness(24.0).track_color(@foundation.Color::rgb(r=235, g=235, b=235)).thumb_color(@foundation.Color::rgb(r=100, g=100, b=100)).thumb_radius(3.0).thumb_inset(3.0),
 )
@@ -2290,8 +2298,8 @@ share the same logical window coordinates.
 ///|
 fn actions() -> @view.View {
   @view.popup(@controls.button("Actions"), placement=BottomEnd) <| fn(close) {
-    @view.column(
-      style=@view.FlexStyle()
+    @elements.column(
+      style=@elements.FlexStyle()
         .width(200.0)
         .spacing(8.0)
         .padding(@foundation.Insets::all(12.0))
@@ -2362,8 +2370,8 @@ opening, following the same conventions as `popup`.
 ///|
 test "dialog with internal state" {
   let control = @controls.dialog(@controls.button("Open")) <| fn(close) {
-    @view.column(style=@view.FlexStyle().spacing(16.0)) <| [
-      @view.text("Save changes?"),
+    @elements.column(style=@elements.FlexStyle().spacing(16.0)) <| [
+      @elements.text("Save changes?"),
       @controls.button("Close", on_click=close),
     ]
   }
@@ -2462,7 +2470,7 @@ let derived = @controls.button(
 )
 
 ///|
-let section = @view.column(children, disabled=blocked)
+let section = @elements.column(children, disabled=blocked)
 ```
 
 The property accepts a Bool, a Signal[Bool], a Computed[Bool], or a Binding[Bool]

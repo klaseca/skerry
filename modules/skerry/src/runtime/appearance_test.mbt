@@ -208,11 +208,11 @@ test "disabled feedback fades custom base colors and applies only disabled patch
 ///|
 fn appearance_test_surface(kind : Int32, style : @style.BoxStyle) -> @view.View {
   match kind {
-    0 => @view.box(style~)
-    1 => @view.fill_box(40.0, style~)
-    2 => @view.row([], style=@view.FlexStyle().surface(style))
-    3 => @view.column([], style=@view.FlexStyle().surface(style))
-    _ => @view.scroll_view(@view.empty(), style~)
+    0 => @elements.box(style~)
+    1 => @elements.fill_box(40.0, style~)
+    2 => @elements.row([], style=@elements.FlexStyle().surface(style))
+    3 => @elements.column([], style=@elements.FlexStyle().surface(style))
+    _ => @elements.scroll_view(@view.empty(), style~)
   }
 }
 

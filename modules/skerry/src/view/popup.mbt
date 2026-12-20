@@ -98,7 +98,7 @@ pub fn popup(
     make_crater: fn(system, styles) {
       @crater_node.Node::new(
         "popup",
-        flex_style(flex_spec(Vertical, FlexStyle())),
+        flex_style(flex_spec(Vertical, @style.FlexStyle())),
         children.val.map(node => node.crater(system, styles)),
       )
     },

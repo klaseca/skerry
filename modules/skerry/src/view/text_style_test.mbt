@@ -9,7 +9,7 @@ test "frame fragments retain typography states and earlier independent fields" {
     .align(TextEnd)
     .width(120.0)
     .hovered(@style.Appearance().color(white))
-  let original = @view.TextStyle().frame(first)
+  let original = @elements.TextStyle().frame(first)
   let next = original.frame(
     @style.BoxStyle().height(0.0).pressed(@style.Appearance().color(red)),
   )
@@ -29,7 +29,7 @@ test "frame and direct text setters preserve last explicit value precedence" {
   let first = @foundation.FontSpec::default().size(18.0)
   let second = first.size(24.0)
   let last = first.size(30.0)
-  let style = @view.TextStyle()
+  let style = @elements.TextStyle()
     .font(first)
     .frame(@style.BoxStyle().font(second).color(@foundation.Color::black()))
   assert_eq(style.font, Some(second))

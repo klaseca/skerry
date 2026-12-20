@@ -1,7 +1,7 @@
 ///|
 fn controls_with_text(source : &@value.StringValue) -> @view.View {
   let style = @style.BoxStyle().height(40.0).shrink(0.0)
-  @view.column([
+  @elements.column([
     @controls.button(source, style=@controls.ButtonStyle().surface(style)),
     @controls.checkbox(
       label=source,
@@ -165,7 +165,7 @@ test "label wrapping and empty choice labels remeasure without changing models o
   let root = @runtime.mount(
     fn() {
       let style = @style.BoxStyle().shrink(0.0)
-      @view.column([
+      @elements.column([
         @controls.button(label, style=@controls.ButtonStyle().surface(style)),
         @controls.checkbox(
           checked~,
@@ -396,7 +396,7 @@ test "frame wakeup sees final control strings after a batch" {
   let value = @reactive.signal("filled")
   let root = @runtime.mount(
     fn() {
-      @view.column([
+      @elements.column([
         @controls.button(label),
         @controls.checkbox(label~),
         @controls.radio(label~),

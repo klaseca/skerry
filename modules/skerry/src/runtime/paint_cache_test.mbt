@@ -25,7 +25,7 @@ test "local paint changes reuse neighbors while explicit root paints sample manu
   let manual = Ref(@foundation.Color::white())
   let root = @runtime.mount(
     () => {
-      @view.column([
+      @elements.column([
         paint_probe(
           a,
           color=() => {
@@ -79,7 +79,7 @@ test "caret ticks and text edits reuse the painters outside the input" {
   let value = @reactive.signal("abc")
   let root = @runtime.mount(
     () => {
-      @view.column([
+      @elements.column([
         paint_probe(before),
         @controls.text_input(value~),
         paint_probe(after),
@@ -118,11 +118,11 @@ test "parent paint invalidation refreshes its subtree without repainting a sibli
   let active = @reactive.signal(false)
   let root = @runtime.mount(
     () => {
-      @view.column([
-        @view.column(
+      @elements.column([
+        @elements.column(
           [paint_probe(a, color=() => color.val)],
-          style=@view.FlexStyle::computed(() => {
-            @view.FlexStyle().surface(
+          style=@elements.FlexStyle::computed(() => {
+            @elements.FlexStyle().surface(
               @style.BoxStyle().background(
                 if active.get() {
                   @foundation.Color::black()
@@ -155,7 +155,7 @@ test "hover focus and disabled context repaint only affected painters" {
   let disabled = @reactive.signal(false)
   let root = @runtime.mount(
     () => {
-      @view.column([
+      @elements.column([
         paint_probe(a, events=@view.ElementEvents(focusable=true)),
         paint_probe(b, events=@view.ElementEvents(focusable=true, disabled~)),
         paint_probe(c),
@@ -195,7 +195,7 @@ test "local and global invalidation during a painter survive into the next frame
     let root_ref : Ref[@runtime.UiRoot?] = Ref(None)
     let root = @runtime.mount(
       () => {
-        @view.column([
+        @elements.column([
           paint_probe(neighbor),
           @view.element(
             style=@style.BoxStyle().height(30.0),
@@ -248,8 +248,8 @@ test "scrolling and keyed replacement update geometry and do not call removed pa
   let stable = Ref(0)
   let root = @runtime.mount(
     () => {
-      @view.column([
-        @view.scroll_view(
+      @elements.column([
+        @elements.scroll_view(
           @view.for_each(() => items.get(), id => id, get => {
             paint_probe(counts[get()])
           }),
@@ -288,7 +288,7 @@ test "low level hosts can forward the source ID for selective recording" {
   let calls = Ref(0)
   let neighbor = Ref(0)
   let value = @reactive.signal(false)
-  let view = @view.column([
+  let view = @elements.column([
     paint_probe(
       calls,
       reactivity=@view.Reactivity::paint(() => ignore(value.get())),
@@ -369,21 +369,21 @@ test "dialog typing and blinking reuse background and preserve ancestor invalida
   let color = Ref(@foundation.Color::white())
   let root = @runtime.mount(
     () => {
-      @view.column([
+      @elements.column([
         paint_probe(background),
-        @view.column(
+        @elements.column(
           [
             @controls.dialog(@controls.button("Open"), open~, trigger=Manual, fn(
               _,
             ) {
-              @view.column([
+              @elements.column([
                 paint_probe(heading, color=() => color.val),
                 @controls.text_input(value~),
               ])
             }),
           ],
-          style=@view.FlexStyle::computed(() => {
-            @view.FlexStyle().surface(
+          style=@elements.FlexStyle::computed(() => {
+            @elements.FlexStyle().surface(
               @style.BoxStyle().background(
                 if active.get() {
                   @foundation.Color::black()
@@ -453,7 +453,7 @@ test "removing an overlay during paint does not call its disposed painter" {
     )
   }
   let root = @runtime.mount(
-    () => @view.column([popup(a, b, first), popup(b, a, second)]),
+    () => @elements.column([popup(a, b, first), popup(b, a, second)]),
     text_layout_system=test_text_layout_system(),
   )
   defer root.dispose()

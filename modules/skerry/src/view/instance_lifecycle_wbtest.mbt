@@ -19,7 +19,7 @@ test "duplicate decorated instances are rejected before mounting and claims roll
   assert_true(physical_equal(leaf.node.lifecycle, decorated.node.lifecycle))
   assert_true(leaf.node.metadata is None)
   let fresh = empty()
-  let invalid = column([fresh, stack([decorated, leaf])])
+  let invalid = @elements.column([fresh, @elements.stack([decorated, leaf])])
   let problem = claim_nodes([invalid.node]).unwrap()
   assert_true(problem.contains("more than once"))
   assert_eq((starts.val, stops.val), (0, 0))
@@ -51,14 +51,14 @@ test "a rejected second tree preserves the first subscriptions and fresh sibling
       reads.val += 1
     }),
   )
-  let first = column([leaf])
+  let first = @elements.column([leaf])
   let stop_first = first.mount_reactivity(mark_layout_dirty=fn() { () }, mark_paint_dirty=fn() {
     paints.val += 1
   })
   defer stop_first()
   assert_eq(reads.val, 1)
   let fresh = empty()
-  let second = column([fresh, interactive(leaf)])
+  let second = @elements.column([fresh, interactive(leaf)])
   assert_true(claim_nodes([second.node]) is Some(_))
   assert_true(second.node.lifecycle.phase is Available)
   assert_true(fresh.node.lifecycle.phase is Available)
@@ -86,8 +86,8 @@ test "dynamic attachment checks the whole incoming forest before subscriptions" 
       fn() { () }
     }),
   )
-  let a = column([leaf])
-  let b = column([leaf.component("Alias")])
+  let a = @elements.column([leaf])
+  let b = @elements.column([leaf.component("Alias")])
   assert_true(claim_nodes([a.node, b.node]) is Some(_))
   assert_eq(starts.val, 0)
   assert_true(a.node.lifecycle.phase is Available)

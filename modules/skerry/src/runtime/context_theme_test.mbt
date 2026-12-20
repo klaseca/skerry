@@ -53,7 +53,7 @@ test "subtree theme and nested derived theme update paint while keeping input an
         inherit_styles=false,
         fn() {
           initial.push(@environment.current_theme())
-          @view.column([
+          @elements.column([
             @controls.text_input(
               value=@reactive.signal("input"),
               style=@controls.TextInputStyle().surface(
@@ -184,7 +184,7 @@ test "scoped theme resolves scrollbar paint and input from the same geometry" {
           dark
         }),
         inherit_styles=false,
-        fn() { @view.scroll_view(@view.fill_box(200.0), offset~) },
+        fn() { @elements.scroll_view(@elements.fill_box(200.0), offset~) },
       )
     },
     text_layout_system=test_text_layout_system(),
@@ -236,7 +236,7 @@ test "a subtree theme changed during paint rejects a mixed snapshot" {
         }),
         inherit_styles=false,
         fn() {
-          @view.column([
+          @elements.column([
             @view.element(
               style=@style.BoxStyle(),
               painter=@view.Painter(fn(_, _) {

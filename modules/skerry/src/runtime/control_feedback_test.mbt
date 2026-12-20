@@ -69,7 +69,7 @@ test "text input and select field retain their background during hover and press
   for dark in [false, true] {
     let root = @runtime.mount(
       fn() {
-        @view.column([
+        @elements.column([
           @controls.text_input(placeholder="Input"),
           @controls.select([@controls.SelectOption(1, label="Option")]),
         ])
@@ -122,7 +122,7 @@ test "button checkbox and radio feedback stays visible at black and preserves di
   for index, color in colors {
     let root = @runtime.mount(
       fn() {
-        @view.column([
+        @elements.column([
           @controls.button("Button"),
           @controls.checkbox(label="Checkbox"),
           @controls.radio(label="Radio"),
@@ -185,7 +185,7 @@ test "explicit hover pressed and disabled styles retain priority in both themes"
       .disabled(@style.Appearance().background(disabled_color))
     let root = @runtime.mount(
       fn() {
-        @view.column([
+        @elements.column([
           @controls.button("Button", style~, disabled~),
           @controls.select(
             [@controls.SelectOption(1, label="Option", disabled~)],

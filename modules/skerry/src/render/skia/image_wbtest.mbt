@@ -70,7 +70,7 @@ test "native image paint respects contain cover and alpha over the cleared surfa
   let surface = @skia_lib.Surface(width=4, height=4)
   defer surface.dispose()
   let root = @runtime.mount(
-    fn() { @view.image(image) },
+    fn() { @elements.image(image) },
     text_layout_system=text_system,
   )
   defer root.dispose()
@@ -89,7 +89,10 @@ test "native image paint respects contain cover and alpha over the cleared surfa
   assert_eq(data[28:32].to_owned(), b"\xff\x7f\x7f\xff")
   let cover = @runtime.mount(
     fn() {
-      @view.image(image, style=@view.ImageStyle().fit(Cover).align(CenterRight))
+      @elements.image(
+        image,
+        style=@elements.ImageStyle().fit(Cover).align(CenterRight),
+      )
     },
     text_layout_system=text_system,
   )
@@ -154,19 +157,25 @@ test "removed and fully clipped image views do not retain native cache entries" 
   let root = @runtime.mount(
     fn() {
       @view.show(fn() { visible.get() }, fn() {
-        @view.scroll_view(
-          @view.column(
+        @elements.scroll_view(
+          @elements.column(
             [
-              @view.image(
+              @elements.image(
                 first,
-                style=@view.ImageStyle().width(40.0).height(40.0).shrink(0.0),
+                style=@elements.ImageStyle()
+                  .width(40.0)
+                  .height(40.0)
+                  .shrink(0.0),
               ),
-              @view.image(
+              @elements.image(
                 second,
-                style=@view.ImageStyle().width(40.0).height(40.0).shrink(0.0),
+                style=@elements.ImageStyle()
+                  .width(40.0)
+                  .height(40.0)
+                  .shrink(0.0),
               ),
             ],
-            style=@view.FlexStyle().spacing(2.0),
+            style=@elements.FlexStyle().spacing(2.0),
           ),
           offset~,
         )

@@ -162,7 +162,7 @@ test "SDL command consumption follows the physical key through focus changes and
   let slot : Ref[@runtime.UiRoot?] = Ref(None)
   let activations = Ref(0)
   let root = input_test_root(fn() {
-    @view.column([
+    @elements.column([
       @controls.button("Focus input", on_click=fn() {
         activations.val += 1
         ignore(slot.val.unwrap().key_down(@foundation.KeyEvent(key=KeyTab)))

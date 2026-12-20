@@ -8,7 +8,7 @@ test "focus outline retains an even gap and separate border at fractional scales
   let blue = @foundation.Color::rgb(r=0, g=0, b=255)
   let root = @runtime.mount(
     fn() {
-      @view.column(
+      @elements.column(
         [
           @controls.button(
             "",
@@ -22,7 +22,7 @@ test "focus outline retains an even gap and separate border at fractional scales
             ),
           ),
         ],
-        style=@view.FlexStyle()
+        style=@elements.FlexStyle()
           .padding(@foundation.Insets::all(20.0))
           .align_items(Start),
       )

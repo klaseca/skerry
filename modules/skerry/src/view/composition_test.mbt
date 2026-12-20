@@ -30,11 +30,11 @@ test "focused keyed child keeps text input after reorder" {
 ///|
 fn test_composition_wrapper(kind : String, child : @view.View) -> @view.View {
   match kind {
-    "column" => @view.column([child])
-    "stack" => @view.stack([child])
-    "fragment" => @view.fragment([child])
+    "column" => @elements.column([child])
+    "stack" => @elements.stack([child])
+    "fragment" => @elements.fragment([child])
     "interactive" => @view.interactive(child)
-    _ => @view.interactive(@view.stack([@view.interactive(child)]))
+    _ => @view.interactive(@elements.stack([@view.interactive(child)]))
   }
 }
 
@@ -96,9 +96,9 @@ test "show updates wrapped content and disposes hidden subscriptions" {
           kind,
           @view.show(fn() { visible.get() }, fn() {
             @view.interactive(
-              @view.text_of(
+              @elements.text_of(
                 label,
-                style=@view.TextStyle().frame(
+                style=@elements.TextStyle().frame(
                   @style.BoxStyle().width(80.0).height(24.0),
                 ),
               ),
@@ -215,9 +215,9 @@ test "for_each updates keyed values and callbacks without rebuilding views" {
           @view.for_each(fn() { items.get() }, fn(item) { item.0 }, fn(item) {
             renders.val += 1
             @view.interactive(
-              @view.text(
+              @elements.text(
                 @reactive.bind(fn() { item().1 }),
-                style=@view.TextStyle().frame(
+                style=@elements.TextStyle().frame(
                   @style.BoxStyle().width(80.0).height(24.0),
                 ),
               ),
@@ -312,9 +312,9 @@ test "for_each matches duplicate keys by occurrence" {
       @view.for_each(fn() { items.get() }, fn(item) { item.0 }, fn(item) {
         renders.val += 1
         @view.interactive(
-          @view.text(
+          @elements.text(
             @reactive.bind(fn() { item().1 }),
-            style=@view.TextStyle().frame(
+            style=@elements.TextStyle().frame(
               @style.BoxStyle().width(80.0).height(24.0),
             ),
           ),
@@ -354,14 +354,14 @@ test "for_each getter updates nested show content" {
   let clicks = Ref("")
   let root = @runtime.mount(
     fn() {
-      @view.stack([
+      @elements.stack([
         @view.for_each(fn() { items.get() }, fn(item) { item.0 }, fn(item) {
           renders.val += 1
           @view.show(fn() { item().2 }, fn() {
             @view.interactive(
-              @view.text(
+              @elements.text(
                 @reactive.bind(fn() { item().1 }),
-                style=@view.TextStyle().frame(
+                style=@elements.TextStyle().frame(
                   @style.BoxStyle().width(80.0).height(24.0),
                 ),
               ),
@@ -403,9 +403,9 @@ test "tree changes refresh layout after hit testing before paint" {
         test_composition_wrapper(
           kind,
           @view.show(fn() { visible.get() }, fn() {
-            @view.text(
+            @elements.text(
               "shown",
-              style=@view.TextStyle().frame(
+              style=@elements.TextStyle().frame(
                 @style.BoxStyle().width(80.0).height(24.0),
               ),
             )

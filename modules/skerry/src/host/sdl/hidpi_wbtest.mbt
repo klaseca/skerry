@@ -29,7 +29,7 @@ test "HiDPI pointer and text selection use logical units across platform densiti
       assert_eq(geometry.logical_size, Size(width=320.0, height=240.0))
       let value = @reactive.signal("hello world")
       let root = input_test_root(fn() {
-        @view.column(
+        @elements.column(
           [
             @controls.text_input(
               value~,
@@ -41,7 +41,7 @@ test "HiDPI pointer and text selection use logical units across platform densiti
               ),
             ),
           ],
-          style=@view.FlexStyle().padding(@foundation.Insets::all(40.0)),
+          style=@elements.FlexStyle().padding(@foundation.Insets::all(40.0)),
         )
       })
       defer root.dispose()
@@ -86,7 +86,7 @@ test "HiDPI wheel and scrollbar drag retain logical scroll distances" {
       )
       let offset = @reactive.signal(0.0)
       let root = input_test_root(fn() {
-        @view.scroll_view(@view.fill_box(600.0), offset~)
+        @elements.scroll_view(@elements.fill_box(600.0), offset~)
       })
       defer root.dispose()
       let dispatcher = EventDispatcher(root, window_id=1, geometry=fn() {
@@ -178,7 +178,7 @@ test "display scale changes repaint without remounting or losing focus" {
 test "scaled pixel resize reuses logical layout and cached text measurements" {
   let scale = Ref(1.0)
   with_render_state(
-    fn(_) { @view.text("HiDPI") },
+    fn(_) { @elements.text("HiDPI") },
     (state, window, _) => {
       state.sync_frame()
       let before = state.root.snapshot().unwrap()
@@ -205,7 +205,7 @@ test "scaled pixel resize reuses logical layout and cached text measurements" {
 test "expose detects a changed scale even when the pixel extent is unchanged" {
   let scale = Ref(1.0)
   with_render_state(
-    fn(_) { @view.text("HiDPI") },
+    fn(_) { @elements.text("HiDPI") },
     (state, window, _) => {
       state.sync_frame()
       let before = state.root.frame_stats()

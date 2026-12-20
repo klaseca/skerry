@@ -5,7 +5,7 @@ test "mounted controls can request focus without clearing it for invalid targets
   let now = Ref(50.0)
   let root = @runtime.mount(
     fn() {
-      @view.column([
+      @elements.column([
         @controls.button("First"),
         @view.element(
           style=@style.BoxStyle(),

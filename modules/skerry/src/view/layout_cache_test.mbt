@@ -1,8 +1,8 @@
 ///|
 test "input intrinsic widths shrink after text removal and remain correct on resize" {
   let value = @reactive.signal("")
-  let view = @view.column([
-    @view.row([
+  let view = @elements.column([
+    @elements.row([
       @controls.text_input(
         value~,
         style=@controls.TextInputStyle().surface(
@@ -11,7 +11,7 @@ test "input intrinsic widths shrink after text removal and remain correct on res
           .padding(@foundation.Insets::all(0.0)),
         ),
       ),
-      @view.box(style=@style.BoxStyle().width(10.0).height(10.0)),
+      @elements.box(style=@style.BoxStyle().width(10.0).height(10.0)),
     ]),
   ])
   let state = @view.LayoutState(text_layout_system=test_text_layout_system())

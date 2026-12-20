@@ -13,11 +13,11 @@ test "dialog owns visibility enters focus traps Tab and restores after closing" 
   let focused : Array[String] = []
   let root = @runtime.mount(
     fn() {
-      @view.column([
+      @elements.column([
         @controls.dialog(
           popup_test_button("open", on_focus=fn() { focused.push("open") }),
           fn(close) {
-            @view.column([
+            @elements.column([
               popup_test_button("first", on_focus=fn() { focused.push("first") }),
               popup_test_button("close", on_click=close, on_focus=fn() {
                 focused.push("close")
@@ -55,12 +55,12 @@ test "dialog backdrop consumes presses without activating its anchor or backgrou
   let clicks = Ref(0)
   let root = @runtime.mount(
     fn() {
-      @view.stack([
+      @elements.stack([
         @controls.dialog(popup_test_button("open"), open~, fn(_close) {
           popup_test_button("inside")
         }),
         @view.interactive(
-          @view.box(style=@style.BoxStyle().width(640.0).height(480.0)),
+          @elements.box(style=@style.BoxStyle().width(640.0).height(480.0)),
           on_click=fn() { clicks.val += 1 },
         ),
       ])
@@ -132,7 +132,7 @@ test "prevented backdrop and Escape dismissal do not release modal input" {
           proposals.val += 1
           event.prevent_default()
         },
-        fn(_close) { @view.text("No controls") },
+        fn(_close) { @elements.text("No controls") },
       )
     },
     text_layout_system=test_text_layout_system(),
@@ -154,16 +154,16 @@ test "dialog without focusable content blocks background keyboard text and scrol
   let offset = @reactive.signal(0.0)
   let root = @runtime.mount(
     fn() {
-      @view.scroll_view(
-        @view.column([
+      @elements.scroll_view(
+        @elements.column([
           @controls.text_input(value~),
           @controls.dialog(
             popup_test_button("open"),
             open~,
             close_on_backdrop=false,
-            fn(_close) { @view.text("Please wait") },
+            fn(_close) { @elements.text("Please wait") },
           ),
-          @view.fill_box(1000.0),
+          @elements.fill_box(1000.0),
         ]),
         offset~,
       )
@@ -199,9 +199,12 @@ test "dialog geometry centers resizes and scrolls tall content without backgroun
   let offset = @reactive.signal(0.0)
   let root = @runtime.mount(
     fn() {
-      @view.scroll_view(
+      @elements.scroll_view(
         @controls.dialog(popup_test_button("open"), open~, fn(_close) {
-          @view.column([@view.fill_box(1000.0), popup_test_button("last")])
+          @elements.column([
+            @elements.fill_box(1000.0),
+            popup_test_button("last"),
+          ])
         }),
         offset~,
       )
@@ -332,7 +335,7 @@ test "modal rejects background focus requests including redirects from focus cal
     fn() {
       let background = popup_test_button("outside")
       outside.val = background.node_id_at_path([]).unwrap()
-      @view.column([
+      @elements.column([
         background,
         @controls.dialog(popup_test_button("open"), open~, fn(_close) {
           @controls.button("inside", on_focus=fn() {
@@ -376,7 +379,7 @@ test "modal paints above later background popups and blocks their wheel and clic
   let background = @foundation.Color::rgb(r=200, g=0, b=0)
   let root = @runtime.mount(
     fn() {
-      @view.column([
+      @elements.column([
         @controls.dialog(
           popup_test_button("modal"),
           open=modal_open,
@@ -384,11 +387,11 @@ test "modal paints above later background popups and blocks their wheel and clic
           style=@controls.DialogStyle()
             .surface(@style.BoxStyle().background(surface))
             .backdrop(@style.BoxStyle().background(backdrop)),
-          fn(_close) { @view.text("Modal") },
+          fn(_close) { @elements.text("Modal") },
         ),
         @view.popup(popup_test_button("popup"), open=popup_open, fn(_close) {
           @view.interactive(
-            @view.box(
+            @elements.box(
               style=@style.BoxStyle()
                 .width(100.0)
                 .height(50.0)
@@ -424,7 +427,7 @@ test "opening modal during background focus stops that background activation" {
   let clicks = Ref(0)
   let root = @runtime.mount(
     fn() {
-      @view.column([
+      @elements.column([
         @controls.button("outside", on_focus=fn() { open.set(true) }, on_click=fn() {
           clicks.val += 1
         }),

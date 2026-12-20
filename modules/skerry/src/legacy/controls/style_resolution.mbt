@@ -70,7 +70,7 @@ fn control_defaults(
 fn apply_control_style(
   base : @diagnostics.ComputedStyle,
   surface : @style.BoxStyle,
-  text : @view.TextStyle,
+  text : @elements.TextStyle,
   state : @foundation.ControlState,
   theme : @style.Theme,
 ) -> @diagnostics.ComputedStyle {
@@ -158,7 +158,7 @@ fn apply_disabled_style(
 // within each declaration; later declarations still retain their layer priority.
 fn resolve_text_layer(
   base : @foundation.Color?,
-  text : @view.TextStyle,
+  text : @elements.TextStyle,
   state : @foundation.ControlState,
   theme : @style.Theme,
 ) -> @foundation.Color? {
@@ -166,7 +166,7 @@ fn resolve_text_layer(
     base,
     text.color.map(value => control_color(value.resolve(theme), state.disabled)),
   )
-  let resolve = fn(appearance : @view.TextAppearance) {
+  let resolve = fn(appearance : @elements.TextAppearance) {
     appearance.color.map(value => value.resolve(theme))
   }
   if state.disabled {
@@ -201,7 +201,7 @@ fn normal_part_color(
 ///|
 fn resolve_text_part(
   base : @foundation.Color?,
-  text : @view.TextStyle,
+  text : @elements.TextStyle,
   state : @foundation.ControlState,
   theme : @style.Theme,
 ) -> @foundation.Color? {
@@ -281,7 +281,7 @@ fn[T] merge_style_option(a : T?, b : T?) -> T? {
 ///|
 fn text_root_style(
   surface : @style.BoxStyle,
-  text : @view.TextStyle,
+  text : @elements.TextStyle,
 ) -> @style.BoxStyle {
   let text = @style.style_value(text)
   let surface = match text.font {

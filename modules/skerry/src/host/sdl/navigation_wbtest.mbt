@@ -3,7 +3,7 @@ test "SDL navigation keys use logical viewport dimensions and ignore foreign win
   for scale in [1.0, 1.5, 2.0] {
     let offset = @reactive.signal(0.0)
     let root = input_test_root(fn() {
-      @view.scroll_view(@view.fill_box(300.0), offset~)
+      @elements.scroll_view(@elements.fill_box(300.0), offset~)
     })
     defer root.dispose()
     let queries = Ref(0)
@@ -47,9 +47,9 @@ test "SDL navigation keys use logical viewport dimensions and ignore foreign win
 test "SDL Tab supplies host size and reveals a focused child before the first paint" {
   let offset = @reactive.signal(0.0)
   let root = input_test_root(fn() {
-    @view.scroll_view(
-      @view.column([
-        @view.fill_box(100.0),
+    @elements.scroll_view(
+      @elements.column([
+        @elements.fill_box(100.0),
         @controls.button(
           "button",
           style=@controls.ButtonStyle().surface(@style.BoxStyle().height(30.0)),

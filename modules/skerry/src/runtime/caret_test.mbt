@@ -162,7 +162,7 @@ test "moving focus replaces the timer and detaching or disposing releases it" {
   let root = @runtime.mount(
     () => {
       @view.show(() => shown.get(), () => {
-        @view.column([
+        @elements.column([
           @controls.text_input(value~),
           @controls.text_input(value~),
         ])

@@ -233,18 +233,20 @@ test "incremental scrolling keyed removal images and nested overlays equal full 
       b"\x00\x00\xff\xff\xff\x00\x00\x80",
     )
     let build = fn() {
-      @view.column(
+      @elements.column(
         [
-          @view.scroll_view(
-            @view.column([
-              @view.image(
+          @elements.scroll_view(
+            @elements.column([
+              @elements.image(
                 image,
-                style=@view.ImageStyle().width(90.0).height(24.0),
+                style=@elements.ImageStyle().width(90.0).height(24.0),
               ),
               @view.for_each(() => items.get(), id => id, item => {
-                @view.text(
+                @elements.text(
                   @reactive.bind(() => "Row \{item()}"),
-                  style=@view.TextStyle().frame(@style.BoxStyle().height(25.0)),
+                  style=@elements.TextStyle().frame(
+                    @style.BoxStyle().height(25.0),
+                  ),
                 )
               }),
             ]),
@@ -254,15 +256,15 @@ test "incremental scrolling keyed removal images and nested overlays equal full 
           @view.popup(@controls.button("Popup"), open=popup, trigger=Manual, fn(
             _,
           ) {
-            @view.column(
+            @elements.column(
               [
                 @controls.button(title),
-                @view.image(
+                @elements.image(
                   image,
-                  style=@view.ImageStyle().width(40.0).height(20.0),
+                  style=@elements.ImageStyle().width(40.0).height(20.0),
                 ),
               ],
-              style=@view.FlexStyle().background(
+              style=@elements.FlexStyle().background(
                 @foundation.Color::rgba(r=10, g=90, b=150, a=130),
               ),
             )
@@ -277,19 +279,19 @@ test "incremental scrolling keyed removal images and nested overlays equal full 
               .padding(@foundation.Insets::all(8.0)),
             ),
             fn(_) {
-              @view.column([
-                @view.text(title),
+              @elements.column([
+                @elements.text(title),
                 @view.popup(
                   @controls.button("Nested"),
                   open=@reactive.signal(true),
                   trigger=Manual,
-                  fn(_) { @view.text("Floating content") },
+                  fn(_) { @elements.text("Floating content") },
                 ),
               ])
             },
           ),
         ],
-        style=@view.FlexStyle()
+        style=@elements.FlexStyle()
           .padding(@foundation.Insets::all(7.25))
           .spacing(5.5),
       )
@@ -395,7 +397,7 @@ test "real input caret blinking updates only its pixels and equals a complete ra
     let now = Ref(0.0)
     let backgrounds = Ref(0)
     let build = fn(calls : Ref[Int32]) {
-      @view.column([
+      @elements.column([
         @view.element(
           style=@style.BoxStyle().height(24.0),
           painter=@view.Painter(fn(context, frame) {
@@ -473,7 +475,7 @@ test "moving hover between buttons redraws their bounds instead of unchanged tex
     let full = @skia.raster_renderer(DamageFactory::{ surface: expected, })
     defer full.dispose()
     let build = () => {
-      @view.column([
+      @elements.column([
         @controls.button(
           "First",
           style=@controls.ButtonStyle().surface(@style.BoxStyle().height(40.0)),
@@ -482,7 +484,7 @@ test "moving hover between buttons redraws their bounds instead of unchanged tex
           "Second",
           style=@controls.ButtonStyle().surface(@style.BoxStyle().height(40.0)),
         ),
-        @view.text("The rest of the window stays unchanged"),
+        @elements.text("The rest of the window stays unchanged"),
       ])
     }
     let root = @runtime.mount(build, text_layout_system=text_system)

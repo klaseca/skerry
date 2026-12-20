@@ -13,11 +13,11 @@ test "custom scrollbar style shares inset geometry with paint and dragging" {
     let root = @runtime.mount(
       fn() {
         let content = match axis {
-          Vertical => @view.fill_box(200.0)
+          Vertical => @elements.fill_box(200.0)
           Horizontal =>
-            @view.box(style=@style.BoxStyle().width(200.0).height(100.0))
+            @elements.box(style=@style.BoxStyle().width(200.0).height(100.0))
         }
-        @view.scroll_view(content, axis~, offset~, scrollbar_style~)
+        @elements.scroll_view(content, axis~, offset~, scrollbar_style~)
       },
       text_layout_system=test_text_layout_system(),
     )
@@ -64,11 +64,11 @@ test "overlay scrollbar paint and snapshots share proportional translated geomet
     let root = @runtime.mount(
       fn() {
         let content = match axis {
-          Vertical => @view.fill_box(200.0)
+          Vertical => @elements.fill_box(200.0)
           Horizontal =>
-            @view.box(style=@style.BoxStyle().width(200.0).height(100.0))
+            @elements.box(style=@style.BoxStyle().width(200.0).height(100.0))
         }
-        @view.scroll_view(content, axis~, offset~).translated(
+        @elements.scroll_view(content, axis~, offset~).translated(
           Point(x=5.0, y=7.0),
         )
       },
@@ -117,11 +117,11 @@ test "thumb dragging keeps the grab point and captures outside the viewport on b
     let root = @runtime.mount(
       fn() {
         let content = match axis {
-          Vertical => @view.fill_box(200.0)
+          Vertical => @elements.fill_box(200.0)
           Horizontal =>
-            @view.box(style=@style.BoxStyle().width(200.0).height(100.0))
+            @elements.box(style=@style.BoxStyle().width(200.0).height(100.0))
         }
-        @view.scroll_view(
+        @elements.scroll_view(
           @view.interactive(content, on_click=fn() { clicks.val += 1 }),
           axis~,
           offset~,
@@ -165,15 +165,15 @@ test "track presses page once without changing focus or calling decorated conten
   let root = @runtime.mount(
     fn() {
       @view.interactive(
-        @view.scroll_view(
-          @view.column([
+        @elements.scroll_view(
+          @elements.column([
             @controls.text_input(
               value~,
               style=@controls.TextInputStyle().surface(
                 @style.BoxStyle().width(100.0).height(40.0),
               ),
             ),
-            @view.fill_box(360.0),
+            @elements.fill_box(360.0),
           ]),
           offset~,
         ),
@@ -215,8 +215,8 @@ test "scrollbar hides when content fits or explicitly disabled and keeps travel 
     let clicks = Ref(0)
     let root = @runtime.mount(
       fn() {
-        @view.scroll_view(
-          @view.interactive(@view.fill_box(200.0), on_click=fn() {
+        @elements.scroll_view(
+          @view.interactive(@elements.fill_box(200.0), on_click=fn() {
             clicks.val += 1
           }),
           scrollbar~,
@@ -258,7 +258,7 @@ test "captured thumb adapts to resize and never becomes content input when the s
   let root = @runtime.mount(
     fn() {
       @view.interactive(
-        @view.scroll_view(@view.fill_box(200.0), offset~),
+        @elements.scroll_view(@elements.fill_box(200.0), offset~),
         on_pointer_move=fn(_) { callbacks.val += 1 },
         on_pointer_up=fn(_) { callbacks.val += 1 },
       )
@@ -307,14 +307,14 @@ test "outer scrollbar overlays nested content while inner scrollbar scrolls only
   let inner = @reactive.signal(0.0)
   let root = @runtime.mount(
     fn() {
-      @view.scroll_view(
-        @view.column([
-          @view.scroll_view(
-            @view.fill_box(180.0),
+      @elements.scroll_view(
+        @elements.column([
+          @elements.scroll_view(
+            @elements.fill_box(180.0),
             offset=inner,
             style=@style.BoxStyle().width(90.0).height(60.0),
           ),
-          @view.fill_box(240.0),
+          @elements.fill_box(240.0),
         ]),
         offset=outer,
       )
@@ -336,7 +336,9 @@ test "outer scrollbar overlays nested content while inner scrollbar scrolls only
 ///|
 test "thumb capture is per root between instances sharing an offset signal" {
   let offset = @reactive.signal(0.0)
-  let create = fn() { @view.scroll_view(@view.fill_box(200.0), offset~) }
+  let create = fn() {
+    @elements.scroll_view(@elements.fill_box(200.0), offset~)
+  }
   let first = @runtime.mount(
     create,
     text_layout_system=test_text_layout_system(),
@@ -364,10 +366,10 @@ test "keyed reorder preserves thumb capture and removal or focus loss ends it" {
   let second = @reactive.signal(0.0)
   let root = @runtime.mount(
     fn() {
-      @view.column([
+      @elements.column([
         @view.for_each(fn() { keys.get() }, fn(key) { key }, fn(key) {
-          @view.scroll_view(
-            @view.fill_box(200.0),
+          @elements.scroll_view(
+            @elements.fill_box(200.0),
             offset=if key() == 1 { first } else { second },
             style=@style.BoxStyle().height(100.0),
           )
@@ -407,7 +409,7 @@ test "cancellation during a track signal update never delivers scrollbar release
       })
       |> ignore
       @view.interactive(
-        @view.scroll_view(@view.fill_box(400.0), offset~),
+        @elements.scroll_view(@elements.fill_box(400.0), offset~),
         on_pointer_up=fn(_) { releases.val += 1 },
         on_pointer_cancel=fn() { releases.val += 1 },
       )

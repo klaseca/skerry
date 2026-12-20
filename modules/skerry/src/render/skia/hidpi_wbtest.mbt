@@ -33,15 +33,18 @@ test "raster scale preserves logical geometry while Skia draws full resolution i
   defer renderer.dispose()
   let root = @runtime.mount(
     fn() {
-      @view.column(
+      @elements.column(
         [
-          @view.image(image, style=@view.ImageStyle().width(40.0).height(20.0)),
-          @view.text(
+          @elements.image(
+            image,
+            style=@elements.ImageStyle().width(40.0).height(20.0),
+          ),
+          @elements.text(
             "HiDPI",
-            style=@view.TextStyle().color(@foundation.Color::black()),
+            style=@elements.TextStyle().color(@foundation.Color::black()),
           ),
         ],
-        style=@view.FlexStyle()
+        style=@elements.FlexStyle()
           .padding(@foundation.Insets::all(8.0))
           .spacing(4.0)
           .align_items(Start),
@@ -132,7 +135,7 @@ test "raster scale transforms clips together with paint" {
   defer renderer.dispose()
   let root = @runtime.mount(
     fn() {
-      @view.column(
+      @elements.column(
         [
           @view.element(
             style=@style.BoxStyle().width(20.0).height(10.0),
@@ -150,7 +153,7 @@ test "raster scale transforms clips together with paint" {
             }),
           ).clip(),
         ],
-        style=@view.FlexStyle()
+        style=@elements.FlexStyle()
           .padding(@foundation.Insets::all(8.0))
           .align_items(Start),
       )

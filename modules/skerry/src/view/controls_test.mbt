@@ -206,7 +206,7 @@ test "radio group selects one value from options" {
         selected,
         ["one", "two"],
         label=fn(value) { if value == "one" { "One" } else { "Two" } },
-        style=@view.FlexStyle().spacing(4.0),
+        style=@elements.FlexStyle().spacing(4.0),
         item_style=@controls.RadioStyle().frame(
           @style.BoxStyle().width(160.0).height(24.0),
         ),

@@ -21,27 +21,27 @@ fn image_demo(
   let fit = @reactive.signal(@foundation.ImageFit::Contain)
   let alignment = @reactive.signal(@foundation.ImageAlignment::Center)
   let visible = @reactive.signal(true)
-  let style = @view.ImageStyle::computed(fn() {
-    @view.ImageStyle()
+  let style = @elements.ImageStyle::computed(fn() {
+    @elements.ImageStyle()
     .height(280.0)
     .fit(fit.get())
     .align(alignment.get())
     .frame(@style.BoxStyle().background(@style.control_surface_token))
   })
-  @view.scroll_view(
-    @view.column(
-      style=@view.FlexStyle()
+  @elements.scroll_view(
+    @elements.column(
+      style=@elements.FlexStyle()
         .spacing(16.0)
         .padding(@foundation.Insets::all(24.0)),
     ) <| [
-      @view.text("Images: PNG transparency and JPEG"),
-      @view.text("Change fit, crop alignment, source or visibility."),
-      @view.row(style=@view.FlexStyle().spacing(8.0)) <| [
+      @elements.text("Images: PNG transparency and JPEG"),
+      @elements.text("Change fit, crop alignment, source or visibility."),
+      @elements.row(style=@elements.FlexStyle().spacing(8.0)) <| [
         @controls.button("Contain", on_click=fn() { fit.set(Contain) }),
         @controls.button("Cover", on_click=fn() { fit.set(Cover) }),
         @controls.button("Fill", on_click=fn() { fit.set(Fill) }),
       ],
-      @view.row(style=@view.FlexStyle().spacing(8.0)) <| [
+      @elements.row(style=@elements.FlexStyle().spacing(8.0)) <| [
         @controls.button("JPEG", on_click=fn() { selected.set(landscape) }),
         @controls.button("PNG", on_click=fn() { selected.set(tiles) }),
         @controls.button("Align", on_click=fn() {
@@ -55,9 +55,13 @@ fn image_demo(
         }),
       ],
       @controls.checkbox(checked=visible, label="Show image"),
-      @view.show(fn() { visible.get() }, fn() { @view.image(selected, style~) }),
-      @view.text("One fixed width, with height from the image's aspect ratio:"),
-      @view.image(landscape, style=@view.ImageStyle().width(240.0)),
+      @view.show(fn() { visible.get() }, fn() {
+        @elements.image(selected, style~)
+      }),
+      @elements.text(
+        "One fixed width, with height from the image's aspect ratio:",
+      ),
+      @elements.image(landscape, style=@elements.ImageStyle().width(240.0)),
     ],
   )
 }

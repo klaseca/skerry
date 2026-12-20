@@ -15,7 +15,7 @@ test "nested focus requests win and deliver exactly one matching blur" {
     )
     let root = @runtime.mount(
       fn() {
-        @view.column([
+        @elements.column([
           @controls.button(
             "A",
             style~,
@@ -76,7 +76,7 @@ test "blur callbacks cannot focus a disabled removed or disposed target" {
     )
     let root = @runtime.mount(
       fn() {
-        @view.column([
+        @elements.column([
           @controls.button("A", style~, on_focus=fn() { events.push("A+") }, on_blur=fn() {
             events.push("A-")
             match action {

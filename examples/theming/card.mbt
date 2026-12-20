@@ -1,8 +1,8 @@
 ///|
 #derive(Eq, Debug, Default)
 pub struct CardStyle {
-  surface : @view.FlexStyle
-  title : @view.TextStyle
+  surface : @elements.FlexStyle
+  title : @elements.TextStyle
 }
 
 ///|
@@ -13,13 +13,16 @@ pub fn CardStyle::CardStyle() -> CardStyle {
 ///|
 pub fn CardStyle::surface(
   self : CardStyle,
-  value : @view.FlexStyle,
+  value : @elements.FlexStyle,
 ) -> CardStyle {
   { ..self, surface: self.surface.merge(value), }
 }
 
 ///|
-pub fn CardStyle::title(self : CardStyle, value : @view.TextStyle) -> CardStyle {
+pub fn CardStyle::title(
+  self : CardStyle,
+  value : @elements.TextStyle,
+) -> CardStyle {
   { ..self, title: self.title.merge(value), }
 }
 
@@ -46,8 +49,8 @@ pub fn card(
   children : Array[@view.View],
   style~ : CardStyle = CardStyle(),
 ) -> @view.View {
-  @view.column(
-    [@view.text(title, style=style.select(s => s.title)), ..children],
+  @elements.column(
+    [@elements.text(title, style=style.select(s => s.title)), ..children],
     style=style.select(s => s.surface),
   ).component("Card")
 }

@@ -91,9 +91,9 @@ test "text uses engine intrinsics and records alignment before replay" {
   assert_eq(measure(100.0, 20.0).min_width, 17.0)
   let root = @runtime.mount(
     fn() {
-      @view.text(
+      @elements.text(
         "engine",
-        style=@view.TextStyle().frame(
+        style=@elements.TextStyle().frame(
           @style.BoxStyle().width(100.0).height(20.0).align(TextEnd),
         ),
       )

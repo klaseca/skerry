@@ -1,7 +1,7 @@
 ///|
 #derive(Eq, Debug, Default)
 pub struct SimpleCardStyle {
-  surface : @view.FlexStyle
+  surface : @elements.FlexStyle
 }
 
 ///|
@@ -12,7 +12,7 @@ fn SimpleCardStyle::SimpleCardStyle() -> SimpleCardStyle {
 ///|
 fn SimpleCardStyle::surface(
   self : SimpleCardStyle,
-  value : @view.FlexStyle,
+  value : @elements.FlexStyle,
 ) -> SimpleCardStyle {
   { surface: self.surface.merge(value), }
 }
@@ -38,7 +38,7 @@ pub extend SimpleCardStyle with @style.StyleSpec::{
 
 ///|
 fn styled_card(children : Array[@view.View]) -> @view.View {
-  @view.column(children, style=SimpleCardStyle().select(s => s.surface))
+  @elements.column(children, style=SimpleCardStyle().select(s => s.surface))
 }
 
 ///|
@@ -51,9 +51,11 @@ test "a concrete composition contract preserves the original node identity and b
     theme=Theme(
       styles=@style.Styles()
         .add(
-          @view.FlexStyle().radius(4.0).background(@foundation.Color::black()),
+          @elements.FlexStyle()
+          .radius(4.0)
+          .background(@foundation.Color::black()),
         )
-        .add(SimpleCardStyle().surface(@view.FlexStyle().radius(12.0))),
+        .add(SimpleCardStyle().surface(@elements.FlexStyle().radius(12.0))),
     ),
     text_layout_system=test_text_layout_system(),
   )
@@ -76,12 +78,14 @@ test "radio group consumes flex defaults while retaining its logical role" {
     theme=Theme(
       styles=@style.Styles()
         .add(
-          @view.FlexStyle().surface(
+          @elements.FlexStyle().surface(
             @style.BoxStyle().radius(4.0).background(@foundation.Color::black()),
           ),
         )
         .add(
-          @view.FlexStyle().padding(@foundation.Insets::all(12.0)).spacing(8.0),
+          @elements.FlexStyle()
+          .padding(@foundation.Insets::all(12.0))
+          .spacing(8.0),
         ),
     ),
     text_layout_system=test_text_layout_system(),
@@ -105,8 +109,8 @@ test "custom card metrics typography and paint update without rebuilding or losi
   let root = @runtime.mount(
     fn() {
       builds.val += 1
-      @view.column([
-        styled_card([@view.text("Title"), @controls.text_input(value~)]),
+      @elements.column([
+        styled_card([@elements.text("Title"), @controls.text_input(value~)]),
       ])
     },
     text_layout_system=test_text_layout_system(),
@@ -124,7 +128,7 @@ test "custom card metrics typography and paint update without rebuilding or losi
     Theme(
       styles=@style.Styles().add(
         SimpleCardStyle().surface(
-          @view.FlexStyle()
+          @elements.FlexStyle()
           .width(220.0)
           .height(130.0)
           .padding(@foundation.Insets::all(12.0))
@@ -167,7 +171,9 @@ test "custom card metrics typography and paint update without rebuilding or losi
 ///|
 test "declaration order controls repeated typed layers and only effective metrics invalidate layout" {
   let root = @runtime.mount(
-    fn() { @view.column([@controls.button("one"), @controls.button("two")]) },
+    fn() {
+      @elements.column([@controls.button("one"), @controls.button("two")])
+    },
     theme=Theme(
       styles=@style.Styles()
         .add(@controls.ButtonStyle().surface(@style.BoxStyle().width(90.0)))
@@ -191,7 +197,7 @@ test "declaration order controls repeated typed layers and only effective metric
             .background(@foundation.Color::black()),
           ),
         )
-        .add(@view.TextStyle().width(500.0)),
+        .add(@elements.TextStyle().width(500.0)),
     ),
   )
   assert_eq(root.dirty(), NeedsPaint)
@@ -225,22 +231,22 @@ test "scoped custom component defaults distinguish paint changes from metrics an
   let scoped = @reactive.signal(
     @style.Theme(
       styles=@style.Styles().add(
-        SimpleCardStyle().surface(@view.FlexStyle().height(60.0)),
+        SimpleCardStyle().surface(@elements.FlexStyle().height(60.0)),
       ),
     ),
   )
   let root = @runtime.mount(
     fn() {
-      @view.column([
+      @elements.column([
         @view.style_scope(light_theme=scoped, inherit_styles=false, fn() {
-          styled_card([@view.text("Inside")])
+          styled_card([@elements.text("Inside")])
         }),
-        styled_card([@view.text("Outside")]),
+        styled_card([@elements.text("Outside")]),
       ])
     },
     theme=Theme(
       styles=@style.Styles().add(
-        SimpleCardStyle().surface(@view.FlexStyle().height(80.0)),
+        SimpleCardStyle().surface(@elements.FlexStyle().height(80.0)),
       ),
     ),
     text_layout_system=test_text_layout_system(),
@@ -254,7 +260,9 @@ test "scoped custom component defaults distinguish paint changes from metrics an
     Theme(
       styles=@style.Styles().add(
         SimpleCardStyle().surface(
-          @view.FlexStyle().height(60.0).background(@foundation.Color::black()),
+          @elements.FlexStyle()
+          .height(60.0)
+          .background(@foundation.Color::black()),
         ),
       ),
     ),
@@ -265,7 +273,7 @@ test "scoped custom component defaults distinguish paint changes from metrics an
   scoped.set(
     Theme(
       styles=@style.Styles().add(
-        SimpleCardStyle().surface(@view.FlexStyle().height(100.0)),
+        SimpleCardStyle().surface(@elements.FlexStyle().height(100.0)),
       ),
     ),
   )
@@ -282,7 +290,7 @@ test "choice controls resolve custom disabled declarations through the shared pa
   let white = @foundation.Color::white()
   let root = @runtime.mount(
     fn() {
-      @view.column([
+      @elements.column([
         @controls.checkbox(label="check", disabled=true),
         @controls.radio(label="radio", disabled=true),
       ])
@@ -327,23 +335,29 @@ test "text typees resolve supported paint fields and direct fonts before ancesto
   let color = @foundation.Color::accent()
   let root = @runtime.mount(
     fn() {
-      @view.column(
+      @elements.column(
         [
-          @view.text("one"),
-          @view.text(
+          @elements.text("one"),
+          @elements.text(
             "two",
-            style=@view.TextStyle().frame(@style.BoxStyle().align(TextCenter)),
+            style=@elements.TextStyle().frame(
+              @style.BoxStyle().align(TextCenter),
+            ),
           ),
         ],
-        style=@view.FlexStyle().surface(@style.BoxStyle().font(font.size(30.0))),
+        style=@elements.FlexStyle().surface(
+          @style.BoxStyle().font(font.size(30.0)),
+        ),
       )
     },
     theme=Theme(
       styles=@style.Styles()
         .add(
-          @view.TextStyle().frame(@style.BoxStyle().font(font).align(TextEnd)),
+          @elements.TextStyle().frame(
+            @style.BoxStyle().font(font).align(TextEnd),
+          ),
         )
-        .add(@view.TextStyle().color(color)),
+        .add(@elements.TextStyle().color(color)),
     ),
     text_layout_system=test_text_layout_system(),
   )
@@ -438,7 +452,7 @@ test "later type normal appearance overrides earlier hover and local appearance 
   let local_color = @foundation.Color::white()
   let root = @runtime.mount(
     fn() {
-      @view.column([
+      @elements.column([
         @controls.button("theme"),
         @controls.button(
           "local",

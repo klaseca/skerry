@@ -17,8 +17,8 @@ test "Tab and Shift Tab reveal only the required part of a vertical viewport" {
   let offset = @reactive.signal(0.0)
   let root = @runtime.mount(
     fn() {
-      @view.scroll_view(
-        @view.column([
+      @elements.scroll_view(
+        @elements.column([
           navigation_button("one"),
           navigation_button("two"),
           navigation_button("three"),
@@ -58,8 +58,11 @@ test "Tab before the first host size defers reveal until paint without a feedbac
   let offset = @reactive.signal(0.0)
   let root = @runtime.mount(
     fn() {
-      @view.scroll_view(
-        @view.column([@view.fill_box(100.0), navigation_button("button")]),
+      @elements.scroll_view(
+        @elements.column([
+          @elements.fill_box(100.0),
+          navigation_button("button"),
+        ]),
         offset~,
       )
     },
@@ -84,11 +87,11 @@ test "nested focus reveal handles inner viewport before its offscreen outer view
   let outer = @reactive.signal(0.0)
   let root = @runtime.mount(
     fn() {
-      @view.scroll_view(
-        @view.column([
-          @view.fill_box(50.0),
-          @view.scroll_view(
-            @view.column([
+      @elements.scroll_view(
+        @elements.column([
+          @elements.fill_box(50.0),
+          @elements.scroll_view(
+            @elements.column([
               navigation_button("one"),
               navigation_button("two"),
               navigation_button("three"),
@@ -96,7 +99,7 @@ test "nested focus reveal handles inner viewport before its offscreen outer view
             offset=inner,
             style=@style.BoxStyle().height(40.0),
           ),
-          @view.fill_box(40.0),
+          @elements.fill_box(40.0),
         ]),
         offset=outer,
       )
@@ -132,11 +135,11 @@ test "root keyboard scroll uses axis keys page size bounds and ignores modified 
     let root = @runtime.mount(
       fn() {
         let content = match axis {
-          Vertical => @view.fill_box(300.0)
+          Vertical => @elements.fill_box(300.0)
           Horizontal =>
-            @view.box(style=@style.BoxStyle().width(300.0).height(50.0))
+            @elements.box(style=@style.BoxStyle().width(300.0).height(50.0))
         }
-        @view.scroll_view(content, axis~, offset~)
+        @elements.scroll_view(content, axis~, offset~)
       },
       text_layout_system=test_text_layout_system(),
     )
@@ -185,15 +188,15 @@ test "text input consumes caret keys before horizontal viewport fallback" {
   let value = @reactive.signal("abcd")
   let root = @runtime.mount(
     fn() {
-      @view.scroll_view(
-        @view.row([
+      @elements.scroll_view(
+        @elements.row([
           @controls.text_input(
             value~,
             style=@controls.TextInputStyle().surface(
               @style.BoxStyle().width(150.0).height(30.0),
             ),
           ),
-          @view.box(style=@style.BoxStyle().width(150.0).height(30.0)),
+          @elements.box(style=@style.BoxStyle().width(150.0).height(30.0)),
         ]),
         axis=Horizontal,
         offset~,
@@ -224,17 +227,17 @@ test "keyboard scroll bubbles at a boundary or past an ancestor on the other axi
   let outer = @reactive.signal(0.0)
   let root = @runtime.mount(
     fn() {
-      @view.scroll_view(
-        @view.row([
-          @view.scroll_view(
-            @view.column([
+      @elements.scroll_view(
+        @elements.row([
+          @elements.scroll_view(
+            @elements.column([
               navigation_button("button", width=60.0),
-              @view.fill_box(60.0),
+              @elements.fill_box(60.0),
             ]),
             offset=inner,
             style=@style.BoxStyle().width(60.0).height(40.0),
           ),
-          @view.box(style=@style.BoxStyle().width(120.0).height(40.0)),
+          @elements.box(style=@style.BoxStyle().width(120.0).height(40.0)),
         ]),
         axis=Horizontal,
         offset=outer,
@@ -266,11 +269,11 @@ test "oversized focus target uses nearest edge and retains an already visible re
   let offset = @reactive.signal(0.0)
   let root = @runtime.mount(
     fn() {
-      @view.scroll_view(
-        @view.column([
-          @view.fill_box(10.0),
+      @elements.scroll_view(
+        @elements.column([
+          @elements.fill_box(10.0),
           navigation_button("large", height=120.0),
-          @view.fill_box(70.0),
+          @elements.fill_box(70.0),
         ]),
         offset~,
       )
@@ -294,9 +297,9 @@ test "focus callbacks can reorder keyed children before reveal follows the stabl
   let offset = @reactive.signal(0.0)
   let root = @runtime.mount(
     fn() {
-      @view.scroll_view(
-        @view.column([
-          @view.fill_box(100.0),
+      @elements.scroll_view(
+        @elements.column([
+          @elements.fill_box(100.0),
           @view.for_each(fn() { keys.get() }, fn(key) { key }, fn(key) {
             @controls.button(
               "\{key()}",
@@ -347,15 +350,18 @@ test "focus loss or disposal in an inner scroll callback cancels remaining revea
           }
         })
         |> ignore
-        @view.scroll_view(
-          @view.column([
-            @view.fill_box(100.0),
-            @view.scroll_view(
-              @view.column([@view.fill_box(60.0), navigation_button("button")]),
+        @elements.scroll_view(
+          @elements.column([
+            @elements.fill_box(100.0),
+            @elements.scroll_view(
+              @elements.column([
+                @elements.fill_box(60.0),
+                navigation_button("button"),
+              ]),
               offset=inner,
               style=@style.BoxStyle().height(40.0),
             ),
-            @view.fill_box(40.0),
+            @elements.fill_box(40.0),
           ]),
           offset=outer,
         )
@@ -378,21 +384,21 @@ test "focus reveal respects static ancestor clips inside a viewport" {
   let offset = @reactive.signal(0.0)
   let root = @runtime.mount(
     fn() {
-      @view.column([
-        @view.fill_box(10.0),
-        @view.row(
+      @elements.column([
+        @elements.fill_box(10.0),
+        @elements.row(
           [
-            @view.scroll_view(
-              @view.column([
-                @view.fill_box(60.0),
+            @elements.scroll_view(
+              @elements.column([
+                @elements.fill_box(60.0),
                 navigation_button("button"),
-                @view.fill_box(110.0),
+                @elements.fill_box(110.0),
               ]),
               offset~,
               style=@style.BoxStyle().width(100.0).height(100.0),
             ),
           ],
-          style=@view.FlexStyle().surface(@style.BoxStyle().height(40.0)),
+          style=@elements.FlexStyle().surface(@style.BoxStyle().height(40.0)),
         ).clip(),
       ])
     },
@@ -416,8 +422,8 @@ test "horizontal focus reveal includes viewport padding" {
   let offset = @reactive.signal(0.0)
   let root = @runtime.mount(
     fn() {
-      @view.scroll_view(
-        @view.row([
+      @elements.scroll_view(
+        @elements.row([
           navigation_button("one", width=50.0),
           navigation_button("two", width=50.0),
           navigation_button("three", width=50.0),
@@ -442,7 +448,7 @@ test "horizontal focus reveal includes viewport padding" {
 test "explicit keyboard host size handles resize and zero dimensions without stale page length" {
   let offset = @reactive.signal(0.0)
   let root = @runtime.mount(
-    fn() { @view.scroll_view(@view.fill_box(200.0), offset~) },
+    fn() { @elements.scroll_view(@elements.fill_box(200.0), offset~) },
     text_layout_system=test_text_layout_system(),
   )
   defer root.dispose()
@@ -484,15 +490,18 @@ test "host resize during reveal cancels old-size updates and prepares the remain
         }
       })
       |> ignore
-      @view.scroll_view(
-        @view.column([
-          @view.fill_box(100.0),
-          @view.scroll_view(
-            @view.column([@view.fill_box(60.0), navigation_button("button")]),
+      @elements.scroll_view(
+        @elements.column([
+          @elements.fill_box(100.0),
+          @elements.scroll_view(
+            @elements.column([
+              @elements.fill_box(60.0),
+              navigation_button("button"),
+            ]),
             offset=inner,
             style=@style.BoxStyle().height(40.0),
           ),
-          @view.fill_box(40.0),
+          @elements.fill_box(40.0),
         ]),
         offset=outer,
       )

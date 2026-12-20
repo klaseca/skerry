@@ -8,7 +8,7 @@ priv struct GeometrySpec {
 }
 
 ///|
-priv struct ScrollSpec {
+pub(all) struct ScrollSpec {
   axis : @foundation.Axis
   offset : @reactive.Signal[Double]
   scrollbar : Bool

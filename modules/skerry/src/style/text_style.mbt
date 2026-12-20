@@ -1,7 +1,7 @@
 ///|
 #derive(Eq, Debug, Default)
 pub struct TextAppearance {
-  color : @style.StyleColor?
+  color : StyleColor?
 }
 
 ///|
@@ -12,7 +12,7 @@ pub fn TextAppearance::TextAppearance() -> TextAppearance {
 ///|
 pub fn TextAppearance::color(
   _self : TextAppearance,
-  value : &@style.ColorValue,
+  value : &ColorValue,
 ) -> TextAppearance {
   { color: Some(value.to_style_color()), }
 }
@@ -41,10 +41,10 @@ pub extend TextStates with Debug::{to_repr}
 ///|
 #derive(Eq, Debug, Default)
 pub struct TextStyle {
-  priv source : @style.StyleSource[TextStyle]?
-  frame : @style.BoxStyle
+  priv source : StyleSource[TextStyle]?
+  frame : BoxStyle
   font : @foundation.FontSpec?
-  color : @style.StyleColor?
+  color : StyleColor?
   align : @foundation.TextAlign?
   controls : TextStates
 }
@@ -57,9 +57,9 @@ pub fn TextStyle::TextStyle() -> TextStyle {
 ///|
 /// Compose a frame and its text defaults. Explicit font/color/alignment and
 /// text-state colors from this fragment override earlier values field by field.
-pub fn TextStyle::frame(self : TextStyle, value : @style.BoxStyle) -> TextStyle {
-  @style.apply_style_field(self, value, fn(self, value) {
-    let text_state = fn(appearance : @style.Appearance) {
+pub fn TextStyle::frame(self : TextStyle, value : BoxStyle) -> TextStyle {
+  apply_style_field(self, value, fn(self, value) {
+    let text_state = fn(appearance : Appearance) {
       TextAppearance::{ color: appearance.color, }
     }
     self.merge({
@@ -87,10 +87,7 @@ pub fn TextStyle::font(
 }
 
 ///|
-pub fn TextStyle::color(
-  self : TextStyle,
-  value : &@style.ColorValue,
-) -> TextStyle {
+pub fn TextStyle::color(self : TextStyle, value : &ColorValue) -> TextStyle {
   { ..self, color: Some(value.to_style_color()), }
 }
 
@@ -103,8 +100,8 @@ pub fn TextStyle::align(
 }
 
 ///|
-pub impl @style.StyleSpec for TextStyle with fn merge(self, other) {
-  @style.merge_sources(self, other, fn(self, other) {
+pub impl StyleSpec for TextStyle with fn merge(self, other) {
+  merge_sources(self, other, fn(self, other) {
     {
       source: None,
       frame: self.frame.merge(other.frame),
@@ -154,11 +151,8 @@ fn[T] merge_style_option(a : T?, b : T?) -> T? {
 }
 
 ///|
-fn text_root_style(
-  surface : @style.BoxStyle,
-  text : TextStyle,
-) -> @style.BoxStyle {
-  let text = @style.style_value(text)
+fn text_root_style(surface : BoxStyle, text : TextStyle) -> BoxStyle {
+  let text = style_value(text)
   let surface = match text.font {
     Some(font) => surface.font(font)
     None => surface
@@ -170,28 +164,28 @@ fn text_root_style(
 }
 
 ///|
-pub impl @style.StyleSpec for TextStyle with fn root_style(self) {
+pub impl StyleSpec for TextStyle with fn root_style(self) {
   let mut root = text_root_style(self.frame, self)
   if self.color is Some(color) {
     root = root.color(color)
   }
   if self.controls.hovered is Some({ color: Some(color), }) {
-    root = root.hovered(@style.Appearance().color(color))
+    root = root.hovered(Appearance().color(color))
   }
   if self.controls.pressed is Some({ color: Some(color), }) {
-    root = root.pressed(@style.Appearance().color(color))
+    root = root.pressed(Appearance().color(color))
   }
   if self.controls.focused is Some({ color: Some(color), }) {
-    root = root.focused(@style.Appearance().color(color))
+    root = root.focused(Appearance().color(color))
   }
   if self.controls.disabled is Some({ color: Some(color), }) {
-    root = root.disabled(@style.Appearance().color(color))
+    root = root.disabled(Appearance().color(color))
   }
   root
 }
 
 ///|
-pub extend TextStyle with @style.StyleSpec::{merge, root_style, metrics, select}
+pub extend TextStyle with StyleSpec::{merge, root_style, metrics, select}
 
 ///|
 pub extend TextStyle with Eq::{equal, not_equal}
@@ -272,10 +266,7 @@ pub fn TextStyle::shrink(
 }
 
 ///|
-pub fn TextStyle::align_self(
-  self : TextStyle,
-  value : @style.AlignSelf,
-) -> TextStyle {
+pub fn TextStyle::align_self(self : TextStyle, value : AlignSelf) -> TextStyle {
   { ..self, frame: self.frame.align_self(value), }
 }
 
@@ -336,24 +327,24 @@ pub fn TextStyle::disabled(
 }
 
 ///|
-pub impl @style.StyleSpec for TextStyle with fn split_source(self) {
+pub impl StyleSpec for TextStyle with fn split_source(self) {
   ({ ..self, source: None, }, self.source)
 }
 
 ///|
-pub impl @style.SourceStyle for TextStyle with fn with_source(self, source) {
+pub impl SourceStyle for TextStyle with fn with_source(self, source) {
   { ..self, source, }
 }
 
 ///|
-pub extend TextStyle with @style.SourceStyle::{computed, bind}
+pub extend TextStyle with SourceStyle::{computed, bind}
 
 ///|
-pub impl @style.StyleSpec for TextStyle with fn freeze_fields(self, sheet) {
-  { ..self, frame: @style.freeze_style(self.frame, sheet), }
+pub impl StyleSpec for TextStyle with fn freeze_fields(self, sheet) {
+  { ..self, frame: freeze_style(self.frame, sheet), }
 }
 
 ///|
-pub impl @style.StyleSpec for TextStyle with fn has_source(self) {
-  self.source is Some(_) || @style.StyleSpec::has_source(self.frame)
+pub impl StyleSpec for TextStyle with fn has_source(self) {
+  self.source is Some(_) || StyleSpec::has_source(self.frame)
 }

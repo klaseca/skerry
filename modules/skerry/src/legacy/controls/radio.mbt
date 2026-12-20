@@ -70,7 +70,7 @@ pub fn[T : Eq, L : @value.StringValue] radio_group(
   selected : @reactive.Signal[T],
   options : Array[T],
   label~ : (T) -> L,
-  style? : @view.FlexStyle,
+  style? : @elements.FlexStyle,
   item_style? : RadioStyle,
   item_disabled? : (T) -> Bool,
   on_change? : (@foundation.ChangeEvent[T]) -> Unit,
@@ -95,7 +95,7 @@ pub fn[T : Eq, L : @value.StringValue] radio_group(
     )
     children.push(child)
   }
-  @view.column(style?, children, disabled?)
+  @elements.column(style?, children, disabled?)
   .component("RadioGroup")
   .focus_group(fn() {
     let current = selected.peek()

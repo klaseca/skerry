@@ -47,7 +47,7 @@ fn policy_overlay(
   content : () -> View,
 ) -> View {
   let (anchor, surface, state) = overlay_session(
-    box(style=@style.BoxStyle().width(20.0).height(10.0)),
+    @elements.box(style=@style.BoxStyle().width(20.0).height(10.0)),
     Some(open),
     Manual,
     None,
@@ -90,7 +90,7 @@ test "an additional overlay policy controls layout position and dismissal geomet
   let frame = @foundation.Rect(x=80.0, y=40.0, width=110.0, height=60.0)
   let view = scope.run(fn() {
     let (anchor, surface, state) = overlay_session(
-      box(style=@style.BoxStyle().width(20.0).height(10.0)),
+      @elements.box(style=@style.BoxStyle().width(20.0).height(10.0)),
       Some(@reactive.signal(true)),
       Manual,
       None,
@@ -155,7 +155,7 @@ test "a nonblocking layer can consume Escape and pass outside presses without di
   let clicks = Ref(0)
   let root = @runtime.mount(
     fn() {
-      column([
+      @elements.column([
         @controls.button("background", on_click=fn() { clicks.val += 1 }),
         policy_overlay(
           open,
@@ -188,7 +188,7 @@ test "pointer blocking can preserve background keyboard focus and cancels backgr
   let cancels = Ref(0)
   let root = @runtime.mount(
     fn() {
-      column([
+      @elements.column([
         @controls.text_input(value~, on_pointer_cancel=fn() { cancels.val += 1 }),
         policy_overlay(
           open,
@@ -220,7 +220,7 @@ test "focus containment can permit background clicks without transferring or cle
   let clicks = Ref(0)
   let root = @runtime.mount(
     fn() {
-      column([
+      @elements.column([
         @controls.button("background", on_click=fn() { clicks.val += 1 }),
         element(
           style=@style.BoxStyle().height(20.0),
@@ -261,7 +261,7 @@ test "keyboard scope excludes later unrelated focus-taking overlays" {
   let value = @reactive.signal("")
   let root = @runtime.mount(
     fn() {
-      column([
+      @elements.column([
         policy_overlay(
           open,
           @foundation.OverlayBehavior(focus=Contain, escape=Dismiss),
@@ -291,7 +291,7 @@ test "ignored dismissal events continue to a lower layer" {
     let upper = @reactive.signal(true)
     let root = @runtime.mount(
       fn() {
-        column([
+        @elements.column([
           policy_overlay(
             lower,
             @foundation.OverlayBehavior(escape=Dismiss, outside_press=Dismiss),

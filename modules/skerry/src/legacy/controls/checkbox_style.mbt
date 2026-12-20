@@ -4,7 +4,7 @@
 pub struct CheckboxStyle {
   priv source : @style.StyleSource[CheckboxStyle]?
   frame : @style.BoxStyle
-  label : @view.TextStyle
+  label : @elements.TextStyle
   indicator : @style.BoxStyle
   gap : Double?
   marker_color : @style.StyleColor?
@@ -32,7 +32,7 @@ pub fn CheckboxStyle::frame(
 ///|
 pub fn CheckboxStyle::label(
   self : CheckboxStyle,
-  value : @view.TextStyle,
+  value : @elements.TextStyle,
 ) -> CheckboxStyle {
   { ..self, label: self.label.merge(value), }
 }

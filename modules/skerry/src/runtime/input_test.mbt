@@ -4,7 +4,7 @@ test "tab and shift tab move keyboard focus" {
   let clicked : Array[String] = []
   let root = @runtime.mount(
     fn() {
-      @view.column(style=@view.FlexStyle().spacing(4.0)) <| [
+      @elements.column(style=@elements.FlexStyle().spacing(4.0)) <| [
         @controls.button(
           "One",
           on_click=fn() { clicked.push("one") },
@@ -41,7 +41,7 @@ test "shift tab focuses last element without current focus" {
   let focused : Array[String] = []
   let root = @runtime.mount(
     fn() {
-      @view.column(style=@view.FlexStyle().spacing(4.0)) <| [
+      @elements.column(style=@elements.FlexStyle().spacing(4.0)) <| [
         @controls.button(
           "One",
           on_focus=fn() { focused.push("one") },
@@ -70,7 +70,7 @@ test "modified tab does not move keyboard focus" {
   let clicked : Array[String] = []
   let root = @runtime.mount(
     fn() {
-      @view.column(style=@view.FlexStyle().spacing(4.0)) <| [
+      @elements.column(style=@elements.FlexStyle().spacing(4.0)) <| [
         @controls.button(
           "One",
           on_click=fn() { clicked.push("one") },
@@ -168,7 +168,7 @@ test "key observer does not suppress default escape blur" {
             observed.val = observed.val + 1
           }
         },
-      ) <| @view.box(style=@style.BoxStyle().width(80.0).height(32.0))
+      ) <| @elements.box(style=@style.BoxStyle().width(80.0).height(32.0))
     },
     text_layout_system=test_text_layout_system(),
   )
@@ -185,7 +185,7 @@ test "pointer up requires a matching press and consumes it once" {
   let clicks = Ref(0)
   let root = @runtime.mount(
     fn() {
-      @view.column([
+      @elements.column([
         @controls.button(
           "Button",
           on_click=fn() { clicks.val += 1 },
@@ -318,7 +318,7 @@ test "pointer up over different target does not click it" {
   let clicked : Array[String] = []
   let root = @runtime.mount(
     fn() {
-      @view.column(style=@view.FlexStyle().spacing(4.0)) <| [
+      @elements.column(style=@elements.FlexStyle().spacing(4.0)) <| [
         @controls.button(
           "One",
           on_click=fn() { clicked.push("one") },
@@ -418,7 +418,7 @@ test "removing a captured child cancels before replacement receives input" {
             on_click=fn() { clicks.val += 1 },
           )
         }
-        @view.stack([
+        @elements.stack([
           if keyed {
             @view.for_each(
               fn() { if visible.get() { [1] } else { [] } },
@@ -645,8 +645,8 @@ test "disabling a subtree ends input sessions and skips it during focus traversa
   )
   let root = @runtime.mount(
     fn() {
-      @view.column([
-        @view.column([input], disabled~),
+      @elements.column([
+        @elements.column([input], disabled~),
         @controls.button(
           "Outside",
           style=@controls.ButtonStyle().surface(
@@ -704,7 +704,7 @@ test "disabling a target during focus prevents activation while retaining its id
     )
     let node_id = button.node_id_at_path([]).unwrap()
     let root = @runtime.mount(
-      fn() { @view.column([button], disabled~) },
+      fn() { @elements.column([button], disabled~) },
       text_layout_system=test_text_layout_system(),
     )
     defer root.dispose()

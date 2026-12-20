@@ -42,7 +42,7 @@ fn rounded_theme(palette : @style.Palette) -> @style.Theme {
       .add(
         CardStyle()
         .surface(
-          @view.FlexStyle()
+          @elements.FlexStyle()
           .padding(@foundation.Insets::all(16.0))
           .spacing(12.0)
           .radius(12.0)
@@ -50,7 +50,7 @@ fn rounded_theme(palette : @style.Palette) -> @style.Theme {
           .stroke(@style.accent_token),
         )
         .title(
-          @view.TextStyle()
+          @elements.TextStyle()
           .font(@foundation.FontSpec::default().size(20.0))
           .color(@style.accent_token),
         ),

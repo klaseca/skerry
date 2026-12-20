@@ -15,8 +15,8 @@ pub fn card(String, Array[@view.View], style? : CardStyle) -> @view.View
 // Types and methods
 #derive(Default, Eq, @debug.Debug)
 pub struct CardStyle {
-  surface : @view.FlexStyle
-  title : @view.TextStyle
+  surface : @style.FlexStyle
+  title : @style.TextStyle
 }
 pub fn CardStyle::CardStyle() -> Self
 pub fn CardStyle::equal(Self, Self) -> Bool
@@ -25,8 +25,8 @@ pub fn CardStyle::metrics(Self) -> @style.StyleMetrics
 pub fn CardStyle::not_equal(Self, Self) -> Bool
 pub fn CardStyle::root_style(Self) -> @style.BoxStyle
 pub fn[T : @style.SourceStyle] CardStyle::select(Self, (Self) -> T) -> T
-pub fn CardStyle::surface(Self, @view.FlexStyle) -> Self
-pub fn CardStyle::title(Self, @view.TextStyle) -> Self
+pub fn CardStyle::surface(Self, @style.FlexStyle) -> Self
+pub fn CardStyle::title(Self, @style.TextStyle) -> Self
 pub fn CardStyle::to_repr(Self) -> @debug.Repr
 pub impl @style.StyleSpec for CardStyle
 

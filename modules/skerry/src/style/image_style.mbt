@@ -1,8 +1,8 @@
 ///|
 #derive(Eq, Debug, Default)
 pub struct ImageStyle {
-  priv source : @style.StyleSource[ImageStyle]?
-  frame : @style.BoxStyle
+  priv source : StyleSource[ImageStyle]?
+  frame : BoxStyle
   fit : @foundation.ImageFit?
   alignment : @foundation.ImageAlignment?
 }
@@ -13,11 +13,8 @@ pub fn ImageStyle::ImageStyle() -> ImageStyle {
 }
 
 ///|
-pub fn ImageStyle::frame(
-  self : ImageStyle,
-  value : @style.BoxStyle,
-) -> ImageStyle {
-  @style.apply_style_field(self, value, fn(self, value) {
+pub fn ImageStyle::frame(self : ImageStyle, value : BoxStyle) -> ImageStyle {
+  apply_style_field(self, value, fn(self, value) {
     { ..self, frame: self.frame.merge(value), }
   })
 }
@@ -39,8 +36,8 @@ pub fn ImageStyle::align(
 }
 
 ///|
-pub impl @style.StyleSpec for ImageStyle with fn merge(self, other) {
-  @style.merge_sources(self, other, fn(self, other) {
+pub impl StyleSpec for ImageStyle with fn merge(self, other) {
+  merge_sources(self, other, fn(self, other) {
     {
       source: None,
       frame: self.frame.merge(other.frame),
@@ -51,62 +48,41 @@ pub impl @style.StyleSpec for ImageStyle with fn merge(self, other) {
 }
 
 ///|
-pub impl @style.StyleSpec for ImageStyle with fn root_style(self) {
+pub impl StyleSpec for ImageStyle with fn root_style(self) {
   self.frame
 }
 
 ///|
-pub impl @style.StyleSpec for ImageStyle with fn split_source(self) {
+pub impl StyleSpec for ImageStyle with fn split_source(self) {
   ({ ..self, source: None, }, self.source)
 }
 
 ///|
-pub impl @style.SourceStyle for ImageStyle with fn with_source(self, source) {
+pub impl SourceStyle for ImageStyle with fn with_source(self, source) {
   { ..self, source, }
 }
 
 ///|
-pub impl @style.StyleSpec for ImageStyle with fn freeze_fields(self, sheet) {
-  { ..self, frame: @style.freeze_style(self.frame, sheet), }
+pub impl StyleSpec for ImageStyle with fn freeze_fields(self, sheet) {
+  { ..self, frame: freeze_style(self.frame, sheet), }
 }
 
 ///|
-pub impl @style.StyleSpec for ImageStyle with fn has_source(self) {
-  self.source is Some(_) || @style.StyleSpec::has_source(self.frame)
+pub impl StyleSpec for ImageStyle with fn has_source(self) {
+  self.source is Some(_) || StyleSpec::has_source(self.frame)
 }
 
 ///|
-pub extend ImageStyle with @style.StyleSpec::{
-  merge,
-  root_style,
-  metrics,
-  select,
-}
+pub extend ImageStyle with StyleSpec::{merge, root_style, metrics, select}
 
 ///|
-pub extend ImageStyle with @style.SourceStyle::{computed, bind}
+pub extend ImageStyle with SourceStyle::{computed, bind}
 
 ///|
 pub extend ImageStyle with Eq::{equal, not_equal}
 
 ///|
 pub extend ImageStyle with Debug::{to_repr}
-
-///|
-fn resolved_image_style(
-  layers : ReadOnlyArray[@style.StyleDeclaration],
-) -> ImageStyle {
-  let mut result = ImageStyle()
-  let mut frame = @style.BoxStyle()
-  for layer in layers {
-    let value : ImageStyle? = layer.get()
-    if value is Some(value) {
-      result = result.merge(value)
-    }
-    frame = frame.merge(layer.layout)
-  }
-  { ..result, frame, }
-}
 
 ///|
 pub fn ImageStyle::width(
@@ -183,7 +159,23 @@ pub fn ImageStyle::padding(
 ///|
 pub fn ImageStyle::align_self(
   self : ImageStyle,
-  value : @style.AlignSelf,
+  value : AlignSelf,
 ) -> ImageStyle {
   self.frame(self.frame.align_self(value))
+}
+
+///|
+pub fn ImageStyle::resolve(
+  layers : ReadOnlyArray[StyleDeclaration],
+) -> ImageStyle {
+  let mut result = ImageStyle()
+  let mut frame = BoxStyle()
+  for layer in layers {
+    let value : ImageStyle? = layer.get()
+    if value is Some(value) {
+      result = result.merge(value)
+    }
+    frame = frame.merge(layer.layout)
+  }
+  { ..result, frame, }
 }

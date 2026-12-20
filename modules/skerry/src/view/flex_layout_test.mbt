@@ -1,11 +1,13 @@
 ///|
 test "row grow distributes free space after preferred widths padding and spacing on resize" {
-  let view = @view.row(
+  let view = @elements.row(
     [
-      @view.box(style=@style.BoxStyle().width(20.0).height(10.0).grow(1.0)),
-      @view.box(style=@style.BoxStyle().width(40.0).height(10.0).grow(3.0)),
+      @elements.box(style=@style.BoxStyle().width(20.0).height(10.0).grow(1.0)),
+      @elements.box(style=@style.BoxStyle().width(40.0).height(10.0).grow(3.0)),
     ],
-    style=@view.FlexStyle().padding(@foundation.Insets::all(10.0)).spacing(10.0),
+    style=@elements.FlexStyle()
+      .padding(@foundation.Insets::all(10.0))
+      .spacing(10.0),
   )
   let state = @view.LayoutState(text_layout_system=test_text_layout_system())
   defer state.dispose()
@@ -25,10 +27,10 @@ test "row grow distributes free space after preferred widths padding and spacing
 
 ///|
 test "column grow uses the vertical axis and preserves a fixed sibling" {
-  let view = @view.column([
-    @view.box(style=@style.BoxStyle().height(10.0).grow(1.0)),
-    @view.box(style=@style.BoxStyle().height(30.0).grow(3.0)),
-    @view.box(style=@style.BoxStyle().height(20.0).shrink(0.0)),
+  let view = @elements.column([
+    @elements.box(style=@style.BoxStyle().height(10.0).grow(1.0)),
+    @elements.box(style=@style.BoxStyle().height(30.0).grow(3.0)),
+    @elements.box(style=@style.BoxStyle().height(20.0).shrink(0.0)),
   ])
   let layout = view.layout(
     size=Size(width=100.0, height=160.0),
@@ -40,13 +42,17 @@ test "column grow uses the vertical axis and preserves a fixed sibling" {
 
 ///|
 test "grow and shrink redistribute remaining space when a sibling reaches its bound" {
-  let grow = @view.row([
-    @view.box(style=@style.BoxStyle().width(20.0).grow(1.0).max_width(60.0)),
-    @view.box(style=@style.BoxStyle().width(20.0).grow(1.0)),
+  let grow = @elements.row([
+    @elements.box(style=@style.BoxStyle().width(20.0).grow(1.0).max_width(60.0)),
+    @elements.box(style=@style.BoxStyle().width(20.0).grow(1.0)),
   ])
-  let shrink = @view.row([
-    @view.box(style=@style.BoxStyle().width(100.0).shrink(1.0).min_width(80.0)),
-    @view.box(style=@style.BoxStyle().width(200.0).shrink(1.0).min_width(0.0)),
+  let shrink = @elements.row([
+    @elements.box(
+      style=@style.BoxStyle().width(100.0).shrink(1.0).min_width(80.0),
+    ),
+    @elements.box(
+      style=@style.BoxStyle().width(200.0).shrink(1.0).min_width(0.0),
+    ),
   ])
   let system = test_text_layout_system()
   let size = @foundation.Size(width=200.0, height=20.0)
@@ -66,16 +72,20 @@ test "grow and shrink redistribute remaining space when a sibling reaches its bo
 
 ///|
 test "shrink is weighted by preferred size and zero keeps a control fixed" {
-  let view = @view.row([
-    @view.box(style=@style.BoxStyle().width(100.0).shrink(2.0).min_width(0.0)),
-    @view.box(style=@style.BoxStyle().width(200.0).shrink(1.0).min_width(0.0)),
+  let view = @elements.row([
+    @elements.box(
+      style=@style.BoxStyle().width(100.0).shrink(2.0).min_width(0.0),
+    ),
+    @elements.box(
+      style=@style.BoxStyle().width(200.0).shrink(1.0).min_width(0.0),
+    ),
   ])
   let layout = view.layout(
     size=Size(width=200.0, height=32.0),
     text_layout_system=test_text_layout_system(),
   )
   assert_eq(layout.children.map(child => child.width), [50.0, 150.0])
-  let fixed = @view.row([
+  let fixed = @elements.row([
     @controls.text_input(
       style=@controls.TextInputStyle().surface(
         @style.BoxStyle().width(180.0).height(32.0).min_width(0.0),
@@ -108,9 +118,9 @@ test "outer bounds apply to all styled built-ins" {
     .shrink(0.0)
   for
     child in [
-      @view.box(style~),
-      @view.fill_box(100.0, style~),
-      @view.text("ABC", style=@view.TextStyle().frame(style)),
+      @elements.box(style~),
+      @elements.fill_box(100.0, style~),
+      @elements.text("ABC", style=@elements.TextStyle().frame(style)),
       @controls.button("ABC", style=@controls.ButtonStyle().surface(style)),
       @controls.text_input(style=@controls.TextInputStyle().surface(style)),
       @controls.checkbox(
@@ -118,14 +128,14 @@ test "outer bounds apply to all styled built-ins" {
         style=@controls.CheckboxStyle().frame(style),
       ),
       @controls.radio(label="ABC", style=@controls.RadioStyle().frame(style)),
-      @view.row([], style=@view.FlexStyle().surface(style)),
-      @view.column([], style=@view.FlexStyle().surface(style)),
-      @view.scroll_view(
-        @view.box(style=@style.BoxStyle().height(200.0)),
+      @elements.row([], style=@elements.FlexStyle().surface(style)),
+      @elements.column([], style=@elements.FlexStyle().surface(style)),
+      @elements.scroll_view(
+        @elements.box(style=@style.BoxStyle().height(200.0)),
         style~,
       ),
     ] {
-    let view = @view.column([child])
+    let view = @elements.column([child])
     let layout = view.layout(
       size=Size(width=300.0, height=150.0),
       text_layout_system=test_text_layout_system(),
@@ -137,8 +147,8 @@ test "outer bounds apply to all styled built-ins" {
 
 ///|
 test "minimum bounds win over maximum bounds and may overflow the parent" {
-  let view = @view.column([
-    @view.box(
+  let view = @elements.column([
+    @elements.box(
       style=@style.BoxStyle()
         .width(10.0)
         .height(10.0)
@@ -158,9 +168,9 @@ test "minimum bounds win over maximum bounds and may overflow the parent" {
 
 ///|
 test "host root allocation overrides root bounds at initial layout and resize" {
-  let view = @view.column(
+  let view = @elements.column(
     [],
-    style=@view.FlexStyle().surface(
+    style=@elements.FlexStyle().surface(
       @style.BoxStyle()
       .min_width(200.0)
       .max_width(240.0)
@@ -186,11 +196,11 @@ test "flex widths reflow text and keep sibling paint and input positions consist
   let clicks = Ref(0)
   let root = @runtime.mount(
     fn() {
-      @view.column([
-        @view.row([
-          @view.text(
+      @elements.column([
+        @elements.row([
+          @elements.text(
             "abcdefghij",
-            style=@view.TextStyle().frame(
+            style=@elements.TextStyle().frame(
               @style.BoxStyle()
               .grow(1.0)
               .min_width(0.0)
@@ -253,15 +263,15 @@ test "growing bounded ScrollView fills remaining height and preserves content sc
   let clicks = Ref(0)
   let root = @runtime.mount(
     fn() {
-      @view.column([
+      @elements.column([
         @controls.button(
           "Header",
           style=@controls.ButtonStyle().surface(
             @style.BoxStyle().height(30.0).shrink(0.0),
           ),
         ),
-        @view.scroll_view(
-          @view.column(
+        @elements.scroll_view(
+          @elements.column(
             Array::makei(8, i => {
               @controls.button(
                 "Row \{i}",

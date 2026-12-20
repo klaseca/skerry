@@ -246,7 +246,7 @@ test "select pointer commits a typed option and outside presses only dismiss" {
   let clicks = Ref(0)
   let root = @runtime.mount(
     fn() {
-      @view.column([
+      @elements.column([
         @controls.select(
           ["One", "Two"].map(fn(value) {
             @controls.SelectOption(value, label=value)

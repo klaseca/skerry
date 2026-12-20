@@ -82,7 +82,7 @@ test "disabling an ancestor cancels capture and blur even if cancel re-enables i
   let events : Array[String] = []
   let root = @runtime.mount(
     fn() {
-      @view.column(
+      @elements.column(
         [
           @controls.button(
             "press",
@@ -126,13 +126,13 @@ test "disabled ancestors block underlying pointer targets and skip descendants i
   let clicks : Array[String] = []
   let root = @runtime.mount(
     fn() {
-      @view.stack([
+      @elements.stack([
         @controls.button(
           "behind",
           style=@controls.ButtonStyle().surface(control_test_style()),
           on_click=fn() { clicks.push("behind") },
         ),
-        @view.column(
+        @elements.column(
           [
             @controls.button(
               "front",
@@ -334,7 +334,7 @@ test "disable during paint defers snapshots until disabled geometry and appearan
   let first = Ref(true)
   let root = @runtime.mount(
     fn() {
-      @view.column([
+      @elements.column([
         @view.element(
           style=@style.BoxStyle(),
           painter=@view.Painter(fn(_, _) {
@@ -415,8 +415,8 @@ test "disabled scroll views use root context block wheel and cancel scrollbar ca
   let offset = @reactive.signal(0.0)
   let root = @runtime.mount(
     fn() {
-      @view.scroll_view(
-        @view.fill_box(300.0),
+      @elements.scroll_view(
+        @elements.fill_box(300.0),
         offset~,
         disabled=@reactive.bind(fn() { key.get().get() }),
       )
@@ -516,10 +516,10 @@ test "all disabled properties commit before invalidation observers can dispatch 
   let clicks = Ref(0)
   let root = @runtime.mount(
     fn() {
-      @view.column([
-        @view.text(
+      @elements.column([
+        @elements.text(
           @reactive.bind(fn() { title.get() }),
-          style=@view.TextStyle().frame(@style.BoxStyle().height(20.0)),
+          style=@elements.TextStyle().frame(@style.BoxStyle().height(20.0)),
         ),
         @controls.button(
           "one",

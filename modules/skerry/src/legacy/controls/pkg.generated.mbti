@@ -21,7 +21,7 @@ pub fn menu(@view.View, ArrayView[MenuItem], open? : @reactive.Signal[Bool], sty
 
 pub fn radio(selected? : @reactive.Signal[Bool], label? : &@value.StringValue, style? : RadioStyle, on_change? : (@foundation.ChangeEvent[Bool]) -> Unit, on_focus? : () -> Unit, on_blur? : () -> Unit, on_key_down? : (@foundation.KeyEvent) -> Unit, on_text_input? : (String) -> Unit, on_pointer_down? : (@foundation.PointerEvent) -> Unit, on_pointer_move? : (@foundation.PointerEvent) -> Unit, on_pointer_up? : (@foundation.PointerEvent) -> Unit, on_pointer_cancel? : () -> Unit, disabled? : &@value.BoolValue) -> @view.View
 
-pub fn[T : Eq, L : @value.StringValue] radio_group(@reactive.Signal[T], Array[T], label~ : (T) -> L, style? : @view.FlexStyle, item_style? : RadioStyle, item_disabled? : (T) -> Bool, on_change? : (@foundation.ChangeEvent[T]) -> Unit, disabled? : &@value.BoolValue) -> @view.View
+pub fn[T : Eq, L : @value.StringValue] radio_group(@reactive.Signal[T], Array[T], label~ : (T) -> L, style? : @style.FlexStyle, item_style? : RadioStyle, item_disabled? : (T) -> Bool, on_change? : (@foundation.ChangeEvent[T]) -> Unit, disabled? : &@value.BoolValue) -> @view.View
 
 pub fn[T : Eq] select(ArrayView[SelectOption[T]], selected? : @reactive.Signal[T?], placeholder? : &@value.StringValue, style? : SelectStyle, on_change? : (@foundation.ChangeEvent[T?]) -> Unit, disabled? : &@value.BoolValue, placement? : @view.PopupPlacement) -> @view.View
 
@@ -33,7 +33,7 @@ pub fn text_input(value? : @reactive.Signal[String], placeholder? : &@value.Stri
 #derive(Default, Eq, @debug.Debug)
 pub struct ButtonStyle {
   surface : @style.BoxStyle
-  label : @view.TextStyle
+  label : @style.TextStyle
   // private fields
 }
 pub fn ButtonStyle::ButtonStyle() -> Self
@@ -43,7 +43,7 @@ pub fn ButtonStyle::disabled(Self, @style.Appearance) -> Self
 pub fn ButtonStyle::equal(Self, Self) -> Bool
 pub fn ButtonStyle::focused(Self, @style.Appearance) -> Self
 pub fn ButtonStyle::hovered(Self, @style.Appearance) -> Self
-pub fn ButtonStyle::label(Self, @view.TextStyle) -> Self
+pub fn ButtonStyle::label(Self, @style.TextStyle) -> Self
 pub fn ButtonStyle::merge(Self, Self) -> Self
 pub fn ButtonStyle::metrics(Self) -> @style.StyleMetrics
 pub fn ButtonStyle::not_equal(Self, Self) -> Bool
@@ -58,7 +58,7 @@ pub impl @style.StyleSpec for ButtonStyle
 #derive(Default, Eq, @debug.Debug)
 pub struct CheckboxStyle {
   frame : @style.BoxStyle
-  label : @view.TextStyle
+  label : @style.TextStyle
   indicator : @style.BoxStyle
   gap : Double?
   marker_color : @style.StyleColor?
@@ -74,7 +74,7 @@ pub fn CheckboxStyle::frame(Self, @style.BoxStyle) -> Self
 pub fn CheckboxStyle::gap(Self, Double) -> Self
 pub fn CheckboxStyle::hovered(Self, @style.Appearance) -> Self
 pub fn CheckboxStyle::indicator(Self, @style.BoxStyle) -> Self
-pub fn CheckboxStyle::label(Self, @view.TextStyle) -> Self
+pub fn CheckboxStyle::label(Self, @style.TextStyle) -> Self
 pub fn CheckboxStyle::marker_color(Self, &@style.ColorValue) -> Self
 pub fn CheckboxStyle::merge(Self, Self) -> Self
 pub fn CheckboxStyle::metrics(Self) -> @style.StyleMetrics
@@ -140,7 +140,7 @@ pub impl @style.StyleSpec for MenuStyle
 #derive(Default, Eq, @debug.Debug)
 pub struct RadioStyle {
   frame : @style.BoxStyle
-  label : @view.TextStyle
+  label : @style.TextStyle
   indicator : @style.BoxStyle
   gap : Double?
   marker_color : @style.StyleColor?
@@ -156,7 +156,7 @@ pub fn RadioStyle::frame(Self, @style.BoxStyle) -> Self
 pub fn RadioStyle::gap(Self, Double) -> Self
 pub fn RadioStyle::hovered(Self, @style.Appearance) -> Self
 pub fn RadioStyle::indicator(Self, @style.BoxStyle) -> Self
-pub fn RadioStyle::label(Self, @view.TextStyle) -> Self
+pub fn RadioStyle::label(Self, @style.TextStyle) -> Self
 pub fn RadioStyle::marker_color(Self, &@style.ColorValue) -> Self
 pub fn RadioStyle::merge(Self, Self) -> Self
 pub fn RadioStyle::metrics(Self) -> @style.StyleMetrics
@@ -177,8 +177,8 @@ pub fn[T] SelectOption::SelectOption(T, label~ : &@value.StringValue, disabled? 
 #derive(Default, Eq, @debug.Debug)
 pub struct SelectStyle {
   surface : @style.BoxStyle
-  label : @view.TextStyle
-  placeholder : @view.TextStyle
+  label : @style.TextStyle
+  placeholder : @style.TextStyle
   list : @style.BoxStyle
   option : ButtonStyle
   selected : ButtonStyle
@@ -191,13 +191,13 @@ pub fn SelectStyle::disabled(Self, @style.Appearance) -> Self
 pub fn SelectStyle::equal(Self, Self) -> Bool
 pub fn SelectStyle::focused(Self, @style.Appearance) -> Self
 pub fn SelectStyle::hovered(Self, @style.Appearance) -> Self
-pub fn SelectStyle::label(Self, @view.TextStyle) -> Self
+pub fn SelectStyle::label(Self, @style.TextStyle) -> Self
 pub fn SelectStyle::list(Self, @style.BoxStyle) -> Self
 pub fn SelectStyle::merge(Self, Self) -> Self
 pub fn SelectStyle::metrics(Self) -> @style.StyleMetrics
 pub fn SelectStyle::not_equal(Self, Self) -> Bool
 pub fn SelectStyle::option(Self, ButtonStyle) -> Self
-pub fn SelectStyle::placeholder(Self, @view.TextStyle) -> Self
+pub fn SelectStyle::placeholder(Self, @style.TextStyle) -> Self
 pub fn SelectStyle::pressed(Self, @style.Appearance) -> Self
 pub fn SelectStyle::root_style(Self) -> @style.BoxStyle
 pub fn[T : @style.SourceStyle] SelectStyle::select(Self, (Self) -> T) -> T
@@ -210,8 +210,8 @@ pub impl @style.StyleSpec for SelectStyle
 #derive(Default, Eq, @debug.Debug)
 pub struct TextInputStyle {
   surface : @style.BoxStyle
-  text : @view.TextStyle
-  placeholder : @view.TextStyle
+  text : @style.TextStyle
+  placeholder : @style.TextStyle
   caret_color : @style.StyleColor?
   selection_color : @style.StyleColor?
   // private fields
@@ -227,13 +227,13 @@ pub fn TextInputStyle::hovered(Self, @style.Appearance) -> Self
 pub fn TextInputStyle::merge(Self, Self) -> Self
 pub fn TextInputStyle::metrics(Self) -> @style.StyleMetrics
 pub fn TextInputStyle::not_equal(Self, Self) -> Bool
-pub fn TextInputStyle::placeholder(Self, @view.TextStyle) -> Self
+pub fn TextInputStyle::placeholder(Self, @style.TextStyle) -> Self
 pub fn TextInputStyle::pressed(Self, @style.Appearance) -> Self
 pub fn TextInputStyle::root_style(Self) -> @style.BoxStyle
 pub fn[T : @style.SourceStyle] TextInputStyle::select(Self, (Self) -> T) -> T
 pub fn TextInputStyle::selection_color(Self, &@style.ColorValue) -> Self
 pub fn TextInputStyle::surface(Self, @style.BoxStyle) -> Self
-pub fn TextInputStyle::text(Self, @view.TextStyle) -> Self
+pub fn TextInputStyle::text(Self, @style.TextStyle) -> Self
 pub fn TextInputStyle::to_repr(Self) -> @debug.Repr
 pub impl @style.SourceStyle for TextInputStyle
 pub impl @style.StyleSpec for TextInputStyle

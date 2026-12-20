@@ -86,9 +86,9 @@ fn menu_list(
   }
   @reactive.on_cleanup(fn() { session.child = None })
   let children = items.map(item => item.entry.build(session))
-  let list = @view.column(
+  let list = @elements.column(
     children,
-    style=@view.FlexStyle().spacing(0.0).align_items(Stretch),
+    style=@elements.FlexStyle().spacing(0.0).align_items(Stretch),
   ).focus_group(fn() {
     let preferred = match navigation.active {
       Some(index) if navigation.enabled(index) => Some(index)
@@ -96,7 +96,7 @@ fn menu_list(
     }
     preferred.bind(index => navigation.entries[index].node_id_at_path([]))
   })
-  @view.scroll_view(
+  @elements.scroll_view(
     list,
     style=@style.BoxStyle()
       .min_width(180.0)

@@ -7,8 +7,8 @@
 pub struct SelectStyle {
   priv source : @style.StyleSource[SelectStyle]?
   surface : @style.BoxStyle
-  label : @view.TextStyle
-  placeholder : @view.TextStyle
+  label : @elements.TextStyle
+  placeholder : @elements.TextStyle
   list : @style.BoxStyle
   option : ButtonStyle
   selected : ButtonStyle
@@ -36,7 +36,7 @@ pub fn SelectStyle::surface(
 ///|
 pub fn SelectStyle::label(
   self : SelectStyle,
-  value : @view.TextStyle,
+  value : @elements.TextStyle,
 ) -> SelectStyle {
   { ..self, label: self.label.merge(value), }
 }
@@ -44,7 +44,7 @@ pub fn SelectStyle::label(
 ///|
 pub fn SelectStyle::placeholder(
   self : SelectStyle,
-  value : @view.TextStyle,
+  value : @elements.TextStyle,
 ) -> SelectStyle {
   { ..self, placeholder: self.placeholder.merge(value), }
 }

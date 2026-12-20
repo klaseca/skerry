@@ -18,12 +18,12 @@ test "shared local styles and inherited class rules resolve in each consuming pa
     fn() {
       builds.val += 1
       @view.style_scope(styles=@style.Styles().add(shared)) <| fn() {
-        @view.column([
-          @view.box(style=shared),
+        @elements.column([
+          @elements.box(style=shared),
           @view.style_scope(light_theme=local_theme) <| fn() {
-            @view.column([
-              @view.box(),
-              @view.box(
+            @elements.column([
+              @elements.box(),
+              @elements.box(
                 style=@style.BoxStyle().width(90.0).height(30.0).background(red),
               ),
             ])
@@ -87,7 +87,7 @@ test "unified scopes keep application overlays across a new base theme and can i
           ),
         ),
       ) <| fn() {
-        @view.column([
+        @elements.column([
           @view.style_scope(light_theme=local_theme, fn() {
             @controls.button("inherited")
           }),
@@ -189,7 +189,7 @@ test "missing variants follow the selected parent scheme independently for each 
     dark_theme=@style.Theme(palette=Palette(accent=green)),
     content=fn() {
       @view.style_scope(light_theme=@style.Theme(palette=Palette(accent=red))) <| fn() {
-        @view.box(
+        @elements.box(
           style=@style.BoxStyle()
             .width(70.0)
             .height(30.0)
@@ -250,7 +250,7 @@ test "a shared theme binding has per-root subscriptions and snapshots do not run
       @style.Theme().token(key, color.get())
     }),
     content=fn() {
-      @view.box(
+      @elements.box(
         style=@style.BoxStyle().width(70.0).height(30.0).background(key),
       )
     },
@@ -305,7 +305,7 @@ test "control decoration tokens and plain input colors use the same concrete pal
         .add(
           @controls.TextInputStyle()
           .caret_color(caret)
-          .placeholder(@view.TextStyle().color(placeholder))
+          .placeholder(@elements.TextStyle().color(placeholder))
           .selection_color(selection),
         ),
     )
@@ -315,7 +315,7 @@ test "control decoration tokens and plain input colors use the same concrete pal
     .token(selection, green)
   let root = @runtime.mount(
     fn() {
-      @view.column([
+      @elements.column([
         @controls.checkbox(
           checked=@reactive.signal(true),
           style=@controls.CheckboxStyle().frame(@style.BoxStyle().height(30.0)),
@@ -441,7 +441,9 @@ test "custom scrollbar token colors and default projections preserve geometry" {
       @style.ScrollbarStyle().thickness(24.0)
     }
     let root = @runtime.mount(
-      fn() { @view.scroll_view(@view.fill_box(300.0), scrollbar_style~) },
+      fn() {
+        @elements.scroll_view(@elements.fill_box(300.0), scrollbar_style~)
+      },
       theme~,
       text_layout_system=test_text_layout_system(),
     )
@@ -496,7 +498,7 @@ test "low-level hosts can change scheme atomically without changing Theme data" 
           font=@foundation.FontSpec::default().size(18.0),
         ),
         dark_theme=@style.Theme(font=@foundation.FontSpec::default().size(24.0)),
-      ) <| fn() { @view.text("scheme") }
+      ) <| fn() { @elements.text("scheme") }
     },
     color_scheme=Dark,
     text_layout_system=test_text_layout_system(),
@@ -628,7 +630,7 @@ test "nested partial variants inherit the selected parent instead of the opposit
   let builds = Ref(0)
   let app = @runtime.App(theme_mode=Light, content=fn() {
     @view.style_scope(light_theme=light) <| fn() {
-      @view.column([
+      @elements.column([
         @view.style_scope(dark_theme=dark) <| fn() {
           builds.val += 1
           @controls.button("nested")

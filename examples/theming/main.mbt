@@ -21,15 +21,19 @@ fn app_view() -> @view.View {
     .background(@style.accent_token)
     .color(@style.on_accent_token)
     .grow(1.0)
-  @view.column(
-    style=@view.FlexStyle().spacing(14.0).padding(@foundation.Insets::all(24.0)),
+  @elements.column(
+    style=@elements.FlexStyle()
+      .spacing(14.0)
+      .padding(@foundation.Insets::all(24.0)),
   ) <| [
-    @view.text(
+    @elements.text(
       "Reusable theme",
-      style=@view.TextStyle().font(@foundation.FontSpec::default().size(24.0)),
+      style=@elements.TextStyle().font(
+        @foundation.FontSpec::default().size(24.0),
+      ),
     ),
-    @view.text("Keep typing or selecting text while changing the theme."),
-    @view.row(style=@view.FlexStyle().spacing(12.0)) <| [
+    @elements.text("Keep typing or selecting text while changing the theme."),
+    @elements.row(style=@elements.FlexStyle().spacing(12.0)) <| [
       @controls.button(
         "Shared BoxStyle",
         style=@controls.ButtonStyle().surface(shared),
@@ -82,6 +86,6 @@ fn app_view() -> @view.View {
       },
     ),
     @controls.button("Disabled", disabled=true),
-    @view.text(@reactive.bind(() => "Saved: \{saved.get()}")),
+    @elements.text(@reactive.bind(() => "Saved: \{saved.get()}")),
   ]
 }

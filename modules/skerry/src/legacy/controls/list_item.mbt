@@ -55,7 +55,7 @@ fn resolve_list_item_style(
         apply_control_style(
           result,
           layer.layout,
-          @view.TextStyle(),
+          @elements.TextStyle(),
           state,
           theme,
         )

@@ -13,4 +13,5 @@ import {
 
 import {
   "klaseca/skerry/legacy/controls",
+  "klaseca/skerry/elements",
 } for "test"

@@ -1,13 +1,11 @@
 ///|
-/// Display a shared image. Equal-sized replacements repaint without layout.
-pub fn image(
-  value : &@value.ImageValue,
-  style? : ImageStyle,
+pub fn image_leaf(
+  value : @reactive.Binding[@foundation.Image],
+  style : @style.ImageStyle,
   disabled? : &@value.BoolValue,
 ) -> View {
   let id = next_ui_node_id()
-  let value = ImageValue(id, value.to_binding())
-  let style = style.unwrap_or(ImageStyle())
+  let value = ImageValue(id, value)
   view_from_node({
     id,
     lifecycle: NodeLifecycle(),
@@ -74,7 +72,7 @@ fn image_painter(value : ImageValue) -> Painter {
     if palette.background is Some(color) {
       context.fill_box(frame, color, palette.radius.unwrap_or(0.0))
     }
-    let style = resolved_image_style(context.styles)
+    let style = @style.ImageStyle::resolve(context.styles)
     let image = value.get()
     if image.placement(
         frame.inset(context.padding),
@@ -98,7 +96,7 @@ fn UiNode::image_snapshot(
 ) -> @diagnostics.ImageSnapshot? {
   guard self.reactivity.image_value is Some(value) else { return None }
   let image = value.get()
-  let style = resolved_image_style(layers)
+  let style = @style.ImageStyle::resolve(layers)
   let fit = style.fit.unwrap_or(Contain)
   let alignment = style.alignment.unwrap_or(Center)
   Some({

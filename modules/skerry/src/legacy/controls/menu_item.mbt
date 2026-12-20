@@ -115,9 +115,9 @@ pub fn MenuItem::separator() -> MenuItem {
 
 ///|
 impl MenuEntry for MenuSeparator with fn build(_self, session) {
-  @view.column(
+  @elements.column(
     [
-      @view.box(
+      @elements.box(
         style=@style.BoxStyle()
           .height(1.0)
           .shrink(0.0)
@@ -125,6 +125,8 @@ impl MenuEntry for MenuSeparator with fn build(_self, session) {
           .merge(session.style.select(s => s.separator)),
       ),
     ],
-    style=@view.FlexStyle().shrink(0.0).padding(@foundation.Insets::all(4.0)),
+    style=@elements.FlexStyle()
+      .shrink(0.0)
+      .padding(@foundation.Insets::all(4.0)),
   ).component("MenuSeparator")
 }

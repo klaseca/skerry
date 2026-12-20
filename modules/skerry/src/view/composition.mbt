@@ -9,7 +9,7 @@ priv struct FlexSpec {
 }
 
 ///|
-fn flex_spec(axis : @foundation.Axis, style : FlexStyle) -> FlexSpec {
+fn flex_spec(axis : @foundation.Axis, style : @style.FlexStyle) -> FlexSpec {
   {
     axis,
     justify_content: style.justify_content,
@@ -26,30 +26,10 @@ fn flex_spec(axis : @foundation.Axis, style : FlexStyle) -> FlexSpec {
 }
 
 ///|
-pub fn row(
-  style? : FlexStyle,
-  children : Array[View],
-  disabled? : &@value.BoolValue,
-) -> View {
-  let style = style.unwrap_or(FlexStyle())
-  flex_view(Horizontal, children, style, disabled?)
-}
-
-///|
-pub fn column(
-  style? : FlexStyle,
-  children : Array[View],
-  disabled? : &@value.BoolValue,
-) -> View {
-  let style = style.unwrap_or(FlexStyle())
-  flex_view(Vertical, children, style, disabled?)
-}
-
-///|
-fn flex_view(
+pub fn flex_view(
   axis : @foundation.Axis,
   children : Array[View],
-  style : FlexStyle,
+  style : @style.FlexStyle,
   disabled? : &@value.BoolValue,
 ) -> View {
   let nodes = children.map(child => child.node)
@@ -67,7 +47,9 @@ fn flex_view(
     make_crater: fn(text_layout_system, styles) {
       @crater_node.Node::new(
         "flex",
-        flex_style(flex_spec(axis, resolved_flex_style(styles.declarations))),
+        flex_style(
+          flex_spec(axis, @style.FlexStyle::resolve(styles.declarations)),
+        ),
         nodes.map(node => node.crater(text_layout_system, styles)),
       )
     },
@@ -115,12 +97,12 @@ fn show_view(
     styles: None,
     metadata: None,
     geometry: None,
-    specified_style: Some(StyleDeclaration(FlexStyle())),
+    specified_style: Some(StyleDeclaration(@style.FlexStyle())),
     make_crater: fn(text_layout_system, styles) {
       @crater_node.Node::new(
         "dynamic-fragment",
         flex_style(
-          flex_spec(Vertical, resolved_flex_style(styles.declarations)),
+          flex_spec(Vertical, @style.FlexStyle::resolve(styles.declarations)),
         ),
         state.children.val.map(node => node.crater(text_layout_system, styles)),
       )
@@ -168,12 +150,12 @@ pub fn[T, K : Eq] for_each(
     styles: None,
     metadata: None,
     geometry: None,
-    specified_style: Some(StyleDeclaration(FlexStyle())),
+    specified_style: Some(StyleDeclaration(@style.FlexStyle())),
     make_crater: fn(text_layout_system, styles) {
       @crater_node.Node::new(
         "keyed-fragment",
         flex_style(
-          flex_spec(Vertical, resolved_flex_style(styles.declarations)),
+          flex_spec(Vertical, @style.FlexStyle::resolve(styles.declarations)),
         ),
         state.children.val.map(node => node.crater(text_layout_system, styles)),
       )
@@ -187,12 +169,7 @@ pub fn[T, K : Eq] for_each(
 }
 
 ///|
-pub fn stack(children : Array[View], disabled? : &@value.BoolValue) -> View {
-  stack_view(children, "Stack", disabled?)
-}
-
-///|
-fn stack_view(
+pub fn stack_view(
   children : Array[View],
   component_name : String,
   disabled? : &@value.BoolValue,
@@ -226,11 +203,6 @@ fn stack_view(
 }
 
 ///|
-pub fn fragment(children : Array[View], disabled? : &@value.BoolValue) -> View {
-  stack_view(children, "Fragment", disabled?)
-}
-
-///|
 fn flex_painter() -> Painter {
   let painter = box_painter()
   let resolve = painter.computed_style.unwrap()
@@ -238,7 +210,9 @@ fn flex_painter() -> Painter {
     let style = resolve(context)
     {
       ..style,
-      spacing: Some(resolved_flex_style(context.styles).spacing.unwrap_or(0.0)),
+      spacing: Some(
+        @style.FlexStyle::resolve(context.styles).spacing.unwrap_or(0.0),
+      ),
     }
   })
 }

@@ -1,8 +1,8 @@
 ///|
 test "component instances resolve independent root themes and palette changes reuse layout" {
   let create = fn() {
-    @view.column([
-      @view.text("text"),
+    @elements.column([
+      @elements.text("text"),
       @controls.button("button"),
       @controls.checkbox(label="check", checked=@reactive.signal(true)),
       @controls.radio(label="radio", selected=@reactive.signal(true)),
@@ -334,7 +334,7 @@ test "theme changes during paint keep one theme per frame and reject stale snaps
   let first = Ref(true)
   let root = @runtime.mount(
     fn() {
-      @view.column([
+      @elements.column([
         @view.element(
           style=@style.BoxStyle(),
           painter=@view.Painter(fn(context, _) {
@@ -373,7 +373,7 @@ test "custom layout hosts change themes without losing layout or input caches" {
     theme=dark,
   )
   defer state.dispose()
-  let view = @view.box()
+  let view = @elements.box()
   let renderer = StyleRecorder()
   let size = @foundation.Size(width=100.0, height=50.0)
   state.paint(view, renderer, size~, focused_path=None)
@@ -394,8 +394,8 @@ test "theme scrollbar colors share input geometry and preserve an active thumb d
   let offset = @reactive.signal(0.0)
   let root = @runtime.mount(
     fn() {
-      @view.scroll_view(
-        @view.column(Array::makei(5, _ => @view.fill_box(50.0))),
+      @elements.scroll_view(
+        @elements.column(Array::makei(5, _ => @elements.fill_box(50.0))),
         offset~,
       )
     },
@@ -438,7 +438,10 @@ test "explicit scrollbar colors stay fixed while omitted roles follow the theme"
     .thumb_color(@foundation.Color::accent())
   let root = @runtime.mount(
     fn() {
-      @view.scroll_view(@view.fill_box(300.0), scrollbar_style=custom_scrollbar)
+      @elements.scroll_view(
+        @elements.fill_box(300.0),
+        scrollbar_style=custom_scrollbar,
+      )
     },
     text_layout_system=test_text_layout_system(),
   )
@@ -472,13 +475,13 @@ test "component part colors override palette roles independently of local text s
       .add(@controls.RadioStyle().marker_color(marker))
       .add(
         @controls.TextInputStyle().placeholder(
-          @view.TextStyle().color(placeholder),
+          @elements.TextStyle().color(placeholder),
         ),
       ),
   )
   let root = @runtime.mount(
     fn() {
-      @view.column([
+      @elements.column([
         @controls.checkbox(label="check", checked=@reactive.signal(true)),
         @controls.radio(label="radio", selected=@reactive.signal(true)),
         @controls.text_input(
@@ -551,7 +554,7 @@ test "App initializes root defaults before content and retains explicit window c
     theme_mode=Dark,
     content=fn() {
       observed.push(@environment.current_theme())
-      @view.text("text")
+      @elements.text("text")
     },
     on_mount=fn(root) { observed.push(root.theme()) },
   )

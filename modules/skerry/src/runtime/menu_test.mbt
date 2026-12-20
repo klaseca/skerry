@@ -316,7 +316,7 @@ test "outside press closes the full menu chain and consumes the background click
   let open = @reactive.signal(true)
   let root = @runtime.mount(
     fn() {
-      @view.stack([
+      @elements.stack([
         @controls.button(
           "Background",
           on_click=fn() { background.val += 1 },
@@ -458,7 +458,9 @@ test "menu styles project theme and local parts and disabled anchors block openi
           .surface(@style.BoxStyle().padding(@foundation.Insets::all(10.0)))
           .item(
             @controls.ButtonStyle().label(
-              @view.TextStyle().font(@foundation.FontSpec::default().size(22.0)),
+              @elements.TextStyle().font(
+                @foundation.FontSpec::default().size(22.0),
+              ),
             ),
           ),
         ),

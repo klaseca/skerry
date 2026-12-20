@@ -5,22 +5,37 @@ test "image intrinsic dimensions and one-axis constraints preserve aspect ratio"
     height=100,
     Bytes::make(200 * 100 * 4, b'\x00'),
   )
-  let layout = @view.column(
+  let layout = @elements.column(
     [
-      @view.image(image, style=@view.ImageStyle().width(100.0).shrink(0.0)),
-      @view.image(image, style=@view.ImageStyle().height(30.0).shrink(0.0)),
-      @view.image(image, style=@view.ImageStyle().max_width(80.0).shrink(0.0)),
-      @view.image(
+      @elements.image(
         image,
-        style=@view.ImageStyle()
+        style=@elements.ImageStyle().width(100.0).shrink(0.0),
+      ),
+      @elements.image(
+        image,
+        style=@elements.ImageStyle().height(30.0).shrink(0.0),
+      ),
+      @elements.image(
+        image,
+        style=@elements.ImageStyle().max_width(80.0).shrink(0.0),
+      ),
+      @elements.image(
+        image,
+        style=@elements.ImageStyle()
           .width(100.0)
           .padding(@foundation.Insets::all(10.0))
           .shrink(0.0),
       ),
-      @view.image(image, style=@view.ImageStyle().max_height(40.0).shrink(0.0)),
-      @view.image(image, style=@view.ImageStyle().min_height(120.0).shrink(0.0)),
+      @elements.image(
+        image,
+        style=@elements.ImageStyle().max_height(40.0).shrink(0.0),
+      ),
+      @elements.image(
+        image,
+        style=@elements.ImageStyle().min_height(120.0).shrink(0.0),
+      ),
     ],
-    style=@view.FlexStyle().align_items(Start),
+    style=@elements.FlexStyle().align_items(Start),
   ).layout(
     size=@foundation.Size(width=300.0, height=300.0),
     text_layout_system=test_text_layout_system(),
@@ -44,14 +59,14 @@ test "image intrinsic dimensions and one-axis constraints preserve aspect ratio"
 
 ///|
 test "image styles merge fields and participate in typed component rules" {
-  let base = @view.ImageStyle().width(80.0).fit(Contain).align(TopLeft)
-  let merged = base.merge(@view.ImageStyle().height(40.0).fit(Cover))
+  let base = @elements.ImageStyle().width(80.0).fit(Contain).align(TopLeft)
+  let merged = base.merge(@elements.ImageStyle().height(40.0).fit(Cover))
   assert_eq(merged.frame.layout.width, Some(80.0))
   assert_eq(merged.frame.layout.height, Some(40.0))
   assert_eq(merged.fit, Some(@foundation.Cover))
   assert_eq(merged.alignment, Some(@foundation.TopLeft))
   let declaration = @style.StyleDeclaration(merged)
-  let restored : @view.ImageStyle = declaration.get().unwrap()
+  let restored : @elements.ImageStyle = declaration.get().unwrap()
   assert_eq(restored, merged)
   assert_eq(declaration.metrics, @style.StyleMetrics())
 }

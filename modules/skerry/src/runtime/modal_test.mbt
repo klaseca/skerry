@@ -39,8 +39,8 @@ test "modal layout reacts without rebuilding and uses positioned content for dis
       @view.modal(
         popup_test_button("open"),
         open~,
-        style=@view.FlexStyle::computed(fn() {
-          @view.FlexStyle()
+        style=@elements.FlexStyle::computed(fn() {
+          @elements.FlexStyle()
           .padding(@foundation.Insets::all(20.0))
           .align_items(if at_end.get() { End } else { Start })
           .justify_content(if at_end.get() { End } else { Start })

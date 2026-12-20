@@ -22,7 +22,7 @@ test "all built-in controls share a theme focus outline and keep their explicit 
     let blocked = @reactive.signal(false)
     let root = @runtime.mount(
       fn() {
-        @view.column(
+        @elements.column(
           Array::makei(5, kind => {
             focus_test_control(
               kind,
@@ -30,7 +30,7 @@ test "all built-in controls share a theme focus outline and keep their explicit 
               blocked,
             )
           }),
-          style=@view.FlexStyle()
+          style=@elements.FlexStyle()
             .padding(@foundation.Insets::all(12.0))
             .spacing(12.0),
         )
@@ -211,9 +211,9 @@ test "interactive text can opt into the same focus outline through its frame sty
   let root = @runtime.mount(
     fn() {
       @view.interactive(
-        @view.text(
+        @elements.text(
           "Link",
-          style=@view.TextStyle().frame(
+          style=@elements.TextStyle().frame(
             @style.BoxStyle().focused(
               @style.Appearance().outline(@style.accent_token),
             ),

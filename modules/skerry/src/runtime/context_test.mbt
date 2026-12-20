@@ -60,7 +60,7 @@ test "nested context providers restore callback context and own callback-created
   let seen : Array[String] = []
   let root = @runtime.mount(
     fn() {
-      @view.row([
+      @elements.row([
         @reactive.provide([key.provide("inner")], fn() {
           @controls.button(
             "inner",
@@ -149,7 +149,7 @@ test "mount binds retained and decorated handles to their instance context autom
   })
   let decorated = button.debug(name="retained")
   let root = @runtime.mount(
-    fn() { @view.column([decorated]) },
+    fn() { @elements.column([decorated]) },
     providers=[key.provide("root")],
     text_layout_system=test_text_layout_system(),
   )

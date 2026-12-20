@@ -2,12 +2,12 @@
 fn aligned_container(
   horizontal : Bool,
   children : Array[@view.View],
-  style : @view.FlexStyle,
+  style : @elements.FlexStyle,
 ) -> @view.View {
   if horizontal {
-    @view.row(children, style~)
+    @elements.row(children, style~)
   } else {
-    @view.column(children, style~)
+    @elements.column(children, style~)
   }
 }
 
@@ -25,19 +25,19 @@ test "main axis placement includes padding and fixed spacing on both axes" {
       ] {
       let children = if horizontal {
         [
-          @view.box(
+          @elements.box(
             style=@style.BoxStyle().width(20.0).height(10.0).shrink(0.0),
           ),
-          @view.box(
+          @elements.box(
             style=@style.BoxStyle().width(40.0).height(10.0).shrink(0.0),
           ),
         ]
       } else {
         [
-          @view.box(
+          @elements.box(
             style=@style.BoxStyle().height(20.0).width(10.0).shrink(0.0),
           ),
-          @view.box(
+          @elements.box(
             style=@style.BoxStyle().height(40.0).width(10.0).shrink(0.0),
           ),
         ]
@@ -45,7 +45,7 @@ test "main axis placement includes padding and fixed spacing on both axes" {
       let view = aligned_container(
         horizontal,
         children,
-        @view.FlexStyle()
+        @elements.FlexStyle()
         .justify_content(alignment)
         .spacing(10.0)
         .padding(@foundation.Insets::all(10.0)),
@@ -83,10 +83,10 @@ test "distributed main alignment handles one child and an empty container" {
         (SpaceAround, 40.0),
         (SpaceEvenly, 40.0),
       ] {
-      let child = @view.box(
+      let child = @elements.box(
         style=@style.BoxStyle().width(20.0).height(20.0).shrink(0.0),
       )
-      let style = @view.FlexStyle()
+      let style = @elements.FlexStyle()
         .justify_content(alignment)
         .padding(@foundation.Insets::all(10.0))
       let size = @foundation.Size(width=100.0, height=100.0)
@@ -128,8 +128,8 @@ test "cross axis alignment uses preferred size or stretches within bounds" {
       }
       let view = aligned_container(
         horizontal,
-        [@view.box(style=child_style)],
-        @view.FlexStyle()
+        [@elements.box(style=child_style)],
+        @elements.FlexStyle()
         .align_items(alignment)
         .padding(@foundation.Insets::all(10.0)),
       )
@@ -166,8 +166,8 @@ test "align self overrides the parent and Auto restores inheritance on both axes
         .merge(@style.BoxStyle().align_self(alignment))
       let view = aligned_container(
         horizontal,
-        [@view.box(style=inherited)],
-        @view.FlexStyle()
+        [@elements.box(style=inherited)],
+        @elements.FlexStyle()
         .align_items(Center)
         .padding(@foundation.Insets::all(10.0)),
       )
@@ -197,9 +197,9 @@ test "stretch preserves explicitly sized controls and containers" {
             @style.BoxStyle().width(30.0).height(20.0),
           ),
         ),
-        @view.row(
+        @elements.row(
           [],
-          style=@view.FlexStyle().surface(
+          style=@elements.FlexStyle().surface(
             @style.BoxStyle().width(30.0).height(20.0),
           ),
         ),
@@ -207,7 +207,7 @@ test "stretch preserves explicitly sized controls and containers" {
       let view = aligned_container(
         horizontal,
         [child],
-        @view.FlexStyle().align_items(Stretch),
+        @elements.FlexStyle().align_items(Stretch),
       )
       let layout = view.layout(
         size=Size(width=120.0, height=100.0),
@@ -228,21 +228,23 @@ test "main alignment uses free space left after grow limits and shrink" {
         (160.0, 40.0, 100.0),
       ] {
       let first = if horizontal {
-        @view.box(style=@style.BoxStyle().width(20.0).grow(1.0).max_width(40.0))
+        @elements.box(
+          style=@style.BoxStyle().width(20.0).grow(1.0).max_width(40.0),
+        )
       } else {
-        @view.box(
+        @elements.box(
           style=@style.BoxStyle().height(20.0).grow(1.0).max_height(40.0),
         )
       }
       let second = if horizontal {
-        @view.box(style=@style.BoxStyle().width(60.0).shrink(0.0))
+        @elements.box(style=@style.BoxStyle().width(60.0).shrink(0.0))
       } else {
-        @view.box(style=@style.BoxStyle().height(60.0).shrink(0.0))
+        @elements.box(style=@style.BoxStyle().height(60.0).shrink(0.0))
       }
       let view = aligned_container(
         horizontal,
         [first, second],
-        @view.FlexStyle().spacing(10.0).justify_content(SpaceBetween),
+        @elements.FlexStyle().spacing(10.0).justify_content(SpaceBetween),
       )
       let size = if horizontal {
         @foundation.Size(width=main_size, height=30.0)
@@ -271,19 +273,19 @@ test "main alignment uses free space left after grow limits and shrink" {
       )
     }
     let first = if horizontal {
-      @view.box(style=@style.BoxStyle().width(100.0).min_width(0.0))
+      @elements.box(style=@style.BoxStyle().width(100.0).min_width(0.0))
     } else {
-      @view.box(style=@style.BoxStyle().height(100.0).min_height(0.0))
+      @elements.box(style=@style.BoxStyle().height(100.0).min_height(0.0))
     }
     let second = if horizontal {
-      @view.box(style=@style.BoxStyle().width(100.0).min_width(0.0))
+      @elements.box(style=@style.BoxStyle().width(100.0).min_width(0.0))
     } else {
-      @view.box(style=@style.BoxStyle().height(100.0).min_height(0.0))
+      @elements.box(style=@style.BoxStyle().height(100.0).min_height(0.0))
     }
     let view = aligned_container(
       horizontal,
       [first, second],
-      @view.FlexStyle().justify_content(End),
+      @elements.FlexStyle().justify_content(End),
     )
     let layout = view.layout(
       size=Size(width=100.0, height=100.0),
@@ -313,12 +315,12 @@ test "cross alignment follows wrapped text height before paint and after resize"
   let clicks = Ref(0)
   let root = @runtime.mount(
     fn() {
-      @view.column([
-        @view.row(
+      @elements.column([
+        @elements.row(
           [
-            @view.text(
+            @elements.text(
               "abcdefghij",
-              style=@view.TextStyle().frame(
+              style=@elements.TextStyle().frame(
                 @style.BoxStyle()
                 .grow(1.0)
                 .min_width(0.0)
@@ -338,9 +340,9 @@ test "cross alignment follows wrapped text height before paint and after resize"
               ),
             ),
           ],
-          style=@view.FlexStyle().align_items(Center),
+          style=@elements.FlexStyle().align_items(Center),
         ),
-        @view.box(style=@style.BoxStyle().height(10.0)),
+        @elements.box(style=@style.BoxStyle().height(10.0)),
       ])
     },
     text_layout_system=test_text_layout_system(),
@@ -367,7 +369,7 @@ test "aligned paint input and snapshots agree through resize and preserve identi
   let clicks = Ref(0)
   let root = @runtime.mount(
     fn() {
-      @view.row(
+      @elements.row(
         [
           @controls.button(
             "X",
@@ -377,7 +379,7 @@ test "aligned paint input and snapshots agree through resize and preserve identi
             ),
           ),
         ],
-        style=@view.FlexStyle()
+        style=@elements.FlexStyle()
           .justify_content(End)
           .align_items(Center)
           .padding(@foundation.Insets::all(10.0)),
@@ -408,11 +410,11 @@ test "aligned paint input and snapshots agree through resize and preserve identi
     assert_true(recorder.fills.any(fill => fill.0 == button.frame))
     let specified = root.snapshot().unwrap().tree.nodes[0].specified_style.unwrap()
     assert_eq(
-      (specified.get() : @view.FlexStyle?).unwrap().justify_content,
+      (specified.get() : @elements.FlexStyle?).unwrap().justify_content,
       Some(End),
     )
     assert_eq(
-      (specified.get() : @view.FlexStyle?).unwrap().align_items,
+      (specified.get() : @elements.FlexStyle?).unwrap().align_items,
       Some(Center),
     )
   }
@@ -425,9 +427,9 @@ test "aligned ScrollView child and content retain scroll extent and pointer coor
   let clicks = Ref(0)
   let root = @runtime.mount(
     fn() {
-      @view.column([
-        @view.scroll_view(
-          @view.column(
+      @elements.column([
+        @elements.scroll_view(
+          @elements.column(
             Array::makei(8, _ => {
               @controls.button(
                 "X",
@@ -437,7 +439,7 @@ test "aligned ScrollView child and content retain scroll extent and pointer coor
                 ),
               )
             }),
-            style=@view.FlexStyle().align_items(Center),
+            style=@elements.FlexStyle().align_items(Center),
           ),
           offset~,
           style=@style.BoxStyle().width(80.0).height(60.0).align_self(End),

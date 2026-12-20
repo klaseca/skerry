@@ -10,7 +10,7 @@ test "image replacement preserves identity and only relayouts for changed intrin
   let larger = test_image(80, 40)
   let value = @reactive.signal(first)
   let root = @runtime.mount(
-    fn() { @view.image(value, style=@view.ImageStyle().fit(Cover)) },
+    fn() { @elements.image(value, style=@elements.ImageStyle().fit(Cover)) },
     text_layout_system=test_text_layout_system(),
   )
   defer root.dispose()
@@ -43,7 +43,7 @@ test "image getters are materialized per root and snapshot never evaluates a pro
   let next = test_image(60, 30)
   let value = @reactive.signal(first)
   let reads = Ref(0)
-  let view = @view.image(
+  let view = @elements.image(
     @reactive.bind(fn() {
       reads.val += 1
       value.get()
@@ -80,11 +80,11 @@ test "image fit style sources repaint while frame sources request layout" {
   let width = @reactive.signal(80.0)
   let root = @runtime.mount(
     fn() {
-      @view.image(
+      @elements.image(
         resource,
-        style=@view.ImageStyle::bind(
+        style=@elements.ImageStyle::bind(
           @reactive.bind(fn() {
-            @view.ImageStyle()
+            @elements.ImageStyle()
             .width(width)
             .height(80.0)
             .fit(if cover.get() { Cover } else { Contain })
@@ -119,7 +119,9 @@ test "a shared image view keeps source values isolated between roots" {
   let first_source = @reactive.signal(first)
   let second_source = @reactive.signal(second)
   let source = @reactive.Context(first_source)
-  let create = fn() { @view.image(@reactive.bind(fn() { source.get().get() })) }
+  let create = fn() {
+    @elements.image(@reactive.bind(fn() { source.get().get() }))
+  }
   let left = @runtime.mount(
     create,
     providers=[source.provide(first_source)],

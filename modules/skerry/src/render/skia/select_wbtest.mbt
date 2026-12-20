@@ -7,7 +7,7 @@ test "select options share edges and paint without seams at fractional scales" {
   let background = @foundation.Color::rgb(r=32, g=40, b=48)
   let root = @runtime.mount(
     fn() {
-      @view.column(
+      @elements.column(
         [
           @controls.select(
             ["One", "Two", "Three", "Four", "Five", "Six"].map(fn(value) {
@@ -26,7 +26,7 @@ test "select options share edges and paint without seams at fractional scales" {
               ),
           ),
         ],
-        style=@view.FlexStyle().align_items(Start),
+        style=@elements.FlexStyle().align_items(Start),
       )
     },
     text_layout_system=text_system,
@@ -89,7 +89,7 @@ test "select list padding protects rounded corners and border throughout scrolli
   let white = @foundation.Color::white()
   let root = @runtime.mount(
     fn() {
-      @view.column(
+      @elements.column(
         [
           @controls.select(
             Array::makei(10, i => @controls.SelectOption(i, label="")),
@@ -113,7 +113,7 @@ test "select list padding protects rounded corners and border throughout scrolli
               ),
           ),
         ],
-        style=@view.FlexStyle()
+        style=@elements.FlexStyle()
           .padding(@foundation.Insets::all(20.0))
           .align_items(Start),
       )
@@ -239,7 +239,7 @@ test "select arrow and selection check render as native geometry at fractional s
   let white = @foundation.Color::white()
   let root = @runtime.mount(
     fn() {
-      @view.column(
+      @elements.column(
         [
           @controls.select(
             [0, 1].map(fn(option) { @controls.SelectOption(option, label="") }),
@@ -253,15 +253,15 @@ test "select arrow and selection check render as native geometry at fractional s
                 .background(white)
                 .stroke(white),
               )
-              .label(@view.TextStyle().color(black))
+              .label(@elements.TextStyle().color(black))
               .option(
                 @controls.ButtonStyle()
                 .surface(@style.BoxStyle().height(36.0).background(white))
-                .label(@view.TextStyle().color(black)),
+                .label(@elements.TextStyle().color(black)),
               ),
           ),
         ],
-        style=@view.FlexStyle().align_items(Start),
+        style=@elements.FlexStyle().align_items(Start),
       )
     },
     text_layout_system=text_system,

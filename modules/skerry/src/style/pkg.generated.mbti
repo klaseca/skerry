@@ -164,6 +164,87 @@ pub fn FlexItemStyle::equal(Self, Self) -> Bool
 pub fn FlexItemStyle::not_equal(Self, Self) -> Bool
 pub fn FlexItemStyle::to_repr(Self) -> @debug.Repr
 
+#derive(Default, Eq, @debug.Debug)
+pub struct FlexStyle {
+  surface : BoxStyle
+  spacing : Double?
+  justify_content : JustifyContent?
+  align_items : AlignItems?
+  // private fields
+}
+pub fn FlexStyle::FlexStyle() -> Self
+pub fn FlexStyle::align(Self, @foundation.TextAlign) -> Self
+pub fn FlexStyle::align_items(Self, AlignItems) -> Self
+pub fn FlexStyle::align_self(Self, AlignSelf) -> Self
+pub fn FlexStyle::background(Self, &ColorValue) -> Self
+pub fn FlexStyle::bind(@reactive.Binding[Self]) -> Self
+pub fn FlexStyle::color(Self, &ColorValue) -> Self
+pub fn FlexStyle::computed(() -> Self) -> Self
+pub fn FlexStyle::disabled(Self, Appearance) -> Self
+pub fn FlexStyle::equal(Self, Self) -> Bool
+pub fn FlexStyle::focused(Self, Appearance) -> Self
+pub fn FlexStyle::font(Self, @foundation.FontSpec) -> Self
+pub fn FlexStyle::grow(Self, &@value.DoubleValue) -> Self
+pub fn FlexStyle::height(Self, &@value.DoubleValue) -> Self
+pub fn FlexStyle::hovered(Self, Appearance) -> Self
+pub fn FlexStyle::justify_content(Self, JustifyContent) -> Self
+pub fn FlexStyle::max_height(Self, &@value.DoubleValue) -> Self
+pub fn FlexStyle::max_width(Self, &@value.DoubleValue) -> Self
+pub fn FlexStyle::merge(Self, Self) -> Self
+pub fn FlexStyle::metrics(Self) -> StyleMetrics
+pub fn FlexStyle::min_height(Self, &@value.DoubleValue) -> Self
+pub fn FlexStyle::min_width(Self, &@value.DoubleValue) -> Self
+pub fn FlexStyle::not_equal(Self, Self) -> Bool
+pub fn FlexStyle::outline(Self, &ColorValue, width? : Double, offset? : Double) -> Self
+pub fn FlexStyle::padding(Self, @foundation.Insets) -> Self
+pub fn FlexStyle::pressed(Self, Appearance) -> Self
+pub fn FlexStyle::radius(Self, Double) -> Self
+pub fn FlexStyle::resolve(ReadOnlyArray[StyleDeclaration]) -> Self
+pub fn FlexStyle::root_style(Self) -> BoxStyle
+pub fn[T : SourceStyle] FlexStyle::select(Self, (Self) -> T) -> T
+pub fn FlexStyle::shrink(Self, &@value.DoubleValue) -> Self
+pub fn FlexStyle::spacing(Self, &@value.DoubleValue) -> Self
+pub fn FlexStyle::stroke(Self, &ColorValue, width? : Double) -> Self
+pub fn FlexStyle::surface(Self, BoxStyle) -> Self
+pub fn FlexStyle::to_repr(Self) -> @debug.Repr
+pub fn FlexStyle::width(Self, &@value.DoubleValue) -> Self
+pub impl SourceStyle for FlexStyle
+pub impl StyleSpec for FlexStyle
+
+#derive(Default, Eq, @debug.Debug)
+pub struct ImageStyle {
+  frame : BoxStyle
+  fit : @foundation.ImageFit?
+  alignment : @foundation.ImageAlignment?
+  // private fields
+}
+pub fn ImageStyle::ImageStyle() -> Self
+pub fn ImageStyle::align(Self, @foundation.ImageAlignment) -> Self
+pub fn ImageStyle::align_self(Self, AlignSelf) -> Self
+pub fn ImageStyle::bind(@reactive.Binding[Self]) -> Self
+pub fn ImageStyle::computed(() -> Self) -> Self
+pub fn ImageStyle::equal(Self, Self) -> Bool
+pub fn ImageStyle::fit(Self, @foundation.ImageFit) -> Self
+pub fn ImageStyle::frame(Self, BoxStyle) -> Self
+pub fn ImageStyle::grow(Self, &@value.DoubleValue) -> Self
+pub fn ImageStyle::height(Self, &@value.DoubleValue) -> Self
+pub fn ImageStyle::max_height(Self, &@value.DoubleValue) -> Self
+pub fn ImageStyle::max_width(Self, &@value.DoubleValue) -> Self
+pub fn ImageStyle::merge(Self, Self) -> Self
+pub fn ImageStyle::metrics(Self) -> StyleMetrics
+pub fn ImageStyle::min_height(Self, &@value.DoubleValue) -> Self
+pub fn ImageStyle::min_width(Self, &@value.DoubleValue) -> Self
+pub fn ImageStyle::not_equal(Self, Self) -> Bool
+pub fn ImageStyle::padding(Self, @foundation.Insets) -> Self
+pub fn ImageStyle::resolve(ReadOnlyArray[StyleDeclaration]) -> Self
+pub fn ImageStyle::root_style(Self) -> BoxStyle
+pub fn[T : SourceStyle] ImageStyle::select(Self, (Self) -> T) -> T
+pub fn ImageStyle::shrink(Self, &@value.DoubleValue) -> Self
+pub fn ImageStyle::to_repr(Self) -> @debug.Repr
+pub fn ImageStyle::width(Self, &@value.DoubleValue) -> Self
+pub impl SourceStyle for ImageStyle
+pub impl StyleSpec for ImageStyle
+
 #derive(Eq, @debug.Debug)
 pub(all) enum JustifyContent {
   Start
@@ -321,6 +402,16 @@ pub impl Eq for Styles
 pub impl @debug.Debug for Styles
 
 #derive(Default, Eq, @debug.Debug)
+pub struct TextAppearance {
+  color : StyleColor?
+}
+pub fn TextAppearance::TextAppearance() -> Self
+pub fn TextAppearance::color(Self, &ColorValue) -> Self
+pub fn TextAppearance::equal(Self, Self) -> Bool
+pub fn TextAppearance::not_equal(Self, Self) -> Bool
+pub fn TextAppearance::to_repr(Self) -> @debug.Repr
+
+#derive(Default, Eq, @debug.Debug)
 pub struct TextProperties {
   font : @foundation.FontSpec?
   align : @foundation.TextAlign?
@@ -328,6 +419,57 @@ pub struct TextProperties {
 pub fn TextProperties::equal(Self, Self) -> Bool
 pub fn TextProperties::not_equal(Self, Self) -> Bool
 pub fn TextProperties::to_repr(Self) -> @debug.Repr
+
+#derive(Default, Eq, @debug.Debug)
+pub struct TextStates {
+  hovered : TextAppearance?
+  pressed : TextAppearance?
+  focused : TextAppearance?
+  disabled : TextAppearance?
+}
+pub fn TextStates::equal(Self, Self) -> Bool
+pub fn TextStates::not_equal(Self, Self) -> Bool
+pub fn TextStates::to_repr(Self) -> @debug.Repr
+
+#derive(Default, Eq, @debug.Debug)
+pub struct TextStyle {
+  frame : BoxStyle
+  font : @foundation.FontSpec?
+  color : StyleColor?
+  align : @foundation.TextAlign?
+  controls : TextStates
+  // private fields
+}
+pub fn TextStyle::TextStyle() -> Self
+pub fn TextStyle::align(Self, @foundation.TextAlign) -> Self
+pub fn TextStyle::align_self(Self, AlignSelf) -> Self
+pub fn TextStyle::bind(@reactive.Binding[Self]) -> Self
+pub fn TextStyle::color(Self, &ColorValue) -> Self
+pub fn TextStyle::computed(() -> Self) -> Self
+pub fn TextStyle::disabled(Self, TextAppearance) -> Self
+pub fn TextStyle::equal(Self, Self) -> Bool
+pub fn TextStyle::focused(Self, TextAppearance) -> Self
+pub fn TextStyle::font(Self, @foundation.FontSpec) -> Self
+pub fn TextStyle::frame(Self, BoxStyle) -> Self
+pub fn TextStyle::grow(Self, &@value.DoubleValue) -> Self
+pub fn TextStyle::height(Self, &@value.DoubleValue) -> Self
+pub fn TextStyle::hovered(Self, TextAppearance) -> Self
+pub fn TextStyle::max_height(Self, &@value.DoubleValue) -> Self
+pub fn TextStyle::max_width(Self, &@value.DoubleValue) -> Self
+pub fn TextStyle::merge(Self, Self) -> Self
+pub fn TextStyle::metrics(Self) -> StyleMetrics
+pub fn TextStyle::min_height(Self, &@value.DoubleValue) -> Self
+pub fn TextStyle::min_width(Self, &@value.DoubleValue) -> Self
+pub fn TextStyle::not_equal(Self, Self) -> Bool
+pub fn TextStyle::padding(Self, @foundation.Insets) -> Self
+pub fn TextStyle::pressed(Self, TextAppearance) -> Self
+pub fn TextStyle::root_style(Self) -> BoxStyle
+pub fn[T : SourceStyle] TextStyle::select(Self, (Self) -> T) -> T
+pub fn TextStyle::shrink(Self, &@value.DoubleValue) -> Self
+pub fn TextStyle::to_repr(Self) -> @debug.Repr
+pub fn TextStyle::width(Self, &@value.DoubleValue) -> Self
+pub impl SourceStyle for TextStyle
+pub impl StyleSpec for TextStyle
 
 #derive(Eq, @debug.Debug)
 pub(all) struct Theme {

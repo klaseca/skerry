@@ -9,7 +9,7 @@ test "Tab enters the selected radio and leaves the group in either direction" {
   let selected = @reactive.signal(1)
   let root = @runtime.mount(
     fn() {
-      @view.column([
+      @elements.column([
         @controls.button("Before"),
         @controls.radio_group(selected, [0, 1, 2], label=fn(value) {
           value.to_string()
@@ -72,7 +72,7 @@ test "a vetoed radio selection retains navigation focus and Tab exits the group"
   let proposals : Array[Int32] = []
   let root = @runtime.mount(
     fn() {
-      @view.column([
+      @elements.column([
         @controls.radio_group(
           selected,
           [0, 1, 2],
@@ -158,7 +158,7 @@ test "disabling a focused radio recovers to its neighbour without selecting it" 
   let changes = Ref(0)
   let root = @runtime.mount(
     fn() {
-      @view.column([
+      @elements.column([
         @controls.radio_group(
           selected,
           [0, 1, 2],
@@ -200,7 +200,7 @@ test "disabled groups and empty groups have no Tab stop" {
   let selected = @reactive.signal(1)
   let root = @runtime.mount(
     fn() {
-      @view.column([
+      @elements.column([
         @controls.button("Before"),
         @controls.radio_group(selected, [], label=fn(value) {
           value.to_string()
@@ -235,7 +235,7 @@ test "radio navigation reveals the focused option instead of scrolling the key" 
   let offset = @reactive.signal(0.0)
   let root = @runtime.mount(
     fn() {
-      @view.scroll_view(
+      @elements.scroll_view(
         @controls.radio_group(
           selected,
           [0, 1, 2],

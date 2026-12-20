@@ -1,0 +1,12 @@
+import {
+  "klaseca/skerry/value",
+  "klaseca/skerry/style",
+  "klaseca/skerry/view",
+  "klaseca/skerry/reactive",
+  "klaseca/skerry/foundation",
+}
+
+import {
+  "klaseca/skerry/runtime",
+  "klaseca/skerry/text",
+} for "test"

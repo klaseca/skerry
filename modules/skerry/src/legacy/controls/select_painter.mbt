@@ -99,7 +99,7 @@ fn resolve_select_style(
         result = apply_control_style(
           result,
           layer.layout,
-          @view.TextStyle(),
+          @elements.TextStyle(),
           state,
           theme,
         )

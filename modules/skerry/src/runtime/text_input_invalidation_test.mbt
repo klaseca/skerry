@@ -222,7 +222,7 @@ test "input submit callback can repaint another control without reflow" {
   let checked = @reactive.signal(false)
   let root = @runtime.mount(
     fn() {
-      @view.column([
+      @elements.column([
         @controls.text_input(on_submit=fn(_) { checked.set(true) }),
         @controls.checkbox(checked~),
       ])
@@ -347,7 +347,7 @@ test "cursor changes during paint defer the snapshot until a consistent frame" {
   let first = Ref(true)
   let root = @runtime.mount(
     fn() {
-      @view.column([
+      @elements.column([
         @view.element(
           style=@style.BoxStyle(),
           painter=@view.Painter(fn(_, _) {
