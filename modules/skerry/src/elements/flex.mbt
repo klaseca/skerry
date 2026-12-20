@@ -4,7 +4,13 @@ pub fn row(
   children : Array[@view.View],
   disabled? : &@value.BoolValue,
 ) -> @view.View {
-  @view.flex_view(Horizontal, children, style.unwrap_or(FlexStyle()), disabled?)
+  @view.container(
+    children,
+    component_name="Row",
+    layout=Flex(Horizontal),
+    style=style.unwrap_or(FlexStyle()),
+    events=@view.ElementEvents(disabled?),
+  )
 }
 
 ///|
@@ -13,7 +19,13 @@ pub fn column(
   children : Array[@view.View],
   disabled? : &@value.BoolValue,
 ) -> @view.View {
-  @view.flex_view(Vertical, children, style.unwrap_or(FlexStyle()), disabled?)
+  @view.container(
+    children,
+    component_name="Column",
+    layout=Flex(Vertical),
+    style=style.unwrap_or(FlexStyle()),
+    events=@view.ElementEvents(disabled?),
+  )
 }
 
 ///|
@@ -21,7 +33,13 @@ pub fn stack(
   children : Array[@view.View],
   disabled? : &@value.BoolValue,
 ) -> @view.View {
-  @view.stack_view(children, "Stack", disabled?)
+  @view.container(
+    children,
+    component_name="Stack",
+    layout=Stack,
+    style=@style.BoxStyle(),
+    events=@view.ElementEvents(disabled?),
+  )
 }
 
 ///|
@@ -29,5 +47,11 @@ pub fn fragment(
   children : Array[@view.View],
   disabled? : &@value.BoolValue,
 ) -> @view.View {
-  @view.stack_view(children, "Fragment", disabled?)
+  @view.container(
+    children,
+    component_name="Fragment",
+    layout=Stack,
+    style=@style.BoxStyle(),
+    events=@view.ElementEvents(disabled?),
+  )
 }

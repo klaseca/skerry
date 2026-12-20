@@ -152,7 +152,7 @@ pub fn Painter::Painter(
 }
 
 ///|
-fn resolve_box_style(
+pub fn resolve_box_style(
   state : @foundation.ControlState,
   theme : @style.Theme,
   layers : ReadOnlyArray[@style.StyleDeclaration],
@@ -196,7 +196,7 @@ fn resolve_box_style(
 }
 
 ///|
-fn box_painter(surface~ : Bool = false) -> Painter {
+pub fn box_painter(surface~ : Bool = false) -> Painter {
   Painter(fn(context, frame) {
     let palette = resolve_box_style(
       context.state,

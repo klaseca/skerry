@@ -8,16 +8,6 @@ fn leaf_node(
 }
 
 ///|
-fn text_node(
-  id : String,
-  style : @css_style.Style,
-  measure : @crater_core.MeasureFunc,
-  text : String,
-) -> @crater_node.Node {
-  @crater_node.Node::text(id, style, measure, text)
-}
-
-///|
 fn measure_func(size : @foundation.Size) -> @crater_core.MeasureFunc {
   {
     func: fn(
@@ -35,31 +25,8 @@ fn measure_func(size : @foundation.Size) -> @crater_core.MeasureFunc {
 }
 
 ///|
-fn text_measure_func(
-  spec : TextSpec,
-  text_layout_system : @text.TextLayoutSystem,
-  font : @foundation.FontSpec,
-) -> @crater_core.MeasureFunc {
-  crater_measure(text_measure(spec.text.get(), font, text_layout_system))
-}
-
-///|
 fn empty_style() -> @css_style.Style {
   @css_style.Style::default()
-}
-
-///|
-fn box_style() -> @css_style.Style {
-  @css_style.Style::default()
-}
-
-///|
-fn fill_box_style(height : Double) -> @css_style.Style {
-  {
-    ..@css_style.Style::default(),
-    width: Percent(1.0),
-    height: Length(height),
-  }
 }
 
 ///|
@@ -119,8 +86,11 @@ fn flex_style(spec : FlexSpec) -> @css_style.Style {
 }
 
 ///|
-fn stack_style() -> @css_style.Style {
-  { ..@css_style.Style::default(), position: Relative, }
+fn stack_style(style : @style.BoxStyle) -> @css_style.Style {
+  apply_frame_size({ ..@css_style.Style::default(), position: Relative, }, {
+    width: style.layout.width,
+    height: style.layout.height,
+  })
 }
 
 ///|

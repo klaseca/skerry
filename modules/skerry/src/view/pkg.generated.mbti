@@ -16,21 +16,21 @@ pub fn apply_active_control_styles(@diagnostics.ComputedStyle, @style.ControlSty
 
 pub fn apply_appearance(@diagnostics.ComputedStyle, @style.Appearance?, theme~ : @style.Theme) -> @diagnostics.ComputedStyle
 
+pub fn box_painter(surface? : Bool) -> Painter
+
+pub fn[S : @style.StyleSpec] container(Array[View], layout~ : ContainerLayout, style~ : S, component_name? : String, events? : ElementEvents, painter? : Painter) -> View
+
 pub fn current_color_scheme() -> @style.ColorScheme
 
 pub fn current_theme() -> @style.Theme
 
 pub fn[T] dispatch_change(Int32, T, ((@foundation.ChangeEvent[T]) -> Unit)?, () -> Unit, is_current? : () -> Bool) -> Bool
 
-pub fn[S : @style.StyleSpec] element(style~ : S, measure? : (MeasureContext) -> (Double, Double) -> @foundation.IntrinsicSize, painter~ : Painter, events? : ElementEvents, reactivity? : Reactivity, padding? : @foundation.Insets, component_name? : String) -> View
+pub fn[S : @style.StyleSpec] element(style~ : S, layout? : LeafLayout, measure? : (MeasureContext) -> (Double, Double) -> @foundation.IntrinsicSize, painter~ : Painter, events? : ElementEvents, reactivity? : Reactivity, padding? : @foundation.Insets, component_name? : String) -> View
 
 pub fn empty() -> View
 
-pub fn flex_view(@foundation.Axis, Array[View], @style.FlexStyle, disabled? : &@klaseca/skerry/reactive/value.BoolValue) -> View
-
 pub fn[T, K : Eq] for_each(() -> Array[T], (T) -> K, (() -> T) -> View, key_label? : (K) -> String, disabled? : &@klaseca/skerry/reactive/value.BoolValue) -> View
-
-pub fn image_leaf(@reactive.Binding[@foundation.Image], @style.ImageStyle, disabled? : &@klaseca/skerry/reactive/value.BoolValue) -> View
 
 pub fn interactive(on_click? : () -> Unit, on_focus? : () -> Unit, on_blur? : () -> Unit, on_key_down? : (@foundation.KeyEvent) -> Unit, on_text_input? : (String) -> Unit, on_pointer_down? : (@foundation.PointerEvent) -> Unit, on_pointer_move? : (@foundation.PointerEvent) -> Unit, on_pointer_up? : (@foundation.PointerEvent) -> Unit, on_pointer_cancel? : () -> Unit, handle_key_down? : (@foundation.KeyEvent) -> KeyHandling, editable? : Bool, View, disabled? : &@klaseca/skerry/reactive/value.BoolValue) -> View
 
@@ -38,19 +38,17 @@ pub fn modal(View, open? : @reactive.Signal[Bool], trigger? : PopupTrigger, styl
 
 pub fn popup(View, open? : @reactive.Signal[Bool], trigger? : PopupTrigger, placement? : PopupPlacement, gap? : Double, focus? : Bool, match_anchor_width? : Bool, on_change? : (@foundation.ChangeEvent[Bool]) -> Unit, (() -> Unit) -> View) -> View
 
-pub fn show(() -> Bool, () -> View, disabled? : &@klaseca/skerry/reactive/value.BoolValue) -> View
+pub fn resolve_box_style(@foundation.ControlState, @style.Theme, ReadOnlyArray[@style.StyleDeclaration], surface? : Bool) -> @diagnostics.ComputedStyle
 
-pub fn stack_view(Array[View], String, disabled? : &@klaseca/skerry/reactive/value.BoolValue) -> View
+pub fn resolve_plain_style(ReadOnlyArray[@style.StyleDeclaration], @foundation.ControlState, @diagnostics.ComputedStyle, theme~ : @style.Theme) -> @diagnostics.ComputedStyle
+
+pub fn show(() -> Bool, () -> View, disabled? : &@klaseca/skerry/reactive/value.BoolValue) -> View
 
 pub fn style_scope(light_theme? : &@klaseca/skerry/value.ThemeSource, dark_theme? : &@klaseca/skerry/value.ThemeSource, styles? : @style.Styles, inherit_styles? : Bool, () -> View) -> View
 
-pub fn surface_leaf(@style.BoxStyle, fill_height? : Double, disabled? : &@klaseca/skerry/reactive/value.BoolValue) -> View
-
-pub fn text_leaf(TextContent, @style.StyleDeclaration, disabled? : &@klaseca/skerry/reactive/value.BoolValue) -> View
-
 pub fn text_measure(String, @foundation.FontSpec, @text.TextLayoutSystem) -> (Double, Double) -> @foundation.IntrinsicSize
 
-pub fn viewport(View, @style.BoxStyle, ScrollSpec, disabled? : &@klaseca/skerry/reactive/value.BoolValue) -> View
+pub fn viewport(View, @style.BoxStyle, ScrollSpec, component_name? : String, events? : ElementEvents, painter? : Painter) -> View
 
 // Errors
 
@@ -62,6 +60,11 @@ pub struct ComputedStyleContext {
   theme : @style.Theme
   font : @foundation.FontSpec
   styles : ReadOnlyArray[@style.StyleDeclaration]
+}
+
+pub(all) enum ContainerLayout {
+  Flex(@foundation.Axis)
+  Stack
 }
 
 pub struct ElementEvents {
@@ -81,6 +84,13 @@ pub struct HoverTarget {
   node_id : Int32
   on_change : (Bool) -> Unit
 }
+
+pub struct ImageContent {
+  id : Int32
+  // private fields
+}
+pub fn ImageContent::ImageContent(&@klaseca/skerry/value.ImageValue) -> Self
+pub fn ImageContent::get(Self) -> @foundation.Image
 
 #derive(Eq)
 pub(all) enum KeyHandling {
@@ -126,6 +136,13 @@ pub fn LayoutState::style_sheet(Self) -> @style.StyleSheet
 pub fn LayoutState::text_cache_stats(Self) -> @text.TextCacheStats
 pub fn LayoutState::text_measure_count(Self) -> Int32
 pub fn LayoutState::theme(Self) -> @style.Theme
+
+pub(all) enum LeafLayout {
+  Content
+  Intrinsic
+  FillWidth(Double)
+  Text
+}
 
 pub struct MeasureContext {
   text_layout_system : @text.TextLayoutSystem
@@ -212,6 +229,7 @@ pub struct Reactivity {
   // private fields
 }
 pub fn Reactivity::Reactivity(mount? : (MountContext) -> () -> Unit) -> Self
+pub fn Reactivity::image(ImageContent) -> Self
 pub fn Reactivity::paint(() -> Unit) -> Self
 pub fn Reactivity::with_text(Self, TextContent, needs_layout? : () -> Bool) -> Self
 
@@ -261,8 +279,12 @@ pub fn View::tab_focus_paths(Self, focused_node_id? : Int32) -> Array[Array[Int3
 pub fn View::text_edit_path(Self, Array[Int32], @foundation.TextEditCommand) -> @foundation.TextEditResult
 pub fn View::text_input_path(Self, Array[Int32], String) -> Bool
 pub fn View::translated(Self, @foundation.Point) -> Self
+pub impl Content for View
 
 // Type aliases
 pub type Measure = (Double, Double) -> @foundation.IntrinsicSize
 
 // Traits
+pub(open) trait Content {
+  fn build(Self) -> View
+}

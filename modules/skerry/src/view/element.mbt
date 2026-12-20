@@ -14,6 +14,17 @@ pub struct MeasureContext {
 }
 
 ///|
+/// Content measures inside the styled frame. Intrinsic uses the supplied
+/// measurement as the outer size. FillWidth occupies the available width
+/// at a fixed height. Text preserves the applied string for text layout.
+pub(all) enum LeafLayout {
+  Content
+  Intrinsic
+  FillWidth(Double)
+  Text
+}
+
+///|
 /// Build a leaf with the same layout, input, styles and lifecycle as
 /// built-in views. The optional measure callback supplies intrinsic content
 /// dimensions. Without it, the leaf has no intrinsic content size: styles and
@@ -22,6 +33,7 @@ pub struct MeasureContext {
 /// name is diagnostic only.
 pub fn[S : @style.StyleSpec] element(
   style~ : S,
+  layout~ : LeafLayout = Content,
   measure? : (MeasureContext) -> Measure,
   painter~ : Painter,
   events~ : ElementEvents = ElementEvents(),
@@ -31,7 +43,11 @@ pub fn[S : @style.StyleSpec] element(
 ) -> View {
   let id = match reactivity.text_value {
     Some(text) => text.id
-    None => next_ui_node_id()
+    None =>
+      match reactivity.image_value {
+        Some(image) => image.id
+        None => next_ui_node_id()
+      }
   }
   view_from_node({
     id,
@@ -45,7 +61,16 @@ pub fn[S : @style.StyleSpec] element(
       let font = styles.resolved_font()
       let style = styles.style
       let style = style.padding(style.layout.padding.unwrap_or(padding))
-      let layout_style = content_style(style, font)
+      let layout_style = match layout {
+        Content | Text => content_style(style, font)
+        Intrinsic => @css_style.Style::default()
+        FillWidth(height) =>
+          {
+            ..@css_style.Style::default(),
+            width: Percent(1.0),
+            height: Length(height),
+          }
+      }
       match measure {
         Some(measure) => {
           let measured = measure({
@@ -59,6 +84,10 @@ pub fn[S : @style.StyleSpec] element(
             "element",
             layout_style,
             crater_measure(measured),
+            text?=match layout {
+              Text => reactivity.text_value.map(value => value.get())
+              _ => None
+            },
           )
         }
         None => @crater_node.Node::new("element", layout_style, [])

@@ -26,35 +26,63 @@ fn flex_spec(axis : @foundation.Axis, style : @style.FlexStyle) -> FlexSpec {
 }
 
 ///|
-pub fn flex_view(
-  axis : @foundation.Axis,
+/// A flex container arranges children along an axis. A stack places
+/// each child at the same origin in paint order.
+pub(all) enum ContainerLayout {
+  Flex(@foundation.Axis)
+  Stack
+}
+
+///|
+/// Build a fixed group of children with a shared layout, style and event
+/// boundary. For changing child lists use show or for_each.
+pub fn[S : @style.StyleSpec] container(
   children : Array[View],
-  style : @style.FlexStyle,
-  disabled? : &@value.BoolValue,
+  layout~ : ContainerLayout,
+  style~ : S,
+  component_name~ : String = "Container",
+  events~ : ElementEvents = ElementEvents(),
+  painter? : Painter,
 ) -> View {
-  let nodes = children.map(child => child.node)
+  let nodes = match layout {
+    Flex(_) => children.map(child => child.node)
+    Stack =>
+      children.map(child => {
+        child.node.with_crater(fn(text_layout_system, styles) {
+          let crater = child.node.crater(text_layout_system, styles)
+          with_node_style(crater, absolute_at_origin(crater.style))
+        })
+      })
+  }
   view_from_node({
     id: next_ui_node_id(),
     lifecycle: NodeLifecycle(),
-    component_name: match axis {
-      Horizontal => "Row"
-      Vertical => "Column"
-    },
+    component_name,
     styles: None,
     metadata: None,
     geometry: None,
     specified_style: Some(StyleDeclaration(style)),
     make_crater: fn(text_layout_system, styles) {
+      let layout_style = match layout {
+        Flex(axis) =>
+          flex_style(
+            flex_spec(axis, @style.FlexStyle::resolve(styles.declarations)),
+          )
+        Stack => stack_style(styles.style)
+      }
       @crater_node.Node::new(
-        "flex",
-        flex_style(
-          flex_spec(axis, @style.FlexStyle::resolve(styles.declarations)),
-        ),
+        "container",
+        layout_style,
         nodes.map(node => node.crater(text_layout_system, styles)),
       )
     },
-    painter: flex_painter(),
-    events: ElementEvents(disabled?),
+    painter: painter.unwrap_or_else(fn() {
+      match layout {
+        Flex(_) => flex_painter()
+        Stack => box_painter()
+      }
+    }),
+    events,
     reactivity: empty_reactivity(),
     children: Ref(nodes),
   })
@@ -166,40 +194,6 @@ pub fn[T, K : Eq] for_each(
     children: state.children,
   }
   view_from_node(node)
-}
-
-///|
-pub fn stack_view(
-  children : Array[View],
-  component_name : String,
-  disabled? : &@value.BoolValue,
-) -> View {
-  let nodes = children.map(child => {
-    child.node.with_crater(fn(text_layout_system, styles) {
-      let crater = child.node.crater(text_layout_system, styles)
-      with_node_style(crater, absolute_at_origin(crater.style))
-    })
-  })
-  view_from_node({
-    id: next_ui_node_id(),
-    lifecycle: NodeLifecycle(),
-    component_name,
-    styles: None,
-    metadata: None,
-    geometry: None,
-    specified_style: Some(StyleDeclaration(@style.BoxStyle())),
-    make_crater: fn(text_layout_system, styles) {
-      @crater_node.Node::new(
-        "stack",
-        stack_style(),
-        nodes.map(node => node.crater(text_layout_system, styles)),
-      )
-    },
-    painter: box_painter(),
-    events: ElementEvents(disabled?),
-    reactivity: empty_reactivity(),
-    children: Ref(nodes),
-  })
 }
 
 ///|

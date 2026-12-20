@@ -19,7 +19,7 @@ pub fn apply_active_control_styles(
 }
 
 ///|
-fn resolve_plain_style(
+pub fn resolve_plain_style(
   layers : ReadOnlyArray[@style.StyleDeclaration],
   state : @foundation.ControlState,
   base : @diagnostics.ComputedStyle,

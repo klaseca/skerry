@@ -71,6 +71,7 @@ pub fn scroll_view(
     child,
     style,
     { axis, offset, scrollbar, scrollbar_style, gutter, },
-    disabled?,
+    component_name="ScrollView",
+    events=@view.ElementEvents(disabled?),
   )
 }

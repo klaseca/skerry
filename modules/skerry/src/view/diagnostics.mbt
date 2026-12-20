@@ -152,3 +152,22 @@ fn snapshot_theme(
   themes.push((theme, snapshot))
   snapshot
 }
+
+///|
+fn UiNode::image_snapshot(
+  self : UiNode,
+  content : @foundation.Rect,
+  layers : ReadOnlyArray[@style.StyleDeclaration],
+) -> @diagnostics.ImageSnapshot? {
+  guard self.reactivity.image_value is Some(value) else { return None }
+  let image = value.get()
+  let style = @style.ImageStyle::resolve(layers)
+  let fit = style.fit.unwrap_or(Contain)
+  let alignment = style.alignment.unwrap_or(Center)
+  Some({
+    size: image.size(),
+    fit,
+    alignment,
+    placement: image.placement(content, fit~, alignment~),
+  })
+}

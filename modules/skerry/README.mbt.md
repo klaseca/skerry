@@ -265,8 +265,42 @@ for button, checkbox, radio/radio_group, text_input, select, menu, dialog
 and their styles. The package keeps the default alias `@controls` while
 the typed component API is developed.
 
-Most custom components are ordinary functions composing existing views. A custom
-drawn leaf can use `element` for typed styles, content measurement and painting:
+Most custom components are ordinary functions composing existing views.
+To mix typed component descriptions and existing views, accept
+`&@view.Content` and call `.build()` when constructing the parent. Building
+an existing view preserves its identity and its single-mount restriction.
+The standard `@elements` constructors still take and return concrete views.
+
+For a fixed group with its own event boundary or painter, use
+`@view.container` with `layout=Flex(Vertical)`, `Flex(Horizontal)` or `Stack`.
+`@view.viewport` clips and scrolls a single child.
+
+```mbt check
+///|
+fn panel(child : &@view.Content) -> @view.View {
+  @view.container(
+    [child.build()],
+    layout=Stack,
+    style=@style.BoxStyle().width(160.0).height(48.0),
+    component_name="Panel",
+  )
+}
+
+///|
+test "a view can be passed as content" {
+  ignore(panel(@elements.text("Ready")))
+}
+```
+
+The default `@view.element` layout measures content inside the styled frame.
+Use `layout=Intrinsic` to measure the whole surface or `layout=FillWidth(height)`
+to fill the available width at a fixed height. For measured text, `layout=Text`
+also passes the string from `Reactivity.with_text` to the layout engine.
+For images, create one `@view.ImageContent` per leaf and attach it with
+`@view.Reactivity::image`. A change in dimensions requests layout.
+Replacing an image with another of the same size only requests paint.
+
+This custom leaf uses `element` for typed styles, measurement and painting.
 
 ```mbt check
 ///|

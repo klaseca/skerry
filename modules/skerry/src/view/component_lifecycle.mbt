@@ -21,7 +21,7 @@ pub struct Reactivity {
   priv mount : (MountContext) -> () -> Unit
   priv manages_children : Bool
   priv text_value : TextContent?
-  priv image_value : ImageValue?
+  priv image_value : ImageContent?
 }
 
 ///|

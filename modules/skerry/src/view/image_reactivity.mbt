@@ -1,20 +1,17 @@
 ///|
-priv struct ImageValue {
+pub struct ImageContent {
   id : Int32
-  source : @reactive.Binding[@foundation.Image]
-  applied : Ref[@foundation.Image?]
+  priv source : @reactive.Binding[@foundation.Image]
+  priv applied : Ref[@foundation.Image?]
 }
 
 ///|
-fn ImageValue::ImageValue(
-  id : Int32,
-  source : @reactive.Binding[@foundation.Image],
-) -> ImageValue {
-  { id, source, applied: Ref(None), }
+pub fn ImageContent::ImageContent(value : &@value.ImageValue) -> ImageContent {
+  { id: next_ui_node_id(), source: value.to_binding(), applied: Ref(None), }
 }
 
 ///|
-fn ImageValue::get(self : ImageValue) -> @foundation.Image {
+pub fn ImageContent::get(self : ImageContent) -> @foundation.Image {
   match self.source.constant_value() {
     Some(image) => image
     None => {
@@ -28,7 +25,7 @@ fn ImageValue::get(self : ImageValue) -> @foundation.Image {
 }
 
 ///|
-fn image_reactivity(value : ImageValue) -> Reactivity {
+pub fn Reactivity::image(value : ImageContent) -> Reactivity {
   {
     text_value: None,
     image_value: Some(value),

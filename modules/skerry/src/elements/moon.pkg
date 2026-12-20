@@ -1,4 +1,5 @@
 import {
+  "klaseca/skerry/diagnostics",
   "klaseca/skerry/value",
   "klaseca/skerry/style",
   "klaseca/skerry/view",

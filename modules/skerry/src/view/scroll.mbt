@@ -1,16 +1,20 @@
 ///|
+/// Provide clipping and scroll geometry for one child. The offset is
+/// sampled during layout and paint without modifying the caller's signal.
 pub fn viewport(
   child : View,
   style : @style.BoxStyle,
   scroll : ScrollSpec,
-  disabled? : &@value.BoolValue,
+  component_name~ : String = "Viewport",
+  events~ : ElementEvents = ElementEvents(),
+  painter~ : Painter = box_painter(),
 ) -> View {
   let { axis, offset, gutter, .. } = scroll
   let nodes = Ref([child.node])
   view_from_node({
     id: next_ui_node_id(),
     lifecycle: NodeLifecycle(),
-    component_name: "ScrollView",
+    component_name,
     styles: None,
     metadata: None,
     specified_style: Some(StyleDeclaration(style)),
@@ -48,8 +52,8 @@ pub fn viewport(
       })
       @crater_node.Node::new("scroll-view", viewport, children)
     },
-    painter: box_painter(),
-    events: ElementEvents(disabled?),
+    painter,
+    events,
     reactivity: paint_reactivity(
       fn() { ignore(offset.get()) },
       geometry_changed=true,
