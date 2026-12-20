@@ -231,14 +231,11 @@ asset paths resolve.
 ## Components and primitives
 
 `klaseca/skerry/view` owns `View`, layout/composition, text, images, scrolling,
-input dispatch and the shared component lifecycle. `klaseca/skerry/controls`
-provides button, checkbox, radio/radio_group, text_input, select, menu and dialog,
-with each concrete style next to its control. Controls depend on public
-primitives; view has no production dependency on controls.
-
-The `@skerry` facade re-exports both packages, so applications keep the same
-`@skerry.button(...)`, `@skerry.column(...)` and style constructors. Direct imports
-of controls and their styles from `@view` should use `@controls` instead.
+input dispatch and the shared component lifecycle. Import `klaseca/skerry`
+for button, checkbox, radio/radio_group, text_input, select, menu, dialog
+and their styles. Applications that imported `klaseca/skerry/controls`
+directly should switch to the facade. The existing controls now live in
+`klaseca/skerry/legacy/controls` while the typed component API is developed.
 
 Most custom components are ordinary functions composing existing views. A custom
 drawn leaf can use `element` for typed styles, content measurement and painting:

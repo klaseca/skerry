@@ -2,9 +2,9 @@
 package "klaseca/skerry"
 
 import {
-  "klaseca/skerry/controls",
   "klaseca/skerry/diagnostics",
   "klaseca/skerry/foundation",
+  "klaseca/skerry/legacy/controls",
   "klaseca/skerry/reactive",
   "klaseca/skerry/render",
   "klaseca/skerry/runtime",

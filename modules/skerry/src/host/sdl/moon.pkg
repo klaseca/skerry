@@ -21,7 +21,7 @@ import {
   "klaseca/skerry/text/skia" @skia_text,
   "klaseca/skerry/reactive",
   "klaseca/skerry/view",
-  "klaseca/skerry/controls",
+  "klaseca/skerry/legacy/controls",
   "moonbitlang/core/env",
 } for "test"
 
@@ -31,6 +31,6 @@ import {
   "klaseca/skerry/reactive",
   "klaseca/skerry/text",
   "klaseca/skerry/view",
-  "klaseca/skerry/controls",
+  "klaseca/skerry/legacy/controls",
   "moonbitlang/core/env",
 } for "wbtest"

@@ -8,7 +8,7 @@ import {
   "klaseca/skerry/text",
   "klaseca/skerry/text/skia" @skia_text,
   "klaseca/skerry/view",
-  "klaseca/skerry/controls",
+  "klaseca/skerry/legacy/controls",
   "klaseca/skerry/runtime",
   "klaseca/skerry/render",
   "klaseca/skerry/host",

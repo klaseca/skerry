@@ -1,5 +1,5 @@
 // Generated using `moon info`, DON'T EDIT IT
-package "klaseca/skerry/controls"
+package "klaseca/skerry/legacy/controls"
 
 import {
   "klaseca/skerry/foundation",
