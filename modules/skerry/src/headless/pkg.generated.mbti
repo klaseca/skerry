@@ -2,6 +2,7 @@
 package "klaseca/skerry/headless"
 
 import {
+  "klaseca/skerry/diagnostics",
   "klaseca/skerry/foundation",
   "klaseca/skerry/reactive/value",
   "klaseca/skerry/view",
@@ -18,6 +19,9 @@ pub struct Button {
 }
 pub fn Button::accessible_name(Self, &@value.StringValue) -> Self
 pub fn Button::build(Self) -> @view.View
+pub fn Button::clip(Self) -> Self
+pub fn Button::component(Self, String) -> Self
+pub fn Button::debug(Self, name? : String, source? : @diagnostics.SourceLocation) -> Self
 pub fn Button::disabled(Self, &@value.BoolValue) -> Self
 pub fn Button::on_blur(Self, () -> Unit) -> Self
 pub fn Button::on_click(Self, () -> Unit) -> Self
@@ -29,7 +33,9 @@ pub fn Button::on_pointer_down(Self, (@foundation.PointerEvent) -> Unit) -> Self
 pub fn Button::on_pointer_move(Self, (@foundation.PointerEvent) -> Unit) -> Self
 pub fn Button::on_pointer_up(Self, (@foundation.PointerEvent) -> Unit) -> Self
 pub fn Button::on_text_input(Self, (String) -> Unit) -> Self
+pub fn Button::translated(Self, @foundation.Point) -> Self
 pub impl @view.Content for Button
+pub impl @view.Element for Button
 pub impl @view.Interactive for Button
 
 // Type aliases

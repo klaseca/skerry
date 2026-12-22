@@ -2,12 +2,16 @@
 pub struct Box {
   priv fill_height : Double?
   priv style : @style.BoxStyle
-  priv disabled : &@value.BoolValue?
+  priv properties : @view.ViewProperties
 }
 
 ///|
 pub fn box() -> Box {
-  { fill_height: None, style: @style.BoxStyle(), disabled: None, }
+  {
+    fill_height: None,
+    style: @style.BoxStyle(),
+    properties: Default::default(),
+  }
 }
 
 ///|
@@ -16,17 +20,32 @@ pub fn Box::style(self : Box, style : @style.BoxStyle) -> Box {
 }
 
 ///|
-pub fn Box::disabled(self : Box, value : &@value.BoolValue) -> Box {
-  { ..self, disabled: Some(value), }
+pub impl @view.Content for Box with fn build(self) {
+  self.properties.apply(
+    match self.fill_height {
+      None => @raw.box(style=self.style)
+      Some(height) => @raw.fill_box(height, style=self.style)
+    },
+  )
 }
 
 ///|
-pub impl @view.Content for Box with fn build(self) {
-  match self.fill_height {
-    None => @raw.box(style=self.style, disabled?=self.disabled)
-    Some(height) =>
-      @raw.fill_box(height, style=self.style, disabled?=self.disabled)
-  }
+pub impl @view.Element for Box with fn properties(self) {
+  self.properties
+}
+
+///|
+pub impl @view.Element for Box with fn with_properties(self, properties) {
+  { ..self, properties, }
+}
+
+///|
+pub extend Box with @view.Element::{
+  disabled,
+  debug,
+  component,
+  clip,
+  translated,
 }
 
 ///|

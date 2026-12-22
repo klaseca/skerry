@@ -2,13 +2,14 @@
 package "klaseca/skerry-examples/theming"
 
 import {
+  "klaseca/skerry/elements",
   "klaseca/skerry/style",
   "klaseca/skerry/view",
   "moonbitlang/core/debug",
 }
 
 // Values
-pub fn card(String, Array[&@view.Content], style? : CardStyle) -> @view.View
+pub fn card(String, Array[&@view.Content], style? : CardStyle) -> @elements.Flex
 
 // Errors
 

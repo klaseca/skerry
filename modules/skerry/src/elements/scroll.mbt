@@ -4,7 +4,7 @@ pub struct ScrollView {
   priv axis : @foundation.Axis
   priv offset : @reactive.Signal[Double]?
   priv style : @style.BoxStyle
-  priv disabled : &@value.BoolValue?
+  priv properties : @view.ViewProperties
   priv scrollbar : Bool
   priv scrollbar_style : @style.ScrollbarStyle?
   priv scrollbar_gutter : Bool
@@ -17,7 +17,7 @@ pub fn scroll_view(child : &@view.Content) -> ScrollView {
     axis: Vertical,
     offset: None,
     style: @style.BoxStyle(),
-    disabled: None,
+    properties: Default::default(),
     scrollbar: true,
     scrollbar_style: None,
     scrollbar_gutter: false,
@@ -49,14 +49,6 @@ pub fn ScrollView::style(
 }
 
 ///|
-pub fn ScrollView::disabled(
-  self : ScrollView,
-  value : &@value.BoolValue,
-) -> ScrollView {
-  { ..self, disabled: Some(value), }
-}
-
-///|
 pub fn ScrollView::scrollbar(self : ScrollView, value : Bool) -> ScrollView {
   { ..self, scrollbar: value, }
 }
@@ -79,16 +71,36 @@ pub fn ScrollView::scrollbar_gutter(
 
 ///|
 pub impl @view.Content for ScrollView with fn build(self) {
-  @raw.scroll_view(
-    self.child.build(),
-    axis=self.axis,
-    offset?=self.offset,
-    style=self.style,
-    disabled?=self.disabled,
-    scrollbar=self.scrollbar,
-    scrollbar_style?=self.scrollbar_style,
-    scrollbar_gutter=self.scrollbar_gutter,
+  self.properties.apply(
+    @raw.scroll_view(
+      self.child.build(),
+      axis=self.axis,
+      offset?=self.offset,
+      style=self.style,
+      scrollbar=self.scrollbar,
+      scrollbar_style?=self.scrollbar_style,
+      scrollbar_gutter=self.scrollbar_gutter,
+    ),
   )
+}
+
+///|
+pub impl @view.Element for ScrollView with fn properties(self) {
+  self.properties
+}
+
+///|
+pub impl @view.Element for ScrollView with fn with_properties(self, properties) {
+  { ..self, properties, }
+}
+
+///|
+pub extend ScrollView with @view.Element::{
+  disabled,
+  debug,
+  component,
+  clip,
+  translated,
 }
 
 ///|

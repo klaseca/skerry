@@ -45,7 +45,7 @@ test "debug decorators merge values while preserving identity geometry and alias
   assert_eq(original.key_label, None)
   assert_true(metadata.focusable)
   let initial = @runtime.mount(
-    fn() { @controls.button("Save").build().debug(name="old", source~) },
+    fn() { @controls.button("Save").debug(name="old", source~) },
     text_layout_system=test_text_layout_system(),
   )
   defer initial.dispose()

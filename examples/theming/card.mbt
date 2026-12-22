@@ -48,11 +48,10 @@ pub fn card(
   title : String,
   children : Array[&@view.Content],
   style~ : CardStyle = CardStyle(),
-) -> @view.View {
+) -> @elements.Flex {
   @elements.column()
   .style(style.select(s => s.surface))
   .child(@elements.text(title).style(style.select(s => s.title)))
   .children(children)
-  .build()
   .component("Card")
 }

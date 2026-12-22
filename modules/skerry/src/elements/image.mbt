@@ -2,12 +2,12 @@
 pub struct Image {
   priv value : &@value.ImageValue
   priv style : ImageStyle
-  priv disabled : &@value.BoolValue?
+  priv properties : @view.ViewProperties
 }
 
 ///|
 pub fn image(value : &@value.ImageValue) -> Image {
-  { value, style: ImageStyle(), disabled: None, }
+  { value, style: ImageStyle(), properties: Default::default(), }
 }
 
 ///|
@@ -16,13 +16,27 @@ pub fn Image::style(self : Image, style : ImageStyle) -> Image {
 }
 
 ///|
-pub fn Image::disabled(self : Image, value : &@value.BoolValue) -> Image {
-  { ..self, disabled: Some(value), }
+pub impl @view.Content for Image with fn build(self) {
+  self.properties.apply(@raw.image(self.value, style=self.style))
 }
 
 ///|
-pub impl @view.Content for Image with fn build(self) {
-  @raw.image(self.value, style=self.style, disabled?=self.disabled)
+pub impl @view.Element for Image with fn properties(self) {
+  self.properties
+}
+
+///|
+pub impl @view.Element for Image with fn with_properties(self, properties) {
+  { ..self, properties, }
+}
+
+///|
+pub extend Image with @view.Element::{
+  disabled,
+  debug,
+  component,
+  clip,
+  translated,
 }
 
 ///|

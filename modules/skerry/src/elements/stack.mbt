@@ -1,23 +1,22 @@
 ///|
 pub struct Stack {
   priv fragment : Bool
-  priv disabled : &@value.BoolValue?
+  priv properties : @view.ViewProperties
   priv batches : Children
 }
 
 ///|
 pub fn stack() -> Stack {
-  { fragment: false, disabled: None, batches: Children(@list.List([])), }
+  {
+    fragment: false,
+    properties: Default::default(),
+    batches: Children(@list.List([])),
+  }
 }
 
 ///|
 pub fn fragment() -> Stack {
   { ..stack(), fragment: true, }
-}
-
-///|
-pub fn Stack::disabled(self : Stack, value : &@value.BoolValue) -> Stack {
-  { ..self, disabled: Some(value), }
 }
 
 ///|
@@ -33,11 +32,31 @@ pub fn Stack::children(self : Stack, items : Array[&@view.Content]) -> Stack {
 ///|
 pub impl @view.Content for Stack with fn build(self) {
   let children = self.batches.build()
-  if self.fragment {
-    @raw.fragment(children, disabled?=self.disabled)
+  let view = if self.fragment {
+    @raw.fragment(children)
   } else {
-    @raw.stack(children, disabled?=self.disabled)
+    @raw.stack(children)
   }
+  self.properties.apply(view)
+}
+
+///|
+pub impl @view.Element for Stack with fn properties(self) {
+  self.properties
+}
+
+///|
+pub impl @view.Element for Stack with fn with_properties(self, properties) {
+  { ..self, properties, }
+}
+
+///|
+pub extend Stack with @view.Element::{
+  disabled,
+  debug,
+  component,
+  clip,
+  translated,
 }
 
 ///|

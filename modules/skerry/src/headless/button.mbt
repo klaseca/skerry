@@ -2,14 +2,14 @@
 pub struct Button {
   priv child : &@view.Content
   priv name : &@value.StringValue?
-  priv events : @view.Interaction
+  priv properties : @view.ViewProperties
 }
 
 ///|
 /// Decorate one non-interactive child. Provide an accessible name for
 /// icons and compositions. Text leaves can reuse their applied labels.
 pub fn button(child : &@view.Content) -> Button {
-  { child, name: None, events: Default::default(), }
+  { child, name: None, properties: Default::default(), }
 }
 
 ///|
@@ -21,14 +21,7 @@ pub fn Button::accessible_name(
 }
 
 ///|
-pub impl @view.Interactive for Button with fn interaction(self) {
-  self.events
-}
-
-///|
-pub impl @view.Interactive for Button with fn configure(self, events) {
-  { ..self, events, }
-}
+pub impl @view.Interactive for Button
 
 ///|
 pub extend Button with @view.Interactive::{
@@ -41,8 +34,26 @@ pub extend Button with @view.Interactive::{
   on_pointer_move,
   on_pointer_up,
   on_pointer_cancel,
-  disabled,
   on_hover,
+}
+
+///|
+pub impl @view.Element for Button with fn properties(self) {
+  self.properties
+}
+
+///|
+pub impl @view.Element for Button with fn with_properties(self, properties) {
+  { ..self, properties, }
+}
+
+///|
+pub extend Button with @view.Element::{
+  disabled,
+  debug,
+  component,
+  clip,
+  translated,
 }
 
 ///|
@@ -50,13 +61,7 @@ pub extend Button with @view.Content::{build}
 
 ///|
 pub impl @view.Content for Button with fn build(self) {
-  let can_activate = self.events.on_click is Some(_)
-  self.events
-  .apply(self.child, handle_key_down=fn(event) {
-    match event.key {
-      KeySpace | KeyEnter if event.repeat && can_activate => KeyHandled
-      _ => KeyIgnored
-    }
-  })
+  self.properties
+  .apply_interactive(self.child)
   .semantics(Button, accessible_name?=self.name)
 }

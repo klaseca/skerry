@@ -2,12 +2,12 @@
 pub struct Text {
   priv value : &@value.StringValue
   priv style : TextStyle
-  priv disabled : &@value.BoolValue?
+  priv properties : @view.ViewProperties
 }
 
 ///|
 pub fn text(value : &@value.StringValue) -> Text {
-  { value, style: TextStyle(), disabled: None, }
+  { value, style: TextStyle(), properties: Default::default(), }
 }
 
 ///|
@@ -16,13 +16,27 @@ pub fn Text::style(self : Text, style : TextStyle) -> Text {
 }
 
 ///|
-pub fn Text::disabled(self : Text, value : &@value.BoolValue) -> Text {
-  { ..self, disabled: Some(value), }
+pub impl @view.Content for Text with fn build(self) {
+  self.properties.apply(@raw.text(self.value, style=self.style))
 }
 
 ///|
-pub impl @view.Content for Text with fn build(self) {
-  @raw.text(self.value, style=self.style, disabled?=self.disabled)
+pub impl @view.Element for Text with fn properties(self) {
+  self.properties
+}
+
+///|
+pub impl @view.Element for Text with fn with_properties(self, properties) {
+  { ..self, properties, }
+}
+
+///|
+pub extend Text with @view.Element::{
+  disabled,
+  debug,
+  component,
+  clip,
+  translated,
 }
 
 ///|

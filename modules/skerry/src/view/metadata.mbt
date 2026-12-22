@@ -42,22 +42,27 @@ fn UiNode::debug_metadata(self : UiNode) -> DebugMetadata {
 /// }
 /// ```
 pub fn View::component(self : View, name : String) -> View {
-  let metadata = self.node.debug_metadata()
+  let metadata = self.node.debug_metadata().component(name)
+  view_from_node({ ..self.node, metadata: Some(metadata), })
+}
+
+///|
+fn DebugMetadata::component(
+  self : DebugMetadata,
+  name : String,
+) -> DebugMetadata {
   let id = next_component_id_ref.val
   next_component_id_ref.val = id + 1
-  view_from_node({
-    ..self.node,
-    metadata: Some({
-      ..metadata,
-      components: Some({
-        id,
-        name,
-        debug_name: None,
-        source: None,
-        inner: metadata.components,
-      }),
+  {
+    ..self,
+    components: Some({
+      id,
+      name,
+      debug_name: None,
+      source: None,
+      inner: self.components,
     }),
-  })
+  }
 }
 
 ///|
@@ -84,8 +89,17 @@ pub fn View::debug(
   source? : @diagnostics.SourceLocation,
 ) -> View {
   guard name is Some(_) || source is Some(_) else { return self }
-  let metadata = self.node.debug_metadata()
-  let metadata = match metadata.components {
+  let metadata = self.node.debug_metadata().debug(name, source)
+  view_from_node({ ..self.node, metadata: Some(metadata), })
+}
+
+///|
+fn DebugMetadata::debug(
+  metadata : DebugMetadata,
+  name : String?,
+  source : @diagnostics.SourceLocation?,
+) -> DebugMetadata {
+  match metadata.components {
     Some(component) =>
       {
         ..metadata,
@@ -118,7 +132,6 @@ pub fn View::debug(
         },
       }
   }
-  view_from_node({ ..self.node, metadata: Some(metadata), })
 }
 
 ///|

@@ -1,6 +1,6 @@
 ///|
 pub struct Flex {
-  priv disabled : &@value.BoolValue?
+  priv properties : @view.ViewProperties
   priv horizontal : Bool
   priv style : FlexStyle
   priv batches : Children
@@ -9,7 +9,7 @@ pub struct Flex {
 ///|
 pub fn row() -> Flex {
   {
-    disabled: None,
+    properties: Default::default(),
     horizontal: true,
     style: FlexStyle(),
     batches: Children(@list.List([])),
@@ -27,11 +27,6 @@ pub fn Flex::style(self : Flex, style : FlexStyle) -> Flex {
 }
 
 ///|
-pub fn Flex::disabled(self : Flex, value : &@value.BoolValue) -> Flex {
-  { ..self, disabled: Some(value), }
-}
-
-///|
 /// Append without mutating earlier versions of this container.
 pub fn Flex::child(self : Flex, item : &@view.Content) -> Flex {
   self.children([item])
@@ -46,11 +41,31 @@ pub fn Flex::children(self : Flex, items : Array[&@view.Content]) -> Flex {
 ///|
 pub impl @view.Content for Flex with fn build(self) {
   let children = self.batches.build()
-  if self.horizontal {
-    @raw.row(children, style=self.style, disabled?=self.disabled)
+  let view = if self.horizontal {
+    @raw.row(children, style=self.style)
   } else {
-    @raw.column(children, style=self.style, disabled?=self.disabled)
+    @raw.column(children, style=self.style)
   }
+  self.properties.apply(view)
+}
+
+///|
+pub impl @view.Element for Flex with fn properties(self) {
+  self.properties
+}
+
+///|
+pub impl @view.Element for Flex with fn with_properties(self, properties) {
+  { ..self, properties, }
+}
+
+///|
+pub extend Flex with @view.Element::{
+  disabled,
+  debug,
+  component,
+  clip,
+  translated,
 }
 
 ///|

@@ -278,6 +278,55 @@ The content callbacks of `App`, `mount`, `style_scope`, `show`, `for_each`,
 `popup` and `modal` build their result inside the corresponding scope.
 Hidden branches stay lazy and keyed rows retain their identity.
 `interactive`, `viewport` and overlay anchors accept content directly.
+Apply `.debug()`, `.component()`, `.clip()` and `.translated()` directly to
+builders. Each method preserves the builder type, so you can still call
+`.style()` or `.on_click()` afterwards. The last translation wins. Each
+`.component()` starts a new diagnostic level for subsequent `.debug()` calls.
+On an existing `View` the same methods return a `View` immediately.
+
+Most custom components can return an existing builder. For a new type,
+implement `Content` to participate in composition. To support these methods
+and `.disabled()`, implement `Element`, store `ViewProperties` and apply them to
+the root once during construction. Expose the methods with `pub extend`.
+
+```mbt check
+///|
+pub struct SaveAction {
+  save : () -> Unit
+  properties : @view.ViewProperties
+}
+
+///|
+pub impl @view.Element for SaveAction with fn properties(self) {
+  self.properties
+}
+
+///|
+pub impl @view.Element for SaveAction with fn with_properties(self, properties) {
+  { ..self, properties, }
+}
+
+///|
+pub impl @view.Content for SaveAction with fn build(self) {
+  self.properties.apply(@controls.button("Save").on_click(self.save).build())
+}
+
+///|
+pub extend SaveAction with @view.Element::{disabled, debug, component, clip, translated}
+
+///|
+test {
+  let action = SaveAction::{ save: fn() { () }, properties: Default::default() }
+  ignore(action.debug(name="save").component("ToolbarAction"))
+}
+```
+
+For interactive builders, implement `@view.Interactive` and expose the desired
+handlers with `pub extend`. The usual `properties.apply(view)` installs any
+configured handlers. Use `properties.apply_interactive(child, activate=...)`
+for a focusable control with a built-in action. It runs the action before
+the click observer and applies the shared properties once.
+
 Call `.build()` when a low-level API requires a concrete `View`, for example
 when assembling the child array for `@view.container`.
 
@@ -1910,7 +1959,7 @@ decorators preserve metadata, including on custom controls.
 
 ```mbt nocheck
 ///|
-let save = @controls.button("Save").build().debug(
+let save = @controls.button("Save").debug(
   name="save button",
   source=@diagnostics.SourceLocation(file="src/editor.mbt", line=42, column=5),
 )

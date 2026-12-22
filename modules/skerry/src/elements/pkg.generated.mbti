@@ -2,6 +2,7 @@
 package "klaseca/skerry/elements"
 
 import {
+  "klaseca/skerry/diagnostics",
   "klaseca/skerry/foundation",
   "klaseca/skerry/reactive",
   "klaseca/skerry/style",
@@ -36,9 +37,14 @@ pub struct Box {
   // private fields
 }
 pub fn Box::build(Self) -> @view.View
+pub fn Box::clip(Self) -> Self
+pub fn Box::component(Self, String) -> Self
+pub fn Box::debug(Self, name? : String, source? : @diagnostics.SourceLocation) -> Self
 pub fn Box::disabled(Self, &@klaseca/skerry/reactive/value.BoolValue) -> Self
 pub fn Box::style(Self, @style.BoxStyle) -> Self
+pub fn Box::translated(Self, @foundation.Point) -> Self
 pub impl @view.Content for Box
+pub impl @view.Element for Box
 
 pub struct Flex {
   // private fields
@@ -46,30 +52,45 @@ pub struct Flex {
 pub fn Flex::build(Self) -> @view.View
 pub fn Flex::child(Self, &@view.Content) -> Self
 pub fn Flex::children(Self, Array[&@view.Content]) -> Self
+pub fn Flex::clip(Self) -> Self
+pub fn Flex::component(Self, String) -> Self
+pub fn Flex::debug(Self, name? : String, source? : @diagnostics.SourceLocation) -> Self
 pub fn Flex::disabled(Self, &@klaseca/skerry/reactive/value.BoolValue) -> Self
 pub fn Flex::style(Self, @style.FlexStyle) -> Self
+pub fn Flex::translated(Self, @foundation.Point) -> Self
 pub impl @view.Content for Flex
+pub impl @view.Element for Flex
 
 pub struct Image {
   // private fields
 }
 pub fn Image::build(Self) -> @view.View
+pub fn Image::clip(Self) -> Self
+pub fn Image::component(Self, String) -> Self
+pub fn Image::debug(Self, name? : String, source? : @diagnostics.SourceLocation) -> Self
 pub fn Image::disabled(Self, &@klaseca/skerry/reactive/value.BoolValue) -> Self
 pub fn Image::style(Self, @style.ImageStyle) -> Self
+pub fn Image::translated(Self, @foundation.Point) -> Self
 pub impl @view.Content for Image
+pub impl @view.Element for Image
 
 pub struct ScrollView {
   // private fields
 }
 pub fn ScrollView::axis(Self, @foundation.Axis) -> Self
 pub fn ScrollView::build(Self) -> @view.View
+pub fn ScrollView::clip(Self) -> Self
+pub fn ScrollView::component(Self, String) -> Self
+pub fn ScrollView::debug(Self, name? : String, source? : @diagnostics.SourceLocation) -> Self
 pub fn ScrollView::disabled(Self, &@klaseca/skerry/reactive/value.BoolValue) -> Self
 pub fn ScrollView::offset(Self, @reactive.Signal[Double]) -> Self
 pub fn ScrollView::scrollbar(Self, Bool) -> Self
 pub fn ScrollView::scrollbar_gutter(Self, Bool) -> Self
 pub fn ScrollView::scrollbar_style(Self, @style.ScrollbarStyle) -> Self
 pub fn ScrollView::style(Self, @style.BoxStyle) -> Self
+pub fn ScrollView::translated(Self, @foundation.Point) -> Self
 pub impl @view.Content for ScrollView
+pub impl @view.Element for ScrollView
 
 pub struct Stack {
   // private fields
@@ -77,16 +98,26 @@ pub struct Stack {
 pub fn Stack::build(Self) -> @view.View
 pub fn Stack::child(Self, &@view.Content) -> Self
 pub fn Stack::children(Self, Array[&@view.Content]) -> Self
+pub fn Stack::clip(Self) -> Self
+pub fn Stack::component(Self, String) -> Self
+pub fn Stack::debug(Self, name? : String, source? : @diagnostics.SourceLocation) -> Self
 pub fn Stack::disabled(Self, &@klaseca/skerry/reactive/value.BoolValue) -> Self
+pub fn Stack::translated(Self, @foundation.Point) -> Self
 pub impl @view.Content for Stack
+pub impl @view.Element for Stack
 
 pub struct Text {
   // private fields
 }
 pub fn Text::build(Self) -> @view.View
+pub fn Text::clip(Self) -> Self
+pub fn Text::component(Self, String) -> Self
+pub fn Text::debug(Self, name? : String, source? : @diagnostics.SourceLocation) -> Self
 pub fn Text::disabled(Self, &@klaseca/skerry/reactive/value.BoolValue) -> Self
 pub fn Text::style(Self, @style.TextStyle) -> Self
+pub fn Text::translated(Self, @foundation.Point) -> Self
 pub impl @view.Content for Text
+pub impl @view.Element for Text
 
 // Type aliases
 pub using @style {type FlexStyle}

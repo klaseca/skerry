@@ -42,13 +42,7 @@ priv struct NodeGeometry {
 /// The translation is inherited by descendants and does not change scroll extent.
 /// Calling this again replaces the previous translation on this node.
 pub fn View::translated(self : View, offset : @foundation.Point) -> View {
-  let previous = self.node.geometry.unwrap_or({
-    translation: Point(x=0.0, y=0.0),
-    clip_frame: false,
-    scroll: None,
-    theme: None,
-    overlay: None,
-  })
+  let previous = self.node.current_geometry()
   view_from_node({
     ..self.node,
     geometry: Some({ ..previous, translation: offset, }),
@@ -56,16 +50,21 @@ pub fn View::translated(self : View, offset : @foundation.Point) -> View {
 }
 
 ///|
-/// Clip this node and its descendants to its translated outer frame. Layout and
-/// identity are preserved; input uses the same effective ancestor clip as paint.
-pub fn View::clip(self : View) -> View {
-  let previous = self.node.geometry.unwrap_or({
+fn UiNode::current_geometry(self : UiNode) -> GeometrySpec {
+  self.geometry.unwrap_or({
     translation: Point(x=0.0, y=0.0),
     clip_frame: false,
     scroll: None,
     theme: None,
     overlay: None,
   })
+}
+
+///|
+/// Clip this node and its descendants to its translated outer frame. Layout and
+/// identity are preserved; input uses the same effective ancestor clip as paint.
+pub fn View::clip(self : View) -> View {
+  let previous = self.node.current_geometry()
   view_from_node({
     ..self.node,
     geometry: Some({ ..previous, clip_frame: true, }),

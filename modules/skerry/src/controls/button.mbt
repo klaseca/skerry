@@ -2,7 +2,7 @@
 pub struct Button {
   priv label : &@value.StringValue
   priv style : ButtonStyle?
-  priv events : @view.Interaction
+  priv properties : @view.ViewProperties
 }
 
 ///|
@@ -23,7 +23,7 @@ pub struct Button {
 /// }
 /// ```
 pub fn button(label : &@value.StringValue) -> Button {
-  { label, style: None, events: Default::default(), }
+  { label, style: None, properties: Default::default(), }
 }
 
 ///|
@@ -37,14 +37,7 @@ pub fn Button::style(self : Button, value : ButtonStyle) -> Button {
 }
 
 ///|
-pub impl @view.Interactive for Button with fn interaction(self) {
-  self.events
-}
-
-///|
-pub impl @view.Interactive for Button with fn configure(self, events) {
-  { ..self, events, }
-}
+pub impl @view.Interactive for Button
 
 ///|
 pub extend Button with @view.Interactive::{
@@ -57,8 +50,26 @@ pub extend Button with @view.Interactive::{
   on_pointer_move,
   on_pointer_up,
   on_pointer_cancel,
-  disabled,
   on_hover,
+}
+
+///|
+pub impl @view.Element for Button with fn properties(self) {
+  self.properties
+}
+
+///|
+pub impl @view.Element for Button with fn with_properties(self, properties) {
+  { ..self, properties, }
+}
+
+///|
+pub extend Button with @view.Element::{
+  disabled,
+  debug,
+  component,
+  clip,
+  translated,
 }
 
 ///|
@@ -78,5 +89,5 @@ pub impl @view.Content for Button with fn build(self) {
     reactivity=@view.Reactivity().with_text(label),
   )
 
-  @view.Interactive::configure(@headless.button(child), self.events).build()
+  @view.Element::with_properties(@headless.button(child), self.properties).build()
 }

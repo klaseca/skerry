@@ -92,22 +92,6 @@ pub struct ImageContent {
 pub fn ImageContent::ImageContent(&@klaseca/skerry/value.ImageValue) -> Self
 pub fn ImageContent::get(Self) -> @foundation.Image
 
-#derive(Default)
-pub struct Interaction {
-  on_click : (() -> Unit)?
-  on_focus : (() -> Unit)?
-  on_blur : (() -> Unit)?
-  on_key_down : ((@foundation.KeyEvent) -> Unit)?
-  on_text_input : ((String) -> Unit)?
-  on_pointer_down : ((@foundation.PointerEvent) -> Unit)?
-  on_pointer_move : ((@foundation.PointerEvent) -> Unit)?
-  on_pointer_up : ((@foundation.PointerEvent) -> Unit)?
-  on_pointer_cancel : (() -> Unit)?
-  disabled : &@klaseca/skerry/reactive/value.BoolValue?
-  on_hover : ((Bool) -> Unit)?
-}
-pub fn Interaction::apply(Self, &Content, handle_key_down? : (@foundation.KeyEvent) -> KeyHandling) -> View
-
 #derive(Eq)
 pub(all) enum KeyHandling {
   KeyIgnored
@@ -302,6 +286,14 @@ pub fn View::text_input_path(Self, Array[Int32], String) -> Bool
 pub fn View::translated(Self, @foundation.Point) -> Self
 pub impl Content for View
 
+#derive(Default)
+pub struct ViewProperties {
+  // private fields
+}
+pub fn ViewProperties::apply(Self, View) -> View
+pub fn ViewProperties::apply_interactive(Self, &Content, editable? : Bool, activate? : () -> Unit, handle_key_down? : (@foundation.KeyEvent) -> KeyHandling) -> View
+pub fn ViewProperties::disabled(Self, &@klaseca/skerry/reactive/value.BoolValue) -> Self
+
 // Type aliases
 pub type Measure = (Double, Double) -> @foundation.IntrinsicSize
 
@@ -310,9 +302,17 @@ pub(open) trait Content {
   fn build(Self) -> View
 }
 
-pub(open) trait Interactive {
-  fn interaction(Self) -> Interaction
-  fn configure(Self, Interaction) -> Self
+pub(open) trait Element {
+  fn properties(Self) -> ViewProperties
+  fn with_properties(Self, ViewProperties) -> Self
+  fn disabled(Self, &@klaseca/skerry/reactive/value.BoolValue) -> Self = _
+  fn debug(Self, name? : String, source? : @diagnostics.SourceLocation) -> Self = _
+  fn component(Self, String) -> Self = _
+  fn clip(Self) -> Self = _
+  fn translated(Self, @foundation.Point) -> Self = _
+}
+
+pub(open) trait Interactive : Element {
   fn on_click(Self, () -> Unit) -> Self = _
   fn on_focus(Self, () -> Unit) -> Self = _
   fn on_blur(Self, () -> Unit) -> Self = _
@@ -322,6 +322,5 @@ pub(open) trait Interactive {
   fn on_pointer_move(Self, (@foundation.PointerEvent) -> Unit) -> Self = _
   fn on_pointer_up(Self, (@foundation.PointerEvent) -> Unit) -> Self = _
   fn on_pointer_cancel(Self, () -> Unit) -> Self = _
-  fn disabled(Self, &@klaseca/skerry/reactive/value.BoolValue) -> Self = _
   fn on_hover(Self, (Bool) -> Unit) -> Self = _
 }
