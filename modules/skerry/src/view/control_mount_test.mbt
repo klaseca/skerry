@@ -4,9 +4,13 @@ test "checkbox and radio instances own independent values in each root" {
     let changes : Array[Bool] = []
     let create = fn() {
       if radio {
-        @legacy.radio(on_change=fn(event) { changes.push(event.value) })
+        @controls.radio()
+        .on_change(fn(event) { changes.push(event.value) })
+        .build()
       } else {
-        @legacy.checkbox(on_change=fn(event) { changes.push(event.value) })
+        @controls.checkbox()
+        .on_change(fn(event) { changes.push(event.value) })
+        .build()
       }
     }
     let first = @runtime.mount(
@@ -105,9 +109,13 @@ test "creating fresh uncontrolled controls after disposal starts a fresh state l
     let changes : Array[Bool] = []
     let create = fn() {
       if radio {
-        @legacy.radio(on_change=fn(event) { changes.push(event.value) })
+        @controls.radio()
+        .on_change(fn(event) { changes.push(event.value) })
+        .build()
       } else {
-        @legacy.checkbox(on_change=fn(event) { changes.push(event.value) })
+        @controls.checkbox()
+        .on_change(fn(event) { changes.push(event.value) })
+        .build()
       }
     }
     for _ in 0..<2 {
@@ -239,9 +247,9 @@ test "shared explicit checkbox and radio signals stay shared after one root disp
     let selected = @reactive.signal(false)
     let create = fn() {
       if radio {
-        @legacy.radio(selected~)
+        @controls.radio().selected(selected).build()
       } else {
-        @legacy.checkbox(checked=selected)
+        @controls.checkbox().checked(selected).build()
       }
     }
     let first = @runtime.mount(
@@ -275,8 +283,12 @@ test "a fresh subtree starts with new uncontrolled state when recreated to the s
   let edits : Array[String] = []
   let create = fn() {
     @elements.column([
-      @legacy.checkbox(on_change=fn(event) { checks.push(event.value) }),
-      @legacy.radio(on_change=fn(event) { radios.push(event.value) }),
+      @controls.checkbox()
+      .on_change(fn(event) { checks.push(event.value) })
+      .build(),
+      @controls.radio()
+      .on_change(fn(event) { radios.push(event.value) })
+      .build(),
       @legacy.text_input(on_change=fn(event) { edits.push(event.value) }),
     ])
   }
@@ -310,7 +322,9 @@ test "keyed reorder retains control state and removing the key ends its lifetime
   let edits : Array[(Int32, String)] = []
   let create = fn(key) {
     @elements.column([
-      @legacy.checkbox(on_change=fn(event) { checks.push((key, event.value)) }),
+      @controls.checkbox()
+      .on_change(fn(event) { checks.push((key, event.value)) })
+      .build(),
       @legacy.text_input(on_change=fn(event) { edits.push((key, event.value)) }),
     ])
   }

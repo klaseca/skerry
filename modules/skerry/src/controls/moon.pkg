@@ -7,8 +7,6 @@ import {
   "klaseca/skerry/style",
   "klaseca/skerry/value",
   "klaseca/skerry/internal/control_style",
-}
-
-import {
+  "klaseca/skerry/text",
   "klaseca/skerry/reactive",
-} for "test"
+}

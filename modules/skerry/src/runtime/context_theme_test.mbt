@@ -67,10 +67,10 @@ test "subtree theme and nested derived theme update paint while keeping input an
               }),
               fn() {
                 initial.push(@environment.current_theme())
-                @legacy.checkbox(
-                  label="checked",
-                  checked=@reactive.signal(true),
-                )
+                @controls.checkbox()
+                .label("checked")
+                .checked(@reactive.signal(true))
+                .build()
               },
             ),
           ])

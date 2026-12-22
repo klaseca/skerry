@@ -222,7 +222,7 @@ test "input submit callback can repaint another control without reflow" {
     fn() {
       @elements.column([
         @legacy.text_input(on_submit=fn(_) { checked.set(true) }),
-        @legacy.checkbox(checked~),
+        @controls.checkbox().checked(checked).build(),
       ])
     },
     text_layout_system=test_text_layout_system(),

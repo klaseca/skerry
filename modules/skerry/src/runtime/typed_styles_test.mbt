@@ -130,15 +130,17 @@ test "indicator metrics and gap affect measurement painting and theme invalidati
     let frame = @style.BoxStyle().shrink(0.0)
     @style.Theme(
       styles=@style.Styles()
-        .add(@legacy.CheckboxStyle().indicator(indicator).frame(frame).gap(gap))
-        .add(@legacy.RadioStyle().indicator(indicator).frame(frame).gap(gap)),
+        .add(
+          @controls.CheckboxStyle().indicator(indicator).frame(frame).gap(gap),
+        )
+        .add(@controls.RadioStyle().indicator(indicator).frame(frame).gap(gap)),
     )
   }
   let root = @runtime.mount(
     fn() {
       @elements.column([
-        @legacy.checkbox(label="Check"),
-        @legacy.radio(label="Radio"),
+        @controls.checkbox().label("Check").build(),
+        @controls.radio().label("Radio").build(),
       ])
     },
     theme=make_theme(30.0, 36.0, 14.0),
@@ -257,11 +259,11 @@ test "input text alignment agrees with pointer selection before painting" {
 test "nonfinite and negative indicator geometry produces empty finite boxes" {
   let root = @runtime.mount(
     fn() {
-      @legacy.checkbox(
-        style=@legacy.CheckboxStyle()
-          .indicator(@style.BoxStyle().width(@double.infinity).height(-10.0))
-          .frame(BoxStyle())
-          .gap(@double.not_a_number),
+      @controls.checkbox().style(
+        @controls.CheckboxStyle()
+        .indicator(@style.BoxStyle().width(@double.infinity).height(-10.0))
+        .frame(BoxStyle())
+        .gap(@double.not_a_number),
       )
     },
     text_layout_system=test_text_layout_system(),

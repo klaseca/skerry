@@ -33,9 +33,9 @@ test "button base shares one activation boundary with its decorative child" {
   let point = @foundation.Point(x=2.0, y=2.0)
   assert_true(root.click_at(size~, point~))
   assert_eq(count.val, 3)
-  name.set("Insert")
-  assert_eq(root.dirty(), NeedsPaint)
   ignore(root.record_scene(size~))
+  name.set("Insert")
+  assert_eq(root.dirty(), Clean)
   let node = root.snapshot().unwrap().tree.nodes[1]
   assert_eq(node.id, nodes[1].id)
   assert_true(node.state.focused)

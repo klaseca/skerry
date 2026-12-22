@@ -4,8 +4,11 @@ test "component instances resolve independent root themes and palette changes re
     @elements.column([
       @elements.text("text"),
       @controls.button("button").build(),
-      @legacy.checkbox(label="check", checked=@reactive.signal(true)),
-      @legacy.radio(label="radio", selected=@reactive.signal(true)),
+      @controls.checkbox()
+      .label("check")
+      .checked(@reactive.signal(true))
+      .build(),
+      @controls.radio().label("radio").selected(@reactive.signal(true)).build(),
       @legacy.text_input(placeholder="hint"),
       @controls.button("disabled").disabled(true).build(),
     ])
@@ -172,8 +175,8 @@ test "component theme states resolve before local base and state overrides" {
   let theme = @style.Theme(
     styles=@style.Styles()
       .add(@controls.ButtonStyle().surface(component))
-      .add(@legacy.CheckboxStyle().frame(component))
-      .add(@legacy.RadioStyle().frame(component))
+      .add(@controls.CheckboxStyle().frame(component))
+      .add(@controls.RadioStyle().frame(component))
       .add(@legacy.TextInputStyle().surface(component)),
   )
   let size = @foundation.Size(width=150.0, height=50.0)
@@ -238,8 +241,8 @@ test "disabled theme colors remain literal while local normal colors still fade"
   let theme = @style.Theme(
     styles=@style.Styles()
       .add(@controls.ButtonStyle().surface(component))
-      .add(@legacy.CheckboxStyle().frame(component))
-      .add(@legacy.RadioStyle().frame(component))
+      .add(@controls.CheckboxStyle().frame(component))
+      .add(@controls.RadioStyle().frame(component))
       .add(@legacy.TextInputStyle().surface(component)),
   )
   for kind in 0..<4 {
@@ -474,8 +477,8 @@ test "component part colors override palette roles independently of local text s
   let theme = @style.Theme(
     palette=@style.Palette::dark(),
     styles=@style.Styles()
-      .add(@legacy.CheckboxStyle().marker_color(marker))
-      .add(@legacy.RadioStyle().marker_color(marker))
+      .add(@controls.CheckboxStyle().marker_color(marker))
+      .add(@controls.RadioStyle().marker_color(marker))
       .add(
         @legacy.TextInputStyle().placeholder(
           @elements.TextStyle().color(placeholder),
@@ -485,8 +488,14 @@ test "component part colors override palette roles independently of local text s
   let root = @runtime.mount(
     fn() {
       @elements.column([
-        @legacy.checkbox(label="check", checked=@reactive.signal(true)),
-        @legacy.radio(label="radio", selected=@reactive.signal(true)),
+        @controls.checkbox()
+        .label("check")
+        .checked(@reactive.signal(true))
+        .build(),
+        @controls.radio()
+        .label("radio")
+        .selected(@reactive.signal(true))
+        .build(),
         @legacy.text_input(
           placeholder="hint",
           style=@legacy.TextInputStyle().surface(

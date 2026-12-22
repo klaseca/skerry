@@ -112,7 +112,7 @@ pub fn LayoutState::set_theme_override(
   if layout_changed {
     self.invalidate()
   }
-  self.painted = false
+  self.clear_painted_state()
   true
 }
 

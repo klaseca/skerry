@@ -5,8 +5,14 @@ fn controls_with_text(source : &@value.StringValue) -> @view.View {
     @controls.button(source)
     .style(@controls.ButtonStyle().surface(style))
     .build(),
-    @legacy.checkbox(label=source, style=@legacy.CheckboxStyle().frame(style)),
-    @legacy.radio(label=source, style=@legacy.RadioStyle().frame(style)),
+    @controls.checkbox()
+    .label(source)
+    .style(@controls.CheckboxStyle().frame(style))
+    .build(),
+    @controls.radio()
+    .label(source)
+    .style(@controls.RadioStyle().frame(style))
+    .build(),
     @legacy.text_input(
       placeholder=source,
       style=@legacy.TextInputStyle().surface(style),
@@ -51,8 +57,8 @@ test "control labels and placeholders accept all StringValue forms" {
     ])
     title.set("before")
   }
-  ignore(@legacy.checkbox())
-  ignore(@legacy.radio())
+  ignore(@controls.checkbox().build())
+  ignore(@controls.radio().build())
   ignore(@legacy.text_input())
 }
 
@@ -127,7 +133,6 @@ test "button label changes preserve focus pointer capture and keyboard press" {
       .on_click(fn() { clicks.val += 1 })
       .on_blur(fn() { blurs.val += 1 })
       .on_pointer_cancel(fn() { cancels.val += 1 })
-      .build()
     },
     text_layout_system=test_text_layout_system(),
   )
@@ -167,16 +172,16 @@ test "label wrapping and empty choice labels remeasure without changing models o
         @controls.button(label)
         .style(@controls.ButtonStyle().surface(style))
         .build(),
-        @legacy.checkbox(
-          checked~,
-          label~,
-          style=@legacy.CheckboxStyle().frame(style),
-        ),
-        @legacy.radio(
-          selected~,
-          label~,
-          style=@legacy.RadioStyle().frame(style),
-        ),
+        @controls.checkbox()
+        .checked(checked)
+        .label(label)
+        .style(@controls.CheckboxStyle().frame(style))
+        .build(),
+        @controls.radio()
+        .selected(selected)
+        .label(label)
+        .style(@controls.RadioStyle().frame(style))
+        .build(),
       ])
     },
     text_layout_system=test_text_layout_system(),
@@ -398,8 +403,8 @@ test "frame wakeup sees final control strings after a batch" {
     fn() {
       @elements.column([
         @controls.button(label).build(),
-        @legacy.checkbox(label~),
-        @legacy.radio(label~),
+        @controls.checkbox().label(label).build(),
+        @controls.radio().label(label).build(),
         @legacy.text_input(value~, placeholder~),
       ])
     },

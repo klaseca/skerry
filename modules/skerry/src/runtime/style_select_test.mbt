@@ -436,10 +436,10 @@ test "nested live placeholder and indicator freeze metrics before paint" {
           placeholder="Hint",
           style=@legacy.TextInputStyle().placeholder(placeholder),
         ),
-        @legacy.checkbox(
-          label="Check",
-          style=@legacy.CheckboxStyle().indicator(indicator),
-        ),
+        @controls.checkbox()
+        .label("Check")
+        .style(@controls.CheckboxStyle().indicator(indicator))
+        .build(),
       ])
     },
     text_layout_system=test_text_layout_system(),
@@ -474,9 +474,7 @@ test "equal nested source results leave a painted root clean" {
   })
   let root = @runtime.mount(
     fn() {
-      @controls.button("Label")
-      .style(@controls.ButtonStyle().label(label))
-      .build()
+      @controls.button("Label").style(@controls.ButtonStyle().label(label))
     },
     text_layout_system=test_text_layout_system(),
   )

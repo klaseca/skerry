@@ -305,7 +305,7 @@ test "control decoration tokens and plain input colors use the same concrete pal
   let green = @foundation.Color::rgb(r=40, g=170, b=80)
   let theme = @style.Theme(
       styles=@style.Styles()
-        .add(@legacy.CheckboxStyle().marker_color(marker))
+        .add(@controls.CheckboxStyle().marker_color(marker))
         .add(
           @legacy.TextInputStyle()
           .caret_color(caret)
@@ -320,10 +320,10 @@ test "control decoration tokens and plain input colors use the same concrete pal
   let root = @runtime.mount(
     fn() {
       @elements.column([
-        @legacy.checkbox(
-          checked=@reactive.signal(true),
-          style=@legacy.CheckboxStyle().frame(@style.BoxStyle().height(30.0)),
-        ),
+        @controls.checkbox()
+        .checked(@reactive.signal(true))
+        .style(@controls.CheckboxStyle().frame(@style.BoxStyle().height(30.0)))
+        .build(),
         @legacy.text_input(
           placeholder="Hint",
           style=@legacy.TextInputStyle().surface(
@@ -394,9 +394,7 @@ test "active state token appearances retheme without losing focus or pointer cap
     .pressed(@style.Appearance().stroke(@style.border_token, width=3.0))
   let root = @runtime.mount(
     fn() {
-      @controls.button("active")
-      .style(@controls.ButtonStyle().surface(style))
-      .build()
+      @controls.button("active").style(@controls.ButtonStyle().surface(style))
     },
     text_layout_system=test_text_layout_system(),
   )

@@ -30,7 +30,7 @@ fn LayoutState::invalidate_geometry(self : LayoutState) -> Unit {
   self.geometry_key = None
   self.paint_cache.geometry = None
   self.paint_cache.layers = []
-  self.painted = false
+  self.clear_painted_state()
 }
 
 ///|
@@ -73,7 +73,7 @@ fn LayoutState::project_geometry(
     viewport,
   )
   if self.painted && previous != Some(geometry) {
-    self.painted = false
+    self.clear_painted_state()
   }
   // Standalone style resolution can run application producers. Invalidation
   // or disposal during that work must not restore a stale projection.
@@ -88,7 +88,7 @@ fn LayoutState::project_geometry(
     self.geometry = Some(geometry)
     self.geometry_key = key
   } else {
-    self.painted = false
+    self.clear_painted_state()
   }
   geometry
 }

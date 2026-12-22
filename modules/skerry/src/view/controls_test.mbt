@@ -81,9 +81,10 @@ test "checkbox writes checked signal from pointer and keyboard" {
   let changes : Array[Bool] = []
   let root = @runtime.mount(
     fn() {
-      @legacy.checkbox(checked~, label="Accept", on_change=fn(checked) {
-        changes.push(checked.value)
-      })
+      @controls.checkbox()
+      .checked(checked)
+      .label("Accept")
+      .on_change(fn(checked) { changes.push(checked.value) })
     },
     text_layout_system=test_text_layout_system(),
   )
@@ -112,9 +113,9 @@ test "uncontrolled checkbox keeps local checked state" {
   let changes : Array[Bool] = []
   let root = @runtime.mount(
     fn() {
-      @legacy.checkbox(label="Accept", on_change=fn(checked) {
-        changes.push(checked.value)
-      })
+      @controls.checkbox()
+      .label("Accept")
+      .on_change(fn(checked) { changes.push(checked.value) })
     },
     text_layout_system=test_text_layout_system(),
   )
@@ -143,9 +144,10 @@ test "radio selects signal from pointer and keyboard" {
   let changes : Array[Bool] = []
   let root = @runtime.mount(
     fn() {
-      @legacy.radio(selected~, label="Option", on_change=fn(selected) {
-        changes.push(selected.value)
-      })
+      @controls.radio()
+      .selected(selected)
+      .label("Option")
+      .on_change(fn(selected) { changes.push(selected.value) })
     },
     text_layout_system=test_text_layout_system(),
   )
@@ -172,9 +174,9 @@ test "uncontrolled radio keeps local selected state" {
   let changes : Array[Bool] = []
   let root = @runtime.mount(
     fn() {
-      @legacy.radio(label="Option", on_change=fn(selected) {
-        changes.push(selected.value)
-      })
+      @controls.radio()
+      .label("Option")
+      .on_change(fn(selected) { changes.push(selected.value) })
     },
     text_layout_system=test_text_layout_system(),
   )
@@ -207,7 +209,7 @@ test "radio group selects one value from options" {
         ["one", "two"],
         label=fn(value) { if value == "one" { "One" } else { "Two" } },
         style=@elements.FlexStyle().spacing(4.0),
-        item_style=@legacy.RadioStyle().frame(
+        item_style=@controls.RadioStyle().frame(
           @style.BoxStyle().width(160.0).height(24.0),
         ),
         on_change=fn(value) { changes.push(value.value) },

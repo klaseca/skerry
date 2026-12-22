@@ -3,6 +3,8 @@
 #derive(Debug, Eq)
 pub(all) enum Semantics {
   Button(name~ : String, can_activate~ : Bool)
+  Checkbox(name~ : String, checked~ : Bool)
+  Radio(name~ : String, selected~ : Bool)
 }
 
 ///|

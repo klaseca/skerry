@@ -9,7 +9,9 @@ test "checkbox proposals precede writes cancellation is per event and external w
   let events : Array[@foundation.ChangeEvent[Bool]] = []
   let root = @runtime.mount(
     fn() {
-      @legacy.checkbox(checked~, on_change=fn(event) {
+      @controls.checkbox()
+      .checked(checked)
+      .on_change(fn(event) {
         proposals.push((checked.peek(), event.value))
         events.push(event)
         if cancel.val {
@@ -49,7 +51,9 @@ test "radio and generic radio group cancel before selecting and ignore selected 
   let radio_values : Array[(Bool, Bool)] = []
   let radio = @runtime.mount(
     fn() {
-      @legacy.radio(selected~, on_change=fn(event) {
+      @controls.radio()
+      .selected(selected)
+      .on_change(fn(event) {
         radio_values.push((selected.peek(), event.value))
         if cancel.val {
           event.prevent_default()
@@ -135,18 +139,22 @@ test "controls without supplied signals keep their own state with optional veto"
   let root = @runtime.mount(
     fn() {
       @elements.column([
-        @legacy.checkbox(on_change=fn(event) {
+        @controls.checkbox()
+        .on_change(fn(event) {
           checked.push(event.value)
           if cancel.val {
             event.prevent_default()
           }
-        }),
-        @legacy.radio(on_change=fn(event) {
+        })
+        .build(),
+        @controls.radio()
+        .on_change(fn(event) {
           selected.push(event.value)
           if cancel.val {
             event.prevent_default()
           }
-        }),
+        })
+        .build(),
         @legacy.text_input(on_change=fn(event) {
           text.push(event.value)
           if cancel.val {
@@ -351,9 +359,9 @@ test "disposing a root in a change handler skips the default write" {
   let checked = @reactive.signal(false)
   let root = @runtime.mount(
     fn() {
-      @legacy.checkbox(checked~, on_change=fn(_) {
-        active.val.unwrap().dispose()
-      })
+      @controls.checkbox()
+      .checked(checked)
+      .on_change(fn(_) { active.val.unwrap().dispose() })
     },
     text_layout_system=test_text_layout_system(),
   )
@@ -371,7 +379,12 @@ test "disabling an ancestor from a proposal blocks the default write" {
   let root = @runtime.mount(
     fn() {
       @elements.column(
-        [@legacy.checkbox(checked~, on_change=fn(_) { disabled.set(true) })],
+        [
+          @controls.checkbox()
+          .checked(checked)
+          .on_change(fn(_) { disabled.set(true) })
+          .build(),
+        ],
         disabled~,
       )
     },
@@ -389,7 +402,10 @@ test "removing and remounting a fresh View cannot revive a pending change" {
   let visible = @reactive.signal(true)
   let checked = @reactive.signal(false)
   let create = fn() {
-    @legacy.checkbox(checked~, on_change=fn(_) { visible.set(false) })
+    @controls.checkbox()
+    .checked(checked)
+    .on_change(fn(_) { visible.set(false) })
+    .build()
   }
   let root = @runtime.mount(
     fn() { @view.show(fn() { visible.get() }, create) },
@@ -409,11 +425,10 @@ test "component instances use their roots change target and callback context" {
   let active : Ref[@runtime.UiRoot?] = Ref(None)
   let checked = @reactive.signal(false)
   let create = fn() {
-    @legacy.checkbox(checked~, on_change=fn(_) {
-      if dispose_here.get() {
-        active.val.unwrap().dispose()
-      }
-    })
+    @controls.checkbox()
+    .checked(checked)
+    .on_change(fn(_) { if dispose_here.get() { active.val.unwrap().dispose() } })
+    .build()
   }
   let first = @runtime.mount(
     create,
@@ -439,7 +454,10 @@ test "component instances use their roots change target and callback context" {
 test "low level host disposal cancels a pending control update" {
   let stop = Ref(fn() { () })
   let checked = @reactive.signal(false)
-  let view = @legacy.checkbox(checked~, on_change=fn(_) { (stop.val)() })
+  let view = @controls.checkbox()
+    .checked(checked)
+    .on_change(fn(_) { (stop.val)() })
+    .build()
   stop.val = view.mount_reactivity(mark_layout_dirty=fn() { () }, mark_paint_dirty=fn() {
     ()
   })
@@ -459,12 +477,15 @@ test "replacing a control inside its handler does not commit the old proposal" {
   let stop = Ref(fn() { () })
   let remount = Ref(fn() { () })
   let checked = @reactive.signal(false)
-  let view = @legacy.checkbox(checked~, on_change=fn(_) {
-    (stop.val)()
-    (remount.val)()
-  })
+  let view = @controls.checkbox()
+    .checked(checked)
+    .on_change(fn(_) {
+      (stop.val)()
+      (remount.val)()
+    })
+    .build()
   remount.val = fn() {
-    let replacement = @legacy.checkbox(checked~)
+    let replacement = @controls.checkbox().checked(checked).build()
     stop.val = replacement.mount_reactivity(mark_layout_dirty=fn() { () }, mark_paint_dirty=fn() {
       ()
     })

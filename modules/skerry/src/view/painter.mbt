@@ -1,5 +1,7 @@
 ///|
 pub struct PaintContext {
+  priv standalone : Map[Int32, SemanticValues]?
+  selected : Bool
   renderer : &@foundation.SceneRenderer
   text_layout_system : @text.TextLayoutSystem
   focused : Bool
@@ -16,6 +18,7 @@ pub struct PaintContext {
 /// or invalidate through MountContext; use UiRoot::mark_paint_dirty for manual state.
 /// Lifecycle work belongs in Reactivity, rather than relying on every-frame calls.
 pub struct Painter {
+  priv uses_selection : Bool
   priv paint : (PaintContext, @foundation.Rect) -> Unit
   // Explicit pure metadata resolvers are separate from drawing callbacks.
   // Diagnostics never invoke paint or read a component's live state.
@@ -25,11 +28,14 @@ pub struct Painter {
 ///|
 fn PaintContext::PaintContext(
   renderer : &@foundation.SceneRenderer,
+  standalone~ : Map[Int32, SemanticValues]?,
   text_layout_system~ : @text.TextLayoutSystem,
   theme~ : @style.Theme,
 ) -> PaintContext {
   {
     renderer,
+    standalone,
+    selected: false,
     text_layout_system,
     theme,
     font: theme.font,
@@ -139,6 +145,7 @@ pub fn PaintContext::draw_text_layout(
 ///|
 pub fn Painter::empty() -> Painter {
   {
+    uses_selection: false,
     paint: fn(_context, _frame) { () },
     computed_style: Some(fn(_) { @diagnostics.ComputedStyle() }),
   }
@@ -148,7 +155,14 @@ pub fn Painter::empty() -> Painter {
 pub fn Painter::Painter(
   paint : (PaintContext, @foundation.Rect) -> Unit,
 ) -> Painter {
-  { paint, computed_style: None, }
+  { paint, computed_style: None, uses_selection: false, }
+}
+
+///|
+/// Read the first checkbox or radio role's applied value through context.selected.
+/// Later role overrides affect diagnostics only.
+pub fn Painter::with_selection(self : Painter) -> Painter {
+  { ..self, uses_selection: true, }
 }
 
 ///|

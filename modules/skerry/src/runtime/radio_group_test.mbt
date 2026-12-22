@@ -9,12 +9,12 @@ test "Tab enters the selected radio and leaves the group in either direction" {
   let selected = @reactive.signal(1)
   let root = @runtime.mount(
     fn() {
-      @elements.column([
-        @controls.button("Before").build(),
+      @typed.column().children([
+        @controls.button("Before"),
         @legacy.radio_group(selected, [0, 1, 2], label=fn(value) {
           value.to_string()
         }),
-        @controls.button("After").build(),
+        @controls.button("After"),
       ])
     },
     text_layout_system=test_text_layout_system(),
@@ -72,7 +72,7 @@ test "a vetoed radio selection retains navigation focus and Tab exits the group"
   let proposals : Array[Int32] = []
   let root = @runtime.mount(
     fn() {
-      @elements.column([
+      @typed.column().children([
         @legacy.radio_group(
           selected,
           [0, 1, 2],
@@ -82,7 +82,7 @@ test "a vetoed radio selection retains navigation focus and Tab exits the group"
             event.prevent_default()
           },
         ),
-        @controls.button("After").build(),
+        @controls.button("After"),
       ])
     },
     text_layout_system=test_text_layout_system(),
@@ -109,7 +109,7 @@ test "per option disabled is cold applied and skipped by Tab arrows and pointer"
     selected,
     [0, 1, 2],
     label=fn(value) { value.to_string() },
-    item_style=@legacy.RadioStyle().frame(
+    item_style=@controls.RadioStyle().frame(
       @style.BoxStyle().width(160.0).height(30.0),
     ),
     item_disabled=fn(value) {
@@ -118,6 +118,7 @@ test "per option disabled is cold applied and skipped by Tab arrows and pointer"
     },
     on_change=fn(event) { changes.push(event.value) },
   )
+
   assert_eq(reads.val, 0)
   let root = @runtime.mount(
     fn() { group },
@@ -158,7 +159,7 @@ test "disabling a focused radio recovers to its neighbour without selecting it" 
   let changes = Ref(0)
   let root = @runtime.mount(
     fn() {
-      @elements.column([
+      @typed.column().children([
         @legacy.radio_group(
           selected,
           [0, 1, 2],
@@ -166,7 +167,7 @@ test "disabling a focused radio recovers to its neighbour without selecting it" 
           item_disabled=fn(value) { blocked.get().contains(value) },
           on_change=fn(_) { changes.val += 1 },
         ),
-        @controls.button("After").build(),
+        @controls.button("After"),
       ])
     },
     text_layout_system=test_text_layout_system(),
@@ -200,8 +201,8 @@ test "disabled groups and empty groups have no Tab stop" {
   let selected = @reactive.signal(1)
   let root = @runtime.mount(
     fn() {
-      @elements.column([
-        @controls.button("Before").build(),
+      @typed.column().children([
+        @controls.button("Before"),
         @legacy.radio_group(selected, [], label=fn(value) { value.to_string() }),
         @legacy.radio_group(
           selected,
@@ -209,7 +210,7 @@ test "disabled groups and empty groups have no Tab stop" {
           label=fn(value) { value.to_string() },
           disabled~,
         ),
-        @controls.button("After").build(),
+        @controls.button("After"),
       ])
     },
     text_layout_system=test_text_layout_system(),
@@ -233,15 +234,16 @@ test "radio navigation reveals the focused option instead of scrolling the key" 
   let offset = @reactive.signal(0.0)
   let root = @runtime.mount(
     fn() {
-      @elements.scroll_view(
+      @typed.scroll_view(
         @legacy.radio_group(
           selected,
           [0, 1, 2],
           label=fn(value) { value.to_string() },
-          item_style=@legacy.RadioStyle().frame(@style.BoxStyle().height(40.0)),
+          item_style=@controls.RadioStyle().frame(
+            @style.BoxStyle().height(40.0),
+          ),
         ),
-        offset~,
-      )
+      ).offset(offset)
     },
     text_layout_system=test_text_layout_system(),
   )
@@ -359,7 +361,7 @@ test "radio group instances resolve per root item availability and focus" {
 ///|
 test "standalone radio arrows remain unhandled and repeat navigates a group" {
   let alone = @runtime.mount(
-    fn() { @legacy.radio() },
+    fn() { @controls.radio() },
     text_layout_system=test_text_layout_system(),
   )
   defer alone.dispose()
@@ -423,7 +425,7 @@ test "nested activation of the selected option supersedes a pending group change
         selected,
         [0, 1],
         label=fn(value) { value.to_string() },
-        item_style=@legacy.RadioStyle().frame(
+        item_style=@controls.RadioStyle().frame(
           @style.BoxStyle().width(160.0).height(30.0),
         ),
         on_change=fn(event) {

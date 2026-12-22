@@ -116,9 +116,9 @@ The examples below use the following paths relative to `klaseca/skerry/`.
 | `elements` | Typed builders for layout, text, images and scrolling |
 | `legacy/elements` | Constructors returning concrete views |
 | `style` | `@style.Theme`, tokens and shared styles |
-| `controls` | `@controls.button`, `@controls.ButtonStyle` |
-| `headless` | `@headless.button` |
-| `legacy/controls` as `@legacy` | `@legacy.checkbox`, `@legacy.select`, menus and dialogs |
+| `controls` | Buttons, checkboxes, radios and their styles |
+| `headless` | Button and choice behavior for custom content |
+| `legacy/controls` as `@legacy` | Radio groups, text inputs, Select, menus and dialogs |
 | `runtime` | `@runtime.mount`, frame events and window state |
 | `diagnostics` | `@diagnostics.ComputedStyle` and tree snapshots |
 | `render/skia` as `@skia_render` | Image decoding and Skia renderers |
@@ -263,8 +263,8 @@ These functions return typed builders implementing `@view.Content`. The elements
 exposes the shared `FlexStyle`, `TextStyle`, `TextAppearance`, `TextStates`
 and `ImageStyle` types from `klaseca/skerry/style`.
 
-Import `klaseca/skerry/controls` for buttons and `ButtonStyle`. When mixing
-buttons with controls still being migrated, import
+Import `klaseca/skerry/controls` for buttons, checkboxes and radios.
+When mixing them with controls still being migrated, import
 `"klaseca/skerry/legacy/controls" @legacy` in the same package.
 Pass `@controls.button("Save").on_click(save)` directly to a container. The legacy package no longer exports a button constructor
 or style.
@@ -551,8 +551,8 @@ test {
   ignore(@elements.text(title))
   ignore(@elements.text(@reactive.bind(() => "Title: \{title.get()}")))
   ignore(@controls.button(title))
-  ignore(@legacy.checkbox(label=title))
-  ignore(@legacy.radio(label=@reactive.computed(() => "Option: \{title.get()}")))
+  ignore(@controls.checkbox().label(title))
+  ignore(@controls.radio().label(@reactive.computed(() => "Option: \{title.get()}")))
   ignore(@legacy.text_input(placeholder=title))
 }
 ```
@@ -632,7 +632,33 @@ Layout, paint, input and snapshots of a mounted root do not call these producers
 `text_of(signal)` remains a formatting helper for `T: Show`; custom formatting
 uses `text(bind(() => ...))`.
 
-`radio_group` calls its label factory once per option. Return a String for a
+### Checkboxes and radio groups
+
+Each mounted checkbox or standalone radio owns its state unless you pass a
+writable signal with `.checked(signal)` or `.selected(signal)`. A checkbox
+toggles on activation. A radio stays selected until its model changes.
+Use `.on_change(...)` to inspect or cancel the proposed write.
+
+For a custom indicator, pass a signal and decorative content to
+`@headless.checkbox` or `@headless.radio`. The indicator and label share
+one focus target. Provide an accessible name for composite content and a
+visible focus style. See the [text size switch](../../examples/basic/text_size_switch.mbt).
+
+```mbt check
+///|
+test {
+  let enabled = @reactive.signal(false)
+  let label = @reactive.bind(fn() { if enabled.get() { "On" } else { "Off" } })
+  let custom = @headless.checkbox(enabled, @typed.text(label))
+    .accessible_name("Notifications")
+  ignore(@typed.column().children([
+    @controls.checkbox().label("Notifications").checked(enabled),
+    custom,
+  ]))
+}
+```
+
+`@legacy.radio_group` calls its label factory once per option. Return a String for a
 static label, or a Signal, Computed or Binding for a reactive label:
 
 ```mbt check
@@ -666,12 +692,9 @@ test {
   let selected = @reactive.signal(1)
   let unavailable = @reactive.signal(2)
   ignore(
-    @legacy.radio_group(
-      selected,
-      [1, 2, 3],
-      label=fn(option) { "Option \{option}" },
-      item_disabled=fn(option) { option == unavailable.get() },
-    ),
+    @legacy.radio_group(selected, [1, 2, 3], label=fn(option) {
+      "Option \{option}"
+    }, item_disabled=fn(option) { option == unavailable.get() }),
   )
 }
 ```
@@ -734,7 +757,7 @@ test {
   )
   let accepted = @reactive.signal(false)
   ignore(
-    @legacy.checkbox(checked=accepted, on_change=fn(event) {
+    @controls.checkbox().checked(accepted).on_change(fn(event) {
       event.prevent_default()
       @reactive.batch(fn() {
         accepted.set(event.value)
@@ -744,7 +767,7 @@ test {
   )
   // An observer can leave the default write to a control with local state.
   ignore(
-    @legacy.checkbox(on_change=fn(event) {
+    @controls.checkbox().on_change(fn(event) {
       println("Proposed checked: \{event.value}")
     }),
   )
@@ -1104,6 +1127,30 @@ Holding a key does not repeat the action. A painted node's
 `semantics` reports its button name and whether it can activate. Focus and
 effective disabled state live on that same snapshot. Native accessibility
 bridges are still pending.
+
+For custom leaves, use `.semantics(Checkbox, checked=...)` or
+`.semantics(Radio, selected=...)`. Both states default to false. A painter
+that calls `.with_selection()` reads the first checkbox or radio state through
+`context.selected`. The indicator and diagnostics share one subscription.
+Replacing the role later changes diagnostics only. Updating an explicit
+accessible name alone does not request layout or paint.
+
+```mbt check
+///|
+test {
+  let enabled = @reactive.signal(false)
+  let painter = @view.Painter(fn(context, frame) {
+    if context.selected {
+      context.fill_box(frame, context.theme.resolve(@style.accent_token), 3.0)
+    }
+  }).with_selection()
+  let indicator = @view.element(
+    style=@style.BoxStyle().width(18.0).height(18.0),
+    painter~,
+  )
+  ignore(@headless.checkbox(enabled, indicator).accessible_name("Notifications"))
+}
+```
 
 ### Concrete component styles and defaults
 

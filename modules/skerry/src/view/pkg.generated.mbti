@@ -171,6 +171,7 @@ pub struct OverlayTarget {
 pub fn OverlayTarget::contains_path(Self, ArrayView[Int32]) -> Bool
 
 pub struct PaintContext {
+  selected : Bool
   renderer : &@foundation.SceneRenderer
   text_layout_system : @text.TextLayoutSystem
   focused : Bool
@@ -179,6 +180,7 @@ pub struct PaintContext {
   font : @foundation.FontSpec
   padding : @foundation.Insets
   styles : ReadOnlyArray[@style.StyleDeclaration]
+  // private fields
 }
 pub fn PaintContext::draw_text(Self, String, @foundation.Rect, @foundation.FontSpec, @foundation.Color, @foundation.TextAlign, baseline? : Double) -> Unit
 pub fn PaintContext::draw_text_block(Self, String, @foundation.Rect, @foundation.FontSpec, @foundation.Color, @foundation.TextAlign, center_vertical? : Bool) -> Unit
@@ -193,6 +195,7 @@ pub struct Painter {
 pub fn Painter::Painter((PaintContext, @foundation.Rect) -> Unit) -> Self
 pub fn Painter::empty() -> Self
 pub fn Painter::with_computed_style(Self, (ComputedStyleContext) -> @diagnostics.ComputedStyle) -> Self
+pub fn Painter::with_selection(Self) -> Self
 
 pub struct PointerContext {
   align : @foundation.TextAlign
@@ -243,6 +246,8 @@ pub(all) struct ScrollSpec {
 
 pub(all) enum SemanticRole {
   Button
+  Checkbox
+  Radio
 }
 
 pub struct TextContent {
@@ -279,7 +284,7 @@ pub fn View::overlay_targets(Self) -> Array[OverlayTarget]
 pub fn View::path_for_node_id(Self, Int32) -> Array[Int32]?
 pub fn View::pointer_allows_path(Self, Array[Int32]) -> Bool
 pub fn View::pointer_cancel_path(Self, Array[Int32]) -> Bool
-pub fn View::semantics(Self, SemanticRole, accessible_name? : &@klaseca/skerry/reactive/value.StringValue) -> Self
+pub fn View::semantics(Self, SemanticRole, checked? : &@klaseca/skerry/reactive/value.BoolValue, selected? : &@klaseca/skerry/reactive/value.BoolValue, accessible_name? : &@klaseca/skerry/reactive/value.StringValue) -> Self
 pub fn View::tab_focus_paths(Self, focused_node_id? : Int32) -> Array[Array[Int32]]
 pub fn View::text_edit_path(Self, Array[Int32], @foundation.TextEditCommand) -> @foundation.TextEditResult
 pub fn View::text_input_path(Self, Array[Int32], String) -> Bool

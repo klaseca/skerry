@@ -4,12 +4,17 @@ package "klaseca/skerry/headless"
 import {
   "klaseca/skerry/diagnostics",
   "klaseca/skerry/foundation",
+  "klaseca/skerry/reactive",
   "klaseca/skerry/reactive/value",
   "klaseca/skerry/view",
 }
 
 // Values
 pub fn button(&@view.Content) -> Button
+
+pub fn checkbox(@reactive.Signal[Bool], &@view.Content) -> Checkbox
+
+pub fn radio(@reactive.Signal[Bool], &@view.Content) -> Radio
 
 // Errors
 
@@ -37,6 +42,56 @@ pub fn Button::translated(Self, @foundation.Point) -> Self
 pub impl @view.Content for Button
 pub impl @view.Element for Button
 pub impl @view.Interactive for Button
+
+pub struct Checkbox {
+  // private fields
+}
+pub fn Checkbox::accessible_name(Self, &@value.StringValue) -> Self
+pub fn Checkbox::build(Self) -> @view.View
+pub fn Checkbox::clip(Self) -> Self
+pub fn Checkbox::component(Self, String) -> Self
+pub fn Checkbox::debug(Self, name? : String, source? : @diagnostics.SourceLocation) -> Self
+pub fn Checkbox::disabled(Self, &@value.BoolValue) -> Self
+pub fn Checkbox::on_blur(Self, () -> Unit) -> Self
+pub fn Checkbox::on_change(Self, (@foundation.ChangeEvent[Bool]) -> Unit) -> Self
+pub fn Checkbox::on_click(Self, () -> Unit) -> Self
+pub fn Checkbox::on_focus(Self, () -> Unit) -> Self
+pub fn Checkbox::on_hover(Self, (Bool) -> Unit) -> Self
+pub fn Checkbox::on_key_down(Self, (@foundation.KeyEvent) -> Unit) -> Self
+pub fn Checkbox::on_pointer_cancel(Self, () -> Unit) -> Self
+pub fn Checkbox::on_pointer_down(Self, (@foundation.PointerEvent) -> Unit) -> Self
+pub fn Checkbox::on_pointer_move(Self, (@foundation.PointerEvent) -> Unit) -> Self
+pub fn Checkbox::on_pointer_up(Self, (@foundation.PointerEvent) -> Unit) -> Self
+pub fn Checkbox::on_text_input(Self, (String) -> Unit) -> Self
+pub fn Checkbox::translated(Self, @foundation.Point) -> Self
+pub impl @view.Content for Checkbox
+pub impl @view.Element for Checkbox
+pub impl @view.Interactive for Checkbox
+
+pub struct Radio {
+  // private fields
+}
+pub fn Radio::accessible_name(Self, &@value.StringValue) -> Self
+pub fn Radio::build(Self) -> @view.View
+pub fn Radio::clip(Self) -> Self
+pub fn Radio::component(Self, String) -> Self
+pub fn Radio::debug(Self, name? : String, source? : @diagnostics.SourceLocation) -> Self
+pub fn Radio::disabled(Self, &@value.BoolValue) -> Self
+pub fn Radio::on_blur(Self, () -> Unit) -> Self
+pub fn Radio::on_change(Self, (@foundation.ChangeEvent[Bool]) -> Unit) -> Self
+pub fn Radio::on_click(Self, () -> Unit) -> Self
+pub fn Radio::on_focus(Self, () -> Unit) -> Self
+pub fn Radio::on_hover(Self, (Bool) -> Unit) -> Self
+pub fn Radio::on_key_down(Self, (@foundation.KeyEvent) -> Unit) -> Self
+pub fn Radio::on_pointer_cancel(Self, () -> Unit) -> Self
+pub fn Radio::on_pointer_down(Self, (@foundation.PointerEvent) -> Unit) -> Self
+pub fn Radio::on_pointer_move(Self, (@foundation.PointerEvent) -> Unit) -> Self
+pub fn Radio::on_pointer_up(Self, (@foundation.PointerEvent) -> Unit) -> Self
+pub fn Radio::on_text_input(Self, (String) -> Unit) -> Self
+pub fn Radio::translated(Self, @foundation.Point) -> Self
+pub impl @view.Content for Radio
+pub impl @view.Element for Radio
+pub impl @view.Interactive for Radio
 
 // Type aliases
 

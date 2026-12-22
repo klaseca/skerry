@@ -6,6 +6,7 @@ import {
   "klaseca/skerry/view",
   "klaseca/skerry/elements",
   "klaseca/skerry/controls",
+  "klaseca/skerry/headless",
   "klaseca/skerry/legacy/controls" @legacy,
 }
 

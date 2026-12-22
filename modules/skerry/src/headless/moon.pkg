@@ -1,4 +1,6 @@
 import {
   "klaseca/skerry/view",
   "klaseca/skerry/value",
+  "klaseca/skerry/reactive",
+  "klaseca/skerry/foundation",
 }

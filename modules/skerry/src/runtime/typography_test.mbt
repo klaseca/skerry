@@ -11,14 +11,14 @@ test "theme font measures paints and diagnoses text and every labeled control" {
         @controls.button("button")
         .style(@controls.ButtonStyle().surface(@style.BoxStyle().shrink(0.0)))
         .build(),
-        @legacy.checkbox(
-          label="check",
-          style=@legacy.CheckboxStyle().frame(@style.BoxStyle().shrink(0.0)),
-        ),
-        @legacy.radio(
-          label="radio",
-          style=@legacy.RadioStyle().frame(@style.BoxStyle().shrink(0.0)),
-        ),
+        @controls.checkbox()
+        .label("check")
+        .style(@controls.CheckboxStyle().frame(@style.BoxStyle().shrink(0.0)))
+        .build(),
+        @controls.radio()
+        .label("radio")
+        .style(@controls.RadioStyle().frame(@style.BoxStyle().shrink(0.0)))
+        .build(),
         @legacy.text_input(
           placeholder="hint",
           style=@legacy.TextInputStyle().surface(@style.BoxStyle().shrink(0.0)),

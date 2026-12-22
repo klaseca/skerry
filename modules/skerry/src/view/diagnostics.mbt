@@ -24,6 +24,7 @@ pub fn LayoutState::snapshot(
       self.painted_hover,
       self.painted_pointer_press,
       self.painted_key_press,
+      self.painted_semantics,
       nodes,
       themes,
     )
@@ -40,6 +41,7 @@ fn snapshot_node(
   hovered : Int32?,
   pointer_pressed : Int32?,
   key_pressed : Int32?,
+  painted_semantics : Map[Int32, SemanticValues]?,
   nodes : Array[@diagnostics.NodeSnapshot],
   themes : Array[(@style.Theme, @style.Theme)],
 ) -> Unit {
@@ -66,10 +68,20 @@ fn snapshot_node(
       node.children.val.iter().map(child => child.id),
     ),
     semantics: node.semantics.map(info => {
+      let (name, selected) = match painted_semantics {
+        Some(values) => {
+          let saved = values[node.id]
+          (saved.name, saved.selected)
+        }
+        None =>
+          (info.name.get(), info.selection.map(s => s.applied).unwrap_or(false))
+      }
       match info.role {
+        Checkbox => @diagnostics.Checkbox(name~, checked=selected)
+        Radio => @diagnostics.Radio(name~, selected~)
         Button =>
           @diagnostics.Button(
-            name=info.name.get(),
+            name~,
             can_activate=!disabled && node.events.on_click is Some(_),
           )
       }
@@ -119,6 +131,7 @@ fn snapshot_node(
         hovered,
         pointer_pressed,
         key_pressed,
+        painted_semantics,
         nodes,
         themes,
       )

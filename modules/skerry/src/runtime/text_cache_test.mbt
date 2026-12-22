@@ -6,7 +6,7 @@ test "cached and uncached roots paint the same form through updates and resize" 
     @elements.column([
       @elements.text_of(value),
       @controls.button("button").build(),
-      @legacy.checkbox(checked~, label="check"),
+      @controls.checkbox().checked(checked).label("check").build(),
       @legacy.text_input(value~),
     ])
   }

@@ -1,14 +1,28 @@
 ///|
-fn checkbox_painter(spec : CheckboxSpec) -> @view.Painter {
-  let resolve = fn(
-    frame,
-    state,
-    theme : @style.Theme,
-    font : @foundation.FontSpec,
-    layers : ReadOnlyArray[@style.StyleDeclaration],
-  ) {
-    resolve_checkbox_style(frame, state, theme, font, layers)
-  }
+priv struct ChoiceStyleParts {
+  surface : @style.BoxStyle
+  indicator : @style.BoxStyle
+  label : @elements.TextStyle
+  marker_color : @style.StyleColor?
+  gap : Double?
+}
+
+///|
+fn choice_painter(
+  text : @view.TextContent,
+  resolve : (
+    @foundation.Rect,
+    @foundation.ControlState,
+    @style.Theme,
+    @foundation.FontSpec,
+    ReadOnlyArray[@style.StyleDeclaration],
+  ) -> @diagnostics.ComputedStyle,
+  draw_marker : (
+    @view.PaintContext,
+    @foundation.Rect,
+    @diagnostics.ComputedStyle,
+  ) -> Unit,
+) -> @view.Painter {
   @view.Painter(fn(context, frame) {
     let frame = frame.inset(context.padding)
     let palette = resolve(
@@ -32,14 +46,10 @@ fn checkbox_painter(spec : CheckboxSpec) -> @view.Painter {
       palette.radius.unwrap(),
     )
     context.stroke_appearance(box_frame, palette.radius.unwrap(), palette)
-    if spec.checked.get() {
-      context.fill_box(
-        box_frame.inset(@foundation.Insets::all(4.0)),
-        palette.marker_color.unwrap(),
-        palette.radius.unwrap() * 0.5,
-      )
+    if context.selected {
+      draw_marker(context, box_frame, palette)
     }
-    let label = spec.label.get()
+    let label = text.get()
     if !label.is_empty() {
       context.draw_text_block(
         label,
@@ -67,12 +77,14 @@ fn checkbox_painter(spec : CheckboxSpec) -> @view.Painter {
 }
 
 ///|
-fn resolve_checkbox_style(
+fn resolve_choice_style(
   frame : @foundation.Rect,
   state : @foundation.ControlState,
   theme : @style.Theme,
   font : @foundation.FontSpec,
   layers : ReadOnlyArray[@style.StyleDeclaration],
+  radius~ : Double,
+  parts : (@style.StyleDeclaration) -> ChoiceStyleParts?,
 ) -> @diagnostics.ComputedStyle {
   let mut result = control_defaults(
     state,
@@ -80,7 +92,7 @@ fn resolve_checkbox_style(
       font~,
       color=theme.resolve(@style.text_token),
       background=theme.resolve(@style.control_surface_token),
-      radius=4.0,
+      radius~,
       align=TextStart,
       stroke_color=theme.resolve(@style.border_token),
       stroke_width=1.0,
@@ -91,8 +103,8 @@ fn resolve_checkbox_style(
     theme,
   )
   for layer in layers {
-    let style : CheckboxStyle? = layer.get()
-    guard style is Some(style) else {
+    guard parts(layer)
+      is Some({ surface, indicator, label, marker_color, gap, }) else {
       result = apply_control_style(
         result,
         layer.layout,
@@ -104,36 +116,32 @@ fn resolve_checkbox_style(
     }
     result = apply_control_style(
       result,
-      style.frame.merge(style.indicator),
-      style.label,
+      surface.merge(indicator),
+      label,
       state,
       theme,
     )
     let size = result.indicator_size.unwrap()
+    let layout = @style.style_value(indicator).layout
     result = {
       ..result,
       marker_color: normal_part_color(
         result.marker_color,
-        style.marker_color,
+        marker_color,
         state,
         theme,
       ),
       indicator_size: Some(
         Size(
-          width=@style.style_value(style.indicator).layout.width
-            .map(style_length)
-            .unwrap_or(size.width),
-          height=@style.style_value(style.indicator).layout.height
-            .map(style_length)
-            .unwrap_or(size.height),
+          width=layout.width.map(style_length).unwrap_or(size.width),
+          height=layout.height.map(style_length).unwrap_or(size.height),
         ),
       ),
       indicator_gap: merge_style_option(
         result.indicator_gap,
-        style.gap.map(style_length),
+        gap.map(style_length),
       ),
     }
   }
-  let result = fit_choice_palette(result, frame)
-  result
+  fit_choice_palette(result, frame)
 }

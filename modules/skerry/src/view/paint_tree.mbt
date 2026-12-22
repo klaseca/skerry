@@ -50,12 +50,15 @@ fn LayoutState::paint_materialized(
   let timing = self.profile_clock.map(clock => {
     (clock, @reactive.untracked(clock))
   })
-  self.painted = false
-  self.painted_focus = None
-  self.painted_hover = None
-  self.painted_pointer_press = None
-  self.painted_key_press = None
+  self.clear_painted_state()
   renderer.clear(clear)
+  let semantics = if view.node.lifecycle.phase is Mounted {
+    None
+  } else {
+    let values = Map([])
+    view.node.capture_semantics(values)
+    Some(values)
+  }
   let layout = self.layout(view, size~)
   let geometry = self.project_geometry(
     view,
@@ -65,6 +68,7 @@ fn LayoutState::paint_materialized(
   )
   let context = PaintContext(
     renderer,
+    standalone=semantics,
     text_layout_system=self.text_layout_system,
     theme~,
   )
@@ -151,6 +155,7 @@ fn LayoutState::paint_materialized(
     self.theme == theme &&
     self.theme_overrides == overrides
   if self.painted {
+    self.painted_semantics = semantics
     self.painted_focus = focused_path.map(path => path.copy())
     self.painted_hover = hovered
     self.painted_pointer_press = pointer_pressed
@@ -245,6 +250,14 @@ fn paint_node_contents(
 ) -> Unit {
   let context = {
     ..context,
+    selected: match node.semantics {
+      Some({ indicator: Some(indicator), .. }) =>
+        match context.standalone {
+          Some(values) => values[node.id].indicator
+          None => indicator.applied
+        }
+      _ => false
+    },
     theme: geometry.theme,
     font: geometry.font,
     padding: geometry.padding,

@@ -7,8 +7,14 @@ test "public API exposes typed cancelable control proposals" {
   assert_false(event.default_prevented())
   event.prevent_default()
   assert_true(event.default_prevented())
-  ignore(@legacy.checkbox(on_change=fn(change) { change.prevent_default() }))
-  ignore(@legacy.radio(on_change=fn(change) { change.prevent_default() }))
+  ignore(
+    @controls.checkbox()
+    .on_change(fn(change) { change.prevent_default() })
+    .build(),
+  )
+  ignore(
+    @controls.radio().on_change(fn(change) { change.prevent_default() }).build(),
+  )
   ignore(@legacy.text_input(on_change=fn(change) { change.prevent_default() }))
 }
 
@@ -92,8 +98,8 @@ test "public API exposes reactive control labels placeholders and radio group la
   let computed = @reactive.computed(() => "Label: \{title.get()}")
   let views = [
     @controls.button(title).build(),
-    @legacy.checkbox(label=computed),
-    @legacy.radio(label=title.bind()),
+    @controls.checkbox().label(computed).build(),
+    @controls.radio().label(title.bind()).build(),
     @legacy.text_input(placeholder=@reactive.bind(() => title.get())),
     @controls.button(@reactive.val("Constant")).build(),
   ]

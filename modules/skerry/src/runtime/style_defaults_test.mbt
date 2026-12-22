@@ -294,14 +294,14 @@ test "choice controls resolve custom disabled declarations through the shared pa
   let root = @runtime.mount(
     fn() {
       @elements.column([
-        @legacy.checkbox(label="check", disabled=true),
-        @legacy.radio(label="radio", disabled=true),
+        @controls.checkbox().label("check").disabled(true).build(),
+        @controls.radio().label("radio").disabled(true).build(),
       ])
     },
     theme=Theme(
       styles=@style.Styles()
         .add(
-          @legacy.CheckboxStyle().frame(
+          @controls.CheckboxStyle().frame(
             @style.BoxStyle()
             .color(color)
             .padding(@foundation.Insets::all(20.0))
@@ -309,7 +309,7 @@ test "choice controls resolve custom disabled declarations through the shared pa
           ),
         )
         .add(
-          @legacy.RadioStyle().frame(
+          @controls.RadioStyle().frame(
             @style.BoxStyle()
             .color(color)
             .padding(@foundation.Insets::all(20.0))

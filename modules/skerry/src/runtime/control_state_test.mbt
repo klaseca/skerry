@@ -43,17 +43,17 @@ fn state_test_control(
       .disabled(disabled)
       .build()
     1 =>
-      @legacy.checkbox(
-        label="checkbox",
-        style=@legacy.CheckboxStyle().frame(style),
-        disabled~,
-      )
+      @controls.checkbox()
+      .label("checkbox")
+      .style(@controls.CheckboxStyle().frame(style))
+      .disabled(disabled)
+      .build()
     2 =>
-      @legacy.radio(
-        label="radio",
-        style=@legacy.RadioStyle().frame(style),
-        disabled~,
-      )
+      @controls.radio()
+      .label("radio")
+      .style(@controls.RadioStyle().frame(style))
+      .disabled(disabled)
+      .build()
     _ =>
       @legacy.text_input(
         value=@reactive.signal("value"),

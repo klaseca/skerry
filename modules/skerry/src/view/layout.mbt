@@ -20,6 +20,7 @@ pub struct LayoutState {
   priv mut layout_ms : Double
   priv mut last_paint_stats : @diagnostics.PaintStats?
   priv mut painted : Bool
+  priv mut painted_semantics : Map[Int32, SemanticValues]?
   priv mut painted_focus : Array[Int32]?
   priv mut painted_hover : Int32?
   priv mut painted_pointer_press : Int32?
@@ -62,6 +63,7 @@ pub fn LayoutState::LayoutState(
     layout_ms: 0.0,
     last_paint_stats: None,
     painted: false,
+    painted_semantics: None,
     painted_focus: None,
     painted_hover: None,
     painted_pointer_press: None,
@@ -80,13 +82,18 @@ pub fn LayoutState::invalidate(self : LayoutState) -> Unit {
 }
 
 ///|
-fn LayoutState::invalidate_layout_cache(self : LayoutState) -> Unit {
-  self.generation += 1
+fn LayoutState::clear_painted_state(self : LayoutState) -> Unit {
   self.painted = false
+  self.painted_semantics = None
   self.painted_focus = None
   self.painted_hover = None
   self.painted_pointer_press = None
   self.painted_key_press = None
+}
+
+///|
+fn LayoutState::invalidate_layout_cache(self : LayoutState) -> Unit {
+  self.generation += 1
   self.invalidate_geometry()
   self.root = None
   self.layout = None
@@ -115,11 +122,6 @@ pub fn LayoutState::invalidate_node(
     if node_at_path(view.node, path[:depth].to_owned(), 0) is Some(node) &&
       node.is_overlay() {
       self.generation += 1
-      self.painted = false
-      self.painted_focus = None
-      self.painted_hover = None
-      self.painted_pointer_press = None
-      self.painted_key_press = None
       self.invalidate_geometry()
       self.layout = None
       self.style_tree = None

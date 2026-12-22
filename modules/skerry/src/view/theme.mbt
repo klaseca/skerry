@@ -18,6 +18,6 @@ pub fn LayoutState::set_theme(self : LayoutState, theme : @style.Theme) -> Bool 
   if layout_changed {
     self.invalidate()
   }
-  self.painted = false
+  self.clear_painted_state()
   true
 }

@@ -241,24 +241,24 @@ test "interactive wrappers preserve disabled controls" {
           .disabled(true)
           .build()
         "checkbox" =>
-          @legacy.checkbox(
-            checked~,
-            style=@legacy.CheckboxStyle().frame(style),
-            disabled=true,
-          )
+          @controls.checkbox()
+          .checked(checked)
+          .style(@controls.CheckboxStyle().frame(style))
+          .disabled(true)
+          .build()
         "radio" =>
-          @legacy.radio(
-            selected~,
-            style=@legacy.RadioStyle().frame(style),
-            disabled=true,
-          )
+          @controls.radio()
+          .selected(selected)
+          .style(@controls.RadioStyle().frame(style))
+          .disabled(true)
+          .build()
         "radio group" =>
           @legacy.radio_group(
             group_value,
             [0, 1],
             label=fn(_) { "Option" },
             style=@elements.FlexStyle().surface(style),
-            item_style=@legacy.RadioStyle().frame(style),
+            item_style=@controls.RadioStyle().frame(style),
             disabled=true,
           )
         _ =>
@@ -375,19 +375,19 @@ test "wrapped controls activate the same callback chain from mouse and keyboard"
             .on_click(fn() { calls.push("control") })
             .build()
           "checkbox" =>
-            @legacy.checkbox(
-              checked~,
-              style=@legacy.CheckboxStyle().frame(style),
-              on_key_down~,
-              on_change=fn(_) { calls.push("control") },
-            )
+            @controls.checkbox()
+            .checked(checked)
+            .style(@controls.CheckboxStyle().frame(style))
+            .on_key_down(on_key_down)
+            .on_change(fn(_) { calls.push("control") })
+            .build()
           _ =>
-            @legacy.radio(
-              selected~,
-              style=@legacy.RadioStyle().frame(style),
-              on_key_down~,
-              on_change=fn(_) { calls.push("control") },
-            )
+            @controls.radio()
+            .selected(selected)
+            .style(@controls.RadioStyle().frame(style))
+            .on_key_down(on_key_down)
+            .on_change(fn(_) { calls.push("control") })
+            .build()
         }
         for index in 0..<depth {
           control = @view.interactive(control, on_key_down~, on_click=fn() {

@@ -21,7 +21,7 @@ import {
   "klaseca/skerry/text/skia" @skia_text,
   "klaseca/skerry/reactive",
   "klaseca/skerry/view",
-  "klaseca/skerry/legacy/controls" @legacy,
+  "klaseca/skerry/controls",
   "klaseca/skerry/legacy/elements",
   "moonbitlang/core/env",
 } for "test"

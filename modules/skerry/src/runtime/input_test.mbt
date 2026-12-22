@@ -114,7 +114,6 @@ test "focused element ignores unhandled key" {
           @style.BoxStyle().width(80.0).height(32.0),
         ),
       )
-      .build()
     },
     text_layout_system=test_text_layout_system(),
   )
@@ -146,7 +145,6 @@ test "escape clears focus when focused element does not handle it" {
           @style.BoxStyle().width(80.0).height(32.0),
         ),
       )
-      .build()
     },
     text_layout_system=test_text_layout_system(),
   )
@@ -370,8 +368,16 @@ test "cancellation focus loss and disposal finish control sessions once" {
             .on_pointer_cancel(on_pointer_cancel)
             .on_blur(on_blur)
             .build()
-          "checkbox" => @legacy.checkbox(on_pointer_cancel~, on_blur~)
-          "radio" => @legacy.radio(on_pointer_cancel~, on_blur~)
+          "checkbox" =>
+            @controls.checkbox()
+            .on_pointer_cancel(on_pointer_cancel)
+            .on_blur(on_blur)
+            .build()
+          "radio" =>
+            @controls.radio()
+            .on_pointer_cancel(on_pointer_cancel)
+            .on_blur(on_blur)
+            .build()
           _ => @legacy.text_input(on_pointer_cancel~, on_blur~)
         }
         @view.interactive(
@@ -509,7 +515,6 @@ test "synthetic activation does not dispatch pointer down or up" {
       .on_click(fn() { clicks.val += 1 })
       .on_pointer_down(fn(_) { pointers.val += 1 })
       .on_pointer_up(fn(_) { pointers.val += 1 })
-      .build()
     },
     text_layout_system=test_text_layout_system(),
   )
@@ -592,14 +597,12 @@ test "cancellation that disposes the root cannot start another press" {
     let cancelled = Ref(0)
     let root = @runtime.mount(
       fn() {
-        @controls.button("Button")
-        .on_pointer_cancel(fn() {
+        @controls.button("Button").on_pointer_cancel(fn() {
           cancelled.val += 1
           if root_ref.val is Some(root) {
             root.dispose()
           }
         })
-        .build()
       },
       text_layout_system=test_text_layout_system(),
     )
@@ -622,13 +625,11 @@ test "cancellation that disposes the root cannot start another press" {
 test "focused non text input does not consume text input events" {
   let root = @runtime.mount(
     fn() {
-      @controls.button("Run")
-      .style(
+      @controls.button("Run").style(
         @controls.ButtonStyle().surface(
           @style.BoxStyle().width(80.0).height(32.0),
         ),
       )
-      .build()
     },
     text_layout_system=test_text_layout_system(),
   )

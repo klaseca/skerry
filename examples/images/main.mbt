@@ -54,7 +54,7 @@ fn image_demo(
           )
         }),
       ],
-      @legacy.checkbox(checked=visible, label="Show image"),
+      @controls.checkbox().checked(visible).label("Show image"),
       @view.show(fn() { visible.get() }, fn() {
         @elements.image(selected).style(style)
       }),

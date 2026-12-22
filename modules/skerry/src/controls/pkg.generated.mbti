@@ -14,6 +14,10 @@ import {
 // Values
 pub fn button(&@value.StringValue) -> Button
 
+pub fn checkbox() -> Checkbox
+
+pub fn radio() -> Radio
+
 // Errors
 
 // Types and methods
@@ -65,6 +69,122 @@ pub fn ButtonStyle::surface(Self, @style.BoxStyle) -> Self
 pub fn ButtonStyle::to_repr(Self) -> @debug.Repr
 pub impl @style.SourceStyle for ButtonStyle
 pub impl @style.StyleSpec for ButtonStyle
+
+pub struct Checkbox {
+  // private fields
+}
+pub fn Checkbox::build(Self) -> @view.View
+pub fn Checkbox::checked(Self, @reactive.Signal[Bool]) -> Self
+pub fn Checkbox::clip(Self) -> Self
+pub fn Checkbox::component(Self, String) -> Self
+pub fn Checkbox::debug(Self, name? : String, source? : @diagnostics.SourceLocation) -> Self
+pub fn Checkbox::disabled(Self, &@value.BoolValue) -> Self
+pub fn Checkbox::label(Self, &@value.StringValue) -> Self
+pub fn Checkbox::on_blur(Self, () -> Unit) -> Self
+pub fn Checkbox::on_change(Self, (@foundation.ChangeEvent[Bool]) -> Unit) -> Self
+pub fn Checkbox::on_click(Self, () -> Unit) -> Self
+pub fn Checkbox::on_focus(Self, () -> Unit) -> Self
+pub fn Checkbox::on_hover(Self, (Bool) -> Unit) -> Self
+pub fn Checkbox::on_key_down(Self, (@foundation.KeyEvent) -> Unit) -> Self
+pub fn Checkbox::on_pointer_cancel(Self, () -> Unit) -> Self
+pub fn Checkbox::on_pointer_down(Self, (@foundation.PointerEvent) -> Unit) -> Self
+pub fn Checkbox::on_pointer_move(Self, (@foundation.PointerEvent) -> Unit) -> Self
+pub fn Checkbox::on_pointer_up(Self, (@foundation.PointerEvent) -> Unit) -> Self
+pub fn Checkbox::on_text_input(Self, (String) -> Unit) -> Self
+pub fn Checkbox::style(Self, CheckboxStyle) -> Self
+pub fn Checkbox::translated(Self, @foundation.Point) -> Self
+pub impl @view.Content for Checkbox
+pub impl @view.Element for Checkbox
+pub impl @view.Interactive for Checkbox
+
+#derive(Default, Eq, @debug.Debug)
+pub struct CheckboxStyle {
+  frame : @style.BoxStyle
+  label : @style.TextStyle
+  indicator : @style.BoxStyle
+  gap : Double?
+  marker_color : @style.StyleColor?
+  // private fields
+}
+pub fn CheckboxStyle::CheckboxStyle() -> Self
+pub fn CheckboxStyle::bind(@reactive.Binding[Self]) -> Self
+pub fn CheckboxStyle::computed(() -> Self) -> Self
+pub fn CheckboxStyle::disabled(Self, @style.Appearance) -> Self
+pub fn CheckboxStyle::equal(Self, Self) -> Bool
+pub fn CheckboxStyle::focused(Self, @style.Appearance) -> Self
+pub fn CheckboxStyle::frame(Self, @style.BoxStyle) -> Self
+pub fn CheckboxStyle::gap(Self, Double) -> Self
+pub fn CheckboxStyle::hovered(Self, @style.Appearance) -> Self
+pub fn CheckboxStyle::indicator(Self, @style.BoxStyle) -> Self
+pub fn CheckboxStyle::label(Self, @style.TextStyle) -> Self
+pub fn CheckboxStyle::marker_color(Self, &@style.ColorValue) -> Self
+pub fn CheckboxStyle::merge(Self, Self) -> Self
+pub fn CheckboxStyle::metrics(Self) -> @style.StyleMetrics
+pub fn CheckboxStyle::not_equal(Self, Self) -> Bool
+pub fn CheckboxStyle::pressed(Self, @style.Appearance) -> Self
+pub fn CheckboxStyle::root_style(Self) -> @style.BoxStyle
+pub fn[T : @style.SourceStyle] CheckboxStyle::select(Self, (Self) -> T) -> T
+pub fn CheckboxStyle::to_repr(Self) -> @debug.Repr
+pub impl @style.SourceStyle for CheckboxStyle
+pub impl @style.StyleSpec for CheckboxStyle
+
+pub struct Radio {
+  // private fields
+}
+pub fn Radio::build(Self) -> @view.View
+pub fn Radio::clip(Self) -> Self
+pub fn Radio::component(Self, String) -> Self
+pub fn Radio::debug(Self, name? : String, source? : @diagnostics.SourceLocation) -> Self
+pub fn Radio::disabled(Self, &@value.BoolValue) -> Self
+pub fn Radio::label(Self, &@value.StringValue) -> Self
+pub fn Radio::on_blur(Self, () -> Unit) -> Self
+pub fn Radio::on_change(Self, (@foundation.ChangeEvent[Bool]) -> Unit) -> Self
+pub fn Radio::on_click(Self, () -> Unit) -> Self
+pub fn Radio::on_focus(Self, () -> Unit) -> Self
+pub fn Radio::on_hover(Self, (Bool) -> Unit) -> Self
+pub fn Radio::on_key_down(Self, (@foundation.KeyEvent) -> Unit) -> Self
+pub fn Radio::on_pointer_cancel(Self, () -> Unit) -> Self
+pub fn Radio::on_pointer_down(Self, (@foundation.PointerEvent) -> Unit) -> Self
+pub fn Radio::on_pointer_move(Self, (@foundation.PointerEvent) -> Unit) -> Self
+pub fn Radio::on_pointer_up(Self, (@foundation.PointerEvent) -> Unit) -> Self
+pub fn Radio::on_text_input(Self, (String) -> Unit) -> Self
+pub fn Radio::selected(Self, @reactive.Signal[Bool]) -> Self
+pub fn Radio::style(Self, RadioStyle) -> Self
+pub fn Radio::translated(Self, @foundation.Point) -> Self
+pub impl @view.Content for Radio
+pub impl @view.Element for Radio
+pub impl @view.Interactive for Radio
+
+#derive(Default, Eq, @debug.Debug)
+pub struct RadioStyle {
+  frame : @style.BoxStyle
+  label : @style.TextStyle
+  indicator : @style.BoxStyle
+  gap : Double?
+  marker_color : @style.StyleColor?
+  // private fields
+}
+pub fn RadioStyle::RadioStyle() -> Self
+pub fn RadioStyle::bind(@reactive.Binding[Self]) -> Self
+pub fn RadioStyle::computed(() -> Self) -> Self
+pub fn RadioStyle::disabled(Self, @style.Appearance) -> Self
+pub fn RadioStyle::equal(Self, Self) -> Bool
+pub fn RadioStyle::focused(Self, @style.Appearance) -> Self
+pub fn RadioStyle::frame(Self, @style.BoxStyle) -> Self
+pub fn RadioStyle::gap(Self, Double) -> Self
+pub fn RadioStyle::hovered(Self, @style.Appearance) -> Self
+pub fn RadioStyle::indicator(Self, @style.BoxStyle) -> Self
+pub fn RadioStyle::label(Self, @style.TextStyle) -> Self
+pub fn RadioStyle::marker_color(Self, &@style.ColorValue) -> Self
+pub fn RadioStyle::merge(Self, Self) -> Self
+pub fn RadioStyle::metrics(Self) -> @style.StyleMetrics
+pub fn RadioStyle::not_equal(Self, Self) -> Bool
+pub fn RadioStyle::pressed(Self, @style.Appearance) -> Self
+pub fn RadioStyle::root_style(Self) -> @style.BoxStyle
+pub fn[T : @style.SourceStyle] RadioStyle::select(Self, (Self) -> T) -> T
+pub fn RadioStyle::to_repr(Self) -> @debug.Repr
+pub impl @style.SourceStyle for RadioStyle
+pub impl @style.StyleSpec for RadioStyle
 
 // Type aliases
 

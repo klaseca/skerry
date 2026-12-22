@@ -124,8 +124,8 @@ test "button checkbox and radio feedback stays visible at black and preserves di
       fn() {
         @elements.column([
           @controls.button("Button").build(),
-          @legacy.checkbox(label="Checkbox"),
-          @legacy.radio(label="Radio"),
+          @controls.checkbox().label("Checkbox").build(),
+          @controls.radio().label("Radio").build(),
         ])
       },
       theme=Theme(palette=@style.Palette(control_surface=color, accent=color)),

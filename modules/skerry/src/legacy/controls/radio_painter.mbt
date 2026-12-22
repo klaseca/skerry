@@ -1,5 +1,5 @@
 ///|
-fn radio_painter(spec : RadioSpec) -> @view.Painter {
+fn radio_painter(label : @view.TextContent) -> @view.Painter {
   let resolve = fn(
     frame,
     state,
@@ -29,7 +29,7 @@ fn radio_painter(spec : RadioSpec) -> @view.Painter {
     let radius = palette.radius.unwrap()
     context.fill_box(dot_frame, palette.background.unwrap(), radius)
     context.stroke_appearance(dot_frame, radius, palette)
-    if (spec.selected)() {
+    if context.selected {
       let inner_frame = dot_frame.inset(@foundation.Insets::all(5.0))
       context.fill_box(
         inner_frame,
@@ -37,7 +37,7 @@ fn radio_painter(spec : RadioSpec) -> @view.Painter {
         inner_frame.size.width.min(inner_frame.size.height) * 0.5,
       )
     }
-    let label = spec.label.get()
+    let label = label.get()
     if !label.is_empty() {
       context.draw_text_block(
         label,
@@ -89,7 +89,7 @@ fn resolve_radio_style(
     theme,
   )
   for layer in layers {
-    let style : RadioStyle? = layer.get()
+    let style : @typed.RadioStyle? = layer.get()
     guard style is Some(style) else {
       result = apply_control_style(
         result,
@@ -135,4 +135,18 @@ fn resolve_radio_style(
   let result = fit_choice_palette(result, frame)
   let size = result.indicator_size.unwrap()
   { ..result, radius: Some(size.width.min(size.height) * 0.5), }
+}
+
+///|
+fn resolved_radio_style(
+  layers : ReadOnlyArray[@style.StyleDeclaration],
+) -> @typed.RadioStyle {
+  let mut result = @typed.RadioStyle()
+  for layer in layers {
+    let value : @typed.RadioStyle? = layer.get()
+    if value is Some(value) {
+      result = result.merge(value)
+    }
+  }
+  result
 }

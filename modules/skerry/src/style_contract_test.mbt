@@ -43,13 +43,13 @@ test "all built-in styles share the generic patch contract" {
     .placeholder(@elements.TextStyle().font(font)),
   )
   assert_patch(
-    @legacy.CheckboxStyle().frame(surface).label(label).gap(8.0),
-    @legacy.CheckboxStyle().gap(0.0),
-    @legacy.CheckboxStyle().frame(surface).label(label).gap(0.0),
+    @controls.CheckboxStyle().frame(surface).label(label).gap(8.0),
+    @controls.CheckboxStyle().gap(0.0),
+    @controls.CheckboxStyle().frame(surface).label(label).gap(0.0),
   )
   assert_patch(
-    @legacy.RadioStyle().frame(surface).label(label).gap(8.0),
-    @legacy.RadioStyle().gap(0.0),
-    @legacy.RadioStyle().frame(surface).label(label).gap(0.0),
+    @controls.RadioStyle().frame(surface).label(label).gap(8.0),
+    @controls.RadioStyle().gap(0.0),
+    @controls.RadioStyle().frame(surface).label(label).gap(0.0),
   )
 }

@@ -1,5 +1,5 @@
 ///|
-fn form_view(model : FormModel) -> @view.View {
+fn form_view(model : FormModel) -> @elements.ScrollView {
   let app = @skerry.current_app()
   let field_style = @style.BoxStyle().height(44.0).min_width(0.0).shrink(0.0)
   @elements.scroll_view(
@@ -54,17 +54,16 @@ fn form_view(model : FormModel) -> @view.View {
         [PlainText, Html],
         label=fn(format) { format.label() },
         style=@elements.FlexStyle().spacing(4.0).shrink(0.0),
-        item_style=@legacy.RadioStyle().frame(
+        item_style=@controls.RadioStyle().frame(
           @style.BoxStyle().height(28.0).min_width(0.0).shrink(0.0),
         ),
         on_change=fn(_) { model.changed() },
       ).debug(name="email-format"),
-      @legacy.checkbox(
-        checked=model.accepted,
-        label="I agree to save these details",
-        style=@legacy.CheckboxStyle().frame(@style.BoxStyle().shrink(0.0)),
-        on_change=fn(_) { model.changed() },
-      ),
+      @controls.checkbox()
+      .checked(model.accepted)
+      .label("I agree to save these details")
+      .style(@controls.CheckboxStyle().frame(@style.BoxStyle().shrink(0.0)))
+      .on_change(fn(_) { model.changed() }),
       validation_message(fn() {
         if model.attempted.get() && !model.accepted.get() {
           Some("Accept before saving.")
@@ -84,15 +83,14 @@ fn form_view(model : FormModel) -> @view.View {
             }
           }),
         )
+        .debug(name="save")
         .on_click(fn() { model.submit() })
         .style(
           @controls.ButtonStyle().surface(
             @style.BoxStyle().width(120.0).height(40.0),
           ),
         )
-        .disabled(@reactive.computed(fn() { !model.valid() }))
-        .build()
-        .debug(name="save"),
+        .disabled(@reactive.computed(fn() { !model.valid() })),
         @view.interactive(
           on_click=fn() {
             app.set_theme_mode(
@@ -118,18 +116,14 @@ fn form_view(model : FormModel) -> @view.View {
         @reactive.bind(fn() { model.submitted.get().unwrap_or("") }),
       )
       .style(@elements.TextStyle().shrink(0.0))
-      .build()
       .debug(name="result"),
     ],
-  )
-  .build()
-  .component("ContactForm")
+  ).component("ContactForm")
 }
 
 ///|
-fn validation_message(message : () -> String?) -> @view.View {
+fn validation_message(message : () -> String?) -> @elements.Text {
   @elements.text(@reactive.bind(fn() { message().unwrap_or("") }))
   .style(@elements.TextStyle().shrink(0.0))
-  .build()
   .component("ValidationMessage")
 }

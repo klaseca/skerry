@@ -315,7 +315,7 @@ test "metadata stays absent without explicit tags or a key formatter" {
         @elements.box(),
         @elements.fill_box(10.0),
         @controls.button("button").build(),
-        @legacy.checkbox(),
+        @controls.checkbox().build(),
         @legacy.radio_group(@reactive.signal(1), [1], label=fn(_) { "one" }),
         @elements.row([]),
         @elements.stack([]),

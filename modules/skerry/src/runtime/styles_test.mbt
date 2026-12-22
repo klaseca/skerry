@@ -181,11 +181,10 @@ test "checkbox paint only updates reuse layout and separate focus outline is cap
   let checked = @reactive.signal(false)
   let root = @runtime.mount(
     fn() {
-      @legacy.checkbox(
-        checked~,
-        label="check",
-        style=@legacy.CheckboxStyle().frame(@style.BoxStyle().radius(3.0)),
-      )
+      @controls.checkbox()
+      .checked(checked)
+      .label("check")
+      .style(@controls.CheckboxStyle().frame(@style.BoxStyle().radius(3.0)))
     },
     text_layout_system=test_text_layout_system(),
   )
@@ -225,13 +224,14 @@ test "checkbox paint only updates reuse layout and separate focus outline is cap
 test "radio radius follows painted geometry and marker palette matches selected paint" {
   let root = @runtime.mount(
     fn() {
-      @legacy.radio(
-        selected=@reactive.signal(true),
-        style=@legacy.RadioStyle().frame(
+      @controls.radio()
+      .selected(@reactive.signal(true))
+      .style(
+        @controls.RadioStyle().frame(
           @style.BoxStyle().radius(99.0).height(40.0),
         ),
-        disabled=true,
       )
+      .disabled(true)
     },
     text_layout_system=test_text_layout_system(),
   )
@@ -348,7 +348,7 @@ test "computed style reads keep getters tracking and idle frames unchanged" {
             text.get()
           }),
         ),
-        @legacy.checkbox(checked~),
+        @controls.checkbox().checked(checked).build(),
       ])
     },
     text_layout_system=test_text_layout_system(),
@@ -389,7 +389,7 @@ test "computed style reads keep getters tracking and idle frames unchanged" {
 
 ///|
 test "roots sharing a view retain independent painted focus styles" {
-  let create = fn() { @legacy.checkbox(label="shared") }
+  let create = fn() { @controls.checkbox().label("shared").build() }
   let a = @runtime.mount(create, text_layout_system=test_text_layout_system())
   defer a.dispose()
   let b = @runtime.mount(create, text_layout_system=test_text_layout_system())
@@ -409,7 +409,7 @@ test "roots sharing a view retain independent painted focus styles" {
 
 ///|
 test "a custom host can reuse its focus path without changing painted styles" {
-  let view = @elements.column([@legacy.checkbox(label="check")])
+  let view = @elements.column([@controls.checkbox().label("check").build()])
   let state = @view.LayoutState(text_layout_system=test_text_layout_system())
   let renderer = StyleRecorder()
   let focus = [0]

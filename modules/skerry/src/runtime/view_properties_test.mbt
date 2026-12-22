@@ -5,6 +5,22 @@ priv struct CustomContent {
 }
 
 ///|
+test "constant disabled sources compose before mounting" {
+  for inner in [true, false] {
+    for outer in [true, false] {
+      let child = @typed.text("x").disabled(inner)
+      let view = @headless.checkbox(@reactive.signal(false), child)
+        .disabled(outer)
+        .build()
+      assert_eq(view.is_enabled_path([]), !(inner || outer))
+    }
+  }
+  let child = @typed.text("x").disabled(true)
+  let view = @headless.button(child).disabled(@reactive.signal(false)).build()
+  assert_false(view.is_enabled_path([]))
+}
+
+///|
 test "custom key handler runs before the fallback repeat guard" {
   let props : @view.ViewProperties = Default::default()
   let calls = Ref(0)

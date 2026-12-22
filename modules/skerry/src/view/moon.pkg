@@ -17,6 +17,7 @@ import {
 
 import {
   "klaseca/skerry/runtime",
+  "klaseca/skerry/elements" @typed,
   "klaseca/skerry/controls",
   "klaseca/skerry/legacy/controls" @legacy,
   "klaseca/skerry/legacy/elements",

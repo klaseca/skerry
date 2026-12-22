@@ -94,26 +94,7 @@ fn app_view() -> @view.View {
             ),
           ),
         ],
-        @view.interactive(
-          @elements.text(
-            @reactive.bind(fn() {
-              if large_text.get() {
-                "Text size: 22px (activate for 16px). Tab changes focus."
-              } else {
-                "Text size: 16px (activate for 22px). Tab changes focus."
-              }
-            }),
-          ).style(
-            @elements.TextStyle()
-            .shrink(0.0)
-            .frame(
-              @style.BoxStyle().focused(
-                @style.Appearance().outline(@style.accent_token),
-              ),
-            ),
-          ),
-          on_click=fn() { large_text.update(fn(value) { !value }) },
-        ),
+        text_size_switch(large_text),
         @elements.row()
         .style(
           @elements.FlexStyle().spacing(16.0).shrink(0.0).align_items(Center),
@@ -124,8 +105,8 @@ fn app_view() -> @view.View {
             .min_width(32.0)
             .font(@foundation.FontSpec::default().size(18.0)),
           ),
-          @legacy.checkbox(checked=accepted, label="Accept"),
-          @legacy.radio(label="Choice"),
+          @controls.checkbox().checked(accepted).label("Accept"),
+          @controls.radio().label("Choice"),
           @view.interactive(
             on_click=fn() {
               app.set_theme_mode(

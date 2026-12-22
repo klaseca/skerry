@@ -56,12 +56,14 @@ test "component boundaries preserve the fitted indicators controls paint" {
   let root = @runtime.mount(
     fn() {
       @elements.column([
-        @legacy.checkbox(style=@legacy.CheckboxStyle().frame(frame)).component(
-          "Column",
-        ),
-        @legacy.radio(style=@legacy.RadioStyle().frame(frame)).component(
-          "CustomChoice",
-        ),
+        @controls.checkbox()
+        .style(@controls.CheckboxStyle().frame(frame))
+        .build()
+        .component("Column"),
+        @controls.radio()
+        .style(@controls.RadioStyle().frame(frame))
+        .build()
+        .component("CustomChoice"),
       ])
     },
     text_layout_system=test_text_layout_system(),

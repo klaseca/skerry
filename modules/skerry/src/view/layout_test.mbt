@@ -589,12 +589,15 @@ test "checkbox and radio captions wrap at the remaining width during resize" {
   let style = @style.BoxStyle().font(@foundation.FontSpec::default().size(10.0))
   for radio in [false, true] {
     let control = if radio {
-      @legacy.radio(label="abcdef", style=@legacy.RadioStyle().frame(style))
+      @controls.radio()
+      .label("abcdef")
+      .style(@controls.RadioStyle().frame(style))
+      .build()
     } else {
-      @legacy.checkbox(
-        label="abcdef",
-        style=@legacy.CheckboxStyle().frame(style),
-      )
+      @controls.checkbox()
+      .label("abcdef")
+      .style(@controls.CheckboxStyle().frame(style))
+      .build()
     }
     let view = @elements.column([
       control,
@@ -630,9 +633,9 @@ test "checkbox and radio captions wrap at the remaining width during resize" {
       assert_true(root.click_at(size~, point=Point(x=5.0, y=height + 5.0)))
     }
     let empty = if radio {
-      @legacy.radio(style=@legacy.RadioStyle().frame(style))
+      @controls.radio().style(@controls.RadioStyle().frame(style)).build()
     } else {
-      @legacy.checkbox(style=@legacy.CheckboxStyle().frame(style))
+      @controls.checkbox().style(@controls.CheckboxStyle().frame(style)).build()
     }
     let layout = @elements.column([empty]).layout(
       size=Size(width=100.0, height=150.0),
