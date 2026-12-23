@@ -21,6 +21,7 @@ pub fn LayoutState::snapshot(
       geometry,
       None,
       self.painted_focus.map(path => path[:]),
+      self.painted_ring,
       self.painted_hover,
       self.painted_pointer_press,
       self.painted_key_press,
@@ -38,6 +39,7 @@ fn snapshot_node(
   geometry : NodeGeometry,
   parent_id : Int32?,
   focus : ArrayView[Int32]?,
+  focus_ring : Int32?,
   hovered : Int32?,
   pointer_pressed : Int32?,
   key_pressed : Int32?,
@@ -53,6 +55,7 @@ fn snapshot_node(
     node.id,
     disabled,
     focus is Some([]),
+    focus_ring,
     hovered,
     pointer_pressed,
     key_pressed,
@@ -128,6 +131,7 @@ fn snapshot_node(
           Some([head, .. tail]) if head == index => Some(tail)
           _ => None
         },
+        focus_ring,
         hovered,
         pointer_pressed,
         key_pressed,

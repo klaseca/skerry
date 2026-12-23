@@ -19,6 +19,7 @@ pub struct UiRoot {
   priv mut dirty : DirtyState
   priv layout_state : @view.LayoutState
   priv mut focused_node_id : Int32?
+  priv mut keyboard_focus : Bool
   priv mut focus_request : Ref[Bool]
   priv mut captured_node_id : Int32?
   priv mut captured_scrollbar : Bool
@@ -167,6 +168,7 @@ fn mount_owned(
       theme=theme_environment.peek().context.theme,
     ),
     focused_node_id: None,
+    keyboard_focus: true,
     focus_request: Ref(false),
     captured_node_id: None,
     captured_scrollbar: false,
@@ -366,6 +368,15 @@ pub fn UiRoot::mark_paint_dirty(self : UiRoot) -> Unit {
 }
 
 ///|
+fn UiRoot::set_keyboard_focus(self : UiRoot, keyboard : Bool) -> Unit {
+  guard self.keyboard_focus != keyboard else { return }
+  self.keyboard_focus = keyboard
+  if self.focused_node_id is Some(_) {
+    self.request_paint()
+  }
+}
+
+///|
 fn UiRoot::request_paint(self : UiRoot) -> Unit {
   guard !self.disposed else { return }
   if self.dirty == Clean {
@@ -390,6 +401,7 @@ pub fn UiRoot::paint(
           size~,
           renderer,
           focused_path~,
+          show_focus=self.keyboard_focus,
           clear~,
           pointer?=self.pointer_position,
           captured_node_id?=if self.captured_scrollbar {
@@ -464,6 +476,7 @@ pub fn UiRoot::click_at(
 ) -> Bool {
   self.scope.run(fn() {
     guard !self.disposed && !self.losing_focus else { false }
+    self.set_keyboard_focus(false)
     self.viewport_size = Some(size)
     ignore(self.pointer_cancel())
     guard !self.disposed else { false }
@@ -557,6 +570,7 @@ pub fn UiRoot::pointer_down(
 ) -> Bool {
   self.scope.run(fn() {
     guard !self.disposed && !self.losing_focus else { false }
+    self.set_keyboard_focus(false)
     self.viewport_size = Some(size)
     ignore(self.pointer_cancel())
     guard !self.disposed else { false }
@@ -666,6 +680,9 @@ pub fn UiRoot::key_down(
     guard !self.disposed && !self.losing_focus else { false }
     if size is Some(size) {
       self.viewport_size = Some(size)
+    }
+    if event.key != KeyUnknown {
+      self.set_keyboard_focus(true)
     }
     self.sync_overlays()
     match event.key {

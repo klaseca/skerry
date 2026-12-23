@@ -32,7 +32,7 @@ fn text_size_switch(large : @reactive.Signal[Bool]) -> @headless.Checkbox {
     .spacing(10.0)
     .align_items(Center)
     .shrink(0.0)
-    .focused(@style.Appearance().outline(@style.accent_token)),
+    .focus_visible(@style.Appearance().outline(@style.accent_token)),
   )
   .children() <| [
     @elements.row().style(track).child(thumb),

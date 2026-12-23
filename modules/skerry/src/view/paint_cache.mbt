@@ -67,6 +67,7 @@ fn PaintCache::PaintCache() -> PaintCache {
     pointer: None,
     interaction: {
       focus: None,
+      focus_ring: None,
       hover: None,
       pointer_press: None,
       key_press: None,

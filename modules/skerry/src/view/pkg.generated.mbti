@@ -16,6 +16,8 @@ pub fn apply_active_control_styles(@diagnostics.ComputedStyle, @style.ControlSty
 
 pub fn apply_appearance(@diagnostics.ComputedStyle, @style.Appearance?, theme~ : @style.Theme) -> @diagnostics.ComputedStyle
 
+pub fn apply_focus_ring(@diagnostics.ComputedStyle, @foundation.ControlState, @style.Theme) -> @diagnostics.ComputedStyle
+
 pub fn box_painter(surface? : Bool) -> Painter
 
 pub fn[S : @style.StyleSpec] container(Array[View], layout~ : ContainerLayout, style~ : S, component_name? : String, events? : ElementEvents, painter? : Painter) -> View
@@ -119,12 +121,12 @@ pub fn LayoutState::layout_count(Self) -> Int32
 pub fn LayoutState::layout_pass_count(Self) -> Int32
 pub fn LayoutState::needs_layout(Self) -> Bool
 pub fn LayoutState::overlay_contains(Self, View, OverlayTarget, @foundation.Point, size~ : @foundation.Size) -> Bool
-pub fn LayoutState::paint(Self, View, size~ : @foundation.Size, &@foundation.SceneRenderer, focused_path~ : Array[Int32]?, pointer? : @foundation.Point, captured_node_id? : Int32, keyboard_pressed_node_id? : Int32, clear? : @foundation.Color) -> Unit
+pub fn LayoutState::paint(Self, View, size~ : @foundation.Size, &@foundation.SceneRenderer, focused_path~ : Array[Int32]?, show_focus? : Bool, pointer? : @foundation.Point, captured_node_id? : Int32, keyboard_pressed_node_id? : Int32, clear? : @foundation.Color) -> Unit
 pub fn LayoutState::pointer_cancel(Self) -> Unit
 pub fn LayoutState::pointer_down_path(Self, View, size~ : @foundation.Size, Array[Int32], point~ : @foundation.Point, scrollbar? : Bool) -> Bool
 pub fn LayoutState::pointer_move_path(Self, View, size~ : @foundation.Size, Array[Int32], point~ : @foundation.Point, scrollbar? : Bool) -> Bool
 pub fn LayoutState::pointer_up_path(Self, View, size~ : @foundation.Size, Array[Int32], point~ : @foundation.Point, scrollbar? : Bool) -> Bool
-pub fn LayoutState::record_scene(Self, View, size~ : @foundation.Size, focused_path~ : Array[Int32]?, pointer? : @foundation.Point, captured_node_id? : Int32, keyboard_pressed_node_id? : Int32, clear? : @foundation.Color) -> @foundation.Scene
+pub fn LayoutState::record_scene(Self, View, size~ : @foundation.Size, focused_path~ : Array[Int32]?, show_focus? : Bool, pointer? : @foundation.Point, captured_node_id? : Int32, keyboard_pressed_node_id? : Int32, clear? : @foundation.Color) -> @foundation.Scene
 pub fn LayoutState::reveal_node(Self, View, Int32, size~ : @foundation.Size, is_current? : () -> Bool) -> Bool
 pub fn LayoutState::scroll_at(Self, View, size~ : @foundation.Size, point~ : @foundation.Point, delta~ : @foundation.Point) -> Bool
 pub fn LayoutState::scroll_key(Self, View, Int32?, @foundation.KeyEvent, size~ : @foundation.Size) -> Bool

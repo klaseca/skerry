@@ -20,6 +20,7 @@ pub fn UiRoot::record_scene(
         self.view,
         size~,
         focused_path~,
+        show_focus=self.keyboard_focus,
         clear~,
         pointer?=self.pointer_position,
         captured_node_id?=if self.captured_scrollbar {

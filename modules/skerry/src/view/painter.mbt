@@ -1,5 +1,6 @@
 ///|
 pub struct PaintContext {
+  priv focus_ring : Int32?
   priv standalone : Map[Int32, SemanticValues]?
   selected : Bool
   renderer : &@foundation.SceneRenderer
@@ -29,12 +30,14 @@ pub struct Painter {
 fn PaintContext::PaintContext(
   renderer : &@foundation.SceneRenderer,
   standalone~ : Map[Int32, SemanticValues]?,
+  focus_ring~ : Int32?,
   text_layout_system~ : @text.TextLayoutSystem,
   theme~ : @style.Theme,
 ) -> PaintContext {
   {
     renderer,
     standalone,
+    focus_ring,
     selected: false,
     text_layout_system,
     theme,
@@ -166,6 +169,25 @@ pub fn Painter::with_selection(self : Painter) -> Painter {
 }
 
 ///|
+let default_focus_appearance : @style.Appearance = @style.Appearance().outline(
+  @style.accent_token,
+)
+
+///|
+/// Apply the default keyboard focus cue before local appearance overrides.
+pub fn apply_focus_ring(
+  base : @diagnostics.ComputedStyle,
+  state : @foundation.ControlState,
+  theme : @style.Theme,
+) -> @diagnostics.ComputedStyle {
+  if state.focus_visible && !state.disabled {
+    apply_appearance(base, Some(default_focus_appearance), theme~)
+  } else {
+    base
+  }
+}
+
+///|
 pub fn resolve_box_style(
   state : @foundation.ControlState,
   theme : @style.Theme,
@@ -176,12 +198,16 @@ pub fn resolve_box_style(
     ..resolve_plain_style(
       layers,
       state,
-      @diagnostics.ComputedStyle(
-        background?=if surface {
-          Some(theme.resolve(@style.surface_token))
-        } else {
-          None
-        },
+      apply_focus_ring(
+        @diagnostics.ComputedStyle(
+          background?=if surface {
+            Some(theme.resolve(@style.surface_token))
+          } else {
+            None
+          },
+        ),
+        state,
+        theme,
       ),
       theme~,
     ),

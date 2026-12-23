@@ -7,6 +7,8 @@ pub(all) struct ControlState {
   hovered : Bool
   pressed : Bool
   focused : Bool
+  // The keyboard focus cue can be drawn by a decorative part of the owner.
+  focus_visible : Bool
   disabled : Bool
 }
 
@@ -21,7 +23,8 @@ pub fn ControlState::ControlState(
   hovered~ : Bool = false,
   pressed~ : Bool = false,
   focused~ : Bool = false,
+  focus_visible~ : Bool = false,
   disabled~ : Bool = false,
 ) -> ControlState {
-  { hovered, pressed, focused, disabled, }
+  { hovered, pressed, focused, focus_visible, disabled, }
 }

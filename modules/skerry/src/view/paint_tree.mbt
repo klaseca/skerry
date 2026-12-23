@@ -5,6 +5,7 @@ pub fn LayoutState::paint(
   size~ : @foundation.Size,
   renderer : &@foundation.SceneRenderer,
   focused_path~ : Array[Int32]?,
+  show_focus~ : Bool = true,
   pointer? : @foundation.Point,
   captured_node_id? : Int32,
   keyboard_pressed_node_id? : Int32,
@@ -17,6 +18,7 @@ pub fn LayoutState::paint(
       size~,
       renderer,
       focused_path~,
+      show_focus~,
       pointer?,
       captured_node_id?,
       keyboard_pressed_node_id?,
@@ -32,6 +34,7 @@ fn LayoutState::paint_materialized(
   size~ : @foundation.Size,
   renderer : &@foundation.SceneRenderer,
   focused_path~ : Array[Int32]?,
+  show_focus~ : Bool = true,
   pointer? : @foundation.Point,
   captured_node_id? : Int32,
   keyboard_pressed_node_id? : Int32,
@@ -66,7 +69,15 @@ fn LayoutState::paint_materialized(
     size,
     StyleContext(theme, overrides),
   )
+  let focus_ring = if show_focus {
+    focused_path.bind(path => {
+      geometry_at_path(geometry, path, 0).map(target => target.id)
+    })
+  } else {
+    None
+  }
   let context = PaintContext(
+    focus_ring~,
     renderer,
     standalone=semantics,
     text_layout_system=self.text_layout_system,
@@ -96,6 +107,7 @@ fn LayoutState::paint_materialized(
           focus: focused_path.bind(path => {
             node_at_path(view.node, path, 0).map(node => node.id)
           }),
+          focus_ring,
           hover: hovered,
           pointer_press: pointer_pressed,
           key_press: keyboard_pressed_node_id,
@@ -157,6 +169,7 @@ fn LayoutState::paint_materialized(
   if self.painted {
     self.painted_semantics = semantics
     self.painted_focus = focused_path.map(path => path.copy())
+    self.painted_ring = focus_ring
     self.painted_hover = hovered
     self.painted_pointer_press = pointer_pressed
     self.painted_key_press = keyboard_pressed_node_id
@@ -273,6 +286,7 @@ fn paint_node_contents(
       node.id,
       geometry.disabled,
       path_is_focused(path, focused_path),
+      context.focus_ring,
       hovered,
       pointer_pressed,
       key_pressed,
@@ -322,6 +336,7 @@ pub fn LayoutState::record_scene(
   view : View,
   size~ : @foundation.Size,
   focused_path~ : Array[Int32]?,
+  show_focus~ : Bool = true,
   pointer? : @foundation.Point,
   captured_node_id? : Int32,
   keyboard_pressed_node_id? : Int32,
@@ -334,6 +349,7 @@ pub fn LayoutState::record_scene(
       size~,
       recorder,
       focused_path~,
+      show_focus~,
       pointer?,
       captured_node_id?,
       keyboard_pressed_node_id?,
@@ -348,6 +364,7 @@ pub fn LayoutState::record_scene(
       size~,
       recorder,
       focused_path~,
+      show_focus~,
       pointer?,
       captured_node_id?,
       keyboard_pressed_node_id?,
@@ -373,6 +390,7 @@ fn node_control_state(
   node_id : Int32,
   disabled : Bool,
   focused : Bool,
+  focus_ring : Int32?,
   hovered : Int32?,
   pointer_pressed : Int32?,
   key_pressed : Int32?,
@@ -385,6 +403,7 @@ fn node_control_state(
       (focused && key_pressed == Some(node_id))
     ),
     focused: !disabled && focused,
+    focus_visible: !disabled && focus_ring == Some(node_id),
     disabled,
   }
 }

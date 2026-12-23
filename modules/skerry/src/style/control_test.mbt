@@ -29,6 +29,7 @@ test "state builder fragments compose like merge for every state" {
     fn(style, appearance) { style.hovered(appearance) },
     fn(style, appearance) { style.pressed(appearance) },
     fn(style, appearance) { style.focused(appearance) },
+    fn(style, appearance) { style.focus_visible(appearance) },
     fn(style, appearance) { style.disabled(appearance) },
   ]
   let background = @foundation.Color::accent()

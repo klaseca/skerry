@@ -35,24 +35,8 @@ test "explicit normal appearance survives automatic feedback without layout chan
       root.paint(renderer, size~)
       let node = root.snapshot().unwrap().tree.nodes[0]
       let palette = node.computed_style.unwrap()
-      assert_eq(palette, {
-        ..initial.computed_style.unwrap(),
-        outline_color: if node.state.focused {
-          Some(node.theme.resolve(@style.accent_token))
-        } else {
-          None
-        },
-        outline_width: if node.state.focused {
-          Some(2.0)
-        } else {
-          None
-        },
-        outline_offset: if node.state.focused {
-          Some(2.0)
-        } else {
-          None
-        },
-      })
+      assert_false(node.state.focus_visible)
+      assert_eq(palette, initial.computed_style.unwrap())
       assert_eq(node.id, initial.id)
       assert_eq(node.frame, initial.frame)
       assert_eq(
@@ -142,7 +126,7 @@ test "active state patches compose after defaults and retain explicit hover prop
       no_hover.stroke_width,
       initial.computed_style.unwrap().stroke_width,
     )
-    assert_eq(no_hover.outline_width, Some(2.0))
+    assert_eq(no_hover.outline_width, None)
     root.focus_lost()
     root.paint(renderer, size~)
     assert_eq(

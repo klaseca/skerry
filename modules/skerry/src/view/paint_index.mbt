@@ -1,6 +1,7 @@
 ///|
 priv struct PaintInteraction {
   focus : Int32?
+  focus_ring : Int32?
   hover : Int32?
   pointer_press : Int32?
   key_press : Int32?
@@ -38,6 +39,7 @@ fn PaintRecording::prepare(
   for
     (before, after) in [
       (previous.focus, interaction.focus),
+      (previous.focus_ring, interaction.focus_ring),
       (previous.hover, interaction.hover),
       (previous.pointer_press, interaction.pointer_press),
       (previous.key_press, interaction.key_press),

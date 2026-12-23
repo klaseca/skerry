@@ -4,6 +4,7 @@ pub struct ControlStyles {
   hovered : Appearance?
   pressed : Appearance?
   focused : Appearance?
+  focus_visible : Appearance?
   disabled : Appearance?
 }
 
@@ -22,6 +23,7 @@ fn ControlStyles::merge(
     hovered: merge_appearance(self.hovered, other.hovered),
     pressed: merge_appearance(self.pressed, other.pressed),
     focused: merge_appearance(self.focused, other.focused),
+    focus_visible: merge_appearance(self.focus_visible, other.focus_visible),
     disabled: merge_appearance(self.disabled, other.disabled),
   }
 }
@@ -68,6 +70,24 @@ pub fn BoxStyle::focused(self : BoxStyle, appearance : Appearance) -> BoxStyle {
     controls: {
       ..self.controls,
       focused: merge_appearance(self.controls.focused, Some(appearance)),
+    },
+  }
+}
+
+///|
+/// Add keyboard focus overrides, using the same field-wise composition as BoxStyle.merge.
+pub fn BoxStyle::focus_visible(
+  self : BoxStyle,
+  appearance : Appearance,
+) -> BoxStyle {
+  {
+    ..self,
+    controls: {
+      ..self.controls,
+      focus_visible: merge_appearance(
+        self.controls.focus_visible,
+        Some(appearance),
+      ),
     },
   }
 }

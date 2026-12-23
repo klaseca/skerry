@@ -56,6 +56,7 @@ pub fn ButtonStyle::bind(@reactive.Binding[Self]) -> Self
 pub fn ButtonStyle::computed(() -> Self) -> Self
 pub fn ButtonStyle::disabled(Self, @style.Appearance) -> Self
 pub fn ButtonStyle::equal(Self, Self) -> Bool
+pub fn ButtonStyle::focus_visible(Self, @style.Appearance) -> Self
 pub fn ButtonStyle::focused(Self, @style.Appearance) -> Self
 pub fn ButtonStyle::hovered(Self, @style.Appearance) -> Self
 pub fn ButtonStyle::label(Self, @style.TextStyle) -> Self
@@ -111,6 +112,7 @@ pub fn CheckboxStyle::bind(@reactive.Binding[Self]) -> Self
 pub fn CheckboxStyle::computed(() -> Self) -> Self
 pub fn CheckboxStyle::disabled(Self, @style.Appearance) -> Self
 pub fn CheckboxStyle::equal(Self, Self) -> Bool
+pub fn CheckboxStyle::focus_visible(Self, @style.Appearance) -> Self
 pub fn CheckboxStyle::focused(Self, @style.Appearance) -> Self
 pub fn CheckboxStyle::frame(Self, @style.BoxStyle) -> Self
 pub fn CheckboxStyle::gap(Self, Double) -> Self
@@ -169,6 +171,7 @@ pub fn RadioStyle::bind(@reactive.Binding[Self]) -> Self
 pub fn RadioStyle::computed(() -> Self) -> Self
 pub fn RadioStyle::disabled(Self, @style.Appearance) -> Self
 pub fn RadioStyle::equal(Self, Self) -> Bool
+pub fn RadioStyle::focus_visible(Self, @style.Appearance) -> Self
 pub fn RadioStyle::focused(Self, @style.Appearance) -> Self
 pub fn RadioStyle::frame(Self, @style.BoxStyle) -> Self
 pub fn RadioStyle::gap(Self, Double) -> Self

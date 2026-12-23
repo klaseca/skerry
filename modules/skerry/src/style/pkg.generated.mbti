@@ -109,6 +109,7 @@ pub fn BoxStyle::color(Self, &ColorValue) -> Self
 pub fn BoxStyle::computed(() -> Self) -> Self
 pub fn BoxStyle::disabled(Self, Appearance) -> Self
 pub fn BoxStyle::equal(Self, Self) -> Bool
+pub fn BoxStyle::focus_visible(Self, Appearance) -> Self
 pub fn BoxStyle::focused(Self, Appearance) -> Self
 pub fn BoxStyle::font(Self, @foundation.FontSpec) -> Self
 pub fn BoxStyle::grow(Self, &@value.DoubleValue) -> Self
@@ -148,6 +149,7 @@ pub struct ControlStyles {
   hovered : Appearance?
   pressed : Appearance?
   focused : Appearance?
+  focus_visible : Appearance?
   disabled : Appearance?
 }
 pub fn ControlStyles::equal(Self, Self) -> Bool
@@ -182,6 +184,7 @@ pub fn FlexStyle::color(Self, &ColorValue) -> Self
 pub fn FlexStyle::computed(() -> Self) -> Self
 pub fn FlexStyle::disabled(Self, Appearance) -> Self
 pub fn FlexStyle::equal(Self, Self) -> Bool
+pub fn FlexStyle::focus_visible(Self, Appearance) -> Self
 pub fn FlexStyle::focused(Self, Appearance) -> Self
 pub fn FlexStyle::font(Self, @foundation.FontSpec) -> Self
 pub fn FlexStyle::grow(Self, &@value.DoubleValue) -> Self
@@ -425,6 +428,7 @@ pub struct TextStates {
   hovered : TextAppearance?
   pressed : TextAppearance?
   focused : TextAppearance?
+  focus_visible : TextAppearance?
   disabled : TextAppearance?
 }
 pub fn TextStates::equal(Self, Self) -> Bool
@@ -448,6 +452,7 @@ pub fn TextStyle::color(Self, &ColorValue) -> Self
 pub fn TextStyle::computed(() -> Self) -> Self
 pub fn TextStyle::disabled(Self, TextAppearance) -> Self
 pub fn TextStyle::equal(Self, Self) -> Bool
+pub fn TextStyle::focus_visible(Self, TextAppearance) -> Self
 pub fn TextStyle::focused(Self, TextAppearance) -> Self
 pub fn TextStyle::font(Self, @foundation.FontSpec) -> Self
 pub fn TextStyle::frame(Self, BoxStyle) -> Self

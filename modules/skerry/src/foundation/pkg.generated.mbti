@@ -81,9 +81,10 @@ pub(all) struct ControlState {
   hovered : Bool
   pressed : Bool
   focused : Bool
+  focus_visible : Bool
   disabled : Bool
 }
-pub fn ControlState::ControlState(hovered? : Bool, pressed? : Bool, focused? : Bool, disabled? : Bool) -> Self
+pub fn ControlState::ControlState(hovered? : Bool, pressed? : Bool, focused? : Bool, focus_visible? : Bool, disabled? : Bool) -> Self
 pub fn ControlState::equal(Self, Self) -> Bool
 pub fn ControlState::not_equal(Self, Self) -> Bool
 pub fn ControlState::to_repr(Self) -> @debug.Repr

@@ -84,6 +84,14 @@ pub fn CheckboxStyle::focused(
 }
 
 ///|
+pub fn CheckboxStyle::focus_visible(
+  self : CheckboxStyle,
+  value : @style.Appearance,
+) -> CheckboxStyle {
+  { ..self, indicator: self.indicator.focus_visible(value), }
+}
+
+///|
 pub fn CheckboxStyle::pressed(
   self : CheckboxStyle,
   value : @style.Appearance,

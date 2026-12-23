@@ -877,7 +877,7 @@ test {
     palette=@style.Palette::dark(),
     styles=@style.Styles().add(
       @legacy.TextInputStyle()
-      .focused(@style.Appearance().outline(@style.accent_token))
+      .surface(@style.BoxStyle().focus_visible(@style.Appearance().outline(@style.accent_token)))
       .placeholder(@elements.TextStyle().color(@style.muted_text_token)),
     ),
   )
@@ -1114,7 +1114,7 @@ test {
     .on_click(add)
   let style = @elements.FlexStyle()
     .spacing(6.0)
-    .focused(@style.Appearance().outline(@style.accent_token))
+    .focus_visible(@style.Appearance().outline(@style.accent_token))
   let icon = @headless.button(@typed.row().style(style).child(@typed.text("+")))
     .accessible_name("Add item")
     .on_click(add)
@@ -1469,7 +1469,7 @@ let button_style = @controls.ButtonStyle().surface(
   .hovered(
     @style.Appearance().background(@foundation.Color::rgb(r=40, g=130, b=230)),
   )
-  .focused(@style.Appearance().outline(@style.accent_token))
+  .focus_visible(@style.Appearance().outline(@style.accent_token))
   .pressed(
     @style.Appearance().background(@foundation.Color::rgb(r=20, g=90, b=180)),
   )
@@ -1485,8 +1485,12 @@ Built-in buttons, text inputs, checkbox/radio indicators and the Select field
 share one focus outline: the current theme's `accent_token`, width 2 and offset 2,
 in logical UI units. It surrounds the surface without replacing its stroke,
 background or text color. Changing a normal border no longer removes the focus
-indicator. Focus styling applies to the actual focused control for both pointer
-and keyboard focus; disabled controls have no automatic focus outline.
+indicator. A pointer press hides the ring. A recognized key press restores it,
+even when focus stays on the same control. Pointer movement preserves the
+current mode. Disabled controls have no automatic focus outline.
+
+`.focused(...)` applies to the focus owner for both pointer and keyboard input.
+`.focus_visible(...)` applies to the part showing the keyboard focus cue.
 Select options and menu items use background feedback for navigation without a
 default outline. Menus opened with the mouse wait for hover or keyboard navigation
 before highlighting a row.
@@ -1501,15 +1505,15 @@ test {
     width=3.0,
     offset=1.0,
   )
-  ignore(@controls.button("Save").style(@controls.ButtonStyle().focused(focus)))
+  ignore(@controls.button("Save").style(@controls.ButtonStyle().focus_visible(focus)))
   ignore(
     @legacy.text_input(
-      style=@legacy.TextInputStyle().surface(@style.BoxStyle().focused(focus)),
+      style=@legacy.TextInputStyle().surface(@style.BoxStyle().focus_visible(focus)),
     ),
   )
   let hidden = @style.Appearance().outline(@style.accent_token, width=0.0)
   ignore(
-    @controls.button("Custom focus").style(@controls.ButtonStyle().focused(hidden)).build(),
+    @controls.button("Custom focus").style(@controls.ButtonStyle().focus_visible(hidden)).build(),
   )
 }
 ```
@@ -1519,7 +1523,7 @@ Offset measures the gap from the surface edge to the outline's inner edge;
 negative offsets inset it. Outlines do not reserve space and remain subject to
 ancestor/window clipping. Leave room in container padding or spacing for an
 outside outline. Primitives retain their explicit styling: for example, interactive
-text can use `TextStyle().frame(BoxStyle().focused(focus))` with the same appearance.
+text can use `TextStyle().frame(BoxStyle().focus_visible(focus))` with the same appearance.
 
 Enabled controls first resolve component defaults for active states. Buttons,
 checkboxes, radio indicators, Select options and menu items also
@@ -1530,7 +1534,7 @@ background steady; their border indicates hover and the outline indicates focus.
 colors also stay steady while hovering, focusing and selecting text.
 Explicit base properties then apply, followed by explicit
 active-state overrides in order: hovered,
-focused, pressed. Unset fields preserve the earlier result. A background set on
+focused, focus_visible, pressed. Unset fields preserve the earlier result. A background set on
 the base stays literal on hover/press; set state backgrounds for custom feedback.
 Explicit hover properties also survive focus/press defaults, until an explicit
 later-state property overrides them.
@@ -1544,7 +1548,7 @@ Checkbox/radio background, stroke and outline apply to the indicator, and `color
 to the label. Radius applies to buttons, checkbox indicators and text inputs;
 radio radius follows the indicator size. The text input placeholder keeps its separate
 default color. `BoxStyle.merge` merges each state's explicitly set fields.
-Repeated `hovered`, `pressed`, `focused` and `disabled` calls use the same rule:
+Repeated `hovered`, `pressed`, `focused`, `focus_visible` and `disabled` calls use the same rule:
 independent properties accumulate, and the last explicitly supplied value wins.
 An empty `Appearance()` preserves earlier overrides.
 

@@ -62,6 +62,14 @@ pub fn ButtonStyle::focused(
 }
 
 ///|
+pub fn ButtonStyle::focus_visible(
+  self : ButtonStyle,
+  value : @style.Appearance,
+) -> ButtonStyle {
+  { ..self, surface: self.surface.focus_visible(value), }
+}
+
+///|
 pub fn ButtonStyle::pressed(
   self : ButtonStyle,
   value : @style.Appearance,

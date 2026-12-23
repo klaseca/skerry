@@ -12,6 +12,9 @@ pub fn apply_active_control_styles(
   if state.focused {
     result = apply_appearance(result, styles.focused, theme~)
   }
+  if state.focus_visible {
+    result = apply_appearance(result, styles.focus_visible, theme~)
+  }
   if state.pressed {
     result = apply_appearance(result, styles.pressed, theme~)
   }

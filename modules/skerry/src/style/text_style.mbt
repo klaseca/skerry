@@ -29,6 +29,7 @@ pub struct TextStates {
   hovered : TextAppearance?
   pressed : TextAppearance?
   focused : TextAppearance?
+  focus_visible : TextAppearance?
   disabled : TextAppearance?
 }
 
@@ -72,6 +73,7 @@ pub fn TextStyle::frame(self : TextStyle, value : BoxStyle) -> TextStyle {
         hovered: value.controls.hovered.map(text_state),
         pressed: value.controls.pressed.map(text_state),
         focused: value.controls.focused.map(text_state),
+        focus_visible: value.controls.focus_visible.map(text_state),
         disabled: value.controls.disabled.map(text_state),
       },
     })
@@ -120,6 +122,10 @@ pub impl StyleSpec for TextStyle with fn merge(self, other) {
         focused: merge_text_appearance(
           self.controls.focused,
           other.controls.focused,
+        ),
+        focus_visible: merge_text_appearance(
+          self.controls.focus_visible,
+          other.controls.focus_visible,
         ),
         disabled: merge_text_appearance(
           self.controls.disabled,
@@ -177,6 +183,9 @@ pub impl StyleSpec for TextStyle with fn root_style(self) {
   }
   if self.controls.focused is Some({ color: Some(color), }) {
     root = root.focused(Appearance().color(color))
+  }
+  if self.controls.focus_visible is Some({ color: Some(color), }) {
+    root = root.focus_visible(Appearance().color(color))
   }
   if self.controls.disabled is Some({ color: Some(color), }) {
     root = root.disabled(Appearance().color(color))
@@ -308,6 +317,23 @@ pub fn TextStyle::focused(
     controls: {
       ..self.controls,
       focused: merge_text_appearance(self.controls.focused, Some(value)),
+    },
+  }
+}
+
+///|
+pub fn TextStyle::focus_visible(
+  self : TextStyle,
+  value : TextAppearance,
+) -> TextStyle {
+  {
+    ..self,
+    controls: {
+      ..self.controls,
+      focus_visible: merge_text_appearance(
+        self.controls.focus_visible,
+        Some(value),
+      ),
     },
   }
 }

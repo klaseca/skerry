@@ -84,6 +84,14 @@ pub fn RadioStyle::focused(
 }
 
 ///|
+pub fn RadioStyle::focus_visible(
+  self : RadioStyle,
+  value : @style.Appearance,
+) -> RadioStyle {
+  { ..self, indicator: self.indicator.focus_visible(value), }
+}
+
+///|
 pub fn RadioStyle::pressed(
   self : RadioStyle,
   value : @style.Appearance,

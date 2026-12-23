@@ -235,7 +235,7 @@ impl @foundation.SceneRenderer for TextInputPaintRecorder with fn pop_clip(
 }
 
 ///|
-test "focused text input paints focus border and caret" {
+test "pointer focus preserves the text input border and shows the caret" {
   let value = @reactive.signal("abc")
   let root = @runtime.mount(
     fn() {
@@ -277,7 +277,7 @@ test "focused text input paints focus border and caret" {
     clip_count: Ref(0),
   }
   root.paint(focused_recorder, size=Size(width=160.0, height=60.0))
-  debug_inspect(focused_recorder.stroke_width.val, content="Some(2)")
+  debug_inspect(focused_recorder.stroke_width.val, content="Some(1)")
   inspect(focused_recorder.caret_count.val, content="1")
   root.dispose()
 }
@@ -636,7 +636,9 @@ test "text input plain key a is not handled by key down" {
   root.paint(text_input_paint_recorder(), size~)
   assert_true(root.dirty() == Clean)
   assert_true(!root.key_down(test_key_event(KeyA)))
-  assert_true(root.dirty() == Clean)
+  assert_eq(root.dirty(), NeedsPaint)
+  root.paint(text_input_paint_recorder(), size~)
+  assert_true(root.snapshot().unwrap().tree.nodes[0].state.focus_visible)
   inspect(value.get(), content="abc")
   root.dispose()
 }

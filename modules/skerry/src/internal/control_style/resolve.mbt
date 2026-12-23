@@ -1,11 +1,4 @@
 ///|
-// The built-in focus treatment uses the same Appearance API as application
-// styles. Tokens resolve against the consuming theme, including scoped themes.
-let default_focus_appearance : @style.Appearance = @style.Appearance().outline(
-  @style.accent_token,
-)
-
-///|
 // Built-in interaction feedback forms the lowest paint layer. Concrete style
 // declarations then retain their own normal/state/disabled precedence.
 pub fn control_defaults(
@@ -55,13 +48,7 @@ pub fn control_defaults(
         }),
       }
     }
-    if state.focused {
-      result = @view.apply_appearance(
-        result,
-        Some(default_focus_appearance),
-        theme~,
-      )
-    }
+    result = @view.apply_focus_ring(result, state, theme)
   }
   result
 }
@@ -177,6 +164,12 @@ fn resolve_text_layer(
     }
     if state.focused {
       color = merge_style_option(color, text.controls.focused.bind(resolve))
+    }
+    if state.focus_visible {
+      color = merge_style_option(
+        color,
+        text.controls.focus_visible.bind(resolve),
+      )
     }
     if state.pressed {
       color = merge_style_option(color, text.controls.pressed.bind(resolve))

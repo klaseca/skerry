@@ -29,7 +29,7 @@ fn resolve_list_item_style(
     {
       ..state,
       hovered: state.hovered || (state.focused && !selected),
-      focused: false,
+      focus_visible: false,
     },
     @diagnostics.ComputedStyle(
       font~,

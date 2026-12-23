@@ -227,6 +227,14 @@ pub fn FlexStyle::focused(self : FlexStyle, value : Appearance) -> FlexStyle {
 }
 
 ///|
+pub fn FlexStyle::focus_visible(
+  self : FlexStyle,
+  value : Appearance,
+) -> FlexStyle {
+  { ..self, surface: self.surface.focus_visible(value), }
+}
+
+///|
 pub fn FlexStyle::disabled(self : FlexStyle, value : Appearance) -> FlexStyle {
   { ..self, surface: self.surface.disabled(value), }
 }

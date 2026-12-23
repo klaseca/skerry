@@ -22,6 +22,7 @@ pub struct LayoutState {
   priv mut painted : Bool
   priv mut painted_semantics : Map[Int32, SemanticValues]?
   priv mut painted_focus : Array[Int32]?
+  priv mut painted_ring : Int32?
   priv mut painted_hover : Int32?
   priv mut painted_pointer_press : Int32?
   priv mut painted_key_press : Int32?
@@ -65,6 +66,7 @@ pub fn LayoutState::LayoutState(
     painted: false,
     painted_semantics: None,
     painted_focus: None,
+    painted_ring: None,
     painted_hover: None,
     painted_pointer_press: None,
     painted_key_press: None,
@@ -86,6 +88,7 @@ fn LayoutState::clear_painted_state(self : LayoutState) -> Unit {
   self.painted = false
   self.painted_semantics = None
   self.painted_focus = None
+  self.painted_ring = None
   self.painted_hover = None
   self.painted_pointer_press = None
   self.painted_key_press = None
