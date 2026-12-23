@@ -1,0 +1,24 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "klaseca/skerry/internal/control_action"
+
+import {
+  "klaseca/skerry/foundation",
+  "klaseca/skerry/reactive",
+  "klaseca/skerry/reactive/value",
+  "klaseca/skerry/view",
+}
+
+// Values
+pub fn button(@view.View, @view.ViewProperties, name? : &@value.StringValue) -> @view.View
+
+pub fn checkbox(@view.View, @view.ViewProperties, @reactive.Signal[Bool], ((@foundation.ChangeEvent[Bool]) -> Unit)?, name? : &@value.StringValue) -> @view.View
+
+pub fn radio(@view.View, @view.ViewProperties, @reactive.Signal[Bool], ((@foundation.ChangeEvent[Bool]) -> Unit)?, name? : &@value.StringValue) -> @view.View
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

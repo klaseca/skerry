@@ -639,18 +639,40 @@ writable signal with `.checked(signal)` or `.selected(signal)`. A checkbox
 toggles on activation. A radio stays selected until its model changes.
 Use `.on_change(...)` to inspect or cancel the proposed write.
 
-For a custom indicator, pass a signal and decorative content to
-`@headless.checkbox` or `@headless.radio`. The indicator and label share
-one focus target. Provide an accessible name for composite content and a
-visible focus style. See the [text size switch](../../examples/basic/text_size_switch.mbt).
+Pass a signal to `@headless.checkbox` or `@headless.radio`. Style the root
+row and each part independently. The matching `checkbox_indicator()` or
+`radio_indicator()` keeps its frame and layout when off. Its children
+stay mounted and paint only while selected. Use decorative content inside
+the indicator. The root handles focus and activation for the whole row.
+The focus ring appears automatically on the first visible matching indicator
+or track. Without one, the ring surrounds the row. Use `.focus_visible(...)` on
+the part that draws the ring to customize it. The indicator and its children
+are decorative. The visible indicator frame extends the owner's hit area
+even when translated outside the row. Tab skips the whole part. Popups and
+modals inside it stay inactive. Attach overlays to the owner instead.
+For a switch use `@headless.checkbox_track()` so the thumb stays visible in
+both states. The track also follows the root's focus.
+A single direct text leaf supplies the accessible name. For icons or
+multiple labels, set `.accessible_name(...)` explicitly.
+See the [text size switch](../../examples/basic/text_size_switch.mbt).
 
 ```mbt check
 ///|
 test {
   let enabled = @reactive.signal(false)
-  let label = @reactive.bind(fn() { if enabled.get() { "On" } else { "Off" } })
-  let custom = @headless.checkbox(enabled, @typed.text(label))
-    .accessible_name("Notifications")
+  let mark = @typed.box().style(
+    @style.BoxStyle().width(10.0).height(10.0).background(@style.accent_token),
+  )
+  let custom = @headless.checkbox(enabled)
+    .style(@elements.FlexStyle().spacing(8.0))
+    .children([
+      @headless.checkbox_indicator()
+        .style(
+          @elements.FlexStyle().width(18.0).height(18.0).stroke(@style.border_token),
+        )
+        .child(mark),
+      @typed.text("Notifications"),
+    ])
   ignore(@typed.column().children([
     @controls.checkbox().label("Notifications").checked(enabled),
     custom,
@@ -1090,9 +1112,9 @@ callers can attach handlers without forwarding arguments. Repeated
 `.style()` calls merge declarations. Repeating an event setter replaces
 its callback. Call `.build()` where a concrete `@view.View` is required.
 
-`@headless.button` makes its child the focus and activation target.
-It adds no layout box, padding or paint. Give the child a visible focus
-style and supply `accessible_name` for icons and compositions. Keep the
+`@headless.button()` creates a focusable row with centered content.
+It shows a focus ring by default. Use `.style(...)` for the surface, then append
+content with `.child(...)` or `.children(...)`. Set `accessible_name` for icons. Keep the
 contents decorative. Nested interactive children are unsupported.
 
 ```mbt check
@@ -1112,10 +1134,8 @@ test {
   let action = primary_button("Add")
     .style(@controls.ButtonStyle().surface(compact))
     .on_click(add)
-  let style = @elements.FlexStyle()
-    .spacing(6.0)
-    .focus_visible(@style.Appearance().outline(@style.accent_token))
-  let icon = @headless.button(@typed.row().style(style).child(@typed.text("+")))
+  let style = @elements.FlexStyle().spacing(6.0)
+  let icon = @headless.button().style(style).child(@typed.text("+"))
     .accessible_name("Add item")
     .on_click(add)
   ignore(@typed.row().children([action, icon]))
@@ -1148,7 +1168,7 @@ test {
     style=@style.BoxStyle().width(18.0).height(18.0),
     painter~,
   )
-  ignore(@headless.checkbox(enabled, indicator).accessible_name("Notifications"))
+  ignore(@headless.checkbox(enabled).child(indicator).accessible_name("Notifications"))
 }
 ```
 
@@ -1491,6 +1511,8 @@ current mode. Disabled controls have no automatic focus outline.
 
 `.focused(...)` applies to the focus owner for both pointer and keyboard input.
 `.focus_visible(...)` applies to the part showing the keyboard focus cue.
+For example, a checkbox row keeps `state.focused` while its indicator receives
+`state.focus_visible`. The indicator stays out of the tab order.
 Select options and menu items use background feedback for navigation without a
 default outline. Menus opened with the mouse wait for hover or keyboard navigation
 before highlighting a row.
@@ -1521,7 +1543,9 @@ test {
 `Appearance.outline` and `BoxStyle.outline` also work in normal/state fragments.
 Offset measures the gap from the surface edge to the outline's inner edge;
 negative offsets inset it. Outlines do not reserve space and remain subject to
-ancestor/window clipping. Leave room in container padding or spacing for an
+ancestor/window clipping. When the part drawing the focus ring has its own
+`.clip()`, a nonnegative outline offset moves the ring inside the frame.
+Explicit negative offsets are preserved. Leave room in container padding or spacing for an
 outside outline. Primitives retain their explicit styling: for example, interactive
 text can use `TextStyle().frame(BoxStyle().focus_visible(focus))` with the same appearance.
 

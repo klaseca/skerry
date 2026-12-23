@@ -1,15 +1,38 @@
 ///|
 pub struct Button {
-  priv child : &@view.Content
+  priv root : @elements.Flex
   priv name : &@value.StringValue?
   priv properties : @view.ViewProperties
 }
 
 ///|
-/// Decorate one non-interactive child. Provide an accessible name for
-/// icons and compositions. Text leaves can reuse their applied labels.
-pub fn button(child : &@view.Content) -> Button {
-  { child, name: None, properties: Default::default(), }
+/// A focusable row for decorative content. Supply a name for assistive technology.
+pub fn button() -> Button {
+  {
+    root: @elements.row().style(
+      @elements.FlexStyle().align_items(Center).justify_content(Center),
+    ),
+    properties: Default::default(),
+    name: None,
+  }
+}
+
+///|
+pub fn Button::style(self : Button, style : @elements.FlexStyle) -> Button {
+  { ..self, root: self.root.style(style), }
+}
+
+///|
+pub fn Button::child(self : Button, child : &@view.Content) -> Button {
+  { ..self, root: self.root.child(child), }
+}
+
+///|
+pub fn Button::children(
+  self : Button,
+  children : Array[&@view.Content],
+) -> Button {
+  { ..self, root: self.root.children(children), }
 }
 
 ///|
@@ -61,7 +84,6 @@ pub extend Button with @view.Content::{build}
 
 ///|
 pub impl @view.Content for Button with fn build(self) {
-  self.properties
-  .apply_interactive(self.child)
-  .semantics(Button, accessible_name?=self.name)
+  let root = self.root.build()
+  @control_action.button(root, self.properties, name?=self.name)
 }

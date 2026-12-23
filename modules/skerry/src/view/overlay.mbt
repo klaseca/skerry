@@ -103,6 +103,8 @@ fn overlay_view(
     styles: None,
     metadata: None,
     semantics: None,
+    indicator_for: None,
+    visual_selection: None,
     geometry: None,
     specified_style: None,
     make_crater: fn(system, styles) {
@@ -159,7 +161,9 @@ fn collect_overlay_targets(
   path : Array[Int32],
   result : Array[OverlayTarget],
 ) -> Unit {
-  guard !node.is_disabled() && !(node.lifecycle.phase is Disposed) else {
+  guard !node.is_decorative() &&
+    !node.is_disabled() &&
+    !(node.lifecycle.phase is Disposed) else {
     return
   }
   if node.geometry is Some({ overlay: Some(spec), .. }) &&

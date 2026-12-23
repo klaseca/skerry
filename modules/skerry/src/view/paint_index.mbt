@@ -27,7 +27,15 @@ fn PaintRecording::prepare(
   if !(cache.geometry is Some(previous) && physical_equal(previous, geometry)) {
     let entries : Map[Int32, PaintEntry] = Map([])
     let layers = []
-    index_paint_tree(root, geometry, None, [], cache.entries, entries, layers)
+    index_paint_tree(
+      root,
+      geometry,
+      None,
+      [],
+      cache.entries,
+      entries,
+      Some(layers),
+    )
     cache.entries = entries
     cache.geometry = Some(geometry)
     cache.layers = ordered_overlay_layers(layers).map(layer => {
@@ -88,7 +96,7 @@ fn index_paint_tree(
   path : Array[Int32],
   previous : Map[Int32, PaintEntry],
   entries : Map[Int32, PaintEntry],
-  layers : Array[OverlayLayer],
+  layers : Array[OverlayLayer]?,
 ) -> Unit {
   entries[node.id] = {
     parent,
@@ -100,8 +108,13 @@ fn index_paint_tree(
     block: None,
     revision: 0,
   }
-  if node.is_overlay() && !node.children.val.is_empty() && !geometry.disabled {
-    layers.push({ node, geometry, path: path.copy(), })
+  // Keep indexing decorative paint fragments, but never promote their overlays.
+  let layers = if node.is_decorative() { None } else { layers }
+  if layers is Some(out) &&
+    node.is_overlay() &&
+    !node.children.val.is_empty() &&
+    !geometry.disabled {
+    out.push({ node, geometry, path: path.copy(), })
   }
   for index, child_geometry in geometry.children {
     if node.children.val.get(index) is Some(child) &&

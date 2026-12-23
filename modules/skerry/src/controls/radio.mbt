@@ -85,12 +85,7 @@ pub extend Radio with @view.Content::{build}
 pub impl @view.Content for Radio with fn build(self) {
   let model = self.model.unwrap_or_else(fn() { @reactive.signal(false) })
   let child = radio_indicator(self.label, self.style)
-  let base = @headless.radio(model, child)
-  let base = match self.change {
-    None => base
-    Some(f) => base.on_change(f)
-  }
-  @view.Element::with_properties(base, self.properties).build()
+  @control_action.radio(child, self.properties, model, self.change)
 }
 
 ///|

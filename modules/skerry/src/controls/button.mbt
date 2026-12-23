@@ -89,5 +89,5 @@ pub impl @view.Content for Button with fn build(self) {
     reactivity=@view.Reactivity().with_text(label),
   )
 
-  @view.Element::with_properties(@headless.button(child), self.properties).build()
+  @control_action.button(child, self.properties)
 }

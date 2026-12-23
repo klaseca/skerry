@@ -1,6 +1,8 @@
 ///|
 pub struct PaintContext {
+  priv active_choice : SemanticRole?
   priv focus_ring : Int32?
+  priv clipped : Bool
   priv standalone : Map[Int32, SemanticValues]?
   selected : Bool
   renderer : &@foundation.SceneRenderer
@@ -37,7 +39,9 @@ fn PaintContext::PaintContext(
   {
     renderer,
     standalone,
+    active_choice: None,
     focus_ring,
+    clipped: false,
     selected: false,
     text_layout_system,
     theme,
@@ -162,7 +166,8 @@ pub fn Painter::Painter(
 }
 
 ///|
-/// Read the first checkbox or radio role's applied value through context.selected.
+/// Read the applied choice state through context.selected on a checkbox,
+/// radio or a decorative descendant.
 /// Later role overrides affect diagnostics only.
 pub fn Painter::with_selection(self : Painter) -> Painter {
   { ..self, uses_selection: true, }

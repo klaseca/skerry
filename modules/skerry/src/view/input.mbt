@@ -297,7 +297,7 @@ fn collect_tab_focus_paths(
   focused : Int32?,
   paths : Array[Array[Int32]],
 ) -> Unit {
-  guard !node.is_disabled() else { return }
+  guard !node.is_decorative() && !node.is_disabled() else { return }
   if node.events.focus_entry is Some(preferred) {
     let members : Array[Array[Int32]] = []
     collect_focusable_paths(node, [], members)
@@ -510,15 +510,46 @@ priv enum HitTestResult {
 }
 
 ///|
+fn UiNode::pointer_target(
+  self : UiNode,
+  path : Array[Int32],
+  disabled : Bool,
+) -> HitTestResult {
+  if disabled {
+    HitBlocked
+  } else {
+    HitFound({
+      path,
+      node_id: self.id,
+      focusable: self.events.focusable,
+      on_click: self.events.on_click,
+      scrollbar: false,
+    })
+  }
+}
+
+///|
 fn hit_test_node(
   node : UiNode,
   geometry : NodeGeometry,
   point : @foundation.Point,
   path : Array[Int32],
   for_scroll~ : Bool = false,
+  owner~ : (UiNode, Array[Int32])? = None,
 ) -> HitTestResult {
   if !clip_contains(geometry.clip, point) {
     HitMiss
+  } else if node.indicator_for is Some(part) {
+    // A translated part may extend beyond the control's layout frame.
+    // Never descend into its decorative content or give it capture.
+    if owner is Some((control, control_path)) &&
+      control.visual_selection is Some(selection) &&
+      selection.role == part.role &&
+      clip_contains(geometry.frame, point) {
+      control.pointer_target(control_path, geometry.disabled)
+    } else {
+      HitMiss
+    }
   } else {
     let disabled = geometry.disabled
     // The overlay is painted after children, so it wins over content targets.
@@ -536,6 +567,20 @@ fn hit_test_node(
         })
       }
     }
+    let interactive = node.events.focusable ||
+      node.events.hit_testable ||
+      node.events.on_click is Some(_)
+    // Wheel routing needs the path through any scroll viewport inside the owner.
+    let owner = if !for_scroll &&
+      interactive &&
+      !node.children.val.is_empty() &&
+      node.visual_selection is Some(_) {
+      Some((node, path))
+    } else if node.semantics is Some(_) {
+      None
+    } else {
+      owner
+    }
     let mut result = HitMiss
     for index, child_geometry in geometry.children {
       if node.children.val.get(index) is Some(child) &&
@@ -546,7 +591,14 @@ fn hit_test_node(
         let child_path = path.copy()
         child_path.push(index)
         match
-          hit_test_node(child, child_geometry, point, child_path, for_scroll~) {
+          hit_test_node(
+            child,
+            child_geometry,
+            point,
+            child_path,
+            for_scroll~,
+            owner~,
+          ) {
           HitMiss => ()
           hit => result = hit
         }
@@ -559,21 +611,13 @@ fn hit_test_node(
           HitMiss
         } else if disabled {
           HitBlocked
-        } else if node.events.focusable ||
-          node.events.hit_testable ||
-          node.events.on_click is Some(_) ||
+        } else if interactive ||
           (
             for_scroll &&
             geometry.scroll is Some(scroll) &&
             clip_contains(scroll.viewport, point)
           ) {
-          HitFound({
-            path,
-            node_id: node.id,
-            focusable: node.events.focusable,
-            on_click: node.events.on_click,
-            scrollbar: false,
-          })
+          node.pointer_target(path, disabled)
         } else {
           HitMiss
         }
@@ -601,7 +645,7 @@ fn input_node_at_path(
   path : Array[Int32],
   depth : Int32,
 ) -> UiNode? {
-  guard !node.is_disabled() else { None }
+  guard !node.is_decorative() && !node.is_disabled() else { None }
   if depth == path.length() {
     Some(node)
   } else {
@@ -639,7 +683,7 @@ fn collect_focusable_paths(
   path : Array[Int32],
   paths : Array[Array[Int32]],
 ) -> Unit {
-  guard !node.is_disabled() else { return }
+  guard !node.is_decorative() && !node.is_disabled() else { return }
   if node.events.focusable {
     paths.push(path.copy())
   }

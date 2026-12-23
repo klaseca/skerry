@@ -246,6 +246,7 @@ pub(all) struct ScrollSpec {
   gutter : Double
 }
 
+#derive(Eq)
 pub(all) enum SemanticRole {
   Button
   Checkbox
@@ -286,6 +287,7 @@ pub fn View::overlay_targets(Self) -> Array[OverlayTarget]
 pub fn View::path_for_node_id(Self, Int32) -> Array[Int32]?
 pub fn View::pointer_allows_path(Self, Array[Int32]) -> Bool
 pub fn View::pointer_cancel_path(Self, Array[Int32]) -> Bool
+pub fn View::selection_indicator(Self, SemanticRole, always_visible? : Bool) -> Self
 pub fn View::semantics(Self, SemanticRole, checked? : &@klaseca/skerry/reactive/value.BoolValue, selected? : &@klaseca/skerry/reactive/value.BoolValue, accessible_name? : &@klaseca/skerry/reactive/value.StringValue) -> Self
 pub fn View::tab_focus_paths(Self, focused_node_id? : Int32) -> Array[Array[Int32]]
 pub fn View::text_edit_path(Self, Array[Int32], @foundation.TextEditCommand) -> @foundation.TextEditResult

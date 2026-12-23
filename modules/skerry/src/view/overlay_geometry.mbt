@@ -51,6 +51,7 @@ fn collect_overlay_layers(
   path : Array[Int32],
   result : Array[OverlayLayer],
 ) -> Unit {
+  guard !node.is_decorative() else { return }
   if node.is_overlay() && !node.children.val.is_empty() && !geometry.disabled {
     result.push({ node, geometry, path: path.copy(), })
   }

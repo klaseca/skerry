@@ -29,14 +29,18 @@ fn UiNode::snapshot_style(
   state : @foundation.ControlState,
 ) -> @diagnostics.ComputedStyle? {
   guard self.painter.computed_style is Some(resolve) else { return None }
+  let result = resolve({
+    frame: geometry.frame,
+    content: geometry.content,
+    state,
+    theme: geometry.theme,
+    font: geometry.font,
+    styles: geometry.styles,
+  })
   Some(
-    resolve({
-      frame: geometry.frame,
-      content: geometry.content,
-      state,
-      theme: geometry.theme,
-      font: geometry.font,
-      styles: geometry.styles,
-    }),
+    clipped_focus_style(
+      result,
+      state.focus_visible && self.geometry is Some({ clip_frame: true, .. }),
+    ),
   )
 }

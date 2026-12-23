@@ -9,6 +9,7 @@ fn app_view() -> @view.View {
   let count = @reactive.signal(0)
   let name = @reactive.signal("")
   let accepted = @reactive.signal(false)
+  let choice = @reactive.signal(false)
   let large_text = @reactive.signal(false)
   let language = @reactive.signal(Some("MoonBit"))
   let input_appearance = @style.Appearance().radius(10.0)
@@ -106,17 +107,40 @@ fn app_view() -> @view.View {
             .font(@foundation.FontSpec::default().size(18.0)),
           ),
           @controls.checkbox().checked(accepted).label("Accept"),
-          @controls.radio().label("Choice"),
-          @view.interactive(
-            on_click=fn() {
-              app.set_theme_mode(
-                match app.theme_mode() {
-                  System => Light
-                  Light => Dark
-                  Dark => System
-                },
-              )
-            },
+          @headless.radio(choice)
+          .style(@elements.FlexStyle().spacing(6.0))
+          .children([
+            @headless.radio_indicator()
+            .style(
+              @elements.FlexStyle()
+              .width(18.0)
+              .height(18.0)
+              .radius(9.0)
+              .stroke(@style.border_token),
+            )
+            .child(
+              @elements.box().style(
+                @style.BoxStyle()
+                .width(10.0)
+                .height(10.0)
+                .radius(5.0)
+                .background(@style.accent_token),
+              ),
+            ),
+            @elements.text("Choice"),
+          ]),
+          @headless.button()
+          .style(@elements.FlexStyle().height(32.0).radius(6.0))
+          .on_click(fn() {
+            app.set_theme_mode(
+              match app.theme_mode() {
+                System => Light
+                Light => Dark
+                Dark => System
+              },
+            )
+          })
+          .child(
             @elements.text(
               @reactive.bind(fn() {
                 match app.theme_mode() {

@@ -106,6 +106,22 @@ fn[T] override_control_value(base : T?, next : T?) -> T? {
 }
 
 ///|
+// Keep the focus cue inside a self-clipped frame. Ancestor clips still apply.
+fn clipped_focus_style(
+  style : @diagnostics.ComputedStyle,
+  inset : Bool,
+) -> @diagnostics.ComputedStyle {
+  if inset &&
+    style.outline_width is Some(width) &&
+    width > 0.0 &&
+    style.outline_offset.unwrap_or(0.0) >= 0.0 {
+    { ..style, outline_offset: Some(-width), }
+  } else {
+    style
+  }
+}
+
+///|
 pub fn PaintContext::stroke_appearance(
   self : PaintContext,
   frame : @foundation.Rect,
@@ -121,6 +137,10 @@ pub fn PaintContext::stroke_appearance(
       width,
     )
   }
+  let palette = clipped_focus_style(
+    palette,
+    self.clipped && self.state.focus_visible,
+  )
   if palette.outline_color is Some(color) &&
     palette.outline_width is Some(width) &&
     width > 0.0 &&

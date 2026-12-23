@@ -9,14 +9,16 @@ test "constant disabled sources compose before mounting" {
   for inner in [true, false] {
     for outer in [true, false] {
       let child = @typed.text("x").disabled(inner)
-      let view = @headless.checkbox(@reactive.signal(false), child)
-        .disabled(outer)
-        .build()
+      let properties : @view.ViewProperties = Default::default()
+      let view = properties.disabled(outer).apply_interactive(child)
       assert_eq(view.is_enabled_path([]), !(inner || outer))
     }
   }
   let child = @typed.text("x").disabled(true)
-  let view = @headless.button(child).disabled(@reactive.signal(false)).build()
+  let properties : @view.ViewProperties = Default::default()
+  let view = properties
+    .disabled(@reactive.signal(false))
+    .apply_interactive(child)
   assert_false(view.is_enabled_path([]))
 }
 

@@ -22,6 +22,7 @@ pub(all) struct ScrollSpec {
 #derive(Eq)
 priv struct NodeGeometry {
   id : Int32
+  focus_part : Int32?
   frame : @foundation.Rect
   content : @foundation.Rect
   padding : @foundation.Insets
@@ -139,6 +140,7 @@ fn node_geometry(
   ancestor_disabled : Bool,
   viewport : @foundation.Rect,
   anchor : @foundation.Rect,
+  owner~ : FocusScope? = None,
 ) -> NodeGeometry {
   let disabled = ancestor_disabled || node.is_disabled()
   let styles = node.style_context(styles)
@@ -269,25 +271,30 @@ fn node_geometry(
     }
     _ => clip
   }
-  let children = []
+  let children : Array[NodeGeometry] = []
+  let scope = node.focus_scope(owner, disabled, frame, clip)
   for index, child_layout in layout.children {
     if node.children.val.get(index) is Some(child) {
-      children.push(
-        node_geometry(
-          child,
-          child_layout,
-          origin,
-          child_clip,
-          styles,
-          disabled,
-          viewport,
-          children.get(0).map(first => first.frame).unwrap_or(frame),
-        ),
+      let projected = node_geometry(
+        child,
+        child_layout,
+        origin,
+        child_clip,
+        styles,
+        disabled,
+        viewport,
+        children.get(0).map(first => first.frame).unwrap_or(frame),
+        owner=scope,
       )
+      children.push(projected)
     }
   }
   {
     id: node.id,
+    focus_part: match scope {
+      Some(scope) if scope.owner == node.id => scope.target
+      _ => None
+    },
     frame,
     content,
     padding,

@@ -407,7 +407,7 @@ fn UiNode::mount_claimed(self : UiNode, host : MountContext) -> () -> Unit {
   }
   disposers.push((self.reactivity.mount)(host))
   if self.semantics is Some(info) {
-    disposers.push(info.mount(host))
+    disposers.push(self.mount_semantics(host, info))
   }
   if !self.reactivity.manages_children {
     for child in self.children.val {

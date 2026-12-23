@@ -18,6 +18,8 @@ pub fn viewport(
     styles: None,
     metadata: None,
     semantics: None,
+    indicator_for: None,
+    visual_selection: None,
     specified_style: Some(StyleDeclaration(style)),
     geometry: Some({
       translation: Point(x=0.0, y=0.0),

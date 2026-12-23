@@ -1,4 +1,5 @@
 ///|
+#derive(Eq)
 pub(all) enum SemanticRole {
   Button
   Checkbox
@@ -7,6 +8,7 @@ pub(all) enum SemanticRole {
 
 ///|
 priv struct SelectionState {
+  role : SemanticRole
   source : @reactive.Binding[Bool]
   mut applied : Bool
 }
@@ -17,7 +19,6 @@ priv struct SemanticInfo {
   name : TextContent
   explicit_name : Bool
   selection : SelectionState?
-  indicator : SelectionState?
 }
 
 ///|
@@ -28,10 +29,10 @@ priv struct SemanticValues {
 }
 
 ///|
-fn SemanticInfo::shares_indicator(self : SemanticInfo) -> Bool {
+fn SemanticInfo::shares_selection(self : SemanticInfo, node : UiNode) -> Bool {
   self.selection is Some(selection) &&
-  self.indicator is Some(indicator) &&
-  physical_equal(selection, indicator)
+  node.visual_selection is Some(visual) &&
+  physical_equal(selection, visual)
 }
 
 ///|
@@ -47,10 +48,10 @@ fn UiNode::capture_semantics(
       info.name.get()
     }
     let selected = info.selection.map(s => s.source.get()).unwrap_or(false)
-    let indicator = if info.shares_indicator() {
+    let indicator = if info.shares_selection(self) {
       selected
     } else {
-      info.indicator.map(s => s.source.get()).unwrap_or(false)
+      self.visual_selection.map(s => s.source.get()).unwrap_or(false)
     }
     values.set(self.id, { name, selected, indicator, })
   }
@@ -60,14 +61,18 @@ fn UiNode::capture_semantics(
 }
 
 ///|
-fn SemanticInfo::mount(self : SemanticInfo, host : MountContext) -> () -> Unit {
-  let stop_name = if self.explicit_name {
-    let binding = text_reactivity(self.name, invalidate=fn(_) { () })
+fn UiNode::mount_semantics(
+  self : UiNode,
+  host : MountContext,
+  info : SemanticInfo,
+) -> () -> Unit {
+  let stop_name = if info.explicit_name {
+    let binding = text_reactivity(info.name, invalidate=fn(_) { () })
     (binding.mount)(host)
   } else {
     fn() { () }
   }
-  let stop_visual = match self.indicator {
+  let stop_visual = match self.visual_selection {
     None => fn() { () }
     Some(indicator) => {
       let initial = Ref(true)
@@ -80,8 +85,8 @@ fn SemanticInfo::mount(self : SemanticInfo, host : MountContext) -> () -> Unit {
       })
     }
   }
-  let stop_state = if self.selection is Some(selection) &&
-    !self.shares_indicator() {
+  let stop_state = if info.selection is Some(selection) &&
+    !info.shares_selection(self) {
     selection.source.subscribe(fn(next) { selection.applied = next })
   } else {
     fn() { () }
@@ -111,26 +116,63 @@ pub fn View::semantics(
     Radio => Some(selected.unwrap_or(false))
   }
   let selection = source.map(value => SelectionState::{
+    role,
     source: value.to_binding(),
     applied: false,
   })
-  let indicator = match node.semantics {
-    Some({ indicator: Some(previous), .. }) => Some(previous)
-    _ if node.painter.uses_selection => selection
-    _ => None
+  let visual_selection = match node.visual_selection {
+    Some(_) => node.visual_selection
+    None if selection is Some(_) &&
+      (node.painter.uses_selection || node.has_indicator(role)) => selection
+    None => None
   }
   let name = match accessible_name {
-    None => node.reactivity.text_value.unwrap_or_else(fn() { TextContent("") })
+    None => node.semantic_label().unwrap_or_else(fn() { TextContent("") })
     Some(value) => TextContent(value)
   }
   view_from_node({
     ..node,
+    visual_selection,
     semantics: Some({
       role,
       selection,
-      indicator,
       name,
       explicit_name: accessible_name is Some(_),
     }),
   })
+}
+
+///|
+// Dynamic branches may insert an indicator after the root has mounted.
+fn UiNode::has_indicator(self : UiNode, role : SemanticRole) -> Bool {
+  self.reactivity.manages_children ||
+  self.children.val.any(child => {
+    child.semantics is None &&
+    (
+      (child.indicator_for is Some(part) && part.role == role) ||
+      child.painter.uses_selection ||
+      child.has_indicator(role)
+    )
+  })
+}
+
+///|
+// A single direct text leaf can supply the name without another subscription.
+// Dynamic children can be replaced, so never retain their initial label.
+fn UiNode::semantic_label(self : UiNode) -> TextContent? {
+  if self.reactivity.text_value is Some(_) || self.reactivity.manages_children {
+    return self.reactivity.text_value
+  }
+  let mut label = None
+  for child in self.children.val {
+    if !child.is_decorative() &&
+      child.semantics is None &&
+      child.reactivity.text_value is Some(text) {
+      if label is Some(_) {
+        return None
+      }
+      label = Some(text)
+    }
+  }
+  label
 }

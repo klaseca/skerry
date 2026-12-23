@@ -47,11 +47,11 @@ test "decorative indicator and label share activation, cancellation and semantic
   let clicks = Ref(0)
   let root = @runtime.mount(
     fn() {
-      let child = @typed.row().children([
+      @headless.checkbox(checked)
+      .children([
         @typed.box().style(@style.BoxStyle().width(24.0).height(24.0)),
         @typed.text("Accept"),
       ])
-      @headless.checkbox(checked, child)
       .accessible_name("Accept")
       .on_change(fn(event) {
         changes.val += 1

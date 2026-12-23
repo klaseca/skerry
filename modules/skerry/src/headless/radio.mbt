@@ -1,6 +1,6 @@
 ///|
 pub struct Radio {
-  priv child : &@view.Content
+  priv root : @elements.Flex
   priv selected : @reactive.Signal[Bool]
   priv properties : @view.ViewProperties
   priv name : &@value.StringValue?
@@ -8,12 +8,30 @@ pub struct Radio {
 }
 
 ///|
-/// A standalone radio can be selected but cannot clear itself.
-pub fn radio(
-  selected : @reactive.Signal[Bool],
-  child : &@view.Content,
-) -> Radio {
-  { child, selected, properties: Default::default(), name: None, change: None, }
+/// A focusable row for decorative content. Supply a name for assistive technology.
+pub fn radio(selected : @reactive.Signal[Bool]) -> Radio {
+  {
+    root: @elements.row().style(@elements.FlexStyle().align_items(Center)),
+    selected,
+    change: None,
+    properties: Default::default(),
+    name: None,
+  }
+}
+
+///|
+pub fn Radio::style(self : Radio, style : @elements.FlexStyle) -> Radio {
+  { ..self, root: self.root.style(style), }
+}
+
+///|
+pub fn Radio::child(self : Radio, child : &@view.Content) -> Radio {
+  { ..self, root: self.root.child(child), }
+}
+
+///|
+pub fn Radio::children(self : Radio, children : Array[&@view.Content]) -> Radio {
+  { ..self, root: self.root.children(children), }
 }
 
 ///|
@@ -73,18 +91,12 @@ pub extend Radio with @view.Content::{build}
 
 ///|
 pub impl @view.Content for Radio with fn build(self) {
-  let child = self.child.build()
-  let id = child.node_id_at_path([]).unwrap()
-  self.properties
-  .apply_interactive(child, editable=true, activate=fn() {
-    if self.selected.get() {
-      return
-    }
-    ignore(
-      @view.dispatch_change(id, true, self.change, fn() {
-        self.selected.set(true)
-      }),
-    )
-  })
-  .semantics(Radio, selected=self.selected, accessible_name?=self.name)
+  let root = self.root.build()
+  @control_action.radio(
+    root,
+    self.properties,
+    self.selected,
+    self.change,
+    name?=self.name,
+  )
 }

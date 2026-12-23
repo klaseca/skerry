@@ -6,15 +6,22 @@ import {
   "klaseca/skerry/foundation",
   "klaseca/skerry/reactive",
   "klaseca/skerry/reactive/value",
+  "klaseca/skerry/style",
   "klaseca/skerry/view",
 }
 
 // Values
-pub fn button(&@view.Content) -> Button
+pub fn button() -> Button
 
-pub fn checkbox(@reactive.Signal[Bool], &@view.Content) -> Checkbox
+pub fn checkbox(@reactive.Signal[Bool]) -> Checkbox
 
-pub fn radio(@reactive.Signal[Bool], &@view.Content) -> Radio
+pub fn checkbox_indicator() -> Indicator
+
+pub fn checkbox_track() -> Indicator
+
+pub fn radio(@reactive.Signal[Bool]) -> Radio
+
+pub fn radio_indicator() -> Indicator
 
 // Errors
 
@@ -24,6 +31,8 @@ pub struct Button {
 }
 pub fn Button::accessible_name(Self, &@value.StringValue) -> Self
 pub fn Button::build(Self) -> @view.View
+pub fn Button::child(Self, &@view.Content) -> Self
+pub fn Button::children(Self, Array[&@view.Content]) -> Self
 pub fn Button::clip(Self) -> Self
 pub fn Button::component(Self, String) -> Self
 pub fn Button::debug(Self, name? : String, source? : @diagnostics.SourceLocation) -> Self
@@ -38,6 +47,7 @@ pub fn Button::on_pointer_down(Self, (@foundation.PointerEvent) -> Unit) -> Self
 pub fn Button::on_pointer_move(Self, (@foundation.PointerEvent) -> Unit) -> Self
 pub fn Button::on_pointer_up(Self, (@foundation.PointerEvent) -> Unit) -> Self
 pub fn Button::on_text_input(Self, (String) -> Unit) -> Self
+pub fn Button::style(Self, @style.FlexStyle) -> Self
 pub fn Button::translated(Self, @foundation.Point) -> Self
 pub impl @view.Content for Button
 pub impl @view.Element for Button
@@ -48,6 +58,8 @@ pub struct Checkbox {
 }
 pub fn Checkbox::accessible_name(Self, &@value.StringValue) -> Self
 pub fn Checkbox::build(Self) -> @view.View
+pub fn Checkbox::child(Self, &@view.Content) -> Self
+pub fn Checkbox::children(Self, Array[&@view.Content]) -> Self
 pub fn Checkbox::clip(Self) -> Self
 pub fn Checkbox::component(Self, String) -> Self
 pub fn Checkbox::debug(Self, name? : String, source? : @diagnostics.SourceLocation) -> Self
@@ -63,16 +75,34 @@ pub fn Checkbox::on_pointer_down(Self, (@foundation.PointerEvent) -> Unit) -> Se
 pub fn Checkbox::on_pointer_move(Self, (@foundation.PointerEvent) -> Unit) -> Self
 pub fn Checkbox::on_pointer_up(Self, (@foundation.PointerEvent) -> Unit) -> Self
 pub fn Checkbox::on_text_input(Self, (String) -> Unit) -> Self
+pub fn Checkbox::style(Self, @style.FlexStyle) -> Self
 pub fn Checkbox::translated(Self, @foundation.Point) -> Self
 pub impl @view.Content for Checkbox
 pub impl @view.Element for Checkbox
 pub impl @view.Interactive for Checkbox
+
+pub struct Indicator {
+  // private fields
+}
+pub fn Indicator::build(Self) -> @view.View
+pub fn Indicator::child(Self, &@view.Content) -> Self
+pub fn Indicator::children(Self, Array[&@view.Content]) -> Self
+pub fn Indicator::clip(Self) -> Self
+pub fn Indicator::component(Self, String) -> Self
+pub fn Indicator::debug(Self, name? : String, source? : @diagnostics.SourceLocation) -> Self
+pub fn Indicator::disabled(Self, &@value.BoolValue) -> Self
+pub fn Indicator::style(Self, @style.FlexStyle) -> Self
+pub fn Indicator::translated(Self, @foundation.Point) -> Self
+pub impl @view.Content for Indicator
+pub impl @view.Element for Indicator
 
 pub struct Radio {
   // private fields
 }
 pub fn Radio::accessible_name(Self, &@value.StringValue) -> Self
 pub fn Radio::build(Self) -> @view.View
+pub fn Radio::child(Self, &@view.Content) -> Self
+pub fn Radio::children(Self, Array[&@view.Content]) -> Self
 pub fn Radio::clip(Self) -> Self
 pub fn Radio::component(Self, String) -> Self
 pub fn Radio::debug(Self, name? : String, source? : @diagnostics.SourceLocation) -> Self
@@ -88,6 +118,7 @@ pub fn Radio::on_pointer_down(Self, (@foundation.PointerEvent) -> Unit) -> Self
 pub fn Radio::on_pointer_move(Self, (@foundation.PointerEvent) -> Unit) -> Self
 pub fn Radio::on_pointer_up(Self, (@foundation.PointerEvent) -> Unit) -> Self
 pub fn Radio::on_text_input(Self, (String) -> Unit) -> Self
+pub fn Radio::style(Self, @style.FlexStyle) -> Self
 pub fn Radio::translated(Self, @foundation.Point) -> Self
 pub impl @view.Content for Radio
 pub impl @view.Element for Radio

@@ -1,6 +1,6 @@
 ///|
 pub struct Checkbox {
-  priv child : &@view.Content
+  priv root : @elements.Flex
   priv checked : @reactive.Signal[Bool]
   priv properties : @view.ViewProperties
   priv name : &@value.StringValue?
@@ -8,12 +8,36 @@ pub struct Checkbox {
 }
 
 ///|
-/// Use the same signal for the decorative content and the default action.
-pub fn checkbox(
-  checked : @reactive.Signal[Bool],
-  child : &@view.Content,
+/// A focusable row for decorative content. Supply a name for assistive technology.
+pub fn checkbox(checked : @reactive.Signal[Bool]) -> Checkbox {
+  {
+    root: @elements.row().style(@elements.FlexStyle().align_items(Center)),
+    checked,
+    change: None,
+    properties: Default::default(),
+    name: None,
+  }
+}
+
+///|
+pub fn Checkbox::style(
+  self : Checkbox,
+  style : @elements.FlexStyle,
 ) -> Checkbox {
-  { child, checked, properties: Default::default(), name: None, change: None, }
+  { ..self, root: self.root.style(style), }
+}
+
+///|
+pub fn Checkbox::child(self : Checkbox, child : &@view.Content) -> Checkbox {
+  { ..self, root: self.root.child(child), }
+}
+
+///|
+pub fn Checkbox::children(
+  self : Checkbox,
+  children : Array[&@view.Content],
+) -> Checkbox {
+  { ..self, root: self.root.children(children), }
 }
 
 ///|
@@ -73,16 +97,12 @@ pub extend Checkbox with @view.Content::{build}
 
 ///|
 pub impl @view.Content for Checkbox with fn build(self) {
-  let child = self.child.build()
-  let id = child.node_id_at_path([]).unwrap()
-  self.properties
-  .apply_interactive(child, editable=true, activate=fn() {
-    let next = !self.checked.get()
-    ignore(
-      @view.dispatch_change(id, next, self.change, fn() {
-        self.checked.set(next)
-      }),
-    )
-  })
-  .semantics(Checkbox, checked=self.checked, accessible_name?=self.name)
+  let root = self.root.build()
+  @control_action.checkbox(
+    root,
+    self.properties,
+    self.checked,
+    self.change,
+    name?=self.name,
+  )
 }

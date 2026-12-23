@@ -71,7 +71,9 @@ fn LayoutState::paint_materialized(
   )
   let focus_ring = if show_focus {
     focused_path.bind(path => {
-      geometry_at_path(geometry, path, 0).map(target => target.id)
+      geometry_at_path(geometry, path, 0).map(target => {
+        target.focus_part.unwrap_or(target.id)
+      })
     })
   } else {
     None
@@ -261,16 +263,35 @@ fn paint_node_contents(
   recording : PaintRecording?,
   force : Bool,
 ) -> Unit {
+  let state = node_control_state(
+    node.id,
+    geometry.disabled,
+    path_is_focused(path, focused_path),
+    context.focus_ring,
+    hovered,
+    pointer_pressed,
+    key_pressed,
+  )
+  let active_choice = match node.visual_selection {
+    Some(indicator) => {
+      let value = match context.standalone {
+        Some(values) => values[node.id].indicator
+        None => indicator.applied
+      }
+      if value {
+        Some(indicator.role)
+      } else {
+        None
+      }
+    }
+    None if node.semantics is Some(_) || node.is_overlay() => None
+    None => context.active_choice
+  }
   let context = {
     ..context,
-    selected: match node.semantics {
-      Some({ indicator: Some(indicator), .. }) =>
-        match context.standalone {
-          Some(values) => values[node.id].indicator
-          None => indicator.applied
-        }
-      _ => false
-    },
+    selected: node.painter.uses_selection && active_choice is Some(_),
+    active_choice,
+    clipped: node.geometry is Some({ clip_frame: true, .. }),
     theme: geometry.theme,
     font: geometry.font,
     padding: geometry.padding,
@@ -281,22 +302,16 @@ fn paint_node_contents(
     context.renderer.push_clip(geometry.clip)
   }
   defer (fn() { if push_clip { context.renderer.pop_clip() } })()
-  let context = context.with_state(
-    node_control_state(
-      node.id,
-      geometry.disabled,
-      path_is_focused(path, focused_path),
-      context.focus_ring,
-      hovered,
-      pointer_pressed,
-      key_pressed,
-    ),
-  )
+  let context = context.with_state(state)
   let force = force ||
     recording.map(recording => recording.is_dirty(node.id)).unwrap_or(false)
   match recording {
     Some(recording) => recording.paint(node, context, geometry.frame, force)
     None => (node.painter.paint)(context, geometry.frame)
+  }
+  if node.indicator_for is Some({ role, always_visible: false, }) &&
+    context.active_choice != Some(role) {
+    return
   }
   for index, child_geometry in geometry.children {
     if node.children.val.get(index) is Some(child) &&
@@ -317,8 +332,7 @@ fn paint_node_contents(
         Some(geometry.clip),
         context,
         recording,
-        force ||
-        recording.map(recording => recording.is_dirty(node.id)).unwrap_or(false),
+        force,
       )
     }
   }

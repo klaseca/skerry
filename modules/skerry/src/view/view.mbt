@@ -6,6 +6,12 @@ pub struct View {
 }
 
 ///|
+priv struct IndicatorPart {
+  role : SemanticRole
+  always_visible : Bool
+}
+
+///|
 priv struct UiNode {
   id : Int32
   lifecycle : NodeLifecycle
@@ -13,6 +19,8 @@ priv struct UiNode {
   styles : NodeStyles?
   metadata : DebugMetadata?
   semantics : SemanticInfo?
+  indicator_for : IndicatorPart?
+  visual_selection : SelectionState?
   specified_style : @style.StyleDeclaration?
   geometry : GeometrySpec?
   make_crater : (@text.TextLayoutSystem, StyleContext) -> @crater_node.Node
@@ -21,6 +29,26 @@ priv struct UiNode {
   reactivity : Reactivity
   // Shared by aliases of this instance; dynamic compositions replace the array.
   children : Ref[Array[UiNode]]
+}
+
+///|
+/// Delegate focus feedback and pointer input to the enclosing choice.
+/// Only the part's frame extends the owner's hit area. Its children are
+/// decorative and paint only while selected unless always_visible is set.
+pub fn View::selection_indicator(
+  self : View,
+  role : SemanticRole,
+  always_visible~ : Bool = false,
+) -> View {
+  view_from_node({
+    ..self.node,
+    indicator_for: Some({ role, always_visible, }),
+  })
+}
+
+///|
+fn UiNode::is_decorative(self : UiNode) -> Bool {
+  self.indicator_for is Some(_)
 }
 
 ///|
@@ -117,6 +145,8 @@ pub fn empty() -> View {
     styles: None,
     metadata: None,
     semantics: None,
+    indicator_for: None,
+    visual_selection: None,
     geometry: None,
     specified_style: Some(StyleDeclaration(@style.BoxStyle())),
     make_crater: fn(_text_layout_system, _styles) {

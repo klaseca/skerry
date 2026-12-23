@@ -91,12 +91,7 @@ pub extend Checkbox with @view.Content::{build}
 pub impl @view.Content for Checkbox with fn build(self) {
   let model = self.model.unwrap_or_else(fn() { @reactive.signal(false) })
   let child = checkbox_leaf(self.label, self.style)
-  let base = @headless.checkbox(model, child)
-  let base = match self.change {
-    None => base
-    Some(f) => base.on_change(f)
-  }
-  @view.Element::with_properties(base, self.properties).build()
+  @control_action.checkbox(child, self.properties, model, self.change)
 }
 
 ///|

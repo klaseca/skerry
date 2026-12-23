@@ -61,6 +61,8 @@ pub fn[S : @style.StyleSpec] container(
     styles: None,
     metadata: None,
     semantics: None,
+    indicator_for: None,
+    visual_selection: None,
     geometry: None,
     specified_style: Some(StyleDeclaration(style)),
     make_crater: fn(text_layout_system, styles) {
@@ -126,6 +128,8 @@ fn show_view(
     styles: None,
     metadata: None,
     semantics: None,
+    indicator_for: None,
+    visual_selection: None,
     geometry: None,
     specified_style: Some(StyleDeclaration(@style.FlexStyle())),
     make_crater: fn(text_layout_system, styles) {
@@ -181,6 +185,8 @@ pub fn[T, K : Eq, C : Content] for_each(
     styles: None,
     metadata: None,
     semantics: None,
+    indicator_for: None,
+    visual_selection: None,
     geometry: None,
     specified_style: Some(StyleDeclaration(@style.FlexStyle())),
     make_crater: fn(text_layout_system, styles) {
