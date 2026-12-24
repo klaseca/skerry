@@ -1,6 +1,6 @@
 ///|
-pub struct Signal[T] {
-  priv inner : @signals.Signal[T]
+struct Signal[T] {
+  inner : @signals.Signal[T]
 }
 
 ///|

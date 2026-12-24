@@ -1,8 +1,8 @@
 ///|
-pub struct Image {
-  priv value : &@value.ImageValue
-  priv style : ImageStyle
-  priv properties : @view.ViewProperties
+struct Image {
+  value : &@value.ImageValue
+  style : ImageStyle
+  properties : @view.ViewProperties
 }
 
 ///|

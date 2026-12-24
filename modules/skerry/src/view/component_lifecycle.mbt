@@ -1,27 +1,27 @@
 ///|
-pub struct MountContext {
-  priv mark_layout_dirty : () -> Unit
-  priv on_layout_change : ((Int32) -> Unit)?
-  priv on_paint_change : ((Int32) -> Unit)?
-  priv mark_paint_dirty : () -> Unit
-  priv on_node_detach : (Int32) -> Unit
-  priv on_theme_change : (Int32, @style.Theme?) -> Unit
-  priv on_disabled_change : (Int32) -> Unit
-  priv can_change : (Int32) -> Bool
-  priv request_focus : (Int32) -> Bool
-  priv clock : () -> Double
-  priv post_delayed : (Int32, () -> Unit) -> () -> Unit
-  priv style_sheet : @style.StyleSheet?
-  priv style_theme : @environment.ThemeProvider?
-  priv geometry_revision : Ref[Int32]
+struct MountContext {
+  mark_layout_dirty : () -> Unit
+  on_layout_change : ((Int32) -> Unit)?
+  on_paint_change : ((Int32) -> Unit)?
+  mark_paint_dirty : () -> Unit
+  on_node_detach : (Int32) -> Unit
+  on_theme_change : (Int32, @style.Theme?) -> Unit
+  on_disabled_change : (Int32) -> Unit
+  can_change : (Int32) -> Bool
+  request_focus : (Int32) -> Bool
+  clock : () -> Double
+  post_delayed : (Int32, () -> Unit) -> () -> Unit
+  style_sheet : @style.StyleSheet?
+  style_theme : @environment.ThemeProvider?
+  geometry_revision : Ref[Int32]
 }
 
 ///|
-pub struct Reactivity {
-  priv mount : (MountContext) -> () -> Unit
-  priv manages_children : Bool
-  priv text_value : TextContent?
-  priv image_value : ImageContent?
+struct Reactivity {
+  mount : (MountContext) -> () -> Unit
+  manages_children : Bool
+  text_value : TextContent?
+  image_value : ImageContent?
 }
 
 ///|

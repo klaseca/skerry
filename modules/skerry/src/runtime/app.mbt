@@ -10,14 +10,14 @@ pub(all) struct WindowOptions {
 }
 
 ///|
-pub struct App {
-  priv options : WindowOptions
-  priv content : () -> @view.View
-  priv mode : @reactive.Signal[ThemeMode]
-  priv light_theme : @reactive.Binding[@style.Theme]?
-  priv dark_theme : @reactive.Binding[@style.Theme]?
-  priv providers : Array[@reactive.ContextBinding]
-  priv on_mount : ((UiRoot) -> Unit)?
+struct App {
+  options : WindowOptions
+  content : () -> @view.View
+  mode : @reactive.Signal[ThemeMode]
+  light_theme : @reactive.Binding[@style.Theme]?
+  dark_theme : @reactive.Binding[@style.Theme]?
+  providers : Array[@reactive.ContextBinding]
+  on_mount : ((UiRoot) -> Unit)?
 }
 
 ///|

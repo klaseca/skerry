@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "klaseca/skerry/view"
 
 import {
@@ -69,9 +69,7 @@ pub(all) enum ContainerLayout {
   Stack
 }
 
-pub struct ElementEvents {
-  // private fields
-}
+type ElementEvents
 pub fn ElementEvents::ElementEvents(focusable? : Bool, editable? : Bool, hit_testable? : Bool, disabled? : &@klaseca/skerry/reactive/value.BoolValue, focus_entry? : () -> Int32?, on_click? : () -> Unit, on_focus? : () -> Unit, on_blur? : () -> Unit, on_hover? : (Bool) -> Unit, on_key_down? : (@foundation.KeyEvent) -> Unit, on_text_input? : (String) -> Unit, on_pointer_down? : (@foundation.PointerEvent) -> Unit, on_pointer_move? : (@foundation.PointerEvent) -> Unit, on_pointer_up? : (@foundation.PointerEvent) -> Unit, on_pointer_cancel? : () -> Unit, handle_key_down? : (@foundation.KeyEvent) -> KeyHandling, handle_text_input? : (String) -> Bool, handle_text_edit? : (@foundation.TextEditCommand) -> @foundation.TextEditResult, handle_pointer_down? : (PointerContext) -> Unit, handle_pointer_move? : (PointerContext) -> Unit, handle_pointer_up? : (PointerContext) -> Unit, handle_pointer_cancel? : () -> Unit) -> Self
 
 pub(all) struct HitTarget {
@@ -103,9 +101,7 @@ pub(all) enum KeyHandling {
 pub fn KeyHandling::equal(Self, Self) -> Bool
 pub fn KeyHandling::not_equal(Self, Self) -> Bool
 
-pub struct LayoutState {
-  // private fields
-}
+type LayoutState
 pub fn LayoutState::LayoutState(text_layout_system~ : @text.TextLayoutSystem, theme? : @style.Theme) -> Self
 pub fn LayoutState::clear_text_cache(Self) -> Unit
 pub fn LayoutState::click_at(Self, View, size~ : @foundation.Size, point~ : @foundation.Point) -> Bool
@@ -154,9 +150,7 @@ pub struct MeasureContext {
   styles : ReadOnlyArray[@style.StyleDeclaration]
 }
 
-pub struct MountContext {
-  // private fields
-}
+type MountContext
 pub fn MountContext::invalidate_layout(Self) -> Unit
 pub fn MountContext::invalidate_paint(Self) -> Unit
 pub fn MountContext::now(Self) -> Double
@@ -191,9 +185,7 @@ pub fn PaintContext::fill_box(Self, @foundation.Rect, @foundation.Color, Double)
 pub fn PaintContext::stroke_appearance(Self, @foundation.Rect, Double, @diagnostics.ComputedStyle) -> Unit
 pub fn PaintContext::with_font(Self, @foundation.FontSpec) -> Self
 
-pub struct Painter {
-  // private fields
-}
+type Painter
 pub fn Painter::Painter((PaintContext, @foundation.Rect) -> Unit) -> Self
 pub fn Painter::empty() -> Self
 pub fn Painter::with_computed_style(Self, (ComputedStyleContext) -> @diagnostics.ComputedStyle) -> Self
@@ -230,9 +222,7 @@ pub fn PopupTrigger::equal(Self, Self) -> Bool
 pub fn PopupTrigger::not_equal(Self, Self) -> Bool
 pub fn PopupTrigger::to_repr(Self) -> @debug.Repr
 
-pub struct Reactivity {
-  // private fields
-}
+type Reactivity
 pub fn Reactivity::Reactivity(mount? : (MountContext) -> () -> Unit) -> Self
 pub fn Reactivity::image(ImageContent) -> Self
 pub fn Reactivity::paint(() -> Unit) -> Self
@@ -260,9 +250,7 @@ pub struct TextContent {
 pub fn TextContent::TextContent(&@klaseca/skerry/reactive/value.StringValue) -> Self
 pub fn TextContent::get(Self) -> String
 
-pub struct View {
-  // private fields
-}
+type View
 pub fn View::blur_path(Self, Array[Int32]) -> Unit
 pub fn View::click_at(Self, size~ : @foundation.Size, point~ : @foundation.Point, text_layout_system~ : @text.TextLayoutSystem) -> Bool
 pub fn View::clip(Self) -> Self
@@ -296,9 +284,7 @@ pub fn View::translated(Self, @foundation.Point) -> Self
 pub impl Content for View
 
 #derive(Default)
-pub struct ViewProperties {
-  // private fields
-}
+type ViewProperties
 pub fn ViewProperties::apply(Self, View) -> View
 pub fn ViewProperties::apply_interactive(Self, &Content, editable? : Bool, activate? : () -> Unit, handle_key_down? : (@foundation.KeyEvent) -> KeyHandling) -> View
 pub fn ViewProperties::disabled(Self, &@klaseca/skerry/reactive/value.BoolValue) -> Self

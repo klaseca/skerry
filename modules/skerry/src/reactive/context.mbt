@@ -9,9 +9,9 @@
 ///   assert_eq(key.get(), 0)
 /// }
 /// ```
-pub struct Context[T] {
-  priv default_value : T
-  priv entries : Array[ContextEntry[T]?]
+struct Context[T] {
+  default_value : T
+  entries : Array[ContextEntry[T]?]
 }
 
 ///|
@@ -24,8 +24,8 @@ priv struct ContextEntry[T] {
 ///|
 /// A typed value binding erased only at installation, for heterogeneous lists
 /// of root or component providers. Values are owned by their caller.
-pub struct ContextBinding {
-  priv install : (Scope) -> Unit
+struct ContextBinding {
+  install : (Scope) -> Unit
 }
 
 ///|

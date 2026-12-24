@@ -1,8 +1,8 @@
 ///|
-pub struct Text {
-  priv value : &@value.StringValue
-  priv style : TextStyle
-  priv properties : @view.ViewProperties
+struct Text {
+  value : &@value.StringValue
+  style : TextStyle
+  properties : @view.ViewProperties
 }
 
 ///|

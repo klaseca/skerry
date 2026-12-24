@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "klaseca/skerry/elements"
 
 import {
@@ -33,9 +33,7 @@ pub fn[T : Show] text_of(@reactive.Signal[T]) -> Text
 // Errors
 
 // Types and methods
-pub struct Box {
-  // private fields
-}
+type Box
 pub fn Box::build(Self) -> @view.View
 pub fn Box::clip(Self) -> Self
 pub fn Box::component(Self, String) -> Self
@@ -46,9 +44,7 @@ pub fn Box::translated(Self, @foundation.Point) -> Self
 pub impl @view.Content for Box
 pub impl @view.Element for Box
 
-pub struct Flex {
-  // private fields
-}
+type Flex
 pub fn Flex::build(Self) -> @view.View
 pub fn Flex::child(Self, &@view.Content) -> Self
 pub fn Flex::children(Self, Array[&@view.Content]) -> Self
@@ -61,9 +57,7 @@ pub fn Flex::translated(Self, @foundation.Point) -> Self
 pub impl @view.Content for Flex
 pub impl @view.Element for Flex
 
-pub struct Image {
-  // private fields
-}
+type Image
 pub fn Image::build(Self) -> @view.View
 pub fn Image::clip(Self) -> Self
 pub fn Image::component(Self, String) -> Self
@@ -74,9 +68,7 @@ pub fn Image::translated(Self, @foundation.Point) -> Self
 pub impl @view.Content for Image
 pub impl @view.Element for Image
 
-pub struct ScrollView {
-  // private fields
-}
+type ScrollView
 pub fn ScrollView::axis(Self, @foundation.Axis) -> Self
 pub fn ScrollView::build(Self) -> @view.View
 pub fn ScrollView::clip(Self) -> Self
@@ -92,9 +84,7 @@ pub fn ScrollView::translated(Self, @foundation.Point) -> Self
 pub impl @view.Content for ScrollView
 pub impl @view.Element for ScrollView
 
-pub struct Stack {
-  // private fields
-}
+type Stack
 pub fn Stack::build(Self) -> @view.View
 pub fn Stack::child(Self, &@view.Content) -> Self
 pub fn Stack::children(Self, Array[&@view.Content]) -> Self
@@ -106,9 +96,7 @@ pub fn Stack::translated(Self, @foundation.Point) -> Self
 pub impl @view.Content for Stack
 pub impl @view.Element for Stack
 
-pub struct Text {
-  // private fields
-}
+type Text
 pub fn Text::build(Self) -> @view.View
 pub fn Text::clip(Self) -> Self
 pub fn Text::component(Self, String) -> Self

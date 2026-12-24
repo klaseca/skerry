@@ -1,8 +1,8 @@
 ///|
-pub struct Button {
-  priv label : &@value.StringValue
-  priv style : ButtonStyle?
-  priv properties : @view.ViewProperties
+struct Button {
+  label : &@value.StringValue
+  style : ButtonStyle?
+  properties : @view.ViewProperties
 }
 
 ///|

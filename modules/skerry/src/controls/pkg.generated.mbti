@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "klaseca/skerry/controls"
 
 import {
@@ -21,9 +21,7 @@ pub fn radio() -> Radio
 // Errors
 
 // Types and methods
-pub struct Button {
-  // private fields
-}
+type Button
 pub fn Button::build(Self) -> @view.View
 pub fn Button::clip(Self) -> Self
 pub fn Button::component(Self, String) -> Self
@@ -71,9 +69,7 @@ pub fn ButtonStyle::to_repr(Self) -> @debug.Repr
 pub impl @style.SourceStyle for ButtonStyle
 pub impl @style.StyleSpec for ButtonStyle
 
-pub struct Checkbox {
-  // private fields
-}
+type Checkbox
 pub fn Checkbox::build(Self) -> @view.View
 pub fn Checkbox::checked(Self, @reactive.Signal[Bool]) -> Self
 pub fn Checkbox::clip(Self) -> Self
@@ -130,9 +126,7 @@ pub fn CheckboxStyle::to_repr(Self) -> @debug.Repr
 pub impl @style.SourceStyle for CheckboxStyle
 pub impl @style.StyleSpec for CheckboxStyle
 
-pub struct Radio {
-  // private fields
-}
+type Radio
 pub fn Radio::build(Self) -> @view.View
 pub fn Radio::clip(Self) -> Self
 pub fn Radio::component(Self, String) -> Self

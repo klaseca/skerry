@@ -13,51 +13,51 @@ pub extend DirtyState with Eq::{not_equal, equal}
 pub extend DirtyState with Debug::{to_repr}
 
 ///|
-pub struct UiRoot {
-  priv id : Int32
-  priv view : @view.View
-  priv mut dirty : DirtyState
-  priv layout_state : @view.LayoutState
-  priv mut focused_node_id : Int32?
-  priv mut keyboard_focus : Bool
-  priv mut focus_request : Ref[Bool]
-  priv mut captured_node_id : Int32?
-  priv mut captured_scrollbar : Bool
-  priv mut pointer_position : @foundation.Point?
-  priv mut hovered_node_id : Int32?
-  priv mut hover_targets : Array[@view.HoverTarget]
-  priv mut keyboard_press : (Int32, @foundation.Key)?
-  priv mut viewport_size : @foundation.Size?
-  priv mut pending_focus_reveal : Int32?
-  priv mut revealing_focus : Bool
-  priv mut dispose_reactivity : () -> Unit
-  priv scope : @reactive.Scope
-  priv lifetime : @reactive.Scope
-  priv theme_environment : @reactive.Signal[@environment.ThemeEnvironment]
-  priv system_theme_value : @reactive.Signal[ColorScheme?]
-  priv mut disposed : Bool
-  priv mut losing_focus : Bool
-  priv mut painting : Bool
-  priv mut presenting : Bool
-  priv mut paint_count : Int32
-  priv mut present_count : Int32
-  priv mut presented_frame : Int32
-  priv mut last_paint_stats : @diagnostics.PaintStats?
-  priv mut frame_observer : FrameObserver?
-  priv mut notifying_frame : Bool
-  priv mut snapshot_observer : SnapshotObserver?
-  priv mut notifying_snapshot : Bool
-  priv mut actions : Array[UiAction]
-  priv mut timers : Array[UiTimer]
-  priv mut after_present_actions : Array[UiAction]
-  priv clock : () -> Double
-  priv rendering : RenderingInfo?
-  priv mut draining_actions : Bool
-  priv wakeup_callback : Ref[(() -> Unit)?]
-  priv wakeup_pending : Ref[Bool]
-  priv mut overlay_sessions : Array[OverlaySession]
-  priv mut syncing_overlays : Bool
-  priv mut overlays_pending : Bool
+struct UiRoot {
+  id : Int32
+  view : @view.View
+  mut dirty : DirtyState
+  layout_state : @view.LayoutState
+  mut focused_node_id : Int32?
+  mut keyboard_focus : Bool
+  mut focus_request : Ref[Bool]
+  mut captured_node_id : Int32?
+  mut captured_scrollbar : Bool
+  mut pointer_position : @foundation.Point?
+  mut hovered_node_id : Int32?
+  mut hover_targets : Array[@view.HoverTarget]
+  mut keyboard_press : (Int32, @foundation.Key)?
+  mut viewport_size : @foundation.Size?
+  mut pending_focus_reveal : Int32?
+  mut revealing_focus : Bool
+  mut dispose_reactivity : () -> Unit
+  scope : @reactive.Scope
+  lifetime : @reactive.Scope
+  theme_environment : @reactive.Signal[@environment.ThemeEnvironment]
+  system_theme_value : @reactive.Signal[ColorScheme?]
+  mut disposed : Bool
+  mut losing_focus : Bool
+  mut painting : Bool
+  mut presenting : Bool
+  mut paint_count : Int32
+  mut present_count : Int32
+  mut presented_frame : Int32
+  mut last_paint_stats : @diagnostics.PaintStats?
+  mut frame_observer : FrameObserver?
+  mut notifying_frame : Bool
+  mut snapshot_observer : SnapshotObserver?
+  mut notifying_snapshot : Bool
+  mut actions : Array[UiAction]
+  mut timers : Array[UiTimer]
+  mut after_present_actions : Array[UiAction]
+  clock : () -> Double
+  rendering : RenderingInfo?
+  mut draining_actions : Bool
+  wakeup_callback : Ref[(() -> Unit)?]
+  wakeup_pending : Ref[Bool]
+  mut overlay_sessions : Array[OverlaySession]
+  mut syncing_overlays : Bool
+  mut overlays_pending : Bool
 }
 
 ///|

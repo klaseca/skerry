@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "klaseca/skerry/reactive"
 
 // Values
@@ -37,33 +37,23 @@ pub fn[T : Eq] watch(() -> T, (T, T) -> Unit) -> () -> Unit
 // Errors
 
 // Types and methods
-pub struct Binding[T] {
-  // private fields
-}
+type Binding[T]
 pub fn[T] Binding::constant_value(Self[T]) -> T?
 pub fn[T] Binding::get(Self[T]) -> T
 pub fn[T : Eq] Binding::subscribe(Self[T], (T) -> Unit) -> () -> Unit
 
-pub struct Computed[T] {
-  // private fields
-}
+type Computed[T]
 pub fn[T] Computed::bind(Self[T]) -> Binding[T]
 pub fn[T] Computed::get(Self[T]) -> T
 
-pub struct Context[T] {
-  // private fields
-}
+type Context[T]
 pub fn[T] Context::Context(T) -> Self[T]
 pub fn[T] Context::get(Self[T]) -> T
 pub fn[T] Context::provide(Self[T], T) -> ContextBinding
 
-pub struct ContextBinding {
-  // private fields
-}
+type ContextBinding
 
-pub struct Scope {
-  // private fields
-}
+type Scope
 pub fn Scope::child(Self) -> Self
 pub fn Scope::current() -> Self?
 pub fn Scope::dispose(Self) -> Unit
@@ -74,9 +64,7 @@ pub fn[T] Scope::run(Self, () -> T) -> T
 pub fn[T] Scope::run_with(Self, Array[ContextBinding], () -> T) -> T
 pub fn[T] Scope::track(Self, () -> T) -> T
 
-pub struct Signal[T] {
-  // private fields
-}
+type Signal[T]
 pub fn[T] Signal::bind(Self[T]) -> Binding[T]
 pub fn[T] Signal::get(Self[T]) -> T
 pub fn[T] Signal::peek(Self[T]) -> T

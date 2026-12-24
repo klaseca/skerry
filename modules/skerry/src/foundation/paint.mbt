@@ -15,8 +15,8 @@ pub extend Color with Debug::{to_repr}
 
 ///|
 #derive(Eq, Debug)
-pub struct FontSpec {
-  priv size : Double
+struct FontSpec {
+  size : Double
 }
 
 ///|

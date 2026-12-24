@@ -1,10 +1,10 @@
 ///|
 /// A typed styling key. Names are diagnostic; separately created keys differ.
 /// Declare a shared key once next to the component that consumes it.
-pub struct ThemeToken[T] {
-  priv identity : Ref[Unit]
-  priv name : String
-  priv fallback : T
+struct ThemeToken[T] {
+  identity : Ref[Unit]
+  name : String
+  fallback : T
 }
 
 ///|
@@ -41,8 +41,8 @@ pub extend ThemeToken with Debug::{to_repr}
 /// Immutable concrete assignments. No subscriptions, callbacks or UI owners.
 /// Equality compares keys and values independently of assignment order.
 #derive(Eq, Debug)
-pub struct TokenValues {
-  priv colors : Map[ThemeToken[@foundation.Color], @foundation.Color]
+struct TokenValues {
+  colors : Map[ThemeToken[@foundation.Color], @foundation.Color]
 }
 
 ///|

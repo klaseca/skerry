@@ -1,35 +1,35 @@
 ///|
-pub struct LayoutState {
-  priv mut theme : @style.Theme
-  priv theme_overrides : Map[Int32, @style.Theme]
-  priv source_sheet : @style.StyleSheet
-  priv text_layout_system : @text.TextLayoutSystem
-  priv mut disposed : Bool
-  priv mut root : @crater_node.Node?
-  priv mut layout : @crater_core.Layout?
-  priv mut normal_layout : @crater_core.Layout?
-  priv mut size : @foundation.Size?
-  priv mut measurements : Map[Int32, MeasuredLayoutNode]
-  priv mut style_tree : StyleTree?
-  priv mut generation : Int32
-  priv mut layout_count : Int32
-  priv mut layout_pass_count : Int32
-  priv mut profile_clock : (() -> Double)?
-  priv mut profile_generation : Int32
-  priv mut layout_depth : Int32
-  priv mut layout_ms : Double
-  priv mut last_paint_stats : @diagnostics.PaintStats?
-  priv mut painted : Bool
-  priv mut painted_semantics : Map[Int32, SemanticValues]?
-  priv mut painted_focus : Array[Int32]?
-  priv mut painted_ring : Int32?
-  priv mut painted_hover : Int32?
-  priv mut painted_pointer_press : Int32?
-  priv mut painted_key_press : Int32?
-  priv mut geometry : NodeGeometry?
-  priv mut geometry_key : GeometryKey?
-  priv mut scrollbar_press : ScrollbarPress?
-  priv paint_cache : PaintCache
+struct LayoutState {
+  mut theme : @style.Theme
+  theme_overrides : Map[Int32, @style.Theme]
+  source_sheet : @style.StyleSheet
+  text_layout_system : @text.TextLayoutSystem
+  mut disposed : Bool
+  mut root : @crater_node.Node?
+  mut layout : @crater_core.Layout?
+  mut normal_layout : @crater_core.Layout?
+  mut size : @foundation.Size?
+  mut measurements : Map[Int32, MeasuredLayoutNode]
+  mut style_tree : StyleTree?
+  mut generation : Int32
+  mut layout_count : Int32
+  mut layout_pass_count : Int32
+  mut profile_clock : (() -> Double)?
+  mut profile_generation : Int32
+  mut layout_depth : Int32
+  mut layout_ms : Double
+  mut last_paint_stats : @diagnostics.PaintStats?
+  mut painted : Bool
+  mut painted_semantics : Map[Int32, SemanticValues]?
+  mut painted_focus : Array[Int32]?
+  mut painted_ring : Int32?
+  mut painted_hover : Int32?
+  mut painted_pointer_press : Int32?
+  mut painted_key_press : Int32?
+  mut geometry : NodeGeometry?
+  mut geometry_key : GeometryKey?
+  mut scrollbar_press : ScrollbarPress?
+  paint_cache : PaintCache
 }
 
 ///|

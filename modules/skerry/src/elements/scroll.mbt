@@ -1,13 +1,13 @@
 ///|
-pub struct ScrollView {
-  priv child : &@view.Content
-  priv axis : @foundation.Axis
-  priv offset : @reactive.Signal[Double]?
-  priv style : @style.BoxStyle
-  priv properties : @view.ViewProperties
-  priv scrollbar : Bool
-  priv scrollbar_style : @style.ScrollbarStyle?
-  priv scrollbar_gutter : Bool
+struct ScrollView {
+  child : &@view.Content
+  axis : @foundation.Axis
+  offset : @reactive.Signal[Double]?
+  style : @style.BoxStyle
+  properties : @view.ViewProperties
+  scrollbar : Bool
+  scrollbar_style : @style.ScrollbarStyle?
+  scrollbar_gutter : Bool
 }
 
 ///|

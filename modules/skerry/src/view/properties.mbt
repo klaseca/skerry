@@ -1,12 +1,12 @@
 ///|
 /// Shared builder state. Component IDs are allocated only when a view is built.
 #derive(Default)
-pub struct ViewProperties {
-  priv annotations : Annotation?
-  priv translation : @foundation.Point?
-  priv clipped : Bool
-  priv events : Interaction?
-  priv disabled : &@value.BoolValue?
+struct ViewProperties {
+  annotations : Annotation?
+  translation : @foundation.Point?
+  clipped : Bool
+  events : Interaction?
+  disabled : &@value.BoolValue?
 }
 
 ///|

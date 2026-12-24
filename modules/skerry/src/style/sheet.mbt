@@ -1,10 +1,10 @@
 ///|
 /// Root/provider-owned rule lookup. Each concrete family has one readonly
 /// signal; unrelated theme changes do not invalidate its consumers.
-pub struct StyleSheet {
-  priv id : Int32
-  priv styles : Ref[Styles]
-  priv entries : Map[String, SheetEntry]
+struct StyleSheet {
+  id : Int32
+  styles : Ref[Styles]
+  entries : Map[String, SheetEntry]
 }
 
 ///|

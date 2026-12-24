@@ -8,13 +8,13 @@ priv enum SceneContent {
 /// Immutable, composable drawing storage. Nested blocks share commands and
 /// image resources without flattening or retaining recording callbacks.
 /// Use SceneRecorder::record_fragment/reuse_fragment to build retained display lists.
-pub struct SceneBlock {
-  priv identity : Int32
-  priv content : SceneContent
-  priv bounds : Rect?
-  priv has_images : Bool
-  priv size : Size
-  priv recording_clip : SceneClip?
+struct SceneBlock {
+  identity : Int32
+  content : SceneContent
+  bounds : Rect?
+  has_images : Bool
+  size : Size
+  recording_clip : SceneClip?
 }
 
 ///|

@@ -1,7 +1,7 @@
 ///|
 /// Owns the subscriptions created while building a UI root or dynamic branch.
-pub struct Scope {
-  priv owner : @signals.Owner
+struct Scope {
+  owner : @signals.Owner
 }
 
 ///|

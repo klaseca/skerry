@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "klaseca/skerry/style"
 
 import {
@@ -372,26 +372,20 @@ pub fn StyleOrigin::equal(Self, Self) -> Bool
 pub fn StyleOrigin::not_equal(Self, Self) -> Bool
 pub fn StyleOrigin::to_repr(Self) -> @debug.Repr
 
-pub struct StyleSheet {
-  // private fields
-}
+type StyleSheet
 pub fn StyleSheet::StyleSheet(Styles) -> Self
 pub fn[T : StyleSpec] StyleSheet::get(Self) -> ReadOnlyArray[T]
 pub fn[T : StyleSpec] StyleSheet::observe(Self, () -> @ref.Ref[T], (Bool) -> Unit) -> () -> Unit
 pub fn StyleSheet::set(Self, Styles) -> Unit
 
-pub struct StyleSource[T] {
-  // private fields
-}
+type StyleSource[T]
 pub fn[T] StyleSource::equal(Self[T], Self[T]) -> Bool
 pub fn[T] StyleSource::not_equal(Self[T], Self[T]) -> Bool
 pub fn[T] StyleSource::to_repr(Self[T]) -> @debug.Repr
 pub impl[T] Eq for StyleSource[T]
 pub impl[T] @debug.Debug for StyleSource[T]
 
-pub struct Styles {
-  // private fields
-}
+type Styles
 pub fn Styles::Styles() -> Self
 pub fn[T : StyleSpec] Styles::add(Self, T) -> Self
 pub fn Styles::equal(Self, Self) -> Bool
@@ -492,9 +486,7 @@ pub fn Theme::snapshot(Self) -> Self
 pub fn Theme::to_repr(Self) -> @debug.Repr
 pub fn[T : ThemeValue] Theme::token(Self, ThemeToken[T], T) -> Self
 
-pub struct ThemeToken[T] {
-  // private fields
-}
+type ThemeToken[T]
 pub fn[T] ThemeToken::ThemeToken(String, fallback~ : T) -> Self[T]
 pub fn[T] ThemeToken::equal(Self[T], Self[T]) -> Bool
 pub fn[T] ThemeToken::hash(Self[T]) -> Int32
@@ -508,9 +500,7 @@ pub impl[T] Hash for ThemeToken[T]
 pub impl[T] @debug.Debug for ThemeToken[T]
 
 #derive(Eq, @debug.Debug)
-pub struct TokenValues {
-  // private fields
-}
+type TokenValues
 pub fn TokenValues::TokenValues() -> Self
 pub fn TokenValues::equal(Self, Self) -> Bool
 pub fn TokenValues::not_equal(Self, Self) -> Bool

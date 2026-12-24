@@ -1,8 +1,8 @@
 ///|
-pub struct Box {
-  priv fill_height : Double?
-  priv style : @style.BoxStyle
-  priv properties : @view.ViewProperties
+struct Box {
+  fill_height : Double?
+  style : @style.BoxStyle
+  properties : @view.ViewProperties
 }
 
 ///|

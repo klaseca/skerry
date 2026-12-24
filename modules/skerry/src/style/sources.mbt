@@ -10,12 +10,12 @@ pub(open) trait SourceStyle: StyleSpec + Default {
 }
 
 ///|
-pub struct StyleSource[T] {
-  priv read : (StyleSheet) -> Array[StyleLayer[T]]
-  priv resolving : Ref[Bool]
-  priv empty : T
-  priv frozen : FrozenStyleSource[T]?
-  priv equal_frozen : ((FrozenStyleSource[T], FrozenStyleSource[T]) -> Bool)?
+struct StyleSource[T] {
+  read : (StyleSheet) -> Array[StyleLayer[T]]
+  resolving : Ref[Bool]
+  empty : T
+  frozen : FrozenStyleSource[T]?
+  equal_frozen : ((FrozenStyleSource[T], FrozenStyleSource[T]) -> Bool)?
 }
 
 ///|

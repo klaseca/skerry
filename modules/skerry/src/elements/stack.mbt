@@ -1,8 +1,8 @@
 ///|
-pub struct Stack {
-  priv fragment : Bool
-  priv properties : @view.ViewProperties
-  priv batches : Children
+struct Stack {
+  fragment : Bool
+  properties : @view.ViewProperties
+  batches : Children
 }
 
 ///|

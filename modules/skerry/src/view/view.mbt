@@ -1,8 +1,8 @@
 ///|
 /// One UI instance. Call a component function again to create another instance.
 /// A view can be mounted once and cannot occupy multiple positions in a tree.
-pub struct View {
-  priv node : UiNode
+struct View {
+  node : UiNode
 }
 
 ///|

@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "klaseca/skerry/text"
 
 import {
@@ -62,9 +62,7 @@ pub fn TextLayoutResult::caret_rect(Self, Int32) -> @foundation.Rect
 pub fn TextLayoutResult::hit_test(Self, @foundation.Point) -> Int32
 pub fn TextLayoutResult::selection_rects(Self, Int32, Int32) -> Array[@foundation.Rect]
 
-pub struct TextLayoutSystem {
-  // private fields
-}
+type TextLayoutSystem
 pub fn TextLayoutSystem::TextLayoutSystem(() -> &TextEngine, cache? : Bool, dispose? : () -> Unit) -> Self
 pub fn TextLayoutSystem::cache_stats(Self) -> TextCacheStats
 pub fn TextLayoutSystem::clear_cache(Self) -> Unit
@@ -90,9 +88,7 @@ pub(all) struct TextMetrics {
 }
 pub fn TextMetrics::TextMetrics(width~ : Double, line_height~ : Double, baseline~ : Double, caret_positions~ : Array[Double]) -> Self
 
-pub struct TextMetricsProvider {
-  // private fields
-}
+type TextMetricsProvider
 pub fn TextMetricsProvider::TextMetricsProvider(measure~ : (TextMeasureInput) -> TextMetrics) -> Self
 
 // Type aliases

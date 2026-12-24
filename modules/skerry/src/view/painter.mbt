@@ -20,12 +20,12 @@ pub struct PaintContext {
 /// when paint inputs have not changed. Track external state with Reactivity::paint
 /// or invalidate through MountContext; use UiRoot::mark_paint_dirty for manual state.
 /// Lifecycle work belongs in Reactivity, rather than relying on every-frame calls.
-pub struct Painter {
-  priv uses_selection : Bool
-  priv paint : (PaintContext, @foundation.Rect) -> Unit
+struct Painter {
+  uses_selection : Bool
+  paint : (PaintContext, @foundation.Rect) -> Unit
   // Explicit pure metadata resolvers are separate from drawing callbacks.
   // Diagnostics never invoke paint or read a component's live state.
-  priv computed_style : ((ComputedStyleContext) -> @diagnostics.ComputedStyle)?
+  computed_style : ((ComputedStyleContext) -> @diagnostics.ComputedStyle)?
 }
 
 ///|

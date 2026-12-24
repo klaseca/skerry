@@ -19,8 +19,8 @@ priv enum BindingSource[T] {
 ///   assert_false(available.get())
 /// }
 /// ```
-pub struct Binding[T] {
-  priv source : BindingSource[T]
+struct Binding[T] {
+  source : BindingSource[T]
 }
 
 ///|

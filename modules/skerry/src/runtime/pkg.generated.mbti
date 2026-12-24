@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "klaseca/skerry/runtime"
 
 import {
@@ -20,9 +20,7 @@ pub fn[C : @view.Content] mount(() -> C, text_layout_system~ : @text.TextLayoutS
 // Errors
 
 // Types and methods
-pub struct App {
-  // private fields
-}
+type App
 pub fn[C : @view.Content] App::App(title? : String, width? : Int32, height? : Int32, clear? : @foundation.Color, theme_mode? : ThemeMode, light_theme? : &@value.ThemeSource, dark_theme? : &@value.ThemeSource, providers? : Array[@reactive.ContextBinding], content~ : () -> C, on_mount? : (UiRoot) -> Unit) -> Self
 pub fn App::mount(Self, text_layout_system~ : @text.TextLayoutSystem, system_theme? : @style.ColorScheme, rendering? : RenderingInfo, clock? : () -> Double) -> UiRoot
 pub fn App::options(Self) -> WindowOptions
@@ -83,9 +81,7 @@ pub fn ThemeMode::equal(Self, Self) -> Bool
 pub fn ThemeMode::not_equal(Self, Self) -> Bool
 pub fn ThemeMode::to_repr(Self) -> @debug.Repr
 
-pub struct UiRoot {
-  // private fields
-}
+type UiRoot
 pub fn UiRoot::after_present(Self, () -> Unit) -> () -> Unit
 pub fn UiRoot::click_at(Self, size~ : @foundation.Size, point~ : @foundation.Point) -> Bool
 pub fn UiRoot::color_scheme(Self) -> @style.ColorScheme

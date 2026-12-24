@@ -1,9 +1,9 @@
 ///|
-pub struct Flex {
-  priv properties : @view.ViewProperties
-  priv horizontal : Bool
-  priv style : FlexStyle
-  priv batches : Children
+struct Flex {
+  properties : @view.ViewProperties
+  horizontal : Bool
+  style : FlexStyle
+  batches : Children
 }
 
 ///|

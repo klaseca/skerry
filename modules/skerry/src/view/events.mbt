@@ -1,23 +1,23 @@
 ///|
 /// Event behavior and optional observers for one element. Behavior runs before
 /// observers. Set editable=true when the element dispatches change proposals.
-pub struct ElementEvents {
-  priv disabled : @reactive.Binding[Bool]?
-  priv on_click : (() -> Unit)?
-  priv hit_testable : Bool
-  priv focusable : Bool
-  priv editable : Bool
-  priv focus_entry : (() -> Int32?)?
-  priv on_focus : (() -> Unit)?
-  priv on_blur : (() -> Unit)?
-  priv on_hover : ((Bool) -> Unit)?
-  priv on_pointer_down : (PointerContext) -> Unit
-  priv on_pointer_move : (PointerContext) -> Unit
-  priv on_pointer_up : (PointerContext) -> Unit
-  priv on_pointer_cancel : () -> Unit
-  priv on_key_down : (@foundation.KeyEvent) -> KeyHandling
-  priv on_text_input : (String) -> Bool
-  priv on_text_edit : (@foundation.TextEditCommand) -> @foundation.TextEditResult
+struct ElementEvents {
+  disabled : @reactive.Binding[Bool]?
+  on_click : (() -> Unit)?
+  hit_testable : Bool
+  focusable : Bool
+  editable : Bool
+  focus_entry : (() -> Int32?)?
+  on_focus : (() -> Unit)?
+  on_blur : (() -> Unit)?
+  on_hover : ((Bool) -> Unit)?
+  on_pointer_down : (PointerContext) -> Unit
+  on_pointer_move : (PointerContext) -> Unit
+  on_pointer_up : (PointerContext) -> Unit
+  on_pointer_cancel : () -> Unit
+  on_key_down : (@foundation.KeyEvent) -> KeyHandling
+  on_text_input : (String) -> Bool
+  on_text_edit : (@foundation.TextEditCommand) -> @foundation.TextEditResult
 }
 
 ///|

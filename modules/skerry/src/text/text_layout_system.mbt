@@ -76,8 +76,8 @@ pub(all) struct TextMetrics {
 }
 
 ///|
-pub struct TextMetricsProvider {
-  priv measure : (TextMeasureInput) -> TextMetrics
+struct TextMetricsProvider {
+  measure : (TextMeasureInput) -> TextMetrics
 }
 
 ///|
@@ -117,15 +117,15 @@ pub fn TextMetricsProvider::TextMetricsProvider(
 ///|
 /// A session owns its engine and bounded layout cache. Related sessions may
 /// share font resources; the last disposed session releases those resources.
-pub struct TextLayoutSystem {
-  priv source : TextEngineSource
-  priv mut engine : &TextEngine?
-  priv mut disposed : Bool
-  priv mut released : Bool
-  priv mut active_calls : Int32
-  priv mut cache_enabled : Bool
-  priv mut cache_generation : Int32
-  priv layout_cache : TextCache[LayoutCacheKey, TextLayoutResult]
+struct TextLayoutSystem {
+  source : TextEngineSource
+  mut engine : &TextEngine?
+  mut disposed : Bool
+  mut released : Bool
+  mut active_calls : Int32
+  mut cache_enabled : Bool
+  mut cache_generation : Int32
+  layout_cache : TextCache[LayoutCacheKey, TextLayoutResult]
 }
 
 ///|

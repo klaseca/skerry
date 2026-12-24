@@ -42,11 +42,11 @@ pub struct Scene {
 /// Records the same renderer protocol used by painters. Each command retains
 /// its effective clip, so clip changes, overlays and custom painters take part
 /// in damage computation without guessing their element's paint bounds.
-pub struct SceneRecorder {
-  priv size : Size
-  priv mut blocks : Array[SceneBlock]
-  priv mut commands : Array[SceneCommand]
-  priv mut current_clip : SceneClip?
+struct SceneRecorder {
+  size : Size
+  mut blocks : Array[SceneBlock]
+  mut commands : Array[SceneCommand]
+  mut current_clip : SceneClip?
 }
 
 ///|

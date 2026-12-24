@@ -1,10 +1,10 @@
 ///|
-pub struct Checkbox {
-  priv label : &@value.StringValue
-  priv model : @reactive.Signal[Bool]?
-  priv style : CheckboxStyle
-  priv properties : @view.ViewProperties
-  priv change : ((@foundation.ChangeEvent[Bool]) -> Unit)?
+struct Checkbox {
+  label : &@value.StringValue
+  model : @reactive.Signal[Bool]?
+  style : CheckboxStyle
+  properties : @view.ViewProperties
+  change : ((@foundation.ChangeEvent[Bool]) -> Unit)?
 }
 
 ///|

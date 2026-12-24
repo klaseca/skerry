@@ -1,10 +1,10 @@
 ///|
-pub struct Radio {
-  priv label : &@value.StringValue
-  priv model : @reactive.Signal[Bool]?
-  priv style : RadioStyle
-  priv properties : @view.ViewProperties
-  priv change : ((@foundation.ChangeEvent[Bool]) -> Unit)?
+struct Radio {
+  label : &@value.StringValue
+  model : @reactive.Signal[Bool]?
+  style : RadioStyle
+  properties : @view.ViewProperties
+  change : ((@foundation.ChangeEvent[Bool]) -> Unit)?
 }
 
 ///|

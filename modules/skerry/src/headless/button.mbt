@@ -1,8 +1,8 @@
 ///|
-pub struct Button {
-  priv root : @elements.Flex
-  priv name : &@value.StringValue?
-  priv properties : @view.ViewProperties
+struct Button {
+  root : @elements.Flex
+  name : &@value.StringValue?
+  properties : @view.ViewProperties
 }
 
 ///|

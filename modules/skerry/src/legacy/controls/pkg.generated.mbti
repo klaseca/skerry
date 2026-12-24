@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "klaseca/skerry/legacy/controls"
 
 import {
@@ -45,9 +45,7 @@ pub fn DialogStyle::to_repr(Self) -> @debug.Repr
 pub impl @style.SourceStyle for DialogStyle
 pub impl @style.StyleSpec for DialogStyle
 
-pub struct MenuItem {
-  // private fields
-}
+type MenuItem
 pub fn MenuItem::MenuItem(&@value.StringValue, on_select~ : () -> Unit, disabled? : &@value.BoolValue) -> Self
 pub fn MenuItem::separator() -> Self
 pub fn MenuItem::submenu(&@value.StringValue, ArrayView[Self], disabled? : &@value.BoolValue) -> Self

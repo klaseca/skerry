@@ -1,9 +1,9 @@
 ///|
 /// Immutable ordered component style declarations. The concrete type selects
 /// its consumer; repeated values stay separate normal/state layers.
-pub struct Styles {
-  priv declarations : Array[StyleDeclaration]
-  priv lookups : Map[String, StyleLookup]
+struct Styles {
+  declarations : Array[StyleDeclaration]
+  lookups : Map[String, StyleLookup]
 }
 
 ///|

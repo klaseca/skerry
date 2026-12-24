@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "klaseca/skerry/foundation"
 
 import {
@@ -90,9 +90,7 @@ pub fn ControlState::not_equal(Self, Self) -> Bool
 pub fn ControlState::to_repr(Self) -> @debug.Repr
 
 #derive(Eq, @debug.Debug)
-pub struct FontSpec {
-  // private fields
-}
+type FontSpec
 pub fn FontSpec::default() -> Self
 pub fn FontSpec::equal(Self, Self) -> Bool
 pub fn FontSpec::not_equal(Self, Self) -> Bool
@@ -334,13 +332,9 @@ pub struct Scene {
 pub fn Scene::damage(Self, Self) -> Rect?
 pub fn Scene::replay(Self, &SceneRenderer, region? : Rect, fringe? : Double) -> Unit
 
-pub struct SceneBlock {
-  // private fields
-}
+type SceneBlock
 
-pub struct SceneRecorder {
-  // private fields
-}
+type SceneRecorder
 pub fn SceneRecorder::SceneRecorder(Size) -> Self
 pub fn SceneRecorder::finish(Self) -> Scene
 pub fn SceneRecorder::record_fragment(Self, () -> Unit) -> SceneBlock

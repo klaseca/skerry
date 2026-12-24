@@ -13,8 +13,8 @@
 ///   assert_eq(doubled.get(), 6)
 /// }
 /// ```
-pub struct Computed[T] {
-  priv read : () -> T
+struct Computed[T] {
+  read : () -> T
 }
 
 ///|

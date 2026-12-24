@@ -7,8 +7,8 @@ priv trait MenuEntry {
 /// A reusable menu entry. Label and disabled sources are applied per open
 /// session. Commands run once on activation and close the whole menu.
 /// Sharing descriptions between menus does not share navigation or visibility.
-pub struct MenuItem {
-  priv entry : &MenuEntry
+struct MenuItem {
+  entry : &MenuEntry
 }
 
 ///|

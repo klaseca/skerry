@@ -1,9 +1,9 @@
 ///|
 /// A persistent frame around decorative content. Size the frame with style.
-pub struct Indicator {
-  priv role : @view.SemanticRole
-  priv always_visible : Bool
-  priv root : @elements.Flex
+struct Indicator {
+  role : @view.SemanticRole
+  always_visible : Bool
+  root : @elements.Flex
 }
 
 ///|

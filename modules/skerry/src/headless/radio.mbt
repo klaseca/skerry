@@ -1,10 +1,10 @@
 ///|
-pub struct Radio {
-  priv root : @elements.Flex
-  priv selected : @reactive.Signal[Bool]
-  priv properties : @view.ViewProperties
-  priv name : &@value.StringValue?
-  priv change : ((@foundation.ChangeEvent[Bool]) -> Unit)?
+struct Radio {
+  root : @elements.Flex
+  selected : @reactive.Signal[Bool]
+  properties : @view.ViewProperties
+  name : &@value.StringValue?
+  change : ((@foundation.ChangeEvent[Bool]) -> Unit)?
 }
 
 ///|
