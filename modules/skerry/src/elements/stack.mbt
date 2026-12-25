@@ -20,14 +20,12 @@ pub fn fragment() -> Stack {
 }
 
 ///|
-pub fn Stack::child(self : Stack, item : &@view.Content) -> Stack {
-  self.children([item])
+pub impl @view.Parent for Stack with fn children(self, items) {
+  { ..self, batches: self.batches.append(items), }
 }
 
 ///|
-pub fn Stack::children(self : Stack, items : Array[&@view.Content]) -> Stack {
-  { ..self, batches: self.batches.append(items), }
-}
+pub extend Stack with @view.Parent::{child, children}
 
 ///|
 pub impl @view.Content for Stack with fn build(self) {

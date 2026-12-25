@@ -21,17 +21,12 @@ pub fn Button::style(self : Button, style : @elements.FlexStyle) -> Button {
 }
 
 ///|
-pub fn Button::child(self : Button, child : &@view.Content) -> Button {
-  { ..self, root: self.root.child(child), }
+pub impl @view.Parent for Button with fn children(self, children) {
+  { ..self, root: self.root.children(children), }
 }
 
 ///|
-pub fn Button::children(
-  self : Button,
-  children : Array[&@view.Content],
-) -> Button {
-  { ..self, root: self.root.children(children), }
-}
+pub extend Button with @view.Parent::{child, children}
 
 ///|
 pub impl @view.Interactive for Button

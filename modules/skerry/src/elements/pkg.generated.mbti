@@ -58,6 +58,7 @@ pub fn Flex::style(Self, @style.FlexStyle) -> Self
 pub fn Flex::translated(Self, @foundation.Point) -> Self
 pub impl @view.Content for Flex
 pub impl @view.Element for Flex
+pub impl @view.Parent for Flex
 
 type Image
 pub fn Image::accessible_name(Self, &@klaseca/skerry/reactive/value.StringValue) -> Self
@@ -100,6 +101,7 @@ pub fn Stack::disabled(Self, &@klaseca/skerry/reactive/value.BoolValue) -> Self
 pub fn Stack::translated(Self, @foundation.Point) -> Self
 pub impl @view.Content for Stack
 pub impl @view.Element for Stack
+pub impl @view.Parent for Stack
 
 type Text
 pub fn Text::accessible_name(Self, &@klaseca/skerry/reactive/value.StringValue) -> Self

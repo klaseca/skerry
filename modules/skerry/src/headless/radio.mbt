@@ -23,14 +23,12 @@ pub fn Radio::style(self : Radio, style : @elements.FlexStyle) -> Radio {
 }
 
 ///|
-pub fn Radio::child(self : Radio, child : &@view.Content) -> Radio {
-  { ..self, root: self.root.child(child), }
+pub impl @view.Parent for Radio with fn children(self, children) {
+  { ..self, root: self.root.children(children), }
 }
 
 ///|
-pub fn Radio::children(self : Radio, children : Array[&@view.Content]) -> Radio {
-  { ..self, root: self.root.children(children), }
-}
+pub extend Radio with @view.Parent::{child, children}
 
 ///|
 pub fn Radio::on_change(

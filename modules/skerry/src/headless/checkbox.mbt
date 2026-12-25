@@ -26,17 +26,12 @@ pub fn Checkbox::style(
 }
 
 ///|
-pub fn Checkbox::child(self : Checkbox, child : &@view.Content) -> Checkbox {
-  { ..self, root: self.root.child(child), }
+pub impl @view.Parent for Checkbox with fn children(self, children) {
+  { ..self, root: self.root.children(children), }
 }
 
 ///|
-pub fn Checkbox::children(
-  self : Checkbox,
-  children : Array[&@view.Content],
-) -> Checkbox {
-  { ..self, root: self.root.children(children), }
-}
+pub extend Checkbox with @view.Parent::{child, children}
 
 ///|
 pub fn Checkbox::on_change(

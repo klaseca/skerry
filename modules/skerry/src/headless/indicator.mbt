@@ -44,17 +44,12 @@ pub fn Indicator::style(
 }
 
 ///|
-pub fn Indicator::child(self : Indicator, child : &@view.Content) -> Indicator {
-  { ..self, root: self.root.child(child), }
+pub impl @view.Parent for Indicator with fn children(self, children) {
+  { ..self, root: self.root.children(children), }
 }
 
 ///|
-pub fn Indicator::children(
-  self : Indicator,
-  children : Array[&@view.Content],
-) -> Indicator {
-  { ..self, root: self.root.children(children), }
-}
+pub extend Indicator with @view.Parent::{child, children}
 
 ///|
 pub impl @view.Content for Indicator with fn build(self) {

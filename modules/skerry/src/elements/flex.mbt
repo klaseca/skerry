@@ -27,16 +27,13 @@ pub fn Flex::style(self : Flex, style : FlexStyle) -> Flex {
 }
 
 ///|
-/// Append without mutating earlier versions of this container.
-pub fn Flex::child(self : Flex, item : &@view.Content) -> Flex {
-  self.children([item])
+/// Snapshot the batch so later array mutations do not affect this builder.
+pub impl @view.Parent for Flex with fn children(self, items) {
+  { ..self, batches: self.batches.append(items), }
 }
 
 ///|
-/// Snapshot the batch so later array mutations do not affect this builder.
-pub fn Flex::children(self : Flex, items : Array[&@view.Content]) -> Flex {
-  { ..self, batches: self.batches.append(items), }
-}
+pub extend Flex with @view.Parent::{child, children}
 
 ///|
 pub impl @view.Content for Flex with fn build(self) {

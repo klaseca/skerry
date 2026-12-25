@@ -328,3 +328,8 @@ pub(open) trait Interactive : Element {
   fn on_pointer_cancel(Self, () -> Unit) -> Self = _
   fn on_hover(Self, (Bool) -> Unit) -> Self = _
 }
+
+pub(open) trait Parent {
+  fn children(Self, Array[&Content]) -> Self
+  fn child(Self, &Content) -> Self = _
+}
