@@ -37,7 +37,7 @@ pub fn[T : Show] text_of(
 ///|
 fn text_painter(content : @view.TextContent) -> @view.Painter {
   let resolve = fn(
-    _,
+    foreground : @view.InheritedText,
     state,
     theme : @style.Theme,
     font : @foundation.FontSpec,
@@ -48,8 +48,8 @@ fn text_painter(content : @view.TextContent) -> @view.Painter {
       state,
       @diagnostics.ComputedStyle(
         font~,
-        color=theme.resolve(@style.text_token),
-        align=TextStart,
+        color=foreground.color.unwrap_or(theme.resolve(@style.text_token)),
+        align=foreground.align.unwrap_or(TextStart),
       ),
       theme~,
     )
@@ -69,7 +69,7 @@ fn text_painter(content : @view.TextContent) -> @view.Painter {
   }
   @view.Painter(fn(context, frame) {
     let palette = resolve(
-      frame,
+      context.foreground,
       context.state,
       context.theme,
       context.font,
@@ -85,7 +85,7 @@ fn text_painter(content : @view.TextContent) -> @view.Painter {
     context.stroke_appearance(frame, palette.radius.unwrap_or(0.0), palette)
   }).with_computed_style(fn(context) {
     resolve(
-      context.frame,
+      context.foreground,
       context.state,
       context.theme,
       context.font,

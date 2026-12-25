@@ -26,6 +26,7 @@ pub fn LayoutState::snapshot(
       self.painted_pointer_press,
       self.painted_key_press,
       self.painted_semantics,
+      Default::default(),
       nodes,
       themes,
     )
@@ -44,6 +45,7 @@ fn snapshot_node(
   pointer_pressed : Int32?,
   key_pressed : Int32?,
   painted_semantics : Map[Int32, SemanticValues]?,
+  foreground : InheritedText,
   nodes : Array[@diagnostics.NodeSnapshot],
   themes : Array[(@style.Theme, @style.Theme)],
 ) -> Unit {
@@ -100,7 +102,7 @@ fn snapshot_node(
       None => None
     },
     style_layers: geometry.styles,
-    computed_style: node.snapshot_style(geometry, state),
+    computed_style: node.snapshot_style(geometry, state, foreground),
     theme: snapshot_theme(geometry.theme, themes),
     frame,
     content: geometry.content,
@@ -120,6 +122,10 @@ fn snapshot_node(
     hit_testable: node.events.hit_testable ||
     geometry.scroll is Some({ scrollbar: Some(_), .. }),
   })
+  if geometry.children.is_empty() {
+    return
+  }
+  let child_text = geometry.child_text(foreground, state)
   for index, child_geometry in geometry.children {
     if node.children.val.get(index) is Some(child) &&
       child.id == child_geometry.id {
@@ -136,6 +142,11 @@ fn snapshot_node(
         pointer_pressed,
         key_pressed,
         painted_semantics,
+        if child.is_overlay() {
+          Default::default()
+        } else {
+          child_text
+        },
         nodes,
         themes,
       )

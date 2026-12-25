@@ -1,5 +1,6 @@
 ///|
 priv struct PaintKey {
+  foreground : InheritedText
   frame : @foundation.Rect
   padding : @foundation.Insets
   font : @foundation.FontSpec
@@ -20,6 +21,7 @@ fn PaintKey::matches(
     self.padding == context.padding &&
     self.font == context.font &&
     self.state == context.state &&
+    self.foreground == context.foreground &&
     (physical_equal(self.theme, context.theme) || self.theme == context.theme) &&
     self.styles.length() == context.styles.length() else {
     return false
@@ -168,6 +170,7 @@ fn PaintRecording::paint(
     return
   }
   let key : PaintKey = {
+    foreground: context.foreground,
     frame,
     padding: context.padding,
     font: context.font,
@@ -201,11 +204,14 @@ fn PaintCache::invalidate_branch(self : PaintCache, id : Int32) -> Unit {
 fn PaintRecording::reuse_branch(
   self : PaintRecording,
   node : UiNode,
+  foreground : InheritedText,
   force : Bool,
 ) -> Bool {
   !force &&
   !self.is_dirty(node.id) &&
   self.cache.entries.get(node.id) is Some(entry) &&
+  entry.paint is Some(previous) &&
+  previous.key.foreground == foreground &&
   entry.block is Some(block) &&
   self.recorder.reuse_fragment(block)
 }

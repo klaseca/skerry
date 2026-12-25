@@ -52,8 +52,11 @@ pub struct TextStyle {
 
 ///|
 pub fn TextStyle::TextStyle() -> TextStyle {
-  Default::default()
+  empty_text_style
 }
+
+///|
+let empty_text_style : TextStyle = Default::default()
 
 ///|
 /// Compose a frame and its text defaults. Explicit font/color/alignment and

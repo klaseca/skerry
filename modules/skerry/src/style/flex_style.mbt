@@ -12,8 +12,11 @@ pub struct FlexStyle {
 
 ///|
 pub fn FlexStyle::FlexStyle() -> FlexStyle {
-  Default::default()
+  empty_flex_style
 }
+
+///|
+let empty_flex_style : FlexStyle = Default::default()
 
 ///|
 pub fn FlexStyle::surface(self : FlexStyle, value : BoxStyle) -> FlexStyle {

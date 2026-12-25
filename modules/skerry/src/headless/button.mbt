@@ -8,14 +8,13 @@ struct Button {
 ///|
 /// A focusable row for decorative content. Supply a name for assistive technology.
 pub fn button() -> Button {
-  {
-    root: @elements.row().style(
-      @elements.FlexStyle().align_items(Center).justify_content(Center),
-    ),
-    properties: Default::default(),
-    name: None,
-  }
+  { root: centered_row, properties: Default::default(), name: None, }
 }
+
+///|
+let centered_row : @elements.Flex = @elements.row().style(
+  @elements.FlexStyle().align_items(Center).justify_content(Center),
+)
 
 ///|
 pub fn Button::style(self : Button, style : @elements.FlexStyle) -> Button {

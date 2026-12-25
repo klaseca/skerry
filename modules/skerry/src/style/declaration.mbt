@@ -49,11 +49,7 @@ pub fn[T : StyleSpec] StyleDeclaration::StyleDeclaration(
   value : T,
 ) -> StyleDeclaration {
   let description = describe_style((panic : () -> Ref[T]))
-  let label = describe_style((panic : () -> T))
-  let name = match label {
-    [.. "<obj:() -> ", .. name, '>'] => name.to_owned()
-    _ => label
-  }
+  let name = style_name((panic : () -> T))
   {
     origin: Local(name),
     merge_data: fn(a, b) {
@@ -172,20 +168,22 @@ pub fn StyleDeclaration::resolve(
 ///|
 fn[T : StyleSpec] StyleDeclaration::plain(value : T) -> StyleDeclaration {
   let description = describe_style((panic : () -> Ref[T]))
+  let name = style_name((panic : () -> T))
+  let root = StyleSpec::root_style(value)
   {
-    origin: Local(style_name((panic : () -> T))),
+    origin: Local(name),
     merge_data: fn(a, b) {
       let a : Ref[T] = restore_style(a)
       let b : Ref[T] = restore_style(b)
       StyleDeclaration::plain(StyleSpec::merge(a.val, b.val))
     },
-    name: style_name((panic : () -> T)),
+    name,
     description,
     witness: StyleWitness::witness((panic : () -> Ref[T])),
     payload: erase_style(Ref(value)),
-    layout: style_value(StyleSpec::root_style(value)),
+    layout: style_value(root),
     metrics: StyleSpec::metrics(value),
-    roots: style_layers(StyleSpec::root_style(value)),
+    roots: style_layers(root),
     dynamic: false,
     observe_rules: fn(_, _) { fn() { () } },
     read_layers: None,

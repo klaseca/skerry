@@ -1,5 +1,6 @@
 ///|
 pub struct PaintContext {
+  foreground : InheritedText
   priv active_choice : SemanticRole?
   priv focus_ring : Int32?
   priv clipped : Bool
@@ -40,6 +41,7 @@ fn PaintContext::PaintContext(
     renderer,
     standalone,
     active_choice: None,
+    foreground: Default::default(),
     focus_ring,
     clipped: false,
     selected: false,

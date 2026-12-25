@@ -1100,6 +1100,18 @@ Custom painters receive `PaintContext.theme`. `UiSnapshot.theme` describes the
 completed paint; computed styles include resolved marker, placeholder, caret and
 selection colors. Snapshot reads never invoke custom painters or control getters.
 
+### Inherited text properties
+
+Containers pass the font, text color and horizontal text alignment to their
+descendants. A child can override each property independently. Literal values
+and theme tokens can be combined in the same style. For example, a row can use
+`.color(@foundation.Color::black()).background(@style.surface_token)`.
+The background and radius stay on the row.
+
+When a hovered container changes its text color, its labels inherit the new
+color without becoming hover targets. Color and alignment update during paint.
+Changing the font can also require layout.
+
 ### Buttons and custom content
 
 `@controls.button` uses the theme's control surface and text colors. Its

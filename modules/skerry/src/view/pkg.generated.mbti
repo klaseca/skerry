@@ -56,6 +56,7 @@ pub fn viewport(&Content, @style.BoxStyle, ScrollSpec, component_name? : String,
 
 // Types and methods
 pub struct ComputedStyleContext {
+  foreground : InheritedText
   frame : @foundation.Rect
   content : @foundation.Rect
   state : @foundation.ControlState
@@ -91,6 +92,12 @@ pub struct ImageContent {
 }
 pub fn ImageContent::ImageContent(&@klaseca/skerry/value.ImageValue) -> Self
 pub fn ImageContent::get(Self) -> @foundation.Image
+
+#derive(Default, Eq)
+pub struct InheritedText {
+  color : @foundation.Color?
+  align : @foundation.TextAlign?
+}
 
 #derive(Eq)
 pub(all) enum KeyHandling {
@@ -167,6 +174,7 @@ pub struct OverlayTarget {
 pub fn OverlayTarget::contains_path(Self, ArrayView[Int32]) -> Bool
 
 pub struct PaintContext {
+  foreground : InheritedText
   selected : Bool
   renderer : &@foundation.SceneRenderer
   text_layout_system : @text.TextLayoutSystem

@@ -214,7 +214,7 @@ fn paint_node(
     return
   }
   if recording is Some(recording) {
-    if recording.reuse_branch(node, force) {
+    if recording.reuse_branch(node, context.foreground, force) {
       return
     }
     recording.record_branch(node, fn() {
@@ -313,6 +313,11 @@ fn paint_node_contents(
     context.active_choice != Some(role) {
     return
   }
+  let child_context = if geometry.children.is_empty() {
+    context
+  } else {
+    { ..context, foreground: geometry.child_text(context.foreground, state), }
+  }
   for index, child_geometry in geometry.children {
     if node.children.val.get(index) is Some(child) &&
       child.id == child_geometry.id {
@@ -330,7 +335,7 @@ fn paint_node_contents(
         pointer_pressed,
         key_pressed,
         Some(geometry.clip),
-        context,
+        child_context,
         recording,
         force,
       )

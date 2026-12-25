@@ -90,8 +90,11 @@ pub extend BoxStyle with Eq::{equal, not_equal}
 /// }
 /// ```
 pub fn BoxStyle::BoxStyle() -> BoxStyle {
-  Default::default()
+  empty_box_style
 }
+
+///|
+let empty_box_style : BoxStyle = Default::default()
 
 ///|
 /// Compose a reusable normal appearance without changing layout or states.

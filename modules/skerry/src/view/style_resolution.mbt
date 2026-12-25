@@ -3,7 +3,7 @@ priv struct AppliedStyles {
   mut mounted : Bool
   mut rules : @style.Styles?
   mut layers : ReadOnlyArray[@style.StyleDeclaration]?
-  mut sheet : @style.StyleSheet
+  mut sheet : @style.StyleSheet?
   mut provider : @environment.ThemeProvider?
 }
 
@@ -20,7 +20,7 @@ fn NodeStyles::NodeStyles(specified : @style.StyleDeclaration) -> NodeStyles {
     mounted: false,
     rules: None,
     layers: None,
-    sheet: @style.StyleSheet(@style.Styles()),
+    sheet: None,
     provider: None,
   }
   {
@@ -28,7 +28,7 @@ fn NodeStyles::NodeStyles(specified : @style.StyleDeclaration) -> NodeStyles {
     state,
     read: @reactive.bind(fn() {
       @environment.with_style_theme(state.provider, fn() {
-        specified.resolve(state.sheet)
+        specified.resolve(state.sheet.unwrap())
       })
     }),
   }
@@ -58,9 +58,11 @@ fn NodeStyles::layers(
 fn NodeStyles::mount(self : NodeStyles, host : MountContext) -> () -> Unit {
   let applied = self.state
   applied.mounted = true
-  if host.style_sheet is Some(sheet) {
-    applied.sheet = sheet
+  let sheet = match host.style_sheet {
+    Some(sheet) => sheet
+    None => @style.StyleSheet(@style.Styles())
   }
+  applied.sheet = Some(sheet)
   applied.provider = host.style_theme
   let owner = @reactive.Scope::current()
   let producer : Ref[(() -> Unit)?] = Ref(None)
@@ -80,7 +82,7 @@ fn NodeStyles::mount(self : NodeStyles, host : MountContext) -> () -> Unit {
       }
     })
   }
-  let observe = self.specified.observe(applied.sheet, fn(dynamic) {
+  let observe = self.specified.observe(sheet, fn(dynamic) {
     match (dynamic, producer.val) {
       (true, None) => {
         let start = fn() { @reactive.render_effect(materialize) }
@@ -114,7 +116,7 @@ fn NodeStyles::mount(self : NodeStyles, host : MountContext) -> () -> Unit {
     applied.layers = None
     applied.rules = None
     applied.provider = None
-    applied.sheet = @style.StyleSheet(@style.Styles())
+    applied.sheet = None
   }
 }
 

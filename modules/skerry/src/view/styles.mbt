@@ -4,6 +4,7 @@
 /// Styles are already materialized. Components choose the geometry relevant
 /// to their parts without drawing or sampling reactive sources.
 pub struct ComputedStyleContext {
+  foreground : InheritedText
   frame : @foundation.Rect
   content : @foundation.Rect
   state : @foundation.ControlState
@@ -27,9 +28,11 @@ fn UiNode::snapshot_style(
   self : UiNode,
   geometry : NodeGeometry,
   state : @foundation.ControlState,
+  foreground : InheritedText,
 ) -> @diagnostics.ComputedStyle? {
   guard self.painter.computed_style is Some(resolve) else { return None }
   let result = resolve({
+    foreground,
     frame: geometry.frame,
     content: geometry.content,
     state,
@@ -43,4 +46,27 @@ fn UiNode::snapshot_style(
       state.focus_visible && self.geometry is Some({ clip_frame: true, .. }),
     ),
   )
+}
+
+///|
+/// Text paint properties inherited from ancestors. Font is resolved during layout.
+#derive(Eq, Default)
+pub struct InheritedText {
+  color : @foundation.Color?
+  align : @foundation.TextAlign?
+}
+
+///|
+fn NodeGeometry::child_text(
+  self : NodeGeometry,
+  parent : InheritedText,
+  state : @foundation.ControlState,
+) -> InheritedText {
+  let style = resolve_plain_style(
+    self.styles,
+    state,
+    @diagnostics.ComputedStyle(color?=parent.color, align?=parent.align),
+    theme=self.theme,
+  )
+  { color: style.color, align: style.align, }
 }
