@@ -322,6 +322,7 @@ pub fn[T : StyleSpec] style_value(value : T) -> T {
   match source {
     Some(source) if source.frozen is Some(_) => {
       let values = style_layers(value)
+      guard !values.is_empty() else { return specified }
       let mut result = values[0]
       for index in 1..<values.length() {
         result = StyleSpec::merge(result, values[index])

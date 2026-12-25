@@ -28,6 +28,7 @@ impl StyleSpec with fn root_style(_) {
 /// Cached concrete declaration. Its payload and all unchecked conversions are
 /// private; extraction checks both the runtime type witness and description.
 pub struct StyleDeclaration {
+  priv token : TokenKey?
   name : String
   origin : StyleOrigin
   layout : BoxStyle
@@ -36,7 +37,10 @@ pub struct StyleDeclaration {
   priv witness : () -> Unit
   priv description : String
   priv payload : StylePayload
-  priv read_layers : ((StyleSheet) -> ReadOnlyArray[StyleDeclaration])?
+  priv attached : Array[TokenKey]?
+  priv read_layers : ((StyleSheet, Array[TokenKey]?) -> ReadOnlyArray[
+    StyleDeclaration,
+  ])?
   priv observe_rules : (StyleSheet, (Bool) -> Unit) -> () -> Unit
   priv dynamic : Bool
   priv merge_data : (StylePayload, StylePayload) -> StyleDeclaration
@@ -47,6 +51,7 @@ pub struct StyleDeclaration {
 ///|
 pub fn[T : StyleSpec] StyleDeclaration::StyleDeclaration(
   value : T,
+  defaults? : T,
 ) -> StyleDeclaration {
   let description = describe_style((panic : () -> Ref[T]))
   let name = style_name((panic : () -> T))
@@ -57,38 +62,57 @@ pub fn[T : StyleSpec] StyleDeclaration::StyleDeclaration(
       let b : Ref[T] = restore_style(b)
       StyleDeclaration::plain(StyleSpec::merge(a.val, b.val))
     },
-    dynamic: StyleSpec::has_source(value),
+    dynamic: StyleSpec::has_source(value) ||
+    (defaults is Some(base) && StyleSpec::has_source(base)),
     observe_rules: fn(sheet, receive) {
       sheet.observe((panic : () -> Ref[T]), receive)
     },
-    read_layers: Some(fn(sheet) {
+    attached: None,
+    read_layers: Some(fn(sheet, attached) {
       let result : Array[StyleDeclaration] = []
+      let append = fn(layer : StyleLayer[T], origin : StyleOrigin) {
+        result.push({
+          ..StyleDeclaration::plain(
+            StyleSpec::freeze_fields(layer.value, sheet),
+          ),
+          origin,
+        })
+      }
+      if defaults is Some(base) {
+        for layer in expand_style(base, sheet) {
+          append(layer, ComponentDefault(layer.origin))
+        }
+      }
       for index, rule in (sheet.get() : ReadOnlyArray[T]) {
         for layer in expand_style(rule, sheet) {
-          result.push({
-            ..StyleDeclaration::plain(
-              StyleSpec::freeze_fields(layer.value, sheet),
-            ),
-            origin: ThemeRule(
+          append(
+            layer,
+            ThemeRule(
               sheet=sheet.id,
               rule=index,
               family=name,
               source=layer.origin,
             ),
-          })
+          )
+        }
+      }
+      if attached is Some(keys) {
+        for key in keys {
+          let rules : Array[StyleLayer[T]] = token_layers(sheet, key, name)
+          for rule in rules {
+            for layer in expand_style(rule.value, sheet) {
+              append(layer, nest_origin(rule.origin, layer.origin))
+            }
+          }
         }
       }
       for layer in expand_style(value, sheet) {
-        result.push({
-          ..StyleDeclaration::plain(
-            StyleSpec::freeze_fields(layer.value, sheet),
-          ),
-          origin: layer.origin,
-        })
+        append(layer, layer.origin)
       }
       ReadOnlyArray::from_array(result[:])
     }),
     name,
+    token: None,
     description,
     witness: StyleWitness::witness((panic : () -> Ref[T])),
     payload: erase_style(Ref(value)),
@@ -130,7 +154,10 @@ pub fn[T] StyleDeclaration::get(self : StyleDeclaration) -> T? {
 
 ///|
 pub impl Eq for StyleDeclaration with fn equal(self, other) {
-  self.same_type(other) && (self.equal_value)(self.payload, other.payload)
+  self.attached == other.attached &&
+  self.token == other.token &&
+  self.same_type(other) &&
+  (self.equal_value)(self.payload, other.payload)
 }
 
 ///|
@@ -160,7 +187,7 @@ pub fn StyleDeclaration::resolve(
   sheet : StyleSheet,
 ) -> ReadOnlyArray[StyleDeclaration] {
   match self.read_layers {
-    Some(read) => read(sheet)
+    Some(read) => read(sheet, self.attached)
     None => ReadOnlyArray::from_array([self])
   }
 }
@@ -178,6 +205,7 @@ fn[T : StyleSpec] StyleDeclaration::plain(value : T) -> StyleDeclaration {
       StyleDeclaration::plain(StyleSpec::merge(a.val, b.val))
     },
     name,
+    token: None,
     description,
     witness: StyleWitness::witness((panic : () -> Ref[T])),
     payload: erase_style(Ref(value)),
@@ -186,6 +214,7 @@ fn[T : StyleSpec] StyleDeclaration::plain(value : T) -> StyleDeclaration {
     roots: style_layers(root),
     dynamic: false,
     observe_rules: fn(_, _) { fn() { () } },
+    attached: None,
     read_layers: None,
     equal_value: fn(a, b) {
       let a : Ref[T] = restore_style(a)
@@ -212,7 +241,7 @@ pub fn StyleDeclaration::snapshot(
   }
   let mut result : StyleDeclaration? = None
   for layer in layers {
-    if !layer.origin.is_theme() && layer.same_type(self) {
+    if !layer.origin.is_inherited_rule() && layer.same_type(self) {
       result = Some(
         match result {
           Some(previous) =>

@@ -1,31 +1,50 @@
 ///|
+priv struct TokenKey {
+  identity : Ref[Unit]
+  name : String
+}
+
+///|
+fn TokenKey::TokenKey(name : String) -> TokenKey {
+  { identity: Ref(()), name, }
+}
+
+///|
+impl Eq for TokenKey with fn equal(self, other) {
+  physical_equal(self.identity, other.identity)
+}
+
+///|
+impl Hash for TokenKey with fn hash_combine(self, hasher) {
+  Hash::hash_combine(self.name, hasher)
+}
+
+///|
 /// A typed styling key. Names are diagnostic; separately created keys differ.
 /// Declare a shared key once next to the component that consumes it.
 struct ThemeToken[T] {
-  identity : Ref[Unit]
-  name : String
+  key : TokenKey
   fallback : T
 }
 
 ///|
 pub fn[T] ThemeToken::ThemeToken(name : String, fallback~ : T) -> ThemeToken[T] {
-  { identity: Ref(()), name, fallback, }
+  { key: TokenKey(name), fallback, }
 }
 
 ///|
 pub impl[T] Eq for ThemeToken[T] with fn equal(self, other) {
-  physical_equal(self.identity, other.identity)
+  self.key == other.key
 }
 
 ///|
 pub impl[T] Hash for ThemeToken[T] with fn hash_combine(self, hasher) {
-  // Names distribute keys; Eq still distinguishes separately declared tokens.
-  Hash::hash_combine(self.name, hasher)
+  Hash::hash_combine(self.key, hasher)
 }
 
 ///|
 pub impl[T] Debug for ThemeToken[T] with fn to_repr(self) {
-  Repr(self.name)
+  Repr(self.key.name)
 }
 
 ///|

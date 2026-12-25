@@ -5,6 +5,8 @@ struct StyleSheet {
   id : Int32
   styles : Ref[Styles]
   entries : Map[String, SheetEntry]
+  tokens : Map[TokenKey, @reactive.Signal[Array[(Int32, StyleDeclaration)]]]
+  missing : @reactive.Signal[Int32]
 }
 
 ///|
@@ -27,16 +29,38 @@ priv struct RuleObserver {
 pub fn StyleSheet::StyleSheet(styles : Styles) -> StyleSheet {
   let id = next_style_sheet_id.val
   next_style_sheet_id.val = id + 1
-  { id, styles: Ref(styles), entries: {}, }
+  {
+    id,
+    styles: Ref(styles),
+    entries: {},
+    tokens: {},
+    missing: @reactive.signal(0),
+  }
 }
 
 ///|
 pub fn StyleSheet::set(self : StyleSheet, styles : Styles) -> Unit {
   guard self.styles.val != styles else { return }
+  let previous = self.styles.val
   self.styles.val = styles
   let entries = self.entries.values().to_array()
   let changed : Array[SheetEntry] = []
   @reactive.batch(fn() {
+    // Missing tokens share a subscription until a new key appears.
+    let index = styles.token_index()
+    if index.keys().any(key => !previous.token_index().contains(key)) {
+      self.missing.update(n => n + 1)
+    }
+    for key in self.tokens.keys().to_array() {
+      let signal = self.tokens.get(key).unwrap()
+      let next = index.get(key).unwrap_or([])
+      if next.is_empty() {
+        self.tokens.remove(key)
+      }
+      if signal.peek() != next {
+        signal.set(next)
+      }
+    }
     for entry in entries {
       if (entry.update)(styles) {
         changed.push(entry)
@@ -117,4 +141,22 @@ pub fn[T : StyleSpec] StyleSheet::observe(
     })
     entry.observers.release_unused(placeholder=None)
   }
+}
+
+///|
+fn StyleSheet::token_rules(
+  self : StyleSheet,
+  key : TokenKey,
+) -> Array[(Int32, StyleDeclaration)] {
+  if self.tokens.get(key) is Some(signal) {
+    return signal.get()
+  }
+  let rules = self.styles.val.token_index().get(key).unwrap_or([])
+  if rules.is_empty() {
+    ignore(self.missing.get())
+    return rules
+  }
+  let signal = @reactive.signal(rules)
+  self.tokens.set(key, signal)
+  signal.get()
 }

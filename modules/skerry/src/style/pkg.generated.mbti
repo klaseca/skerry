@@ -335,7 +335,7 @@ pub struct StyleDeclaration {
   roots : ReadOnlyArray[BoxStyle]
   // private fields
 }
-pub fn[T : StyleSpec] StyleDeclaration::StyleDeclaration(T) -> Self
+pub fn[T : StyleSpec] StyleDeclaration::StyleDeclaration(T, defaults? : T) -> Self
 pub fn StyleDeclaration::equal(Self, Self) -> Bool
 pub fn[T] StyleDeclaration::get(Self) -> T?
 pub fn StyleDeclaration::not_equal(Self, Self) -> Bool
@@ -344,6 +344,7 @@ pub fn StyleDeclaration::resolve(Self, StyleSheet) -> ReadOnlyArray[Self]
 pub fn StyleDeclaration::same_type(Self, Self) -> Bool
 pub fn StyleDeclaration::snapshot(Self, ReadOnlyArray[Self]) -> Self?
 pub fn StyleDeclaration::to_repr(Self) -> @debug.Repr
+pub fn[T] StyleDeclaration::with_token(Self, StyleToken[T]) -> Self
 pub impl Eq for StyleDeclaration
 pub impl @debug.Debug for StyleDeclaration
 
@@ -362,8 +363,10 @@ pub fn StyleMetrics::to_repr(Self) -> @debug.Repr
 #derive(Eq, @debug.Debug)
 pub(all) enum StyleOrigin {
   Local(String)
+  ComponentDefault(StyleOrigin)
   Binding(String, StyleOrigin)
   ThemeRule(sheet~ : Int32, rule~ : Int32, family~ : String, source~ : StyleOrigin)
+  TokenRule(sheet~ : Int32, rule~ : Int32, family~ : String, name~ : String)
   Projection(from~ : String, to~ : String, source~ : StyleOrigin)
   Merged(StyleOrigin, StyleOrigin)
   Nested(StyleOrigin, StyleOrigin)
@@ -385,14 +388,19 @@ pub fn[T] StyleSource::to_repr(Self[T]) -> @debug.Repr
 pub impl[T] Eq for StyleSource[T]
 pub impl[T] @debug.Debug for StyleSource[T]
 
+type StyleToken[T]
+pub fn[T : SourceStyle] StyleToken::StyleToken(String) -> Self[T]
+pub fn[T] StyleToken::as_style(Self[T]) -> T
+
 type Styles
 pub fn Styles::Styles() -> Self
 pub fn[T : StyleSpec] Styles::add(Self, T) -> Self
 pub fn Styles::equal(Self, Self) -> Bool
-pub fn[T] Styles::get(Self) -> ReadOnlyArray[T]
+pub fn[T] Styles::get(Self, token? : StyleToken[T]) -> ReadOnlyArray[T]
 pub fn Styles::iter(Self) -> Iter[StyleDeclaration]
 pub fn Styles::merge(Self, Self) -> Self
 pub fn Styles::not_equal(Self, Self) -> Bool
+pub fn[T : SourceStyle] Styles::set(Self, StyleToken[T], T) -> Self
 pub fn Styles::snapshot(Self) -> Self
 pub fn Styles::to_repr(Self) -> @debug.Repr
 pub impl Eq for Styles
