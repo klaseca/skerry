@@ -3,7 +3,6 @@ struct Checkbox {
   root : @elements.Flex
   checked : @reactive.Signal[Bool]
   properties : @view.ViewProperties
-  name : &@value.StringValue?
   change : ((@foundation.ChangeEvent[Bool]) -> Unit)?
 }
 
@@ -15,7 +14,6 @@ pub fn checkbox(checked : @reactive.Signal[Bool]) -> Checkbox {
     checked,
     change: None,
     properties: Default::default(),
-    name: None,
   }
 }
 
@@ -38,14 +36,6 @@ pub fn Checkbox::children(
   children : Array[&@view.Content],
 ) -> Checkbox {
   { ..self, root: self.root.children(children), }
-}
-
-///|
-pub fn Checkbox::accessible_name(
-  self : Checkbox,
-  name : &@value.StringValue,
-) -> Checkbox {
-  { ..self, name: Some(name), }
 }
 
 ///|
@@ -85,6 +75,7 @@ pub impl @view.Element for Checkbox with fn with_properties(self, properties) {
 
 ///|
 pub extend Checkbox with @view.Element::{
+  accessible_name,
   disabled,
   debug,
   component,
@@ -98,11 +89,5 @@ pub extend Checkbox with @view.Content::{build}
 ///|
 pub impl @view.Content for Checkbox with fn build(self) {
   let root = self.root.build()
-  @control_action.checkbox(
-    root,
-    self.properties,
-    self.checked,
-    self.change,
-    name?=self.name,
-  )
+  @control_action.checkbox(root, self.properties, self.checked, self.change)
 }

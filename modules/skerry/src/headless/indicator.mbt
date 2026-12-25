@@ -78,6 +78,7 @@ pub impl @view.Element for Indicator with fn with_properties(self, properties) {
 
 ///|
 pub extend Indicator with @view.Element::{
+  accessible_name,
   disabled,
   debug,
   component,

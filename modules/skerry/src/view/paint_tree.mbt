@@ -284,7 +284,7 @@ fn paint_node_contents(
         None
       }
     }
-    None if node.semantics is Some(_) || node.is_overlay() => None
+    None if node.has_role() || node.is_overlay() => None
     None => context.active_choice
   }
   let context = {

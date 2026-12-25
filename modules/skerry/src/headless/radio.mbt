@@ -3,7 +3,6 @@ struct Radio {
   root : @elements.Flex
   selected : @reactive.Signal[Bool]
   properties : @view.ViewProperties
-  name : &@value.StringValue?
   change : ((@foundation.ChangeEvent[Bool]) -> Unit)?
 }
 
@@ -15,7 +14,6 @@ pub fn radio(selected : @reactive.Signal[Bool]) -> Radio {
     selected,
     change: None,
     properties: Default::default(),
-    name: None,
   }
 }
 
@@ -32,14 +30,6 @@ pub fn Radio::child(self : Radio, child : &@view.Content) -> Radio {
 ///|
 pub fn Radio::children(self : Radio, children : Array[&@view.Content]) -> Radio {
   { ..self, root: self.root.children(children), }
-}
-
-///|
-pub fn Radio::accessible_name(
-  self : Radio,
-  name : &@value.StringValue,
-) -> Radio {
-  { ..self, name: Some(name), }
 }
 
 ///|
@@ -79,6 +69,7 @@ pub impl @view.Element for Radio with fn with_properties(self, properties) {
 
 ///|
 pub extend Radio with @view.Element::{
+  accessible_name,
   disabled,
   debug,
   component,
@@ -92,11 +83,5 @@ pub extend Radio with @view.Content::{build}
 ///|
 pub impl @view.Content for Radio with fn build(self) {
   let root = self.root.build()
-  @control_action.radio(
-    root,
-    self.properties,
-    self.selected,
-    self.change,
-    name?=self.name,
-  )
+  @control_action.radio(root, self.properties, self.selected, self.change)
 }

@@ -34,6 +34,7 @@ pub fn[T : Show] text_of(@reactive.Signal[T]) -> Text
 
 // Types and methods
 type Box
+pub fn Box::accessible_name(Self, &@klaseca/skerry/reactive/value.StringValue) -> Self
 pub fn Box::build(Self) -> @view.View
 pub fn Box::clip(Self) -> Self
 pub fn Box::component(Self, String) -> Self
@@ -45,6 +46,7 @@ pub impl @view.Content for Box
 pub impl @view.Element for Box
 
 type Flex
+pub fn Flex::accessible_name(Self, &@klaseca/skerry/reactive/value.StringValue) -> Self
 pub fn Flex::build(Self) -> @view.View
 pub fn Flex::child(Self, &@view.Content) -> Self
 pub fn Flex::children(Self, Array[&@view.Content]) -> Self
@@ -58,6 +60,7 @@ pub impl @view.Content for Flex
 pub impl @view.Element for Flex
 
 type Image
+pub fn Image::accessible_name(Self, &@klaseca/skerry/reactive/value.StringValue) -> Self
 pub fn Image::build(Self) -> @view.View
 pub fn Image::clip(Self) -> Self
 pub fn Image::component(Self, String) -> Self
@@ -69,6 +72,7 @@ pub impl @view.Content for Image
 pub impl @view.Element for Image
 
 type ScrollView
+pub fn ScrollView::accessible_name(Self, &@klaseca/skerry/reactive/value.StringValue) -> Self
 pub fn ScrollView::axis(Self, @foundation.Axis) -> Self
 pub fn ScrollView::build(Self) -> @view.View
 pub fn ScrollView::clip(Self) -> Self
@@ -85,6 +89,7 @@ pub impl @view.Content for ScrollView
 pub impl @view.Element for ScrollView
 
 type Stack
+pub fn Stack::accessible_name(Self, &@klaseca/skerry/reactive/value.StringValue) -> Self
 pub fn Stack::build(Self) -> @view.View
 pub fn Stack::child(Self, &@view.Content) -> Self
 pub fn Stack::children(Self, Array[&@view.Content]) -> Self
@@ -97,6 +102,7 @@ pub impl @view.Content for Stack
 pub impl @view.Element for Stack
 
 type Text
+pub fn Text::accessible_name(Self, &@klaseca/skerry/reactive/value.StringValue) -> Self
 pub fn Text::build(Self) -> @view.View
 pub fn Text::clip(Self) -> Self
 pub fn Text::component(Self, String) -> Self

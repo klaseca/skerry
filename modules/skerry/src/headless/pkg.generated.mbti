@@ -78,6 +78,7 @@ pub impl @view.Element for Checkbox
 pub impl @view.Interactive for Checkbox
 
 type Indicator
+pub fn Indicator::accessible_name(Self, &@value.StringValue) -> Self
 pub fn Indicator::build(Self) -> @view.View
 pub fn Indicator::child(Self, &@view.Content) -> Self
 pub fn Indicator::children(Self, Array[&@view.Content]) -> Self

@@ -41,6 +41,7 @@ pub impl @view.Element for Box with fn with_properties(self, properties) {
 
 ///|
 pub extend Box with @view.Element::{
+  accessible_name,
   disabled,
   debug,
   component,

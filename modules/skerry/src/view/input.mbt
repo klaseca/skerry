@@ -576,7 +576,7 @@ fn hit_test_node(
       !node.children.val.is_empty() &&
       node.visual_selection is Some(_) {
       Some((node, path))
-    } else if node.semantics is Some(_) {
+    } else if node.has_role() {
       None
     } else {
       owner

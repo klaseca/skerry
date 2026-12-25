@@ -20,7 +20,7 @@ fn UiNode::focus_scope(
   }
   guard parent is Some(scope) &&
     scope.target is None &&
-    self.semantics is None &&
+    !self.has_role() &&
     !self.is_overlay() else {
     return None
   }

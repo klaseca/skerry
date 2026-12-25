@@ -170,6 +170,38 @@ test "a decorative subtree contributes no tab stops or direct input targets" {
 }
 
 ///|
+test "accessible names update without changing roles, focus or paint" {
+  let name = @reactive.signal("Group")
+  let root = @runtime.mount(
+    fn() {
+      @typed.row()
+      .accessible_name(name)
+      .child(
+        @headless.checkbox(@reactive.signal(false))
+        .accessible_name("Notifications")
+        .child(@typed.text("Mail")),
+      )
+    },
+    text_layout_system=test_text_layout_system(),
+  )
+  defer root.dispose()
+  ignore(root.record_scene(size=Size(width=100.0, height=40.0)))
+  let nodes = root.snapshot().unwrap().tree.nodes
+  assert_eq(nodes[0].semantics, Some(Named(name="Group")))
+  assert_false(nodes[0].focusable)
+  assert_eq(
+    nodes[1].semantics,
+    Some(Checkbox(name="Notifications", checked=false)),
+  )
+  name.set("Updated")
+  assert_eq(root.dirty(), Clean)
+  assert_eq(
+    root.snapshot().unwrap().tree.nodes[0].semantics,
+    Some(Named(name="Updated")),
+  )
+}
+
+///|
 test "a static checkbox with no selection painter updates semantics without repaint" {
   let checked = @reactive.signal(false)
   let root = @runtime.mount(

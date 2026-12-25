@@ -15,10 +15,25 @@ priv struct SelectionState {
 
 ///|
 priv struct SemanticInfo {
-  role : SemanticRole
+  role : SemanticRole?
   name : TextContent
   explicit_name : Bool
   selection : SelectionState?
+}
+
+///|
+fn UiNode::named(self : UiNode, value : &@value.StringValue) -> SemanticInfo {
+  let name = TextContent(value)
+  match self.semantics {
+    Some(info) => { ..info, name, explicit_name: true, }
+    None => { role: None, name, explicit_name: true, selection: None, }
+  }
+}
+
+///|
+/// A name alone is not a boundary for indicator focus and selection.
+fn UiNode::has_role(self : UiNode) -> Bool {
+  self.semantics is Some({ role: Some(_), .. })
 }
 
 ///|
@@ -126,19 +141,15 @@ pub fn View::semantics(
       (node.painter.uses_selection || node.has_indicator(role)) => selection
     None => None
   }
-  let name = match accessible_name {
-    None => node.semantic_label().unwrap_or_else(fn() { TextContent("") })
-    Some(value) => TextContent(value)
+  let (name, explicit_name) = match (accessible_name, node.semantics) {
+    (Some(value), _) => (TextContent(value), true)
+    (None, Some({ explicit_name: true, name, .. })) => (name, true)
+    _ => (node.semantic_label().unwrap_or_else(fn() { TextContent("") }), false)
   }
   view_from_node({
     ..node,
     visual_selection,
-    semantics: Some({
-      role,
-      selection,
-      name,
-      explicit_name: accessible_name is Some(_),
-    }),
+    semantics: Some({ role: Some(role), selection, name, explicit_name, }),
   })
 }
 
@@ -147,7 +158,7 @@ pub fn View::semantics(
 fn UiNode::has_indicator(self : UiNode, role : SemanticRole) -> Bool {
   self.reactivity.manages_children ||
   self.children.val.any(child => {
-    child.semantics is None &&
+    !child.has_role() &&
     (
       (child.indicator_for is Some(part) && part.role == role) ||
       child.painter.uses_selection ||
@@ -166,7 +177,7 @@ fn UiNode::semantic_label(self : UiNode) -> TextContent? {
   let mut label = None
   for child in self.children.val {
     if !child.is_decorative() &&
-      child.semantics is None &&
+      !child.has_role() &&
       child.reactivity.text_value is Some(text) {
       if label is Some(_) {
         return None

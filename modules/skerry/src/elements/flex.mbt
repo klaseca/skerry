@@ -61,6 +61,7 @@ pub impl @view.Element for Flex with fn with_properties(self, properties) {
 
 ///|
 pub extend Flex with @view.Element::{
+  accessible_name,
   disabled,
   debug,
   component,

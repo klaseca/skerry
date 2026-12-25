@@ -2,9 +2,8 @@
 pub fn button(
   child : @view.View,
   properties : @view.ViewProperties,
-  name? : &@value.StringValue,
 ) -> @view.View {
-  properties.apply_interactive(child).semantics(Button, accessible_name?=name)
+  properties.apply_interactive(child).semantics(Button)
 }
 
 ///|
@@ -13,7 +12,6 @@ pub fn checkbox(
   properties : @view.ViewProperties,
   checked : @reactive.Signal[Bool],
   change : ((@foundation.ChangeEvent[Bool]) -> Unit)?,
-  name? : &@value.StringValue,
 ) -> @view.View {
   let id = child.node_id_at_path([]).unwrap()
   properties
@@ -21,7 +19,7 @@ pub fn checkbox(
     let next = !checked.get()
     ignore(@view.dispatch_change(id, next, change, fn() { checked.set(next) }))
   })
-  .semantics(Checkbox, checked~, accessible_name?=name)
+  .semantics(Checkbox, checked~)
 }
 
 ///|
@@ -30,7 +28,6 @@ pub fn radio(
   properties : @view.ViewProperties,
   selected : @reactive.Signal[Bool],
   change : ((@foundation.ChangeEvent[Bool]) -> Unit)?,
-  name? : &@value.StringValue,
 ) -> @view.View {
   let id = child.node_id_at_path([]).unwrap()
   properties
@@ -40,5 +37,5 @@ pub fn radio(
     }
     ignore(@view.dispatch_change(id, true, change, fn() { selected.set(true) }))
   })
-  .semantics(Radio, selected~, accessible_name?=name)
+  .semantics(Radio, selected~)
 }

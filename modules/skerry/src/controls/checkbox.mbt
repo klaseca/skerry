@@ -77,6 +77,7 @@ pub impl @view.Element for Checkbox with fn with_properties(self, properties) {
 
 ///|
 pub extend Checkbox with @view.Element::{
+  accessible_name,
   disabled,
   debug,
   component,

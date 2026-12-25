@@ -52,6 +52,7 @@ pub impl @view.Element for Stack with fn with_properties(self, properties) {
 
 ///|
 pub extend Stack with @view.Element::{
+  accessible_name,
   disabled,
   debug,
   component,

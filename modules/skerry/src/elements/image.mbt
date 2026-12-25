@@ -32,6 +32,7 @@ pub impl @view.Element for Image with fn with_properties(self, properties) {
 
 ///|
 pub extend Image with @view.Element::{
+  accessible_name,
   disabled,
   debug,
   component,

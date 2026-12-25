@@ -1160,6 +1160,10 @@ Holding a key does not repeat the action. A painted node's
 effective disabled state live on that same snapshot. Native accessibility
 bridges are still pending.
 
+Every element can set `.accessible_name(...)` from a string or reactive value.
+An explicit name overrides a label inferred from text. On an element without
+a role, diagnostics report `Named` and the element keeps its focus behavior.
+
 For custom leaves, use `.semantics(Checkbox, checked=...)` or
 `.semantics(Radio, selected=...)`. Both states default to false. A painter
 that calls `.with_selection()` reads the first checkbox or radio state through

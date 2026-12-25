@@ -96,6 +96,7 @@ pub impl @view.Element for ScrollView with fn with_properties(self, properties) 
 
 ///|
 pub extend ScrollView with @view.Element::{
+  accessible_name,
   disabled,
   debug,
   component,

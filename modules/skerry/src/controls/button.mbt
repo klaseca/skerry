@@ -65,6 +65,7 @@ pub impl @view.Element for Button with fn with_properties(self, properties) {
 
 ///|
 pub extend Button with @view.Element::{
+  accessible_name,
   disabled,
   debug,
   component,

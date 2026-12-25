@@ -82,9 +82,10 @@ fn snapshot_node(
           (info.name.get(), info.selection.map(s => s.applied).unwrap_or(false))
       }
       match info.role {
-        Checkbox => @diagnostics.Checkbox(name~, checked=selected)
-        Radio => @diagnostics.Radio(name~, selected~)
-        Button =>
+        None => @diagnostics.Named(name~)
+        Some(Checkbox) => @diagnostics.Checkbox(name~, checked=selected)
+        Some(Radio) => @diagnostics.Radio(name~, selected~)
+        Some(Button) =>
           @diagnostics.Button(
             name~,
             can_activate=!disabled && node.events.on_click is Some(_),

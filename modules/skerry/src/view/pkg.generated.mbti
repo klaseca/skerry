@@ -308,6 +308,7 @@ pub(open) trait Content {
 pub(open) trait Element {
   fn properties(Self) -> ViewProperties
   fn with_properties(Self, ViewProperties) -> Self
+  fn accessible_name(Self, &@klaseca/skerry/reactive/value.StringValue) -> Self = _
   fn disabled(Self, &@klaseca/skerry/reactive/value.BoolValue) -> Self = _
   fn debug(Self, name? : String, source? : @diagnostics.SourceLocation) -> Self = _
   fn component(Self, String) -> Self = _

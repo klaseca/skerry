@@ -71,6 +71,7 @@ pub impl @view.Element for Radio with fn with_properties(self, properties) {
 
 ///|
 pub extend Radio with @view.Element::{
+  accessible_name,
   disabled,
   debug,
   component,

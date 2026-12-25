@@ -2,6 +2,7 @@
 /// Shared builder state. Component IDs are allocated only when a view is built.
 #derive(Default)
 struct ViewProperties {
+  accessible_name : &@value.StringValue?
   annotations : Annotation?
   translation : @foundation.Point?
   clipped : Bool
@@ -22,11 +23,18 @@ priv struct Annotation {
 pub(open) trait Element {
   fn properties(Self) -> ViewProperties
   fn with_properties(Self, ViewProperties) -> Self
+  fn accessible_name(Self, &@value.StringValue) -> Self = _
   fn disabled(Self, &@value.BoolValue) -> Self = _
   fn debug(Self, name? : String, source? : @diagnostics.SourceLocation) -> Self = _
   fn component(Self, String) -> Self = _
   fn clip(Self) -> Self = _
   fn translated(Self, @foundation.Point) -> Self = _
+}
+
+///|
+/// Naming an element does not make it interactive or assign a role.
+impl Element with fn accessible_name(self, name) {
+  self.with_properties({ ..self.properties(), accessible_name: Some(name), })
 }
 
 ///|
@@ -127,7 +135,8 @@ pub fn ViewProperties::apply(self : ViewProperties, view : View) -> View {
 
 ///|
 fn ViewProperties::apply_properties(self : ViewProperties, view : View) -> View {
-  guard self.annotations is Some(_) ||
+  guard self.accessible_name is Some(_) ||
+    self.annotations is Some(_) ||
     self.translation is Some(_) ||
     self.disabled is Some(_) ||
     self.clipped else {
@@ -159,7 +168,11 @@ fn ViewProperties::apply_properties(self : ViewProperties, view : View) -> View 
       { ..node.events, disabled: Some(disabled), }
     }
   }
-  view_from_node({ ..node, metadata, geometry, events, })
+  let semantics = match self.accessible_name {
+    Some(value) => Some(node.named(value))
+    None => node.semantics
+  }
+  view_from_node({ ..node, metadata, geometry, events, semantics, })
 }
 
 ///|

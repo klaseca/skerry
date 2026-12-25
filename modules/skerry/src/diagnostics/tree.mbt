@@ -2,6 +2,7 @@
 /// The node carries focus and effective disabled state alongside its role.
 #derive(Debug, Eq)
 pub(all) enum Semantics {
+  Named(name~ : String)
   Button(name~ : String, can_activate~ : Bool)
   Checkbox(name~ : String, checked~ : Bool)
   Radio(name~ : String, selected~ : Bool)
