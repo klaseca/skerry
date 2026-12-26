@@ -10,8 +10,6 @@ import {
 // Values
 pub fn apply_control_style(@diagnostics.ComputedStyle, @style.BoxStyle, @style.TextStyle, @foundation.ControlState, @style.Theme) -> @diagnostics.ComputedStyle
 
-pub fn control_defaults(@foundation.ControlState, @diagnostics.ComputedStyle, @style.Theme, shade_background? : Bool) -> @diagnostics.ComputedStyle
-
 pub fn[T] merge_style_option(T?, T?) -> T?
 
 pub fn normal_part_color(@foundation.Color?, @style.StyleColor?, @foundation.ControlState, @style.Theme) -> @foundation.Color?

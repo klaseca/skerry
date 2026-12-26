@@ -24,12 +24,12 @@ impl Hash for TokenKey with fn hash_combine(self, hasher) {
 /// Declare a shared key once next to the component that consumes it.
 struct ThemeToken[T] {
   key : TokenKey
-  fallback : T
+  fallback : (Theme) -> T
 }
 
 ///|
 pub fn[T] ThemeToken::ThemeToken(name : String, fallback~ : T) -> ThemeToken[T] {
-  { key: TokenKey(name), fallback, }
+  { key: TokenKey(name), fallback: _ => fallback, }
 }
 
 ///|
@@ -125,7 +125,10 @@ pub fn[T : ThemeValue] Theme::token(
 /// Resolve against this theme. Passing the result to a BoxStyle stores a literal;
 /// pass the token itself when the BoxStyle should follow the consuming theme.
 pub fn[T : ThemeValue] Theme::resolve(self : Theme, token : ThemeToken[T]) -> T {
-  T::find_token(token, self).unwrap_or(token.fallback)
+  match T::find_token(token, self) {
+    Some(value) => value
+    None => (token.fallback)(self)
+  }
 }
 
 ///|

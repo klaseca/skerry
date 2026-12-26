@@ -184,3 +184,29 @@ test "the same inheritance merge handles missing builtin and custom keys" {
   assert_eq(child.inherit_tokens(parent), child)
   assert_eq(parent.resolve(custom), blue)
 }
+
+///|
+test "control state colors follow the consuming theme unless explicitly assigned" {
+  let base = @foundation.Color::{ r: 0.2, g: 0.3, b: 0.4, a: 0.5, }
+  let red = @foundation.Color::rgb(r=230, g=34, b=120)
+  let parent = @style.Theme().token(@style.control_hover_token, red)
+  for palette in [@style.Palette(), @style.Palette::dark()] {
+    let theme = @style.Theme(palette~).token(@style.control_surface_token, base)
+    let hover = theme.resolve(@style.control_hover_token)
+    let pressed = theme.resolve(@style.control_pressed_token)
+    assert_true(hover.r > base.r && pressed.r > hover.r)
+    assert_eq(hover.a, base.a)
+    assert_eq(pressed.a, base.a)
+    assert_eq(theme.resolve(@style.disabled_control_surface_token), {
+      ..base,
+      a: 0.225,
+    })
+    let child = theme.inherit_tokens(parent)
+    assert_eq(child.resolve(@style.control_hover_token), red)
+    assert_eq(child.resolve(@style.control_pressed_token), pressed)
+    assert_eq(child.resolve(@style.disabled_text_token), {
+      ..palette.text,
+      a: 0.45,
+    })
+  }
+}

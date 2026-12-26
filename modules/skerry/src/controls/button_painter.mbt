@@ -38,13 +38,11 @@ fn resolve_button_style(
   font : @foundation.FontSpec,
   layers : ReadOnlyArray[@style.StyleDeclaration],
 ) -> @diagnostics.ComputedStyle {
-  let mut result = @control_style.control_defaults(
+  let mut result = @control_style.apply_control_style(
+    @view.apply_focus_ring(@diagnostics.ComputedStyle(font~), state, theme),
+    button_surface,
+    @elements.TextStyle(),
     state,
-    @view.apply_appearance(
-      @diagnostics.ComputedStyle(font~, align?=button_surface.text.align),
-      Some(button_surface.paint),
-      theme~,
-    ),
     theme,
   )
   for layer in layers {

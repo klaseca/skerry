@@ -166,3 +166,18 @@ pub fn FontSpec::point_size(self : Self) -> Double {
 pub fn RoundedRect::RoundedRect(rect~ : Rect, radius~ : Double) -> RoundedRect {
   { rect, radius: max_double(0.0, radius), }
 }
+
+///|
+/// Shift toward white on dark backgrounds and black on light backgrounds.
+/// An amount of zero preserves the input. Alpha is unchanged.
+pub fn Color::contrast_shift(color : Color, amount : Double) -> Color {
+  let amount = amount.clamp(min=0.0, max=1.0)
+  let brightness = color.r * 0.2126 + color.g * 0.7152 + color.b * 0.0722
+  let target = if brightness < 0.5 { 1.0 } else { 0.0 }
+  {
+    ..color,
+    r: color.r + (target - color.r) * amount,
+    g: color.g + (target - color.g) * amount,
+    b: color.b + (target - color.b) * amount,
+  }
+}

@@ -1,7 +1,6 @@
 ///|
 using @control_style {
   apply_control_style,
-  control_defaults,
   merge_style_option,
   normal_part_color,
   resolve_text_part,

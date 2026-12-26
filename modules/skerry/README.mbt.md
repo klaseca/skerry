@@ -959,9 +959,9 @@ a new token. For example, CardStyle can set its border directly or reference the
 built-in accent_token.
 
 Declare custom token keys once alongside the code that owns their role and import
-those keys in theme packages. Names are diagnostic: constructing a second token
-with the same name creates a different key. A missing custom assignment uses the inherited
-value, then the token's literal fallback. ThemeToken is generic; the supported
+those keys in theme packages. Constructing a second token with the same name
+creates a different key. Local assignments take priority over inherited ones.
+If neither exists, the token supplies a fallback. ThemeToken is generic. The supported
 value kind in this release is Color. Numeric/font references will be added with
 support in their corresponding layout properties.
 
@@ -969,15 +969,24 @@ Token assignments compare by key and value, independently of insertion order.
 ThemeToken supports hashing while retaining identity-based equality;
 separately declared keys with the same name remain distinct in maps and sets.
 
-Built-in keys are `surface_token`, `control_surface_token`, `text_token`,
+The palette keys are `surface_token`, `control_surface_token`, `text_token`,
 `muted_text_token`, `accent_token`, `on_accent_token`, `border_token`,
 `selection_token`, `scrollbar_track_token` and `scrollbar_thumb_token`. They use
 the same identity, assignment, lookup and fallback rules as custom keys.
 `Theme()` fills them from the default light Palette; `Theme(palette=...)` fills
 them from a chosen preset. Supplied `tokens=` values apply after that preset.
 There is one stored collection, `theme.tokens`, and `theme.resolve(key)` reads it.
-Missing keys use their literal fallback. Passing a resolved color to BoxStyle stores
-a literal, not a theme dependency.
+Custom keys use the literal fallback supplied at construction. Passing a resolved color
+to BoxStyle stores a snapshot. Pass the key itself to follow theme changes.
+
+Buttons, checkboxes and radio indicators also use state colors. By default,
+`control_hover_token` and `control_pressed_token` derive from the current
+`control_surface_token`. Pressing with the keyboard or pointer uses the same
+pressed color. The disabled keys `disabled_control_surface_token`,
+`disabled_text_token`, `disabled_border_token` and `disabled_accent_token`
+use 45% of the corresponding base color's alpha. Override any of these keys
+independently with e.g. `Theme().token(@style.control_hover_token, color)`.
+Changing the hover color leaves the pressed color independent.
 
 `theme.token(key, color)` replaces one assignment. `theme.palette(preset)` writes
 the preset's built-in assignments into that same collection, retaining custom
@@ -1644,9 +1653,10 @@ the base stays literal on hover/press; set state backgrounds for custom feedback
 Explicit hover properties also survive focus/press defaults, until an explicit
 later-state property overrides them.
 
-Disabled controls, including descendants of a disabled ancestor, resolve the
-normal appearance, fade its colors to 45% alpha, and apply explicit disabled
-overrides. Other state overrides do not participate. Explicit disabled colors
+Disabled controls, including descendants of a disabled ancestor, start with
+their disabled defaults. Explicit base colors fade to 45% of their original
+alpha before explicit disabled overrides apply. Other state overrides do not
+participate. Explicit disabled colors
 replace the fade literally. `stroke(..., width=0.0)` hides only the surface stroke.
 Use `outline(..., width=0.0)` to hide the separate outline on the base or a state.
 Checkbox/radio background, stroke and outline apply to the indicator, and `color` applies

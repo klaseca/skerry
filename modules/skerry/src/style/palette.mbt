@@ -162,3 +162,55 @@ pub let scrollbar_thumb_token : ThemeToken[@foundation.Color] = ThemeToken(
   "scrollbar_thumb",
   fallback=Palette().scrollbar_thumb,
 )
+
+///|
+/// Resolve the base role in the consuming theme so custom colors and
+/// inherited assignments work without copying derived values into presets.
+fn state_color(
+  name : String,
+  base : ThemeToken[@foundation.Color],
+  transform : (@foundation.Color) -> @foundation.Color,
+) -> ThemeToken[@foundation.Color] {
+  { key: TokenKey(name), fallback: theme => transform(theme.resolve(base)), }
+}
+
+///|
+/// Apply the standard disabled opacity to an explicit control color.
+pub fn disabled_color(color : @foundation.Color) -> @foundation.Color {
+  { ..color, a: color.a * 0.45, }
+}
+
+///|
+pub let control_hover_token : ThemeToken[@foundation.Color] = state_color(
+  "control_hover",
+  control_surface_token,
+  color => color.contrast_shift(0.04),
+)
+
+///|
+/// Pressed takes priority over hover for both pointer and keyboard input.
+pub let control_pressed_token : ThemeToken[@foundation.Color] = state_color(
+  "control_pressed",
+  control_surface_token,
+  color => color.contrast_shift(0.16),
+)
+
+///|
+pub let disabled_control_surface_token : ThemeToken[@foundation.Color] = state_color(
+  "disabled_control_surface", control_surface_token, disabled_color,
+)
+
+///|
+pub let disabled_text_token : ThemeToken[@foundation.Color] = state_color(
+  "disabled_text", text_token, disabled_color,
+)
+
+///|
+pub let disabled_border_token : ThemeToken[@foundation.Color] = state_color(
+  "disabled_border", border_token, disabled_color,
+)
+
+///|
+pub let disabled_accent_token : ThemeToken[@foundation.Color] = state_color(
+  "disabled_accent", accent_token, disabled_color,
+)

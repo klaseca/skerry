@@ -53,6 +53,7 @@ pub(all) struct Color {
 }
 pub fn Color::accent() -> Self
 pub fn Color::black() -> Self
+pub fn Color::contrast_shift(Self, Double) -> Self
 pub fn Color::equal(Self, Self) -> Bool
 pub fn Color::not_equal(Self, Self) -> Bool
 pub fn Color::rgb(r~ : Int32, g~ : Int32, b~ : Int32) -> Self

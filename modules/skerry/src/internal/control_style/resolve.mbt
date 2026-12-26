@@ -1,59 +1,4 @@
 ///|
-// Built-in interaction feedback forms the lowest paint layer. Concrete style
-// declarations then retain their own normal/state/disabled precedence.
-pub fn control_defaults(
-  state : @foundation.ControlState,
-  base : @diagnostics.ComputedStyle,
-  theme : @style.Theme,
-  shade_background~ : Bool = true,
-) -> @diagnostics.ComputedStyle {
-  let mut result = base
-  if state.disabled {
-    result = {
-      ..result,
-      background: result.background.map(color => control_color(color, true)),
-      color: result.color.map(color => control_color(color, true)),
-      stroke_color: result.stroke_color.map(color => control_color(color, true)),
-      outline_color: result.outline_color.map(color => {
-        control_color(color, true)
-      }),
-      marker_color: result.marker_color.map(color => control_color(color, true)),
-      placeholder_color: result.placeholder_color.map(color => {
-        control_color(color, true)
-      }),
-      caret_color: result.caret_color.map(color => control_color(color, true)),
-      selection_color: result.selection_color.map(color => {
-        control_color(color, true)
-      }),
-    }
-  } else {
-    if shade_background && (state.hovered || state.pressed) {
-      // Compose both overlays before choosing their direction from the original
-      // background. Hover must not reverse the pressed effect near the midpoint.
-      let hover = if state.hovered { 0.04 } else { 0.0 }
-      let press = if state.pressed { 0.12 } else { 0.0 }
-      let amount = hover + (1.0 - hover) * press
-      result = {
-        ..result,
-        background: result.background.map(color => {
-          control_feedback_color(color, amount)
-        }),
-      }
-    }
-    if state.hovered {
-      result = {
-        ..result,
-        stroke_color: result.stroke_color.map(_ => {
-          theme.resolve(@style.accent_token)
-        }),
-      }
-    }
-    result = @view.apply_focus_ring(result, state, theme)
-  }
-  result
-}
-
-///|
 pub fn apply_control_style(
   base : @diagnostics.ComputedStyle,
   surface : @style.BoxStyle,
@@ -87,23 +32,6 @@ pub fn apply_control_style(
 }
 
 ///|
-fn control_feedback_color(
-  color : @foundation.Color,
-  amount : Double,
-) -> @foundation.Color {
-  // Weighted RGB brightness also handles custom palette colors independently
-  // of the application's Light/Dark/System preference. Keep the source alpha.
-  let brightness = color.r * 0.2126 + color.g * 0.7152 + color.b * 0.0722
-  let target = if brightness < 0.5 { 1.0 } else { 0.0 }
-  {
-    ..color,
-    r: color.r + (target - color.r) * amount,
-    g: color.g + (target - color.g) * amount,
-    b: color.b + (target - color.b) * amount,
-  }
-}
-
-///|
 fn apply_disabled_style(
   base : @diagnostics.ComputedStyle,
   style : @style.BoxStyle,
@@ -117,23 +45,23 @@ fn apply_disabled_style(
     background: merge_style_option(
       result.background,
       style.paint.background.map(color => {
-        control_color(color.resolve(theme), true)
+        @style.disabled_color(color.resolve(theme))
       }),
     ),
     color: merge_style_option(
       result.color,
-      style.paint.color.map(color => control_color(color.resolve(theme), true)),
+      style.paint.color.map(color => @style.disabled_color(color.resolve(theme))),
     ),
     stroke_color: merge_style_option(
       result.stroke_color,
       style.paint.stroke_color.map(color => {
-        control_color(color.resolve(theme), true)
+        @style.disabled_color(color.resolve(theme))
       }),
     ),
     outline_color: merge_style_option(
       result.outline_color,
       style.paint.outline_color.map(color => {
-        control_color(color.resolve(theme), true)
+        @style.disabled_color(color.resolve(theme))
       }),
     ),
   }
@@ -211,7 +139,7 @@ fn control_color(
   disabled : Bool,
 ) -> @foundation.Color {
   if disabled {
-    { ..color, a: color.a * 0.45, }
+    @style.disabled_color(color)
   } else {
     color
   }

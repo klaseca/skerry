@@ -134,8 +134,6 @@ let button_padding : @foundation.Insets = @foundation.Insets::symmetric(
 )
 
 ///|
-let button_surface : @style.BoxStyle = @style.BoxStyle()
-  .background(@style.control_surface_token)
-  .color(@style.text_token)
+let button_surface : @style.BoxStyle = control_surface
   .radius(6.0)
   .align(TextCenter)

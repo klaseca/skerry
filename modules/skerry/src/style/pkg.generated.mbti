@@ -18,7 +18,21 @@ pub fn[P : SourceStyle, T] apply_style_value(P, @reactive.Binding[T], (P, T) -> 
 
 pub let border_token : ThemeToken[@foundation.Color]
 
+pub let control_hover_token : ThemeToken[@foundation.Color]
+
+pub let control_pressed_token : ThemeToken[@foundation.Color]
+
 pub let control_surface_token : ThemeToken[@foundation.Color]
+
+pub let disabled_accent_token : ThemeToken[@foundation.Color]
+
+pub let disabled_border_token : ThemeToken[@foundation.Color]
+
+pub fn disabled_color(@foundation.Color) -> @foundation.Color
+
+pub let disabled_control_surface_token : ThemeToken[@foundation.Color]
+
+pub let disabled_text_token : ThemeToken[@foundation.Color]
 
 pub fn[T : SourceStyle] freeze_style(T, StyleSheet) -> T
 

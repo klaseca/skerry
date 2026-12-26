@@ -86,20 +86,25 @@ fn resolve_choice_style(
   radius~ : Double,
   parts : (@style.StyleDeclaration) -> ChoiceStyleParts?,
 ) -> @diagnostics.ComputedStyle {
-  let mut result = control_defaults(
-    state,
-    @diagnostics.ComputedStyle(
-      font~,
-      color=theme.resolve(@style.text_token),
-      background=theme.resolve(@style.control_surface_token),
-      radius~,
-      align=TextStart,
-      stroke_color=theme.resolve(@style.border_token),
-      stroke_width=1.0,
-      marker_color=theme.resolve(@style.accent_token),
-      indicator_size=Size(width=18.0, height=18.0),
-      indicator_gap=8.0,
+  let base = @diagnostics.ComputedStyle(
+    font~,
+    radius~,
+    align=TextStart,
+    marker_color=theme.resolve(
+      if state.disabled {
+        @style.disabled_accent_token
+      } else {
+        @style.accent_token
+      },
     ),
+    indicator_size=Size(width=18.0, height=18.0),
+    indicator_gap=8.0,
+  )
+  let mut result = apply_control_style(
+    @view.apply_focus_ring(base, state, theme),
+    choice_surface,
+    @elements.TextStyle(),
+    state,
     theme,
   )
   for layer in layers {
