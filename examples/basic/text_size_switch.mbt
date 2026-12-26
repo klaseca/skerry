@@ -26,11 +26,11 @@ fn text_size_switch(large : @reactive.Signal[Bool]) -> @headless.Checkbox {
     .radius(8.0)
     .background(@style.on_accent_token),
   )
-  @headless.checkbox(large)
+  @headless.Checkbox::root(large)
   .accessible_name("Large text")
   .style(@elements.FlexStyle().spacing(10.0).align_items(Center).shrink(0.0))
   .children() <| [
-    @headless.checkbox_track().style(track).child(thumb),
+    @headless.Checkbox::track().style(track).child(thumb),
     @elements.text("Large text"),
   ]
 }

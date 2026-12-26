@@ -8,8 +8,14 @@ struct Checkbox {
 
 ///|
 /// A focusable row for decorative content. Supply a name for assistive technology.
-pub fn checkbox(checked : @reactive.Signal[Bool]) -> Checkbox {
+pub fn Checkbox::root(checked : @reactive.Signal[Bool]) -> Checkbox {
   { root: aligned_row, checked, change: None, properties: Default::default(), }
+}
+
+///|
+/// A decorative frame whose children follow the state of the enclosing root.
+pub fn Checkbox::indicator() -> Indicator {
+  indicator(Checkbox)
 }
 
 ///|

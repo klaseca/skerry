@@ -639,9 +639,9 @@ writable signal with `.checked(signal)` or `.selected(signal)`. A checkbox
 toggles on activation. A radio stays selected until its model changes.
 Use `.on_change(...)` to inspect or cancel the proposed write.
 
-Pass a signal to `@headless.checkbox` or `@headless.radio`. Style the root
-row and each part independently. The matching `checkbox_indicator()` or
-`radio_indicator()` keeps its frame and layout when off. Its children
+Pass a signal to `@headless.Checkbox::root` or `@headless.Radio::root`. Style the root
+row and each part independently. The matching `Checkbox::indicator()` or
+`Radio::indicator()` keeps its frame and layout when off. Its children
 stay mounted and paint only while selected. Use decorative content inside
 the indicator. The root handles focus and activation for the whole row.
 The focus ring appears automatically on the first visible matching indicator
@@ -650,7 +650,7 @@ the part that draws the ring to customize it. The indicator and its children
 are decorative. The visible indicator frame extends the owner's hit area
 even when translated outside the row. Tab skips the whole part. Popups and
 modals inside it stay inactive. Attach overlays to the owner instead.
-For a switch use `@headless.checkbox_track()` so the thumb stays visible in
+For a switch use `@headless.Checkbox::track()` so the thumb stays visible in
 both states. The track also follows the root's focus.
 A single direct text leaf supplies the accessible name. For icons or
 multiple labels, set `.accessible_name(...)` explicitly.
@@ -665,10 +665,10 @@ test {
   let mark = @typed.box().style(
     @style.BoxStyle().width(10.0).height(10.0).background(@style.accent_token),
   )
-  let custom = @headless.checkbox(enabled)
+  let custom = @headless.Checkbox::root(enabled)
     .style(@elements.FlexStyle().spacing(8.0))
     .children([
-      @headless.checkbox_indicator()
+      @headless.Checkbox::indicator()
         .style(
           @elements.FlexStyle().width(18.0).height(18.0).stroke(@style.border_token),
         )
@@ -1114,7 +1114,7 @@ let action_token : @style.StyleToken[@typed.FlexStyle] = @style.StyleToken("Acti
 
 ///|
 fn action(label : String) -> @headless.Button {
-  @headless.button()
+  @headless.Button::root()
   .style_token(action_token)
   .child(@typed.text(label))
 }
@@ -1189,7 +1189,7 @@ both static styles form one declaration and its hover background wins while
 hovered. Repeating an event setter replaces
 its callback. Call `.build()` where a concrete `@view.View` is required.
 
-`@headless.button()` creates a focusable row with centered content.
+`@headless.Button::root()` creates a focusable row with centered content.
 It shows a focus ring by default. Use `.style(...)` for the surface, then append
 content with `.child(...)` or `.children(...)`. Set `accessible_name` for icons. Keep the
 contents decorative. Nested interactive children are unsupported.
@@ -1212,7 +1212,7 @@ test {
     .style(@controls.ButtonStyle().surface(compact))
     .on_click(add)
   let style = @elements.FlexStyle().spacing(6.0)
-  let icon = @headless.button().style(style).child(@typed.text("+"))
+  let icon = @headless.Button::root().style(style).child(@typed.text("+"))
     .accessible_name("Add item")
     .on_click(add)
   ignore(@typed.row().children([action, icon]))
@@ -1249,7 +1249,7 @@ test {
     style=@style.BoxStyle().width(18.0).height(18.0),
     painter~,
   )
-  ignore(@headless.checkbox(enabled).child(indicator).accessible_name("Notifications"))
+  ignore(@headless.Checkbox::root(enabled).child(indicator).accessible_name("Notifications"))
 }
 ```
 

@@ -6,7 +6,7 @@ struct Button {
 
 ///|
 /// A focusable row for decorative content. Supply a name for assistive technology.
-pub fn button() -> Button {
+pub fn Button::root() -> Button {
   { root: centered_row, properties: Default::default(), }
 }
 

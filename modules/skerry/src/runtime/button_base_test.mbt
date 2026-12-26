@@ -8,7 +8,7 @@ test "button base shares one activation boundary with its decorative child" {
       @typed.column()
       .disabled(blocked)
       .children([
-        @headless.button()
+        @headless.Button::root()
         .child(@typed.text("+"))
         .accessible_name(name)
         .on_click(fn() { count.val += 1 }),

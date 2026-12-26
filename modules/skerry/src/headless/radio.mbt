@@ -8,7 +8,7 @@ struct Radio {
 
 ///|
 /// A focusable row for decorative content. Supply a name for assistive technology.
-pub fn radio(selected : @reactive.Signal[Bool]) -> Radio {
+pub fn Radio::root(selected : @reactive.Signal[Bool]) -> Radio {
   { root: aligned_row, selected, change: None, properties: Default::default(), }
 }
 

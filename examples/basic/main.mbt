@@ -107,10 +107,10 @@ fn app_view() -> @view.View {
             .font(@foundation.FontSpec::default().size(18.0)),
           ),
           @controls.checkbox().checked(accepted).label("Accept"),
-          @headless.radio(choice)
+          @headless.Radio::root(choice)
           .style(@elements.FlexStyle().spacing(6.0))
           .children([
-            @headless.radio_indicator()
+            @headless.Radio::indicator()
             .style(
               @elements.FlexStyle()
               .width(18.0)
@@ -129,7 +129,7 @@ fn app_view() -> @view.View {
             ),
             @elements.text("Choice"),
           ]),
-          @headless.button()
+          @headless.Button::root()
           .style(@elements.FlexStyle().height(32.0).radius(6.0))
           .on_click(fn() {
             app.set_theme_mode(

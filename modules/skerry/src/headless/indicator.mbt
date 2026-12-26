@@ -12,20 +12,14 @@ fn indicator(role : @view.SemanticRole) -> Indicator {
 }
 
 ///|
-/// Children paint only while the enclosing checkbox is checked.
-pub fn checkbox_indicator() -> Indicator {
-  indicator(Checkbox)
-}
-
-///|
 /// A switch track shares the checkbox's focus styling and always paints its thumb.
-pub fn checkbox_track() -> Indicator {
+pub fn Checkbox::track() -> Indicator {
   { role: Checkbox, always_visible: true, root: @elements.row(), }
 }
 
 ///|
 /// Children paint only while the enclosing radio is selected.
-pub fn radio_indicator() -> Indicator {
+pub fn Radio::indicator() -> Indicator {
   indicator(Radio)
 }
 

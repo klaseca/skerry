@@ -48,7 +48,7 @@ test "headless hover updates cached text through a row without transferring hove
   let hover = @foundation.Color::white()
   let root = @runtime.mount(
     fn() {
-      @headless.button()
+      @headless.Button::root()
       .style(
         @typed.FlexStyle()
         .color(normal)

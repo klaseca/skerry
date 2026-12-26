@@ -15,7 +15,7 @@ test "style tokens have independent identities and preserve declaration order" {
   assert_eq(rules.get(token=action_token).length(), 2)
   let family : ReadOnlyArray[@typed.FlexStyle] = rules.get()
   assert_true(family.is_empty())
-  let base = @headless.button().style(
+  let base = @headless.Button::root().style(
     @typed.FlexStyle().height(28.0).radius(2.0),
   )
   let root = @runtime.mount(
@@ -357,8 +357,8 @@ test "separate calls preserve state boundaries while merge combines static field
   let root = @runtime.mount(
     fn() {
       @typed.column().children([
-        @headless.button().style(a).style(b),
-        @headless.button().style(a.merge(b)),
+        @headless.Button::root().style(a).style(b),
+        @headless.Button::root().style(a.merge(b)),
       ])
     },
     text_layout_system=test_text_layout_system(),

@@ -12,17 +12,6 @@ import {
 }
 
 // Values
-pub fn button() -> Button
-
-pub fn checkbox(@reactive.Signal[Bool]) -> Checkbox
-
-pub fn checkbox_indicator() -> Indicator
-
-pub fn checkbox_track() -> Indicator
-
-pub fn radio(@reactive.Signal[Bool]) -> Radio
-
-pub fn radio_indicator() -> Indicator
 
 // Errors
 
@@ -46,6 +35,7 @@ pub fn Button::on_pointer_down(Self, (@foundation.PointerEvent) -> Unit) -> Self
 pub fn Button::on_pointer_move(Self, (@foundation.PointerEvent) -> Unit) -> Self
 pub fn Button::on_pointer_up(Self, (@foundation.PointerEvent) -> Unit) -> Self
 pub fn Button::on_text_input(Self, (String) -> Unit) -> Self
+pub fn Button::root() -> Self
 pub fn Button::style(Self, @style.FlexStyle) -> Self
 pub fn Button::style_token(Self, @style.StyleToken[@style.FlexStyle]) -> Self
 pub fn Button::translated(Self, @foundation.Point) -> Self
@@ -64,6 +54,7 @@ pub fn Checkbox::clip(Self) -> Self
 pub fn Checkbox::component(Self, String) -> Self
 pub fn Checkbox::debug(Self, name? : String, source? : @diagnostics.SourceLocation) -> Self
 pub fn Checkbox::disabled(Self, &@value.BoolValue) -> Self
+pub fn Checkbox::indicator() -> Indicator
 pub fn Checkbox::on_blur(Self, () -> Unit) -> Self
 pub fn Checkbox::on_change(Self, (@foundation.ChangeEvent[Bool]) -> Unit) -> Self
 pub fn Checkbox::on_click(Self, () -> Unit) -> Self
@@ -75,8 +66,10 @@ pub fn Checkbox::on_pointer_down(Self, (@foundation.PointerEvent) -> Unit) -> Se
 pub fn Checkbox::on_pointer_move(Self, (@foundation.PointerEvent) -> Unit) -> Self
 pub fn Checkbox::on_pointer_up(Self, (@foundation.PointerEvent) -> Unit) -> Self
 pub fn Checkbox::on_text_input(Self, (String) -> Unit) -> Self
+pub fn Checkbox::root(@reactive.Signal[Bool]) -> Self
 pub fn Checkbox::style(Self, @style.FlexStyle) -> Self
 pub fn Checkbox::style_token(Self, @style.StyleToken[@style.FlexStyle]) -> Self
+pub fn Checkbox::track() -> Indicator
 pub fn Checkbox::translated(Self, @foundation.Point) -> Self
 pub impl @elements.FlexStyled for Checkbox
 pub impl @view.Content for Checkbox
@@ -110,6 +103,7 @@ pub fn Radio::clip(Self) -> Self
 pub fn Radio::component(Self, String) -> Self
 pub fn Radio::debug(Self, name? : String, source? : @diagnostics.SourceLocation) -> Self
 pub fn Radio::disabled(Self, &@value.BoolValue) -> Self
+pub fn Radio::indicator() -> Indicator
 pub fn Radio::on_blur(Self, () -> Unit) -> Self
 pub fn Radio::on_change(Self, (@foundation.ChangeEvent[Bool]) -> Unit) -> Self
 pub fn Radio::on_click(Self, () -> Unit) -> Self
@@ -121,6 +115,7 @@ pub fn Radio::on_pointer_down(Self, (@foundation.PointerEvent) -> Unit) -> Self
 pub fn Radio::on_pointer_move(Self, (@foundation.PointerEvent) -> Unit) -> Self
 pub fn Radio::on_pointer_up(Self, (@foundation.PointerEvent) -> Unit) -> Self
 pub fn Radio::on_text_input(Self, (String) -> Unit) -> Self
+pub fn Radio::root(@reactive.Signal[Bool]) -> Self
 pub fn Radio::style(Self, @style.FlexStyle) -> Self
 pub fn Radio::style_token(Self, @style.StyleToken[@style.FlexStyle]) -> Self
 pub fn Radio::translated(Self, @foundation.Point) -> Self
