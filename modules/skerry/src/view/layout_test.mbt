@@ -210,6 +210,43 @@ test "button wrapping follows parent width through resize and hit testing" {
 }
 
 ///|
+test "zero minimum width preserves the automatic height of rows in a column" {
+  let font = @foundation.FontSpec::default().size(16.0)
+  let row = @typed.row()
+    .style(@style.FlexStyle().font(font))
+    .child(@typed.text("Save"))
+  let narrow = row.style(@style.FlexStyle().min_width(0.0))
+  let view = @typed.column().children([row, narrow]).build()
+  let layout = view.layout(
+    size=Size(width=100.0, height=20.0),
+    text_layout_system=test_text_layout_system(),
+  )
+  assert_eq(layout.children[0].height, 20.0)
+  assert_eq(layout.children[1].height, 20.0)
+  assert_eq(layout.children[1].y, 20.0)
+}
+
+///|
+test "a zero minimum nested row reflows its label at the allocated width" {
+  let row = @typed.row()
+    .style(
+      @style.FlexStyle()
+      .min_width(0.0)
+      .font(@foundation.FontSpec::default().size(10.0)),
+    )
+    .child(
+      @typed.text("abcdef").style(@style.TextStyle().min_width(0.0).grow(1.0)),
+    )
+  let view = @typed.column().child(@typed.row().child(row)).build()
+  let layout = view.layout(
+    size=Size(width=12.0, height=100.0),
+    text_layout_system=test_text_layout_system(),
+  )
+  let label = layout.children[0].children[0].children[0]
+  assert_eq((label.width, label.height), (12.0, 37.5))
+}
+
+///|
 test "wrapped text reflows through nested rows and columns" {
   let style = @style.BoxStyle()
     .font(@foundation.FontSpec::default().size(10.0))

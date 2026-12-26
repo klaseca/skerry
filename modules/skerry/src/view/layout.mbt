@@ -251,6 +251,21 @@ fn collect_measurements(
     collect_measurements(child, measurements, in_row=row_children)
   })
   let mut style = node.style
+  // Crater 0.19.1 reflows a shrinking row's children at the allocated width
+  // only with an automatic minimum. In a row parent, hidden overflow restores
+  // the zero main-axis minimum. In a column it would also remove the height
+  // floor. Skerry handles paint clipping independently.
+  if row_children && style.min_width is Length(0.0) {
+    style = {
+      ..style,
+      min_width: Auto,
+      overflow_x: if in_row {
+        Hidden
+      } else {
+        style.overflow_x
+      },
+    }
+  }
   let mut measure = node.measure
   if style.height is Auto && measure is Some(original) {
     let intrinsic = (original.func)(0.0, 0.0)
