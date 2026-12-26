@@ -654,6 +654,8 @@ For a switch use `@headless.checkbox_track()` so the thumb stays visible in
 both states. The track also follows the root's focus.
 A single direct text leaf supplies the accessible name. For icons or
 multiple labels, set `.accessible_name(...)` explicitly.
+Both checkbox parts implement `@view.Parent` for `.child(...)` and
+`.children(...)`, and `@typed.FlexStyled` for `.style(...)` and `.style_token(...)`.
 See the [text size switch](../../examples/basic/text_size_switch.mbt).
 
 ```mbt check
@@ -1100,6 +1102,66 @@ Custom painters receive `PaintContext.theme`. `UiSnapshot.theme` describes the
 completed paint; computed styles include resolved marker, placeholder, caret and
 selection colors. Snapshot reads never invoke custom painters or control getters.
 
+### Style tokens
+
+Use a shared `StyleToken` for rules that apply only to the elements that
+request them. The name is diagnostic. Two tokens named "Action" are
+independent. Direct values and palette tokens work with or without these rules.
+
+```mbt check
+///|
+let action_token : @style.StyleToken[@typed.FlexStyle] = @style.StyleToken("Action")
+
+///|
+fn action(label : String) -> @headless.Button {
+  @headless.button()
+  .style_token(action_token)
+  .child(@typed.text(label))
+}
+
+///|
+test {
+  let rules = @style.Styles().set(
+    action_token,
+    @typed.FlexStyle().radius(10.0).background(@style.accent_token),
+  )
+  let scope = @reactive.Scope::root()
+  defer scope.dispose()
+  ignore(scope.run(fn() {
+    @view.style_scope(styles=rules, fn() {
+      action("Save").style(@typed.FlexStyle().radius(4.0))
+    })
+  }))
+}
+```
+
+The component attaches the token once. Callers only configure the theme.
+Family rules from `Styles::add` apply first. Calls to `.style(...)` and
+`.style_token(...)` then apply in builder order. Each declaration
+overrides only fields it supplies. To let a theme customize a component,
+attach its token after the component's initial style. Put an instance
+override last. In diagnostics, `TokenRule`
+identifies each applied token rule by name, style family, sheet and position
+in the full list of declarations. This distinguishes tokens with equal names.
+Use `token.as_style()` when a nested property expects a style, as in
+`flex.surface(box_token.as_style())`. This creates a reference to the rules.
+The consuming element resolves them in its own scope.
+An unassigned token contributes no properties. Repeated `set` calls append
+rules in order. The example keeps the scoped background and uses the local
+radius of 4. Use `styles.get(token=action_token)` to inspect the token's rules.
+
+The compiler checks both the rule supplied to `Styles::set` and the token
+attached to a builder. A headless checkbox accepts `StyleToken[FlexStyle]`
+on its root and indicator. A text leaf accepts `StyleToken[TextStyle]`.
+
+For a custom component, implement `@typed.FlexStyled` or `@typed.BoxStyled`
+by forwarding `update_style` to the styled part. For a different style family,
+store `@style.StyleLayers[S]` and forward `.style(value)` and `.style_token(token)`
+to it. Pass `styles.as_style()` to the underlying view. The diagnostic
+`style_layers` array lists applied declarations in order, including repeated
+calls. Normal and active state fields apply together within each declaration.
+A later background can therefore replace an earlier hover background.
+
 ### Inherited text properties
 
 Containers pass the font, text color and horizontal text alignment to their
@@ -1120,8 +1182,11 @@ Use `ButtonStyle` locally or add it to `Styles` for a whole scope.
 
 In this example, import `"klaseca/skerry/elements" @typed` alongside the legacy elements.
 Return a concrete `@controls.Button` or `@headless.Button` from helpers so
-callers can attach handlers without forwarding arguments. Repeated
-`.style()` calls merge declarations. Repeating an event setter replaces
+callers can attach handlers without forwarding arguments. Each
+`.style()` call adds a separate declaration. In `.style(a).style(b)`, a normal
+background in `b` overrides a hover background in `a`. With `.style(a.merge(b))`,
+both static styles form one declaration and its hover background wins while
+hovered. Repeating an event setter replaces
 its callback. Call `.build()` where a concrete `@view.View` is required.
 
 `@headless.button()` creates a focusable row with centered content.

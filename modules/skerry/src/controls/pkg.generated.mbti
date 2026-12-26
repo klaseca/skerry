@@ -39,6 +39,7 @@ pub fn Button::on_pointer_move(Self, (@foundation.PointerEvent) -> Unit) -> Self
 pub fn Button::on_pointer_up(Self, (@foundation.PointerEvent) -> Unit) -> Self
 pub fn Button::on_text_input(Self, (String) -> Unit) -> Self
 pub fn Button::style(Self, ButtonStyle) -> Self
+pub fn Button::style_token(Self, @style.StyleToken[ButtonStyle]) -> Self
 pub fn Button::translated(Self, @foundation.Point) -> Self
 pub impl @view.Content for Button
 pub impl @view.Element for Button
@@ -91,6 +92,7 @@ pub fn Checkbox::on_pointer_move(Self, (@foundation.PointerEvent) -> Unit) -> Se
 pub fn Checkbox::on_pointer_up(Self, (@foundation.PointerEvent) -> Unit) -> Self
 pub fn Checkbox::on_text_input(Self, (String) -> Unit) -> Self
 pub fn Checkbox::style(Self, CheckboxStyle) -> Self
+pub fn Checkbox::style_token(Self, @style.StyleToken[CheckboxStyle]) -> Self
 pub fn Checkbox::translated(Self, @foundation.Point) -> Self
 pub impl @view.Content for Checkbox
 pub impl @view.Element for Checkbox
@@ -149,6 +151,7 @@ pub fn Radio::on_pointer_up(Self, (@foundation.PointerEvent) -> Unit) -> Self
 pub fn Radio::on_text_input(Self, (String) -> Unit) -> Self
 pub fn Radio::selected(Self, @reactive.Signal[Bool]) -> Self
 pub fn Radio::style(Self, RadioStyle) -> Self
+pub fn Radio::style_token(Self, @style.StyleToken[RadioStyle]) -> Self
 pub fn Radio::translated(Self, @foundation.Point) -> Self
 pub impl @view.Content for Radio
 pub impl @view.Element for Radio

@@ -335,7 +335,7 @@ pub struct StyleDeclaration {
   roots : ReadOnlyArray[BoxStyle]
   // private fields
 }
-pub fn[T : StyleSpec] StyleDeclaration::StyleDeclaration(T, defaults? : T) -> Self
+pub fn[T : StyleSpec] StyleDeclaration::StyleDeclaration(T) -> Self
 pub fn StyleDeclaration::equal(Self, Self) -> Bool
 pub fn[T] StyleDeclaration::get(Self) -> T?
 pub fn StyleDeclaration::not_equal(Self, Self) -> Bool
@@ -344,9 +344,14 @@ pub fn StyleDeclaration::resolve(Self, StyleSheet) -> ReadOnlyArray[Self]
 pub fn StyleDeclaration::same_type(Self, Self) -> Bool
 pub fn StyleDeclaration::snapshot(Self, ReadOnlyArray[Self]) -> Self?
 pub fn StyleDeclaration::to_repr(Self) -> @debug.Repr
-pub fn[T] StyleDeclaration::with_token(Self, StyleToken[T]) -> Self
 pub impl Eq for StyleDeclaration
 pub impl @debug.Debug for StyleDeclaration
+
+type StyleLayers[S]
+pub fn[S] StyleLayers::StyleLayers() -> Self[S]
+pub fn[S : SourceStyle] StyleLayers::as_style(Self[S]) -> S
+pub fn[S] StyleLayers::style(Self[S], S) -> Self[S]
+pub fn[S] StyleLayers::style_token(Self[S], StyleToken[S]) -> Self[S]
 
 #derive(Eq, @debug.Debug)
 pub struct StyleMetrics {
@@ -363,7 +368,6 @@ pub fn StyleMetrics::to_repr(Self) -> @debug.Repr
 #derive(Eq, @debug.Debug)
 pub(all) enum StyleOrigin {
   Local(String)
-  ComponentDefault(StyleOrigin)
   Binding(String, StyleOrigin)
   ThemeRule(sheet~ : Int32, rule~ : Int32, family~ : String, source~ : StyleOrigin)
   TokenRule(sheet~ : Int32, rule~ : Int32, family~ : String, name~ : String)

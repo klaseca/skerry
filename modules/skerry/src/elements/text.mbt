@@ -1,23 +1,31 @@
 ///|
 struct Text {
   value : &@value.StringValue
-  style : TextStyle
+  styles : @style.StyleLayers[TextStyle]
   properties : @view.ViewProperties
 }
 
 ///|
 pub fn text(value : &@value.StringValue) -> Text {
-  { value, style: TextStyle(), properties: Default::default(), }
+  { value, styles: @style.StyleLayers(), properties: Default::default(), }
 }
 
 ///|
-pub fn Text::style(self : Text, style : TextStyle) -> Text {
-  { ..self, style: self.style.merge(style), }
+pub fn Text::style(self : Text, value : TextStyle) -> Text {
+  { ..self, styles: self.styles.style(value), }
+}
+
+///|
+pub fn Text::style_token(
+  self : Text,
+  token : @style.StyleToken[TextStyle],
+) -> Text {
+  { ..self, styles: self.styles.style_token(token), }
 }
 
 ///|
 pub impl @view.Content for Text with fn build(self) {
-  self.properties.apply(@raw.text(self.value, style=self.style))
+  self.properties.apply(@raw.text(self.value, style=self.styles.as_style()))
 }
 
 ///|

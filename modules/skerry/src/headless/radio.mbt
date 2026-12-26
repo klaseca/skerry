@@ -9,18 +9,16 @@ struct Radio {
 ///|
 /// A focusable row for decorative content. Supply a name for assistive technology.
 pub fn radio(selected : @reactive.Signal[Bool]) -> Radio {
-  {
-    root: @elements.row().style(@elements.FlexStyle().align_items(Center)),
-    selected,
-    change: None,
-    properties: Default::default(),
-  }
+  { root: aligned_row, selected, change: None, properties: Default::default(), }
 }
 
 ///|
-pub fn Radio::style(self : Radio, style : @elements.FlexStyle) -> Radio {
-  { ..self, root: self.root.style(style), }
+pub impl @elements.FlexStyled for Radio with fn update_style(self, f) {
+  { ..self, root: @elements.FlexStyled::update_style(self.root, f), }
 }
+
+///|
+pub extend Radio with @elements.FlexStyled::{style, style_token}
 
 ///|
 pub impl @view.Parent for Radio with fn children(self, children) {

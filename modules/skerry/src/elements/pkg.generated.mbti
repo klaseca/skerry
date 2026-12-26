@@ -41,7 +41,9 @@ pub fn Box::component(Self, String) -> Self
 pub fn Box::debug(Self, name? : String, source? : @diagnostics.SourceLocation) -> Self
 pub fn Box::disabled(Self, &@klaseca/skerry/reactive/value.BoolValue) -> Self
 pub fn Box::style(Self, @style.BoxStyle) -> Self
+pub fn Box::style_token(Self, @style.StyleToken[@style.BoxStyle]) -> Self
 pub fn Box::translated(Self, @foundation.Point) -> Self
+pub impl BoxStyled for Box
 pub impl @view.Content for Box
 pub impl @view.Element for Box
 
@@ -55,7 +57,9 @@ pub fn Flex::component(Self, String) -> Self
 pub fn Flex::debug(Self, name? : String, source? : @diagnostics.SourceLocation) -> Self
 pub fn Flex::disabled(Self, &@klaseca/skerry/reactive/value.BoolValue) -> Self
 pub fn Flex::style(Self, @style.FlexStyle) -> Self
+pub fn Flex::style_token(Self, @style.StyleToken[@style.FlexStyle]) -> Self
 pub fn Flex::translated(Self, @foundation.Point) -> Self
+pub impl FlexStyled for Flex
 pub impl @view.Content for Flex
 pub impl @view.Element for Flex
 pub impl @view.Parent for Flex
@@ -68,6 +72,7 @@ pub fn Image::component(Self, String) -> Self
 pub fn Image::debug(Self, name? : String, source? : @diagnostics.SourceLocation) -> Self
 pub fn Image::disabled(Self, &@klaseca/skerry/reactive/value.BoolValue) -> Self
 pub fn Image::style(Self, @style.ImageStyle) -> Self
+pub fn Image::style_token(Self, @style.StyleToken[@style.ImageStyle]) -> Self
 pub fn Image::translated(Self, @foundation.Point) -> Self
 pub impl @view.Content for Image
 pub impl @view.Element for Image
@@ -85,7 +90,9 @@ pub fn ScrollView::scrollbar(Self, Bool) -> Self
 pub fn ScrollView::scrollbar_gutter(Self, Bool) -> Self
 pub fn ScrollView::scrollbar_style(Self, @style.ScrollbarStyle) -> Self
 pub fn ScrollView::style(Self, @style.BoxStyle) -> Self
+pub fn ScrollView::style_token(Self, @style.StyleToken[@style.BoxStyle]) -> Self
 pub fn ScrollView::translated(Self, @foundation.Point) -> Self
+pub impl BoxStyled for ScrollView
 pub impl @view.Content for ScrollView
 pub impl @view.Element for ScrollView
 
@@ -98,7 +105,10 @@ pub fn Stack::clip(Self) -> Self
 pub fn Stack::component(Self, String) -> Self
 pub fn Stack::debug(Self, name? : String, source? : @diagnostics.SourceLocation) -> Self
 pub fn Stack::disabled(Self, &@klaseca/skerry/reactive/value.BoolValue) -> Self
+pub fn Stack::style(Self, @style.BoxStyle) -> Self
+pub fn Stack::style_token(Self, @style.StyleToken[@style.BoxStyle]) -> Self
 pub fn Stack::translated(Self, @foundation.Point) -> Self
+pub impl BoxStyled for Stack
 pub impl @view.Content for Stack
 pub impl @view.Element for Stack
 pub impl @view.Parent for Stack
@@ -111,6 +121,7 @@ pub fn Text::component(Self, String) -> Self
 pub fn Text::debug(Self, name? : String, source? : @diagnostics.SourceLocation) -> Self
 pub fn Text::disabled(Self, &@klaseca/skerry/reactive/value.BoolValue) -> Self
 pub fn Text::style(Self, @style.TextStyle) -> Self
+pub fn Text::style_token(Self, @style.StyleToken[@style.TextStyle]) -> Self
 pub fn Text::translated(Self, @foundation.Point) -> Self
 pub impl @view.Content for Text
 pub impl @view.Element for Text
@@ -127,3 +138,14 @@ pub using @style {type TextStates}
 pub using @style {type TextStyle}
 
 // Traits
+pub(open) trait BoxStyled {
+  fn update_style(Self, (@style.StyleLayers[@style.BoxStyle]) -> @style.StyleLayers[@style.BoxStyle]) -> Self
+  fn style(Self, @style.BoxStyle) -> Self = _
+  fn style_token(Self, @style.StyleToken[@style.BoxStyle]) -> Self = _
+}
+
+pub(open) trait FlexStyled {
+  fn update_style(Self, (@style.StyleLayers[@style.FlexStyle]) -> @style.StyleLayers[@style.FlexStyle]) -> Self
+  fn style(Self, @style.FlexStyle) -> Self = _
+  fn style_token(Self, @style.StyleToken[@style.FlexStyle]) -> Self = _
+}

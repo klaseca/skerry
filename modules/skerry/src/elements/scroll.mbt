@@ -3,7 +3,7 @@ struct ScrollView {
   child : &@view.Content
   axis : @foundation.Axis
   offset : @reactive.Signal[Double]?
-  style : @style.BoxStyle
+  styles : @style.StyleLayers[@style.BoxStyle]
   properties : @view.ViewProperties
   scrollbar : Bool
   scrollbar_style : @style.ScrollbarStyle?
@@ -16,7 +16,7 @@ pub fn scroll_view(child : &@view.Content) -> ScrollView {
     child,
     axis: Vertical,
     offset: None,
-    style: @style.BoxStyle(),
+    styles: @style.StyleLayers(),
     properties: Default::default(),
     scrollbar: true,
     scrollbar_style: None,
@@ -41,12 +41,12 @@ pub fn ScrollView::offset(
 }
 
 ///|
-pub fn ScrollView::style(
-  self : ScrollView,
-  value : @style.BoxStyle,
-) -> ScrollView {
-  { ..self, style: self.style.merge(value), }
+pub impl BoxStyled for ScrollView with fn update_style(self, f) {
+  { ..self, styles: f(self.styles), }
 }
+
+///|
+pub extend ScrollView with BoxStyled::{style, style_token}
 
 ///|
 pub fn ScrollView::scrollbar(self : ScrollView, value : Bool) -> ScrollView {
@@ -76,7 +76,7 @@ pub impl @view.Content for ScrollView with fn build(self) {
       self.child.build(),
       axis=self.axis,
       offset?=self.offset,
-      style=self.style,
+      style=self.styles.as_style(),
       scrollbar=self.scrollbar,
       scrollbar_style?=self.scrollbar_style,
       scrollbar_gutter=self.scrollbar_gutter,

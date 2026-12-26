@@ -2,7 +2,7 @@
 struct Radio {
   label : &@value.StringValue
   model : @reactive.Signal[Bool]?
-  style : RadioStyle
+  styles : @style.StyleLayers[RadioStyle]
   properties : @view.ViewProperties
   change : ((@foundation.ChangeEvent[Bool]) -> Unit)?
 }
@@ -13,7 +13,7 @@ pub fn radio() -> Radio {
   {
     label: "",
     model: None,
-    style: RadioStyle(),
+    styles: @style.StyleLayers(),
     properties: Default::default(),
     change: None,
   }
@@ -31,7 +31,15 @@ pub fn Radio::selected(self : Radio, value : @reactive.Signal[Bool]) -> Radio {
 
 ///|
 pub fn Radio::style(self : Radio, value : RadioStyle) -> Radio {
-  { ..self, style: self.style.merge(value), }
+  { ..self, styles: self.styles.style(value), }
+}
+
+///|
+pub fn Radio::style_token(
+  self : Radio,
+  token : @style.StyleToken[RadioStyle],
+) -> Radio {
+  { ..self, styles: self.styles.style_token(token), }
 }
 
 ///|
@@ -85,7 +93,7 @@ pub extend Radio with @view.Content::{build}
 ///|
 pub impl @view.Content for Radio with fn build(self) {
   let model = self.model.unwrap_or_else(fn() { @reactive.signal(false) })
-  let child = radio_indicator(self.label, self.style)
+  let child = radio_indicator(self.label, self.styles.as_style())
   @control_action.radio(child, self.properties, model, self.change)
 }
 

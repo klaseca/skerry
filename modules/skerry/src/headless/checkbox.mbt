@@ -9,21 +9,16 @@ struct Checkbox {
 ///|
 /// A focusable row for decorative content. Supply a name for assistive technology.
 pub fn checkbox(checked : @reactive.Signal[Bool]) -> Checkbox {
-  {
-    root: @elements.row().style(@elements.FlexStyle().align_items(Center)),
-    checked,
-    change: None,
-    properties: Default::default(),
-  }
+  { root: aligned_row, checked, change: None, properties: Default::default(), }
 }
 
 ///|
-pub fn Checkbox::style(
-  self : Checkbox,
-  style : @elements.FlexStyle,
-) -> Checkbox {
-  { ..self, root: self.root.style(style), }
+pub impl @elements.FlexStyled for Checkbox with fn update_style(self, f) {
+  { ..self, root: @elements.FlexStyled::update_style(self.root, f), }
 }
+
+///|
+pub extend Checkbox with @elements.FlexStyled::{style, style_token}
 
 ///|
 pub impl @view.Parent for Checkbox with fn children(self, children) {

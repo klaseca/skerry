@@ -11,14 +11,12 @@ pub fn button() -> Button {
 }
 
 ///|
-let centered_row : @elements.Flex = @elements.row().style(
-  @elements.FlexStyle().align_items(Center).justify_content(Center),
-)
+pub impl @elements.FlexStyled for Button with fn update_style(self, f) {
+  { ..self, root: @elements.FlexStyled::update_style(self.root, f), }
+}
 
 ///|
-pub fn Button::style(self : Button, style : @elements.FlexStyle) -> Button {
-  { ..self, root: self.root.style(style), }
-}
+pub extend Button with @elements.FlexStyled::{style, style_token}
 
 ///|
 pub impl @view.Parent for Button with fn children(self, children) {

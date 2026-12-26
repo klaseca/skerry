@@ -1,23 +1,31 @@
 ///|
 struct Image {
   value : &@value.ImageValue
-  style : ImageStyle
+  styles : @style.StyleLayers[ImageStyle]
   properties : @view.ViewProperties
 }
 
 ///|
 pub fn image(value : &@value.ImageValue) -> Image {
-  { value, style: ImageStyle(), properties: Default::default(), }
+  { value, styles: @style.StyleLayers(), properties: Default::default(), }
 }
 
 ///|
-pub fn Image::style(self : Image, style : ImageStyle) -> Image {
-  { ..self, style: self.style.merge(style), }
+pub fn Image::style(self : Image, value : ImageStyle) -> Image {
+  { ..self, styles: self.styles.style(value), }
+}
+
+///|
+pub fn Image::style_token(
+  self : Image,
+  token : @style.StyleToken[ImageStyle],
+) -> Image {
+  { ..self, styles: self.styles.style_token(token), }
 }
 
 ///|
 pub impl @view.Content for Image with fn build(self) {
-  self.properties.apply(@raw.image(self.value, style=self.style))
+  self.properties.apply(@raw.image(self.value, style=self.styles.as_style()))
 }
 
 ///|

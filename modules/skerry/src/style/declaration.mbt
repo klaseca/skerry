@@ -25,6 +25,27 @@ impl StyleSpec with fn root_style(_) {
 }
 
 ///|
+/// Frozen declarations still need their layers combined for diagnostics,
+/// but only live sources require a reactive effect.
+priv enum SourceKind {
+  Plain
+  Frozen
+  Dynamic
+}
+
+///|
+fn[T : StyleSpec] source_kind(value : T) -> SourceKind {
+  guard StyleSpec::has_source(value) else { return Plain }
+  let (specified, source) = StyleSpec::split_source(value)
+  if source is Some({ frozen: Some(_), .. }) &&
+    !StyleSpec::has_source(specified) {
+    Frozen
+  } else {
+    Dynamic
+  }
+}
+
+///|
 /// Cached concrete declaration. Its payload and all unchecked conversions are
 /// private; extraction checks both the runtime type witness and description.
 pub struct StyleDeclaration {
@@ -37,12 +58,9 @@ pub struct StyleDeclaration {
   priv witness : () -> Unit
   priv description : String
   priv payload : StylePayload
-  priv attached : Array[TokenKey]?
-  priv read_layers : ((StyleSheet, Array[TokenKey]?) -> ReadOnlyArray[
-    StyleDeclaration,
-  ])?
+  priv read_layers : ((StyleSheet) -> ReadOnlyArray[StyleDeclaration])?
   priv observe_rules : (StyleSheet, (Bool) -> Unit) -> () -> Unit
-  priv dynamic : Bool
+  priv source_kind : SourceKind
   priv merge_data : (StylePayload, StylePayload) -> StyleDeclaration
   priv equal_value : (StylePayload, StylePayload) -> Bool
   priv debug_value : (StylePayload) -> Repr
@@ -51,7 +69,6 @@ pub struct StyleDeclaration {
 ///|
 pub fn[T : StyleSpec] StyleDeclaration::StyleDeclaration(
   value : T,
-  defaults? : T,
 ) -> StyleDeclaration {
   let description = describe_style((panic : () -> Ref[T]))
   let name = style_name((panic : () -> T))
@@ -62,13 +79,11 @@ pub fn[T : StyleSpec] StyleDeclaration::StyleDeclaration(
       let b : Ref[T] = restore_style(b)
       StyleDeclaration::plain(StyleSpec::merge(a.val, b.val))
     },
-    dynamic: StyleSpec::has_source(value) ||
-    (defaults is Some(base) && StyleSpec::has_source(base)),
+    source_kind: source_kind(value),
     observe_rules: fn(sheet, receive) {
       sheet.observe((panic : () -> Ref[T]), receive)
     },
-    attached: None,
-    read_layers: Some(fn(sheet, attached) {
+    read_layers: Some(fn(sheet) {
       let result : Array[StyleDeclaration] = []
       let append = fn(layer : StyleLayer[T], origin : StyleOrigin) {
         result.push({
@@ -77,11 +92,6 @@ pub fn[T : StyleSpec] StyleDeclaration::StyleDeclaration(
           ),
           origin,
         })
-      }
-      if defaults is Some(base) {
-        for layer in expand_style(base, sheet) {
-          append(layer, ComponentDefault(layer.origin))
-        }
       }
       for index, rule in (sheet.get() : ReadOnlyArray[T]) {
         for layer in expand_style(rule, sheet) {
@@ -94,16 +104,6 @@ pub fn[T : StyleSpec] StyleDeclaration::StyleDeclaration(
               source=layer.origin,
             ),
           )
-        }
-      }
-      if attached is Some(keys) {
-        for key in keys {
-          let rules : Array[StyleLayer[T]] = token_layers(sheet, key, name)
-          for rule in rules {
-            for layer in expand_style(rule.value, sheet) {
-              append(layer, nest_origin(rule.origin, layer.origin))
-            }
-          }
         }
       }
       for layer in expand_style(value, sheet) {
@@ -154,7 +154,6 @@ pub fn[T] StyleDeclaration::get(self : StyleDeclaration) -> T? {
 
 ///|
 pub impl Eq for StyleDeclaration with fn equal(self, other) {
-  self.attached == other.attached &&
   self.token == other.token &&
   self.same_type(other) &&
   (self.equal_value)(self.payload, other.payload)
@@ -187,7 +186,7 @@ pub fn StyleDeclaration::resolve(
   sheet : StyleSheet,
 ) -> ReadOnlyArray[StyleDeclaration] {
   match self.read_layers {
-    Some(read) => read(sheet, self.attached)
+    Some(read) => read(sheet)
     None => ReadOnlyArray::from_array([self])
   }
 }
@@ -212,9 +211,8 @@ fn[T : StyleSpec] StyleDeclaration::plain(value : T) -> StyleDeclaration {
     layout: style_value(root),
     metrics: StyleSpec::metrics(value),
     roots: style_layers(root),
-    dynamic: false,
+    source_kind: Plain,
     observe_rules: fn(_, _) { fn() { () } },
-    attached: None,
     read_layers: None,
     equal_value: fn(a, b) {
       let a : Ref[T] = restore_style(a)
@@ -236,7 +234,7 @@ pub fn StyleDeclaration::snapshot(
   self : StyleDeclaration,
   layers : ReadOnlyArray[StyleDeclaration],
 ) -> StyleDeclaration? {
-  if !self.dynamic {
+  if self.source_kind is Plain {
     return self.static_snapshot()
   }
   let mut result : StyleDeclaration? = None
@@ -261,7 +259,7 @@ pub fn StyleDeclaration::snapshot(
 fn StyleDeclaration::static_snapshot(
   self : StyleDeclaration,
 ) -> StyleDeclaration? {
-  if self.dynamic {
+  if self.source_kind is Dynamic {
     None
   } else {
     Some({ ..self, read_layers: None, observe_rules: fn(_, _) { fn() { () } }, })
@@ -282,7 +280,7 @@ pub fn StyleDeclaration::observe(
   sheet : StyleSheet,
   receive : (Bool) -> Unit,
 ) -> () -> Unit {
-  if self.dynamic {
+  if self.source_kind is Dynamic {
     receive(true)
     fn() { () }
   } else {

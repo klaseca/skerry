@@ -125,7 +125,7 @@ pub fn[T : StyleSpec] StyleSheet::observe(
   let observer = {
     notify: Some(fn() {
       let rules : ReadOnlyArray[T] = self.styles.val.get()
-      let dynamic = rules.iter().any(rule => StyleSpec::has_source(rule))
+      let dynamic = rules.iter().any(rule => source_kind(rule) is Dynamic)
       receive(dynamic)
     }),
   }

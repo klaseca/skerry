@@ -1,7 +1,7 @@
 ///|
 struct Box {
   fill_height : Double?
-  style : @style.BoxStyle
+  styles : @style.StyleLayers[@style.BoxStyle]
   properties : @view.ViewProperties
 }
 
@@ -9,22 +9,25 @@ struct Box {
 pub fn box() -> Box {
   {
     fill_height: None,
-    style: @style.BoxStyle(),
+    styles: @style.StyleLayers(),
     properties: Default::default(),
   }
 }
 
 ///|
-pub fn Box::style(self : Box, style : @style.BoxStyle) -> Box {
-  { ..self, style: self.style.merge(style), }
+pub impl BoxStyled for Box with fn update_style(self, f) {
+  { ..self, styles: f(self.styles), }
 }
+
+///|
+pub extend Box with BoxStyled::{style, style_token}
 
 ///|
 pub impl @view.Content for Box with fn build(self) {
   self.properties.apply(
     match self.fill_height {
-      None => @raw.box(style=self.style)
-      Some(height) => @raw.fill_box(height, style=self.style)
+      None => @raw.box(style=self.styles.as_style())
+      Some(height) => @raw.fill_box(height, style=self.styles.as_style())
     },
   )
 }

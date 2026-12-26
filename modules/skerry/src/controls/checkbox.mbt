@@ -2,7 +2,7 @@
 struct Checkbox {
   label : &@value.StringValue
   model : @reactive.Signal[Bool]?
-  style : CheckboxStyle
+  styles : @style.StyleLayers[CheckboxStyle]
   properties : @view.ViewProperties
   change : ((@foundation.ChangeEvent[Bool]) -> Unit)?
 }
@@ -13,7 +13,7 @@ pub fn checkbox() -> Checkbox {
   {
     label: "",
     model: None,
-    style: CheckboxStyle(),
+    styles: @style.StyleLayers(),
     properties: Default::default(),
     change: None,
   }
@@ -37,7 +37,15 @@ pub fn Checkbox::checked(
 
 ///|
 pub fn Checkbox::style(self : Checkbox, value : CheckboxStyle) -> Checkbox {
-  { ..self, style: self.style.merge(value), }
+  { ..self, styles: self.styles.style(value), }
+}
+
+///|
+pub fn Checkbox::style_token(
+  self : Checkbox,
+  token : @style.StyleToken[CheckboxStyle],
+) -> Checkbox {
+  { ..self, styles: self.styles.style_token(token), }
 }
 
 ///|
@@ -91,7 +99,7 @@ pub extend Checkbox with @view.Content::{build}
 ///|
 pub impl @view.Content for Checkbox with fn build(self) {
   let model = self.model.unwrap_or_else(fn() { @reactive.signal(false) })
-  let child = checkbox_leaf(self.label, self.style)
+  let child = checkbox_leaf(self.label, self.styles.as_style())
   @control_action.checkbox(child, self.properties, model, self.change)
 }
 

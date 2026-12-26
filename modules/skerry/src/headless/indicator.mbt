@@ -8,13 +8,7 @@ struct Indicator {
 
 ///|
 fn indicator(role : @view.SemanticRole) -> Indicator {
-  {
-    role,
-    always_visible: false,
-    root: @elements.row().style(
-      @elements.FlexStyle().align_items(Center).justify_content(Center),
-    ),
-  }
+  { role, always_visible: false, root: centered_row, }
 }
 
 ///|
@@ -36,12 +30,12 @@ pub fn radio_indicator() -> Indicator {
 }
 
 ///|
-pub fn Indicator::style(
-  self : Indicator,
-  style : @elements.FlexStyle,
-) -> Indicator {
-  { ..self, root: self.root.style(style), }
+pub impl @elements.FlexStyled for Indicator with fn update_style(self, f) {
+  { ..self, root: @elements.FlexStyled::update_style(self.root, f), }
 }
+
+///|
+pub extend Indicator with @elements.FlexStyled::{style, style_token}
 
 ///|
 pub impl @view.Parent for Indicator with fn children(self, children) {

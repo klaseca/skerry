@@ -2,7 +2,7 @@
 struct Flex {
   properties : @view.ViewProperties
   horizontal : Bool
-  style : FlexStyle
+  styles : @style.StyleLayers[FlexStyle]
   batches : Children
 }
 
@@ -11,7 +11,7 @@ pub fn row() -> Flex {
   {
     properties: Default::default(),
     horizontal: true,
-    style: FlexStyle(),
+    styles: @style.StyleLayers(),
     batches: Children(@list.List([])),
   }
 }
@@ -22,9 +22,12 @@ pub fn column() -> Flex {
 }
 
 ///|
-pub fn Flex::style(self : Flex, style : FlexStyle) -> Flex {
-  { ..self, style: self.style.merge(style), }
+pub impl FlexStyled for Flex with fn update_style(self, f) {
+  { ..self, styles: f(self.styles), }
 }
+
+///|
+pub extend Flex with FlexStyled::{style, style_token}
 
 ///|
 /// Snapshot the batch so later array mutations do not affect this builder.
@@ -43,7 +46,7 @@ pub impl @view.Content for Flex with fn build(self) {
       children,
       component_name=if self.horizontal { "Row" } else { "Column" },
       layout=Flex(if self.horizontal { Horizontal } else { Vertical }),
-      style=self.style,
+      style=self.styles.as_style(),
     ),
   )
 }

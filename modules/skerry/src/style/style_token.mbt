@@ -53,23 +53,3 @@ fn[T] token_layers(
   }
   result
 }
-
-///|
-/// Attach a token to the built root. Check the concrete family before
-/// recording its key, including when the theme has no rule for it yet.
-pub fn[T] StyleDeclaration::with_token(
-  self : StyleDeclaration,
-  token : StyleToken[T],
-) -> StyleDeclaration {
-  guard (self.get() : T?) is Some(_) else {
-    let expected = style_name((panic : () -> T))
-    abort(
-      "Style token '\{token.key.name}' expects \{expected}, but the root uses \{self.name}",
-    )
-  }
-  {
-    ..self,
-    dynamic: true,
-    attached: Some([..self.attached.unwrap_or([]), token.key]),
-  }
-}

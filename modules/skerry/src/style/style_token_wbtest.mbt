@@ -30,3 +30,36 @@ test "removed tokens release their entries and track reassignment" {
   sheet.set(rules)
   assert_eq(counts, [0, 1, 0, 1])
 }
+
+///|
+test "static layers stay data-only until a dynamic family rule is installed" {
+  let base = StyleLayers()
+    .style(FlexStyle().width(30.0))
+    .style(FlexStyle().height(10.0))
+  let static_style = base.as_style()
+  let sheet = StyleSheet(Styles())
+  let observed = []
+  let declaration = StyleDeclaration(static_style)
+  let stop = declaration.observe(sheet, dynamic => observed.push(dynamic))
+  defer stop()
+  assert_eq(observed, [false])
+  let layers = declaration.resolve(sheet)
+  assert_eq(layers.length(), 2)
+  let saved : FlexStyle = declaration.snapshot(layers).unwrap().get().unwrap()
+  assert_eq(saved.surface.layout.width, Some(30.0))
+  assert_eq(saved.surface.layout.height, Some(10.0))
+  let nested = StyleLayers()
+    .style(static_style)
+    .style(FlexStyle().height(20.0))
+    .as_style()
+  let rules = Styles().add(nested)
+  let snapshot : ReadOnlyArray[FlexStyle] = rules.snapshot().get()
+  assert_eq(snapshot.length(), 1)
+  sheet.set(rules)
+  assert_eq(observed.last(), Some(false))
+  let token : StyleToken[FlexStyle] = StyleToken("Dynamic")
+  sheet.set(Styles().add(base.style_token(token).as_style()))
+  assert_eq(observed.last(), Some(true))
+  sheet.set(Styles())
+  assert_eq(observed.last(), Some(false))
+}

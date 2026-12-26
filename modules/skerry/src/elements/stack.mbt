@@ -1,5 +1,6 @@
 ///|
 struct Stack {
+  styles : @style.StyleLayers[@style.BoxStyle]
   fragment : Bool
   properties : @view.ViewProperties
   batches : Children
@@ -8,6 +9,7 @@ struct Stack {
 ///|
 pub fn stack() -> Stack {
   {
+    styles: @style.StyleLayers(),
     fragment: false,
     properties: Default::default(),
     batches: Children(@list.List([])),
@@ -18,6 +20,14 @@ pub fn stack() -> Stack {
 pub fn fragment() -> Stack {
   { ..stack(), fragment: true, }
 }
+
+///|
+pub impl BoxStyled for Stack with fn update_style(self, f) {
+  { ..self, styles: f(self.styles), }
+}
+
+///|
+pub extend Stack with BoxStyled::{style, style_token}
 
 ///|
 pub impl @view.Parent for Stack with fn children(self, items) {
@@ -35,7 +45,7 @@ pub impl @view.Content for Stack with fn build(self) {
       children,
       component_name=if self.fragment { "Fragment" } else { "Stack" },
       layout=Stack,
-      style=@style.BoxStyle(),
+      style=self.styles.as_style(),
     ),
   )
 }

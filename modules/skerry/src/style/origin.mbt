@@ -7,7 +7,6 @@
 #derive(Eq, Debug)
 pub(all) enum StyleOrigin {
   Local(String)
-  ComponentDefault(StyleOrigin)
   Binding(String, StyleOrigin)
   ThemeRule(
     sheet~ : Int32,
@@ -30,7 +29,7 @@ pub extend StyleOrigin with Debug::{to_repr}
 ///|
 fn StyleOrigin::is_inherited_rule(self : Self) -> Bool {
   match self {
-    ComponentDefault(_) | ThemeRule(..) | TokenRule(..) => true
+    ThemeRule(..) | TokenRule(..) => true
     Binding(_, source) | Projection(source~, ..) => source.is_inherited_rule()
     Merged(left, right) => left.is_inherited_rule() && right.is_inherited_rule()
     Nested(outer, inner) =>

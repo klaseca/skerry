@@ -1,7 +1,7 @@
 ///|
 struct Button {
   label : &@value.StringValue
-  style : ButtonStyle?
+  styles : @style.StyleLayers[ButtonStyle]
   properties : @view.ViewProperties
 }
 
@@ -23,17 +23,21 @@ struct Button {
 /// }
 /// ```
 pub fn button(label : &@value.StringValue) -> Button {
-  { label, style: None, properties: Default::default(), }
+  { label, styles: @style.StyleLayers(), properties: Default::default(), }
 }
 
 ///|
 /// Merge local declarations in call order, keeping unspecified fields.
 pub fn Button::style(self : Button, value : ButtonStyle) -> Button {
-  let style = match self.style {
-    Some(base) => base.merge(value)
-    None => value
-  }
-  { ..self, style: Some(style), }
+  { ..self, styles: self.styles.style(value), }
+}
+
+///|
+pub fn Button::style_token(
+  self : Button,
+  token : @style.StyleToken[ButtonStyle],
+) -> Button {
+  { ..self, styles: self.styles.style_token(token), }
 }
 
 ///|
@@ -81,7 +85,7 @@ pub impl @view.Content for Button with fn build(self) {
   let label = @view.TextContent(self.label)
   let child = @view.element(
     component_name="Button",
-    style=self.style.unwrap_or(ButtonStyle()),
+    style=self.styles.as_style(),
     padding=button_padding,
     measure=fn(context) {
       @view.text_measure(label.get(), context.font, context.text_layout_system)

@@ -3,6 +3,7 @@ package "klaseca/skerry/headless"
 
 import {
   "klaseca/skerry/diagnostics",
+  "klaseca/skerry/elements",
   "klaseca/skerry/foundation",
   "klaseca/skerry/reactive",
   "klaseca/skerry/reactive/value",
@@ -46,7 +47,9 @@ pub fn Button::on_pointer_move(Self, (@foundation.PointerEvent) -> Unit) -> Self
 pub fn Button::on_pointer_up(Self, (@foundation.PointerEvent) -> Unit) -> Self
 pub fn Button::on_text_input(Self, (String) -> Unit) -> Self
 pub fn Button::style(Self, @style.FlexStyle) -> Self
+pub fn Button::style_token(Self, @style.StyleToken[@style.FlexStyle]) -> Self
 pub fn Button::translated(Self, @foundation.Point) -> Self
+pub impl @elements.FlexStyled for Button
 pub impl @view.Content for Button
 pub impl @view.Element for Button
 pub impl @view.Interactive for Button
@@ -73,7 +76,9 @@ pub fn Checkbox::on_pointer_move(Self, (@foundation.PointerEvent) -> Unit) -> Se
 pub fn Checkbox::on_pointer_up(Self, (@foundation.PointerEvent) -> Unit) -> Self
 pub fn Checkbox::on_text_input(Self, (String) -> Unit) -> Self
 pub fn Checkbox::style(Self, @style.FlexStyle) -> Self
+pub fn Checkbox::style_token(Self, @style.StyleToken[@style.FlexStyle]) -> Self
 pub fn Checkbox::translated(Self, @foundation.Point) -> Self
+pub impl @elements.FlexStyled for Checkbox
 pub impl @view.Content for Checkbox
 pub impl @view.Element for Checkbox
 pub impl @view.Interactive for Checkbox
@@ -89,7 +94,9 @@ pub fn Indicator::component(Self, String) -> Self
 pub fn Indicator::debug(Self, name? : String, source? : @diagnostics.SourceLocation) -> Self
 pub fn Indicator::disabled(Self, &@value.BoolValue) -> Self
 pub fn Indicator::style(Self, @style.FlexStyle) -> Self
+pub fn Indicator::style_token(Self, @style.StyleToken[@style.FlexStyle]) -> Self
 pub fn Indicator::translated(Self, @foundation.Point) -> Self
+pub impl @elements.FlexStyled for Indicator
 pub impl @view.Content for Indicator
 pub impl @view.Element for Indicator
 pub impl @view.Parent for Indicator
@@ -115,7 +122,9 @@ pub fn Radio::on_pointer_move(Self, (@foundation.PointerEvent) -> Unit) -> Self
 pub fn Radio::on_pointer_up(Self, (@foundation.PointerEvent) -> Unit) -> Self
 pub fn Radio::on_text_input(Self, (String) -> Unit) -> Self
 pub fn Radio::style(Self, @style.FlexStyle) -> Self
+pub fn Radio::style_token(Self, @style.StyleToken[@style.FlexStyle]) -> Self
 pub fn Radio::translated(Self, @foundation.Point) -> Self
+pub impl @elements.FlexStyled for Radio
 pub impl @view.Content for Radio
 pub impl @view.Element for Radio
 pub impl @view.Interactive for Radio
