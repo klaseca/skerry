@@ -26,16 +26,7 @@
 ///     }),
 ///   )
 ///   let root = @runtime.mount(
-///     fn() {
-///       @elements.scroll_view(
-///         @elements.column([
-///           @elements.fill_box(30.0),
-///           @elements.fill_box(30.0),
-///           @elements.fill_box(30.0),
-///         ]),
-///         offset~,
-///       )
-///     },
+///     fn() { @elements.scroll_view(@elements.fill_box(90.0), offset~) },
 ///     text_layout_system=system,
 ///   )
 ///   defer root.dispose()

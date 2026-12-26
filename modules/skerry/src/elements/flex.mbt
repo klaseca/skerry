@@ -38,12 +38,14 @@ pub extend Flex with @view.Parent::{child, children}
 ///|
 pub impl @view.Content for Flex with fn build(self) {
   let children = self.batches.build()
-  let view = if self.horizontal {
-    @raw.row(children, style=self.style)
-  } else {
-    @raw.column(children, style=self.style)
-  }
-  self.properties.apply(view)
+  self.properties.apply(
+    @view.container(
+      children,
+      component_name=if self.horizontal { "Row" } else { "Column" },
+      layout=Flex(if self.horizontal { Horizontal } else { Vertical }),
+      style=self.style,
+    ),
+  )
 }
 
 ///|

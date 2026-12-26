@@ -30,12 +30,14 @@ pub extend Stack with @view.Parent::{child, children}
 ///|
 pub impl @view.Content for Stack with fn build(self) {
   let children = self.batches.build()
-  let view = if self.fragment {
-    @raw.fragment(children)
-  } else {
-    @raw.stack(children)
-  }
-  self.properties.apply(view)
+  self.properties.apply(
+    @view.container(
+      children,
+      component_name=if self.fragment { "Fragment" } else { "Stack" },
+      layout=Stack,
+      style=@style.BoxStyle(),
+    ),
+  )
 }
 
 ///|

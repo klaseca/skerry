@@ -1,4 +1,7 @@
 import {
+  "klaseca/skerry/value",
+  "klaseca/skerry/reactive",
+  "klaseca/skerry/view",
   "klaseca/skerry/internal/elements" @raw,
   "klaseca/skerry/style",
 }
