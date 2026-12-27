@@ -147,16 +147,20 @@ priv struct StyleTree {
   id : Int32
   theme : @style.Theme?
   styles : NodeStyles?
+  has_overlays : Bool
   children : Array[StyleTree]
 }
 
 ///|
 fn UiNode::style_tree(self : UiNode) -> StyleTree {
+  let children = self.children.val.map(child => child.style_tree())
   {
     id: self.id,
     theme: self.provided_theme(),
     styles: self.styles,
-    children: self.children.val.map(child => child.style_tree()),
+    has_overlays: (self.is_overlay() && !children.is_empty()) ||
+    children.any(child => child.has_overlays),
+    children,
   }
 }
 
@@ -171,7 +175,7 @@ fn StyleTree::layout_changed(
   if previous.style.layout != next.style.layout ||
     previous.style.flex != next.style.flex ||
     previous.resolved_font() != next.resolved_font() ||
-    previous.metrics != next.metrics {
+    previous.metrics() != next.metrics() {
     return true
   }
   self.children.any(child => child.layout_changed(previous, next))

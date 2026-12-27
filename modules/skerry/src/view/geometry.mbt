@@ -34,6 +34,7 @@ priv struct NodeGeometry {
   font : @foundation.FontSpec
   styles : ReadOnlyArray[@style.StyleDeclaration]
   has_opacity : Bool
+  has_overlays : Bool
   // Effective value, including ancestors, frozen for this projection.
   disabled : Bool
   children : Array[NodeGeometry]
@@ -273,6 +274,7 @@ fn node_geometry(
     _ => clip
   }
   let children : Array[NodeGeometry] = []
+  let mut has_overlays = node.is_overlay() && !node.children.val.is_empty()
   let scope = node.focus_scope(owner, disabled, frame, clip)
   for index, child_layout in layout.children {
     if node.children.val.get(index) is Some(child) {
@@ -288,6 +290,7 @@ fn node_geometry(
         owner=scope,
       )
       children.push(projected)
+      has_overlays = has_overlays || projected.has_overlays
     }
   }
   {
@@ -307,6 +310,7 @@ fn node_geometry(
     font: styles.resolved_font(),
     styles: styles.declarations,
     has_opacity: has_opacity(styles.style),
+    has_overlays,
     disabled,
     children,
   }

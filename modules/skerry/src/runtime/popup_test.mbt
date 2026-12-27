@@ -394,6 +394,38 @@ test "popup no-op updates keep instances and layout idle" {
 }
 
 ///|
+
+///|
+test "opening a popup after a closed layout updates its branch across resizes" {
+  let open = @reactive.signal(false)
+  let root = @runtime.mount(
+    fn() {
+      @elements.column([
+        @elements.text("Sibling"),
+        @view.popup(popup_test_button("anchor"), open~, focus=false, fn(_) {
+          @elements.box(style=@style.BoxStyle().width(120.0).height(32.0))
+        }),
+      ])
+    },
+    text_layout_system=test_text_layout_system(),
+  )
+  defer root.dispose()
+  let wide = @foundation.Size(width=240.0, height=200.0)
+  let narrow = @foundation.Size(width=96.0, height=200.0)
+  ignore(root.record_scene(size=wide))
+  for _ in 0..<2 {
+    open.set(true)
+    ignore(root.record_scene(size=wide))
+    assert_eq(popup_node(root).frame.size.width, 120.0)
+    ignore(root.record_scene(size=narrow))
+    assert_eq(popup_node(root).frame.size.width, 96.0)
+    open.set(false)
+    ignore(root.record_scene(size=narrow))
+    ignore(root.record_scene(size=wide))
+  }
+}
+
+///|
 test "popup measurement shrinks to content and wraps within the window" {
   let open = @reactive.signal(true)
   let root = @runtime.mount(

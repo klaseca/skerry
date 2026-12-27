@@ -4,7 +4,6 @@ priv struct StyleContext {
   themes : Map[Int32, @style.Theme]
   inherited_font : @foundation.FontSpec?
   style : @style.BoxStyle
-  metrics : Array[@style.StyleMetrics]
   declarations : ReadOnlyArray[@style.StyleDeclaration]
 }
 
@@ -18,7 +17,6 @@ fn StyleContext::StyleContext(
     themes,
     inherited_font: None,
     style: BoxStyle(),
-    metrics: [],
     declarations: ReadOnlyArray::from_array([]),
   }
 }
@@ -45,11 +43,31 @@ fn StyleContext::for_node(
     Some(value) => value.layers(theme)
     None => ReadOnlyArray::from_array([])
   }
-  let mut style = @style.BoxStyle()
+  let mut style = match declarations.get(0) {
+    Some(first) => first.layout
+    None => @style.BoxStyle()
+  }
+  for i in 1..<declarations.length() {
+    style = style.merge(declarations[i].layout)
+  }
+  {
+    ..self,
+    theme,
+    style,
+    declarations,
+    inherited_font: match style.text.font {
+      Some(font) => Some(font)
+      None => self.inherited_font
+    },
+  }
+}
+
+///|
+// Only theme changes need to compare metrics grouped by style type.
+fn StyleContext::metrics(self : StyleContext) -> Array[@style.StyleMetrics] {
   let metrics : Array[@style.StyleMetrics] = []
   let metric_types : Array[@style.StyleDeclaration] = []
-  for declaration in declarations {
-    style = style.merge(declaration.layout)
+  for declaration in self.declarations {
     let mut found = false
     for index, before in metric_types {
       if before.same_type(declaration) {
@@ -63,17 +81,7 @@ fn StyleContext::for_node(
       metrics.push(declaration.metrics)
     }
   }
-  {
-    ..self,
-    theme,
-    style,
-    metrics,
-    declarations,
-    inherited_font: match style.text.font {
-      Some(font) => Some(font)
-      None => self.inherited_font
-    },
-  }
+  metrics
 }
 
 ///|

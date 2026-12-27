@@ -217,12 +217,18 @@ fn LayoutState::layout_materialized(
   } else {
     self.compute_measured_layout(root, size, measurements)
   }
-  let layout = self.layout_overlays(
-    view.node,
-    normal_layout,
-    StyleContext(self.theme, self.theme_overrides.copy()),
-    size,
-  )
+  let style_tree = self.style_tree.unwrap_or_else(() => view.node.style_tree())
+  let layout = if style_tree.has_overlays {
+    self.layout_overlays(
+      view.node,
+      style_tree,
+      normal_layout,
+      StyleContext(self.theme, self.theme_overrides.copy()),
+      size,
+    )
+  } else {
+    normal_layout
+  }
   // A measurement callback can invalidate the root. Keep that invalidation;
   // this computation must not put its stale nodes back into the cache.
   if generation == self.generation && !self.disposed {
@@ -231,7 +237,7 @@ fn LayoutState::layout_materialized(
     self.normal_layout = Some(normal_layout)
     self.size = Some(size)
     self.measurements = measurements
-    self.style_tree = Some(view.node.style_tree())
+    self.style_tree = Some(style_tree)
   }
   layout
 }

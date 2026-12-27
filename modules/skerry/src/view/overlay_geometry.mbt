@@ -2,6 +2,7 @@
 fn LayoutState::layout_overlays(
   self : LayoutState,
   node : UiNode,
+  style_tree : StyleTree,
   layout : @crater_core.Layout,
   parent_styles : StyleContext,
   viewport : @foundation.Size,
@@ -20,9 +21,11 @@ fn LayoutState::layout_overlays(
   let styles = node.style_context(parent_styles)
   let children = layout.children.mapi(fn(index, child_layout) {
     match node.children.val.get(index) {
-      Some(child) =>
+      Some(child) if style_tree.children.get(index) is Some(branch) &&
+        branch.has_overlays =>
         self.layout_overlays(
           child,
+          branch,
           child_layout,
           styles,
           viewport,
@@ -31,7 +34,7 @@ fn LayoutState::layout_overlays(
             .map(first => first.width)
             .unwrap_or(layout.width),
         )
-      None => child_layout
+      _ => child_layout
     }
   })
   { ..layout, children, }
@@ -51,16 +54,17 @@ fn collect_overlay_layers(
   path : Array[Int32],
   result : Array[OverlayLayer],
 ) -> Unit {
-  guard !node.is_decorative() else { return }
+  guard geometry.has_overlays && !node.is_decorative() else { return }
   if node.is_overlay() && !node.children.val.is_empty() && !geometry.disabled {
     result.push({ node, geometry, path: path.copy(), })
   }
   for index, child_geometry in geometry.children {
-    if node.children.val.get(index) is Some(child) &&
+    if child_geometry.has_overlays &&
+      node.children.val.get(index) is Some(child) &&
       child.id == child_geometry.id {
-      let next = path.copy()
-      next.push(index)
-      collect_overlay_layers(child, child_geometry, next, result)
+      path.push(index)
+      collect_overlay_layers(child, child_geometry, path, result)
+      ignore(path.pop())
     }
   }
 }
