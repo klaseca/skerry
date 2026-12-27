@@ -253,15 +253,25 @@ fn collect_measurements(
       node.style.flex_direction is Row ||
       node.style.flex_direction is RowReverse
     )
-  let children = node.children.map(child => {
-    collect_measurements(child, measurements, in_row=row_children)
-  })
+  // This tree is freshly built and has not entered the layout cache yet.
+  // Keep each child array and replace only nodes that need adjustments.
+  for index, child in node.children {
+    let prepared = collect_measurements(
+      child,
+      measurements,
+      in_row=row_children,
+    )
+    if !physical_equal(prepared, child) {
+      node.children[index] = prepared
+    }
+  }
   let mut style = node.style
   // Crater 0.19.1 reflows a shrinking row's children at the allocated width
   // only with an automatic minimum. In a row parent, hidden overflow restores
   // the zero main-axis minimum. In a column it would also remove the height
   // floor. Skerry handles paint clipping independently.
-  if row_children && style.min_width is Length(0.0) {
+  let adjust_row = row_children && style.min_width is Length(0.0)
+  if adjust_row {
     style = {
       ..style,
       min_width: Auto,
@@ -305,12 +315,14 @@ fn collect_measurements(
       style = { ..style, min_width: Length(minimum_width), }
     }
     measurements[node.uid] = { measure: original, height, }
+  } else if !adjust_row {
+    return node
   }
   @crater_node.Node::with_uid_and_measure(
     node.id,
     node.uid,
     style,
-    children,
+    node.children,
     measure,
     node.text,
     src=node.src,
