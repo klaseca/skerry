@@ -26,7 +26,8 @@ fn text_size_switch(large : @reactive.Signal[Bool]) -> @headless.Checkbox {
     .radius(8.0)
     .background(@style.on_accent_token),
   )
-  @headless.Checkbox::root(large)
+  @headless.Checkbox::root()
+  .checked(large)
   .accessible_name("Large text")
   .style(@elements.FlexStyle().spacing(10.0).align_items(Center).shrink(0.0))
   .children() <| [

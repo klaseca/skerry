@@ -639,7 +639,9 @@ writable signal with `.checked(signal)` or `.selected(signal)`. A checkbox
 toggles on activation. A radio stays selected until its model changes.
 Use `.on_change(...)` to inspect or cancel the proposed write.
 
-Pass a signal to `@headless.Checkbox::root` or `@headless.Radio::root`. Style the root
+Each build of `@headless.Checkbox::root()` starts with its own unchecked state.
+Use `.checked(signal)` to share state with the application. Radio takes its
+signal in `@headless.Radio::root`. Style the root
 row and each part independently. The matching `Checkbox::indicator()` or
 `Radio::indicator()` keeps its frame and layout when off. Its children
 stay mounted and paint only while selected. Use decorative content inside
@@ -665,7 +667,7 @@ test {
   let mark = @typed.box().style(
     @style.BoxStyle().width(10.0).height(10.0).background(@style.accent_token),
   )
-  let custom = @headless.Checkbox::root(enabled)
+  let custom = @headless.Checkbox::root().checked(enabled)
     .style(@elements.FlexStyle().spacing(8.0))
     .children([
       @headless.Checkbox::indicator()
@@ -1268,7 +1270,7 @@ test {
     style=@style.BoxStyle().width(18.0).height(18.0),
     painter~,
   )
-  ignore(@headless.Checkbox::root(enabled).child(indicator).accessible_name("Notifications"))
+  ignore(@headless.Checkbox::root().checked(enabled).child(indicator).accessible_name("Notifications"))
 }
 ```
 

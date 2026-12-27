@@ -1,8 +1,27 @@
 ///|
+test "reusing a headless checkbox builder keeps local state per build" {
+  let changes : Array[Bool] = []
+  let checkbox = @headless.Checkbox::root()
+    .child(@typed.text("Mail"))
+    .on_change(event => changes.push(event.value))
+  let root = @runtime.mount(
+    fn() { @typed.column().children([checkbox, checkbox]) },
+    text_layout_system=test_text_layout_system(),
+  )
+  defer root.dispose()
+  for _ in 0..<2 {
+    assert_true(root.key_down(test_key_event(KeyTab)))
+    assert_true(root.key_down(test_key_event(KeySpace)))
+  }
+  assert_true(root.key_down(test_key_event(KeySpace)))
+  assert_eq(changes, [true, true, false])
+}
+
+///|
 test "a decorative text indicator leaves the checkbox label unambiguous" {
   let root = @runtime.mount(
     fn() {
-      @headless.Checkbox::root(@reactive.signal(false)).children([
+      @headless.Checkbox::root().children([
         @typed.text("X").build().selection_indicator(Checkbox),
         @typed.text("Mail"),
       ])
@@ -21,7 +40,7 @@ test "a decorative text indicator leaves the checkbox label unambiguous" {
 test "a decorative text indicator alone cannot name the checkbox" {
   let root = @runtime.mount(
     fn() {
-      @headless.Checkbox::root(@reactive.signal(false)).child(
+      @headless.Checkbox::root().child(
         @typed.text("X").build().selection_indicator(Checkbox),
       )
     },
@@ -41,7 +60,9 @@ test "a disabled wrapper blocks clicks on the indicator and its label" {
   let blocked = @reactive.signal(true)
   let root = @runtime.mount(
     fn() {
-      @headless.Checkbox::root(checked).child(
+      @headless.Checkbox::root()
+      .checked(checked)
+      .child(
         @typed.row()
         .disabled(blocked)
         .children([
@@ -80,7 +101,8 @@ test "a translated indicator shares hover, capture and activation with its owner
       @typed.column()
       .style(@style.FlexStyle().align_items(Start))
       .child(
-        @headless.Checkbox::root(checked)
+        @headless.Checkbox::root()
+        .checked(checked)
         .disabled(disabled)
         .child(
           @typed.row().child(
@@ -123,7 +145,8 @@ test "a decorative subtree never promotes a popup to an overlay" {
   let checked = @reactive.signal(false)
   let open = @reactive.signal(true)
   let draws = Ref(0)
-  let view = @headless.Checkbox::root(checked)
+  let view = @headless.Checkbox::root()
+    .checked(checked)
     .child(
       @headless.Checkbox::indicator().child(
         @view.popup(@typed.text("x"), open~, trigger=Manual, focus=false, fn(
@@ -157,7 +180,7 @@ test "a decorative subtree never promotes a popup to an overlay" {
 
 ///|
 test "a decorative subtree contributes no tab stops or direct input targets" {
-  let view = @headless.Checkbox::root(@reactive.signal(false))
+  let view = @headless.Checkbox::root()
     .child(
       @headless.Checkbox::indicator().child(
         @headless.Button::root().child(@typed.text("X")),
@@ -177,7 +200,7 @@ test "accessible names update without changing roles, focus or paint" {
       @typed.row()
       .accessible_name(name)
       .child(
-        @headless.Checkbox::root(@reactive.signal(false))
+        @headless.Checkbox::root()
         .accessible_name("Notifications")
         .child(@typed.text("Mail")),
       )
@@ -205,7 +228,9 @@ test "accessible names update without changing roles, focus or paint" {
 test "a static checkbox with no selection painter updates semantics without repaint" {
   let checked = @reactive.signal(false)
   let root = @runtime.mount(
-    fn() { @headless.Checkbox::root(checked).child(@typed.text("Mail")) },
+    fn() {
+      @headless.Checkbox::root().checked(checked).child(@typed.text("Mail"))
+    },
     text_layout_system=test_text_layout_system(),
   )
   defer root.dispose()
@@ -223,7 +248,9 @@ test "a decorative mark never intercepts the checkbox even when hidden or disabl
   let checked = @reactive.signal(false)
   let root = @runtime.mount(
     fn() {
-      @headless.Checkbox::root(checked).child(
+      @headless.Checkbox::root()
+      .checked(checked)
+      .child(
         @headless.Checkbox::indicator()
         .style(@style.FlexStyle().width(24.0).height(24.0))
         .child(
@@ -254,7 +281,9 @@ test "focus moves between the row and a dynamic clipped part without changing ow
   let disabled = @reactive.signal(false)
   let root = @runtime.mount(
     fn() {
-      @headless.Checkbox::root(checked).children([
+      @headless.Checkbox::root()
+      .checked(checked)
+      .children([
         @view.show(fn() { shown.get() }, fn() {
           @headless.Checkbox::indicator()
           .style(@style.FlexStyle().width(20.0).height(20.0).radius(6.0))
@@ -354,7 +383,8 @@ test "pointer and keyboard switch the ring without changing the focus owner" {
   let color = @foundation.Color::black()
   let root = @runtime.mount(
     fn() {
-      @headless.Checkbox::root(checked)
+      @headless.Checkbox::root()
+      .checked(checked)
       .style(@style.FlexStyle().focused(@style.Appearance().background(color)))
       .children([
         @headless.Checkbox::track().style(
@@ -440,7 +470,9 @@ test "only the first visible matching part draws the customized focus ring" {
     fn() {
       let frame = @style.FlexStyle().width(18.0).height(18.0)
       let ring = @style.Appearance().outline(@style.accent_token, width=3.0)
-      @headless.Checkbox::root(checked).children([
+      @headless.Checkbox::root()
+      .checked(checked)
+      .children([
         @headless.Checkbox::indicator().style(@style.FlexStyle().width(0.0)),
         @headless.Checkbox::indicator().style(frame.focus_visible(ring)),
         @headless.Checkbox::indicator().style(frame),
@@ -464,7 +496,9 @@ test "only the first visible matching part draws the customized focus ring" {
 test "a headless checkbox without an indicator outlines the row" {
   let checked = @reactive.signal(false)
   let root = @runtime.mount(
-    fn() { @headless.Checkbox::root(checked).child(@typed.text("Mail")) },
+    fn() {
+      @headless.Checkbox::root().checked(checked).child(@typed.text("Mail"))
+    },
     text_layout_system=test_text_layout_system(),
   )
   defer root.dispose()
@@ -483,7 +517,9 @@ test "a custom painter reads selection from a headless root through a nested row
   let seen = Ref(true)
   let root = @runtime.mount(
     fn() {
-      @headless.Checkbox::root(checked).child(
+      @headless.Checkbox::root()
+      .checked(checked)
+      .child(
         @typed.row().child(
           @view.element(
             style=@style.BoxStyle().width(20.0).height(20.0),
@@ -521,7 +557,8 @@ test "checkbox styles its frame and indicator and keeps the mark mounted" {
           .stroke(@style.border_token),
         )
         .child(mark)
-      @headless.Checkbox::root(checked)
+      @headless.Checkbox::root()
+      .checked(checked)
       .style(@style.FlexStyle().spacing(6.0))
       .children() <| [
         indicator,

@@ -1,15 +1,29 @@
 ///|
 struct Checkbox {
   root : @elements.Flex
-  checked : @reactive.Signal[Bool]
+  model : @reactive.Signal[Bool]?
   properties : @view.ViewProperties
   change : ((@foundation.ChangeEvent[Bool]) -> Unit)?
 }
 
 ///|
-/// A focusable row for decorative content. Supply a name for assistive technology.
-pub fn Checkbox::root(checked : @reactive.Signal[Bool]) -> Checkbox {
-  { root: aligned_row, checked, change: None, properties: Default::default(), }
+/// Each build starts unchecked unless a model is supplied with checked().
+pub fn Checkbox::root() -> Checkbox {
+  {
+    root: aligned_row,
+    model: None,
+    change: None,
+    properties: Default::default(),
+  }
+}
+
+///|
+/// Read and update an external signal instead of owning local state.
+pub fn Checkbox::checked(
+  self : Checkbox,
+  model : @reactive.Signal[Bool],
+) -> Checkbox {
+  { ..self, model: Some(model), }
 }
 
 ///|
@@ -85,5 +99,6 @@ pub extend Checkbox with @view.Content::{build}
 ///|
 pub impl @view.Content for Checkbox with fn build(self) {
   let root = self.root.build()
-  @control_action.checkbox(root, self.properties, self.checked, self.change)
+  let model = self.model.unwrap_or_else(fn() { @reactive.signal(false) })
+  @control_action.checkbox(root, self.properties, model, self.change)
 }

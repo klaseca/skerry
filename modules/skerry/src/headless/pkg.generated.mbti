@@ -48,6 +48,7 @@ pub impl @view.Parent for Button
 type Checkbox
 pub fn Checkbox::accessible_name(Self, &@value.StringValue) -> Self
 pub fn Checkbox::build(Self) -> @view.View
+pub fn Checkbox::checked(Self, @reactive.Signal[Bool]) -> Self
 pub fn Checkbox::child(Self, &@view.Content) -> Self
 pub fn Checkbox::children(Self, Array[&@view.Content]) -> Self
 pub fn Checkbox::clip(Self) -> Self
@@ -66,7 +67,7 @@ pub fn Checkbox::on_pointer_down(Self, (@foundation.PointerEvent) -> Unit) -> Se
 pub fn Checkbox::on_pointer_move(Self, (@foundation.PointerEvent) -> Unit) -> Self
 pub fn Checkbox::on_pointer_up(Self, (@foundation.PointerEvent) -> Unit) -> Self
 pub fn Checkbox::on_text_input(Self, (String) -> Unit) -> Self
-pub fn Checkbox::root(@reactive.Signal[Bool]) -> Self
+pub fn Checkbox::root() -> Self
 pub fn Checkbox::style(Self, @style.FlexStyle) -> Self
 pub fn Checkbox::style_token(Self, @style.StyleToken[@style.FlexStyle]) -> Self
 pub fn Checkbox::track() -> Indicator

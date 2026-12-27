@@ -47,7 +47,8 @@ test "decorative indicator and label share activation, cancellation and semantic
   let clicks = Ref(0)
   let root = @runtime.mount(
     fn() {
-      @headless.Checkbox::root(checked)
+      @headless.Checkbox::root()
+      .checked(checked)
       .children([
         @typed.box().style(@style.BoxStyle().width(24.0).height(24.0)),
         @typed.text("Accept"),
