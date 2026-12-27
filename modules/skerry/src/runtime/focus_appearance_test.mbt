@@ -119,9 +119,9 @@ test "focus outlines compose theme and reactive local overrides without layout o
     fn() {
       @controls.button("Focus")
       .style(
-        @controls.ButtonStyle::computed(fn() {
+        @style.FlexStyle::computed(fn() {
           calls.val += 1
-          @controls.ButtonStyle().focused(
+          @style.FlexStyle().focused(
             @style.Appearance().outline(
               color.get(),
               width=if hidden.get() { 0.0 } else { 3.0 },
@@ -133,8 +133,9 @@ test "focus outlines compose theme and reactive local overrides without layout o
       .build()
     },
     theme=@style.Theme(
-      styles=@style.Styles().add(
-        @controls.ButtonStyle().focused(
+      styles=@style.Styles().set(
+        @controls.button_token,
+        @style.FlexStyle().focused(
           @style.Appearance().outline(theme_color, width=4.0),
         ),
       ),

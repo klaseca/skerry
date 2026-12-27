@@ -35,10 +35,11 @@ test "debug decorators merge values while preserving identity geometry and alias
   let metadata = tagged_root.snapshot().unwrap().tree.nodes[1]
   assert_eq(Some(metadata.id), plain.node_id_at_path([]))
   assert_eq(metadata.frame, original.frame)
-  assert_eq(metadata.component_name, "Button")
-  assert_eq(metadata.debug_name, Some("save"))
-  assert_eq(metadata.source, Some(replacement))
-  assert_eq(metadata.source.unwrap().column, None)
+  assert_eq(metadata.component_name, "Row")
+  assert_eq(metadata.components[0].name, "Button")
+  assert_eq(metadata.components[0].debug_name, Some("save"))
+  assert_eq(metadata.components[0].source, Some(replacement))
+  assert_eq(metadata.components[0].source.unwrap().column, None)
   assert_eq(metadata.key_label, None)
   assert_eq(original.debug_name, None)
   assert_eq(original.source, None)
@@ -51,9 +52,9 @@ test "debug decorators merge values while preserving identity geometry and alias
   defer initial.dispose()
   snapshot_paint(initial)
   let first = initial.snapshot().unwrap().tree.nodes[0]
-  assert_eq(first.debug_name, Some("old"))
-  assert_eq(first.source, Some(source))
-  assert_eq(first.source.unwrap().column, Some(4))
+  assert_eq(first.components[0].debug_name, Some("old"))
+  assert_eq(first.components[0].source, Some(source))
+  assert_eq(first.components[0].source.unwrap().column, Some(4))
 }
 
 ///|

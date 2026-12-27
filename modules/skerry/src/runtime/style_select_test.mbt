@@ -27,9 +27,7 @@ test "select caches rule families independently from tokens fonts and other fami
   root.paint(StyleRecorder(), size~)
   root.set_theme(
     Theme(
-      styles=rules.add(
-        @controls.ButtonStyle().surface(@style.BoxStyle().radius(12.0)),
-      ),
+      styles=rules.set(@controls.button_token, @style.FlexStyle().radius(12.0)),
     ),
   )
   root.paint(StyleRecorder(), size~)
@@ -377,19 +375,13 @@ test "nested live label keeps the same state priority as a literal label" {
   let root = @runtime.mount(
     fn() {
       @elements.column([
-        @controls.button("Live")
-        .style(
-          @controls.ButtonStyle()
-          .label(label)
-          .hovered(@style.Appearance().color(black)),
-        )
+        @headless.Button::root()
+        .style(@style.FlexStyle().hovered(@style.Appearance().color(black)))
+        .child(@typed.text("Live").style(label))
         .build(),
-        @controls.button("Literal")
-        .style(
-          @controls.ButtonStyle()
-          .label(@elements.TextStyle().color(white))
-          .hovered(@style.Appearance().color(black)),
-        )
+        @headless.Button::root()
+        .style(@style.FlexStyle().hovered(@style.Appearance().color(black)))
+        .child(@typed.text("Literal").style(@elements.TextStyle().color(white)))
         .build(),
       ])
     },
@@ -404,13 +396,13 @@ test "nested live label keeps the same state priority as a literal label" {
   ignore(root.pointer_move(size~, point=nodes[1].frame.origin))
   root.paint(renderer, size~)
   assert_eq(
-    root.snapshot().unwrap().tree.nodes[1].computed_style.unwrap().color,
+    root.snapshot().unwrap().tree.nodes[2].computed_style.unwrap().color,
     Some(white),
   )
-  ignore(root.pointer_move(size~, point=nodes[2].frame.origin))
+  ignore(root.pointer_move(size~, point=nodes[3].frame.origin))
   root.paint(renderer, size~)
   assert_eq(
-    root.snapshot().unwrap().tree.nodes[2].computed_style.unwrap().color,
+    root.snapshot().unwrap().tree.nodes[4].computed_style.unwrap().color,
     Some(white),
   )
   assert_eq(calls.val, before)
@@ -473,9 +465,8 @@ test "equal nested source results leave a painted root clean" {
     @elements.TextStyle().color(@foundation.Color::white())
   })
   let root = @runtime.mount(
-    fn() {
-      @controls.button("Label").style(@controls.ButtonStyle().label(label))
-    },
+    fn() { @controls.button("Label") },
+    theme=Theme(styles=@style.Styles().set(@controls.button_label_token, label)),
     text_layout_system=test_text_layout_system(),
   )
   defer root.dispose()

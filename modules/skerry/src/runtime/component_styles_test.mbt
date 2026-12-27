@@ -4,17 +4,16 @@ test "theme class styles share layout paint fonts and specified style stays loca
   let input_font = font.size(18.0)
   let theme = @style.Theme(
     styles=@style.Styles()
-      .add(
-        @controls.ButtonStyle().surface(
-          @style.BoxStyle()
-          .width(120.0)
-          .height(48.0)
-          .padding(@foundation.Insets::all(10.0))
-          .font(font)
-          .radius(12.0),
-        ),
+      .set(
+        @controls.button_token,
+        @style.FlexStyle()
+        .width(120.0)
+        .height(48.0)
+        .padding(@foundation.Insets::all(10.0))
+        .font(font)
+        .radius(12.0),
       )
-      .add(@controls.ButtonStyle().surface(@style.BoxStyle().radius(8.0)))
+      .set(@controls.button_token, @style.FlexStyle().radius(8.0))
       .add(
         @legacy.TextInputStyle().surface(
           @style.BoxStyle()
@@ -33,12 +32,10 @@ test "theme class styles share layout paint fonts and specified style stays loca
           @legacy.text_input(value=@reactive.signal("abc")),
           @controls.button("local")
           .style(
-            @controls.ButtonStyle().surface(
-              @style.BoxStyle()
-              .width(100.0)
-              .padding(@foundation.Insets::all(0.0))
-              .radius(0.0),
-            ),
+            @style.FlexStyle()
+            .width(100.0)
+            .padding(@foundation.Insets::all(0.0))
+            .radius(0.0),
           )
           .build(),
           @elements.text("plain"),
@@ -56,11 +53,11 @@ test "theme class styles share layout paint fonts and specified style stays loca
   root.paint(renderer, size=Size(width=300.0, height=300.0))
   let nodes = root.snapshot().unwrap().tree.nodes
   let button = nodes[1]
-  let input = nodes[2]
-  let explicit = nodes[3]
+  let input = nodes[3]
+  let explicit = nodes[4]
   assert_eq(button.frame.size, Size(width=120.0, height=48.0))
   assert_eq(button.padding, @foundation.Insets::all(10.0))
-  assert_eq(button.computed_style.unwrap().font, Some(font))
+  assert_eq(nodes[2].computed_style.unwrap().font, Some(font))
   assert_eq(button.computed_style.unwrap().radius, Some(8.0))
   assert_eq(button.specified_style.unwrap().layout.layout.width, None)
   assert_eq(input.frame.size, Size(width=180.0, height=44.0))
@@ -71,7 +68,7 @@ test "theme class styles share layout paint fonts and specified style stays loca
   assert_eq(explicit.frame.size, Size(width=100.0, height=48.0))
   assert_eq(explicit.padding, @foundation.Insets::all(0.0))
   assert_eq(explicit.computed_style.unwrap().radius, Some(0.0))
-  assert_eq(nodes[4].computed_style.unwrap().font, Some(font.size(30.0)))
+  assert_eq(nodes[6].computed_style.unwrap().font, Some(font.size(30.0)))
 }
 
 ///|
@@ -81,23 +78,20 @@ test "later normal declarations beat earlier states and local styles win" {
   let blue = @foundation.Color::rgb(r=30, g=60, b=180)
   let theme = @style.Theme(
     styles=@style.Styles()
-      .add(
-        @controls.ButtonStyle().surface(
-          @style.BoxStyle()
-          .background(red)
-          .hovered(@style.Appearance().background(green)),
-        ),
+      .set(
+        @controls.button_token,
+        @style.FlexStyle()
+        .background(red)
+        .hovered(@style.Appearance().background(green)),
       )
-      .add(@controls.ButtonStyle().surface(@style.BoxStyle().background(blue))),
+      .set(@controls.button_token, @style.FlexStyle().background(blue)),
   )
   let root = @runtime.mount(
     fn() {
       @elements.column([
         @controls.button("theme").build(),
         @controls.button("local")
-        .style(
-          @controls.ButtonStyle().surface(@style.BoxStyle().background(red)),
-        )
+        .style(@style.FlexStyle().background(red))
         .build(),
       ])
     },
@@ -115,45 +109,43 @@ test "later normal declarations beat earlier states and local styles win" {
   assert_eq(first.computed_style.unwrap().background, Some(blue))
   ignore(root.pointer_move(size~, point=Point(x=5.0, y=45.0)))
   root.paint(renderer, size~)
-  let second = root.snapshot().unwrap().tree.nodes[2]
+  let second = root.snapshot().unwrap().tree.nodes[3]
   assert_true(second.state.hovered)
   assert_eq(second.computed_style.unwrap().background, Some(red))
 }
 
 ///|
-test "disabled class style colors fade once and explicit disabled overrides stay literal" {
+test "composed buttons preserve explicit colors and disabled overrides" {
   let color = @foundation.Color::accent()
   let white = @foundation.Color::white()
   let root = @runtime.mount(
     fn() {
       @controls.button("disabled")
       .disabled(true)
-      .style(
-        @controls.ButtonStyle().surface(
-          @style.BoxStyle().disabled(@style.Appearance().radius(3.0)),
-        ),
-      )
+      .style(@style.FlexStyle().disabled(@style.Appearance().radius(3.0)))
       .build()
     },
     theme=Theme(
       styles=@style.Styles()
-        .add(
-          @controls.ButtonStyle().surface(
-            @style.BoxStyle()
-            .background(color)
-            .hovered(@style.Appearance().background(white))
-            .disabled(@style.Appearance().color(white)),
-          ),
+        .set(
+          @controls.button_token,
+          @style.FlexStyle()
+          .background(color)
+          .hovered(@style.Appearance().background(white))
+          .disabled(@style.Appearance().color(white)),
         )
-        .add(@controls.ButtonStyle().surface(@style.BoxStyle().radius(10.0))),
+        .set(@controls.button_token, @style.FlexStyle().radius(10.0)),
     ),
     text_layout_system=test_text_layout_system(),
   )
   defer root.dispose()
   root.paint(StyleRecorder(), size=Size(width=120.0, height=50.0))
   let applied = root.snapshot().unwrap().tree.nodes[0].computed_style.unwrap()
-  assert_eq(applied.background, Some({ ..color, a: 0.45, }))
-  assert_eq(applied.color, Some(white))
+  assert_eq(applied.background, Some(color))
+  assert_eq(
+    root.snapshot().unwrap().tree.nodes[1].computed_style.unwrap().color,
+    Some(white),
+  )
   assert_eq(applied.radius, Some(3.0))
 }
 
@@ -181,10 +173,9 @@ test "theme metrics update without rebuilding and removed class styles restore d
   assert_true(root.key_down(test_control_key_event(KeyA)))
   let theme = @style.Theme(
     styles=@style.Styles()
-      .add(
-        @controls.ButtonStyle().surface(
-          @style.BoxStyle().height(60.0).padding(@foundation.Insets::all(16.0)),
-        ),
+      .set(
+        @controls.button_token,
+        @style.FlexStyle().height(60.0).padding(@foundation.Insets::all(16.0)),
       )
       .add(
         @legacy.TextInputStyle().surface(
@@ -197,7 +188,7 @@ test "theme metrics update without rebuilding and removed class styles restore d
   root.paint(renderer, size~)
   let changed = root.snapshot().unwrap()
   assert_eq(changed.tree.nodes[1].frame.size.height, 60.0)
-  assert_eq(changed.tree.nodes[2].frame.size.width, 180.0)
+  assert_eq(changed.tree.nodes[3].frame.size.width, 180.0)
   assert_eq(root.copy_text(), Some("abc"))
   assert_eq(value.get(), "abc")
   for i in 0..<before.tree.nodes.length() {
@@ -218,8 +209,9 @@ test "paint only class styles and shadowed metric declarations retain layout cac
   let root = @runtime.mount(
     fn() { @controls.button("ab") },
     theme=Theme(
-      styles=@style.Styles().add(
-        @controls.ButtonStyle().surface(@style.BoxStyle().width(120.0)),
+      styles=@style.Styles().set(
+        @controls.button_token,
+        @style.FlexStyle().width(120.0),
       ),
     ),
     text_layout_system=test_text_layout_system(),
@@ -232,13 +224,10 @@ test "paint only class styles and shadowed metric declarations retain layout cac
   root.set_theme(
     Theme(
       styles=@style.Styles()
-        .add(@controls.ButtonStyle().surface(@style.BoxStyle().width(300.0)))
-        .add(
-          @controls.ButtonStyle().surface(
-            @style.BoxStyle()
-            .width(120.0)
-            .background(@foundation.Color::black()),
-          ),
+        .set(@controls.button_token, @style.FlexStyle().width(300.0))
+        .set(
+          @controls.button_token,
+          @style.FlexStyle().width(120.0).background(@foundation.Color::black()),
         ),
     ),
   )
@@ -283,8 +272,9 @@ test "pointer uses updated theme padding and font before the next paint" {
 test "scoped theme class styles update their subtree without leaking to siblings" {
   let scoped = @reactive.signal(
     @style.Theme(
-      styles=@style.Styles().add(
-        @controls.ButtonStyle().surface(@style.BoxStyle().height(48.0)),
+      styles=@style.Styles().set(
+        @controls.button_token,
+        @style.FlexStyle().height(48.0),
       ),
     ),
   )
@@ -306,8 +296,9 @@ test "scoped theme class styles update their subtree without leaking to siblings
   assert_eq(root.snapshot().unwrap().tree.nodes[1].frame.size.height, 48.0)
   scoped.set(
     Theme(
-      styles=@style.Styles().add(
-        @controls.ButtonStyle().surface(@style.BoxStyle().height(64.0)),
+      styles=@style.Styles().set(
+        @controls.button_token,
+        @style.FlexStyle().height(64.0),
       ),
     ),
   )
@@ -315,7 +306,7 @@ test "scoped theme class styles update their subtree without leaking to siblings
   root.paint(renderer, size~)
   let nodes = root.snapshot().unwrap().tree.nodes
   assert_eq(nodes[1].frame.size.height, 64.0)
-  assert_eq(nodes[2].frame.size.height, 36.0)
+  assert_eq(nodes[3].frame.size.height, 36.0)
 }
 
 ///|
@@ -323,14 +314,16 @@ test "app supplied class style themes follow each host and survive another root 
   let builds = Ref(0)
   let app = @runtime.App(
     light_theme=@style.Theme(
-      styles=@style.Styles().add(
-        @controls.ButtonStyle().surface(@style.BoxStyle().height(48.0)),
+      styles=@style.Styles().set(
+        @controls.button_token,
+        @style.FlexStyle().height(48.0),
       ),
     ),
     dark_theme=@style.Theme(
       palette=@style.Palette::dark(),
-      styles=@style.Styles().add(
-        @controls.ButtonStyle().surface(@style.BoxStyle().height(64.0)),
+      styles=@style.Styles().set(
+        @controls.button_token,
+        @style.FlexStyle().height(64.0),
       ),
     ),
     content=fn() {

@@ -63,11 +63,7 @@ test "nested context providers restore callback context and own callback-created
       @elements.row([
         @reactive.provide([key.provide("inner")], fn() {
           @controls.button("inner")
-          .style(
-            @controls.ButtonStyle().surface(
-              @style.BoxStyle().width(100.0).height(40.0),
-            ),
-          )
+          .style(@style.FlexStyle().width(100.0).height(40.0))
           .on_click(fn() {
             seen.push(key.get())
             ignore(
@@ -80,11 +76,7 @@ test "nested context providers restore callback context and own callback-created
           .build()
         }),
         @controls.button("outer")
-        .style(
-          @controls.ButtonStyle().surface(
-            @style.BoxStyle().width(100.0).height(40.0),
-          ),
-        )
+        .style(@style.FlexStyle().width(100.0).height(40.0))
         .on_click(fn() { seen.push(key.get()) })
         .build(),
       ])

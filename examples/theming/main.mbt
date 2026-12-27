@@ -32,17 +32,18 @@ fn app_view() -> @elements.Flex {
     @elements.text("Keep typing or selecting text while changing the theme."),
     @elements.row().style(@elements.FlexStyle().spacing(12.0)).children() <| [
       @controls.button("Shared BoxStyle").style(
-        @controls.ButtonStyle().surface(shared),
+        @style.FlexStyle().surface(shared),
       ),
       @view.style_scope(light_theme=preview_light(), dark_theme=preview_dark()) <| fn() {
         @controls.button("Same BoxStyle, local theme").style(
-          @controls.ButtonStyle().surface(shared),
+          @style.FlexStyle().surface(shared),
         )
       },
     ],
     @view.style_scope(
-      styles=@style.Styles().add(
-        @controls.ButtonStyle().surface(@style.BoxStyle().radius(12.0)),
+      styles=@style.Styles().set(
+        @controls.button_token,
+        @style.FlexStyle().radius(12.0),
       ),
     ) <| fn() {
       card("Account", [
@@ -52,12 +53,10 @@ fn app_view() -> @elements.Flex {
         }),
         @controls.button("Clear (fixed color)")
         .style(
-          @controls.ButtonStyle().surface(
-            @style.BoxStyle()
-            .radius(0.0)
-            .background(@foundation.Color::rgb(r=150, g=50, b=60))
-            .color(@foundation.Color::white()),
-          ),
+          @style.FlexStyle()
+          .radius(0.0)
+          .background(@foundation.Color::rgb(r=150, g=50, b=60))
+          .color(@foundation.Color::white()),
         )
         .on_click(fn() { name.set("") }),
       ])

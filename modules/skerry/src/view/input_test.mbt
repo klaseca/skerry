@@ -156,7 +156,7 @@ test "disabled containers exclude descendants from every input path" {
   let style = @style.BoxStyle().width(120.0).height(32.0)
   let content = @elements.column([
     @controls.button("Run")
-    .style(@controls.ButtonStyle().surface(style))
+    .style(@style.FlexStyle().surface(style))
     .on_click(fn() { callbacks.val += 1 })
     .on_focus(fn() { callbacks.val += 1 })
     .on_pointer_down(fn(_) { callbacks.val += 1 })
@@ -236,7 +236,7 @@ test "interactive wrappers preserve disabled controls" {
       let mut control = match kind {
         "button" =>
           @controls.button("Run")
-          .style(@controls.ButtonStyle().surface(style))
+          .style(@style.FlexStyle().surface(style))
           .on_click(fn() { callbacks.val += 1 })
           .disabled(true)
           .build()
@@ -301,11 +301,7 @@ test "disabled layers block only their frame and respect stack order" {
   let front = Ref(0)
   let size = @foundation.Size(width=120.0, height=64.0)
   let back = @controls.button("Behind")
-    .style(
-      @controls.ButtonStyle().surface(
-        @style.BoxStyle().width(120.0).height(64.0),
-      ),
-    )
+    .style(@style.FlexStyle().width(120.0).height(64.0))
     .on_click(fn() { behind.val += 1 })
     .build()
   let disabled = @view.interactive(
@@ -337,11 +333,7 @@ test "disabled layers block only their frame and respect stack order" {
   )
   assert_eq(behind.val, 1)
   let top = @controls.button("Front")
-    .style(
-      @controls.ButtonStyle().surface(
-        @style.BoxStyle().width(20.0).height(20.0),
-      ),
-    )
+    .style(@style.FlexStyle().width(20.0).height(20.0))
     .on_click(fn() { front.val += 1 })
     .build()
   let stacked = @elements.stack([covered, top])
@@ -370,7 +362,7 @@ test "wrapped controls activate the same callback chain from mouse and keyboard"
         let mut control = match kind {
           "button" =>
             @controls.button("Run")
-            .style(@controls.ButtonStyle().surface(style))
+            .style(@style.FlexStyle().surface(style))
             .on_key_down(on_key_down)
             .on_click(fn() { calls.push("control") })
             .build()

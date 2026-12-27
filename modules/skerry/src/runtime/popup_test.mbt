@@ -5,12 +5,10 @@ fn popup_test_button(
   on_focus? : () -> Unit,
 ) -> @view.View {
   let button = @controls.button(label).style(
-    @controls.ButtonStyle().surface(
-      @style.BoxStyle()
-      .width(80.0)
-      .height(24.0)
-      .padding(@foundation.Insets::all(0.0)),
-    ),
+    @style.FlexStyle()
+    .width(80.0)
+    .height(24.0)
+    .padding(@foundation.Insets::all(0.0)),
   )
   let button = match on_click {
     Some(action) => button.on_click(action)

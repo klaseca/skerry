@@ -92,9 +92,7 @@ test "shrink is weighted by preferred size and zero keeps a control fixed" {
       ),
     ),
     @controls.button("Run").style(
-      @controls.ButtonStyle().surface(
-        @style.BoxStyle().width(120.0).height(32.0).shrink(0.0),
-      ),
+      @style.FlexStyle().width(120.0).height(32.0).shrink(0.0),
     ),
   ])
   let layout = fixed
@@ -121,7 +119,7 @@ test "outer bounds apply to all styled built-ins" {
     @elements.box(style~),
     @elements.fill_box(100.0, style~),
     @elements.text("ABC", style=@elements.TextStyle().frame(style)),
-    @controls.button("ABC").style(@controls.ButtonStyle().surface(style)),
+    @controls.button("ABC").style(@style.FlexStyle().surface(style)),
     @legacy.text_input(style=@legacy.TextInputStyle().surface(style)),
     @controls.checkbox()
     .label("ABC")
@@ -211,18 +209,14 @@ test "flex widths reflow text and keep sibling paint and input positions consist
           @controls.button("Go")
           .on_click(fn() { clicks.val += 1 })
           .style(
-            @controls.ButtonStyle().surface(
-              @style.BoxStyle()
-              .width(40.0)
-              .height(12.5)
-              .shrink(0.0)
-              .font(@foundation.FontSpec::default().size(10.0)),
-            ),
+            @style.FlexStyle()
+            .width(40.0)
+            .height(12.5)
+            .shrink(0.0)
+            .font(@foundation.FontSpec::default().size(10.0)),
           ),
         ]),
-        @controls.button("Next").style(
-          @controls.ButtonStyle().surface(@style.BoxStyle().height(10.0)),
-        ),
+        @controls.button("Next").style(@style.FlexStyle().height(10.0)),
       ])
     },
     text_layout_system=test_text_layout_system(),
@@ -241,7 +235,7 @@ test "flex widths reflow text and keep sibling paint and input positions consist
     let snapshot = root.snapshot().unwrap().tree
     assert_eq(snapshot.nodes[1].frame.size.height, height)
     assert_eq(snapshot.nodes[2].frame.size.width, text_width)
-    assert_eq(snapshot.nodes[4].frame.origin.y, height)
+    assert_eq(snapshot.nodes[5].frame.origin.y, height)
     assert_eq(
       recorder.runs
       .filter(run => run.text != "Go" && run.text != "Next")
@@ -264,9 +258,7 @@ test "growing bounded ScrollView fills remaining height and preserves content sc
     fn() {
       @typed.column().children([
         @controls.button("Header").style(
-          @controls.ButtonStyle().surface(
-            @style.BoxStyle().height(30.0).shrink(0.0),
-          ),
+          @style.FlexStyle().height(30.0).shrink(0.0),
         ),
         @typed.scroll_view(
           @typed.column().children(
@@ -274,9 +266,10 @@ test "growing bounded ScrollView fills remaining height and preserves content sc
               @controls.button("Row \{i}")
               .on_click(fn() { clicks.val += 1 })
               .style(
-                @controls.ButtonStyle().surface(
-                  @style.BoxStyle().height(20.0).shrink(0.0),
-                ),
+                @style.FlexStyle()
+                .padding(@foundation.Insets::all(0.0))
+                .height(20.0)
+                .shrink(0.0),
               )
             }),
           ),
@@ -306,7 +299,7 @@ test "growing bounded ScrollView fills remaining height and preserves content sc
       ),
     )
     root.paint(recorder, size~)
-    let viewport = root.snapshot().unwrap().tree.nodes[2]
+    let viewport = root.snapshot().unwrap().tree.nodes[3]
     if viewport_id is Some(id) {
       assert_eq(viewport.id, id)
     } else {

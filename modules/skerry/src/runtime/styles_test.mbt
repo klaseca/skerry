@@ -159,10 +159,9 @@ test "button defaults disabled colors padding and focus match renderer commands"
     let renderer = StyleRecorder()
     root.paint(renderer, size=Size(width=200.0, height=100.0))
     let node = root.snapshot().unwrap().tree.nodes[0]
-    assert_eq(
-      node.specified_style,
-      Some(StyleDeclaration(@controls.ButtonStyle())),
-    )
+    let label = root.snapshot().unwrap().tree.nodes[1].computed_style.unwrap()
+    assert_eq(node.specified_style.unwrap().layout.paint.radius, Some(6.0))
+
     assert_eq(
       node.padding,
       @foundation.Insets::symmetric(horizontal=12.0, vertical=8.0),
@@ -171,11 +170,12 @@ test "button defaults disabled colors padding and focus match renderer commands"
     assert_eq(computed.background, Some(renderer.fills[0].0))
     assert_eq(computed.radius, Some(renderer.fills[0].1))
     assert_eq(computed.radius, Some(6.0))
-    assert_eq(computed.color, Some(renderer.text[0].color))
-    assert_eq(computed.font, Some(@foundation.FontSpec::default()))
-    assert_eq(computed.align, Some(TextCenter))
+    assert_eq(label.color, Some(renderer.text[0].color))
+    assert_eq(label.font, Some(@foundation.FontSpec::default()))
+    assert_eq(label.align, Some(TextCenter))
     assert_eq(computed.stroke_color, None)
-    assert_eq(computed.background.unwrap().a, if disabled { 0.45 } else { 1.0 })
+    assert_eq(computed.background.unwrap().a, 1.0)
+    assert_eq(computed.opacity, if disabled { Some(0.45) } else { None })
     if !disabled {
       assert_true(root.key_down(test_key_event(KeyTab)))
       root.paint(renderer, size=Size(width=200.0, height=100.0))
@@ -477,11 +477,11 @@ test "paint callbacks keep declarations without inferred computed styles and anc
     button.computed_style.unwrap().background,
     Some(renderer.fills[0].0),
   )
-  assert_eq(button.computed_style.unwrap().background.unwrap().a, 0.45)
+  assert_eq(button.computed_style.unwrap().opacity, Some(0.45))
   assert_true(button.state.disabled)
-  assert_eq(snapshot.tree.nodes[3].computed_style.unwrap().font, None)
-  assert_eq(snapshot.tree.nodes[4].computed_style.unwrap().spacing, Some(0.0))
+  assert_eq(snapshot.tree.nodes[4].computed_style.unwrap().font, None)
   assert_eq(snapshot.tree.nodes[5].computed_style.unwrap().spacing, Some(0.0))
+  assert_eq(snapshot.tree.nodes[6].computed_style.unwrap().spacing, Some(0.0))
   for _ in 0..<3 {
     ignore(root.snapshot())
   }

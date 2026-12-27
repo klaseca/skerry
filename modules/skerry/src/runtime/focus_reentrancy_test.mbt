@@ -10,9 +10,7 @@ test "nested focus requests win and deliver exactly one matching blur" {
         root_slot.val.unwrap().click_at(size~, point=Point(x=10.0, y=90.0)),
       )
     }
-    let style = @controls.ButtonStyle().surface(
-      @style.BoxStyle().width(100.0).height(40.0),
-    )
+    let style = @style.FlexStyle().width(100.0).height(40.0)
     let root = @runtime.mount(
       fn() {
         @elements.column([
@@ -71,9 +69,7 @@ test "blur callbacks cannot focus a disabled removed or disposed target" {
     let slot : Ref[@runtime.UiRoot?] = Ref(None)
     let events : Array[String] = []
     let size = @foundation.Size(width=120.0, height=100.0)
-    let style = @controls.ButtonStyle().surface(
-      @style.BoxStyle().width(100.0).height(40.0),
-    )
+    let style = @style.FlexStyle().width(100.0).height(40.0)
     let root = @runtime.mount(
       fn() {
         @elements.column([

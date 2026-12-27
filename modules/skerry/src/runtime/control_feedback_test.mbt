@@ -137,7 +137,7 @@ test "button checkbox and radio feedback stays visible at black and preserves di
     root.paint(recorder, size~)
     let normal = root.snapshot().unwrap().tree.nodes
     let layouts = root.frame_stats().layout_count
-    for row in 1..<=3 {
+    for row in [1, 3, 4] {
       let point = @foundation.Point(
         x=normal[row].frame.origin.x + 4.0,
         y=normal[row].frame.origin.y + 4.0,
@@ -179,18 +179,21 @@ test "explicit hover pressed and disabled styles retain priority in both themes"
   let disabled_color = @foundation.Color::rgb(r=90, g=95, b=100)
   for dark in [false, true] {
     let disabled = @reactive.signal(false)
-    let style = @controls.ButtonStyle()
+    let style = @style.BoxStyle()
       .hovered(@style.Appearance().background(hover))
       .pressed(@style.Appearance().background(press))
       .disabled(@style.Appearance().background(disabled_color))
     let root = @runtime.mount(
       fn() {
         @elements.column([
-          @controls.button("Button").style(style).disabled(disabled).build(),
+          @controls.button("Button")
+          .style(@style.FlexStyle().surface(style))
+          .disabled(disabled)
+          .build(),
           @legacy.select(
             [@legacy.SelectOption(1, label="Option", disabled~)],
             style=@legacy.SelectStyle().option(
-              @legacy.ListItemStyle().surface(style.surface),
+              @legacy.ListItemStyle().surface(style),
             ),
           ),
         ])
@@ -276,7 +279,7 @@ test "state tokens repaint mounted controls across themes without layout" {
     )
     disabled.set(false)
     ignore(root.record_scene(size~))
-    for i in 1..<=3 {
+    for i in [1, 3, 4] {
       let origin = original.tree.nodes[i].frame.origin
       let point = @foundation.Point(x=origin.x + 4.0, y=origin.y + 4.0)
       ignore(root.pointer_move(size~, point~))
@@ -312,14 +315,20 @@ test "state tokens repaint mounted controls across themes without layout" {
     disabled.set(true)
     ignore(root.record_scene(size~))
     let snapshot = root.snapshot().unwrap()
-    for i in 1..<=3 {
+    for i in [1, 3, 4] {
       let node = snapshot.tree.nodes[i]
       assert_eq(node.id, original.tree.nodes[i].id)
       let style = node.computed_style.unwrap()
-      assert_eq(style.background, Some(palette.surface))
-      assert_eq(style.color, Some(palette.muted_text))
       assert_eq(style.outline_color, None)
-      if i > 1 {
+      if i == 1 {
+        let label = snapshot.tree.nodes[2].computed_style.unwrap()
+        assert_eq(style.opacity, Some(0.45))
+        assert_eq(label.opacity, None)
+        assert_eq(style.background, Some(palette.control_surface))
+        assert_eq(label.color, Some(palette.text))
+      } else {
+        assert_eq(style.background, Some(palette.surface))
+        assert_eq(style.color, Some(palette.muted_text))
         assert_eq(style.stroke_color, Some(palette.selection))
         assert_eq(style.marker_color, Some(palette.border))
       }

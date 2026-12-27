@@ -476,11 +476,9 @@ test "moving hover between buttons redraws their bounds instead of unchanged tex
     defer full.dispose()
     let build = () => {
       @elements.column([
-        @controls.button("First")
-        .style(@controls.ButtonStyle().surface(@style.BoxStyle().height(40.0)))
-        .build(),
+        @controls.button("First").style(@style.FlexStyle().height(40.0)).build(),
         @controls.button("Second")
-        .style(@controls.ButtonStyle().surface(@style.BoxStyle().height(40.0)))
+        .style(@style.FlexStyle().height(40.0))
         .build(),
         @elements.text("The rest of the window stays unchanged"),
       ])

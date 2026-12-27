@@ -5,11 +5,7 @@ fn navigation_button(
   height~ : Double = 30.0,
 ) -> @view.View {
   @controls.button(label)
-  .style(
-    @controls.ButtonStyle().surface(
-      @style.BoxStyle().width(width).height(height),
-    ),
-  )
+  .style(@style.FlexStyle().width(width).height(height))
   .build()
 }
 
@@ -303,9 +299,7 @@ test "focus callbacks can reorder keyed children before reveal follows the stabl
           @elements.fill_box(100.0),
           @view.for_each(fn() { keys.get() }, fn(key) { key }, fn(key) {
             @controls.button("\{key()}")
-            .style(
-              @controls.ButtonStyle().surface(@style.BoxStyle().height(30.0)),
-            )
+            .style(@style.FlexStyle().height(30.0))
             .on_focus(fn() { if key() == 1 { keys.set([2, 1]) } })
             .build()
           }),

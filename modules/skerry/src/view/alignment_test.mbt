@@ -192,11 +192,7 @@ test "stretch preserves explicitly sized controls and containers" {
     for
       child in [
         @controls.button("X")
-        .style(
-          @controls.ButtonStyle().surface(
-            @style.BoxStyle().width(30.0).height(20.0),
-          ),
-        )
+        .style(@style.FlexStyle().width(30.0).height(20.0))
         .build(),
         @elements.row(
           [],
@@ -331,14 +327,12 @@ test "cross alignment follows wrapped text height before paint and after resize"
             @controls.button("X")
             .on_click(fn() { clicks.val += 1 })
             .style(
-              @controls.ButtonStyle().surface(
-                @style.BoxStyle()
-                .width(40.0)
-                .height(10.0)
-                .shrink(0.0)
-                .padding(@foundation.Insets::all(0.0))
-                .font(@foundation.FontSpec::default().size(8.0)),
-              ),
+              @style.FlexStyle()
+              .width(40.0)
+              .height(10.0)
+              .shrink(0.0)
+              .padding(@foundation.Insets::all(0.0))
+              .font(@foundation.FontSpec::default().size(8.0)),
             )
             .build(),
           ],
@@ -361,7 +355,7 @@ test "cross alignment follows wrapped text height before paint and after resize"
     let snapshot = root.snapshot().unwrap().tree.nodes
     assert_eq(snapshot[1].frame.size.height, row_height)
     assert_eq(snapshot[3].frame.origin.y, button_y)
-    assert_eq(snapshot[4].frame.origin.y, row_height)
+    assert_eq(snapshot[5].frame.origin.y, row_height)
   }
   assert_eq(clicks.val, 2)
 }
@@ -375,11 +369,7 @@ test "aligned paint input and snapshots agree through resize and preserve identi
         [
           @controls.button("X")
           .on_click(fn() { clicks.val += 1 })
-          .style(
-            @controls.ButtonStyle().surface(
-              @style.BoxStyle().width(30.0).height(20.0).shrink(0.0),
-            ),
-          )
+          .style(@style.FlexStyle().width(30.0).height(20.0).shrink(0.0))
           .build(),
         ],
         style=@elements.FlexStyle()
@@ -437,9 +427,11 @@ test "aligned ScrollView child and content retain scroll extent and pointer coor
               @controls.button("X")
               .on_click(fn() { clicks.val += 1 })
               .style(
-                @controls.ButtonStyle().surface(
-                  @style.BoxStyle().width(30.0).height(20.0).shrink(0.0),
-                ),
+                @style.FlexStyle()
+                .padding(@foundation.Insets::all(0.0))
+                .width(30.0)
+                .height(20.0)
+                .shrink(0.0),
               )
               .build()
             }),

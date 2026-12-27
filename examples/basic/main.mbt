@@ -73,26 +73,24 @@ fn app_view() -> @view.View {
           @controls.button("Run")
           .on_click(fn() { count.update(fn(n) { n + 1 }) })
           .style(
-            @controls.ButtonStyle().surface(
-              @style.BoxStyle()
-              .width(120.0)
-              .height(44.0)
-              .shrink(0.0)
-              .background(@foundation.Color::rgb(r=56, g=92, b=219))
-              .color(@foundation.Color::white())
-              .stroke(@foundation.Color::rgb(r=31, g=64, b=164))
-              .hovered(
-                @style.Appearance().background(
-                  @foundation.Color::rgb(r=49, g=86, b=205),
-                ),
-              )
-              .pressed(
-                @style.Appearance().background(
-                  @foundation.Color::rgb(r=42, g=73, b=183),
-                ),
-              )
-              .radius(10.0),
-            ),
+            @style.FlexStyle()
+            .width(120.0)
+            .height(44.0)
+            .shrink(0.0)
+            .background(@foundation.Color::rgb(r=56, g=92, b=219))
+            .color(@foundation.Color::white())
+            .stroke(@foundation.Color::rgb(r=31, g=64, b=164))
+            .hovered(
+              @style.Appearance().background(
+                @foundation.Color::rgb(r=49, g=86, b=205),
+              ),
+            )
+            .pressed(
+              @style.Appearance().background(
+                @foundation.Color::rgb(r=42, g=73, b=183),
+              ),
+            )
+            .radius(10.0),
           ),
         ],
         text_size_switch(large_text),
@@ -152,17 +150,11 @@ fn app_view() -> @view.View {
             ),
           ),
           @controls.button("Disabled")
-          .style(
-            @controls.ButtonStyle().surface(
-              @style.BoxStyle().width(104.0).height(32.0).shrink(0.0),
-            ),
-          )
+          .style(@style.FlexStyle().width(104.0).height(32.0).shrink(0.0))
           .disabled(true),
           @legacy.menu(
             @controls.button("Actions").style(
-              @controls.ButtonStyle().surface(
-                @style.BoxStyle().width(96.0).height(32.0),
-              ),
+              @style.FlexStyle().width(96.0).height(32.0),
             ),
             placement=BottomEnd,
             [

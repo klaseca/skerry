@@ -165,14 +165,14 @@ test "logical regions and disabled descendants remain inspectable" {
   assert_eq(
     snapshot.tree.nodes.map(node => node.component_name),
     ReadOnlyArray::from_array([
-      "Fragment", "Show", "Button", "Stack", "TextInput",
+      "Fragment", "Show", "Row", "Text", "Stack", "TextInput",
     ]),
   )
   assert_true(snapshot.tree.nodes.all(node => node.disabled))
   assert_true(snapshot.tree.nodes[2].focusable)
-  assert_true(snapshot.tree.nodes[4].focusable)
+  assert_true(snapshot.tree.nodes[5].focusable)
   assert_eq(snapshot.tree.nodes[1].children[0], snapshot.tree.nodes[2].id)
-  assert_eq(snapshot.tree.nodes[4].parent_id, Some(snapshot.tree.nodes[3].id))
+  assert_eq(snapshot.tree.nodes[5].parent_id, Some(snapshot.tree.nodes[4].id))
 }
 
 ///|
@@ -365,7 +365,7 @@ test "snapshots are captured before frame observers mutate the live tree" {
   defer stop()
   snapshot_paint(root)
   assert_eq(order, [1, 2])
-  assert_eq(snapshots[0].tree.nodes.length(), 2)
+  assert_eq(snapshots[0].tree.nodes.length(), 3)
   assert_eq(snapshots[0].frame.paint_count, 1)
   assert_true(root.snapshot() is None)
   root.record_present(1)
@@ -378,7 +378,7 @@ test "snapshots are captured before frame observers mutate the live tree" {
   root.record_present(1)
   assert_eq(root.snapshot().unwrap().frame.present_count, 2)
   assert_eq(snapshots.length(), 2)
-  assert_eq(snapshots[0].tree.nodes.length(), 2)
+  assert_eq(snapshots[0].tree.nodes.length(), 3)
 }
 
 ///|

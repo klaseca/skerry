@@ -55,6 +55,12 @@ test "cached and uncached roots paint the same form through updates and resize" 
       assert_eq(
         {
           ..actual,
+          components: ReadOnlyArray::from_array(
+            Array::makei(actual.components.length(), i => {
+              ..actual.components[i],
+              id: expected.components[i].id,
+            }),
+          ),
           id: translate(actual.id),
           parent_id: actual.parent_id.map(translate),
           children: ReadOnlyArray::from_iter(

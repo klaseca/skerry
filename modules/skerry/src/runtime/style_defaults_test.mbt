@@ -179,8 +179,8 @@ test "declaration order controls repeated typed layers and only effective metric
     },
     theme=Theme(
       styles=@style.Styles()
-        .add(@controls.ButtonStyle().surface(@style.BoxStyle().width(90.0)))
-        .add(@controls.ButtonStyle().surface(@style.BoxStyle().width(120.0))),
+        .set(@controls.button_token, @style.FlexStyle().width(90.0))
+        .set(@controls.button_token, @style.FlexStyle().width(120.0)),
     ),
     text_layout_system=test_text_layout_system(),
   )
@@ -192,21 +192,18 @@ test "declaration order controls repeated typed layers and only effective metric
   root.set_theme(
     Theme(
       styles=@style.Styles()
-        .add(@controls.ButtonStyle().surface(@style.BoxStyle().width(160.0)))
-        .add(
-          @controls.ButtonStyle().surface(
-            @style.BoxStyle()
-            .width(120.0)
-            .background(@foundation.Color::black()),
-          ),
+        .set(@controls.button_token, @style.FlexStyle().width(160.0))
+        .set(
+          @controls.button_token,
+          @style.FlexStyle().width(120.0).background(@foundation.Color::black()),
         )
-        .add(@elements.TextStyle().width(500.0)),
+        .add(@controls.CheckboxStyle().frame(@style.BoxStyle().width(500.0))),
     ),
   )
   assert_eq(root.dirty(), NeedsPaint)
   root.paint(renderer, size~)
   assert_eq(root.frame_stats().layout_count, count)
-  for index in [1, 2] {
+  for index in [1, 3] {
     assert_eq(
       root.snapshot().unwrap().tree.nodes[index].frame.size.width,
       120.0,
@@ -215,13 +212,13 @@ test "declaration order controls repeated typed layers and only effective metric
   root.set_theme(
     Theme(
       styles=@style.Styles()
-        .add(@controls.ButtonStyle().surface(@style.BoxStyle().width(120.0)))
-        .add(@controls.ButtonStyle().surface(@style.BoxStyle().width(160.0))),
+        .set(@controls.button_token, @style.FlexStyle().width(120.0))
+        .set(@controls.button_token, @style.FlexStyle().width(160.0)),
     ),
   )
   assert_eq(root.dirty(), NeedsLayout)
   root.paint(renderer, size~)
-  for index in [1, 2] {
+  for index in [1, 3] {
     assert_eq(
       root.snapshot().unwrap().tree.nodes[index].frame.size.width,
       160.0,
@@ -419,8 +416,9 @@ test "structural changes refresh the actual set of layout style dependencies" {
   root.paint(renderer, size~)
   root.set_theme(
     Theme(
-      styles=@style.Styles().add(
-        @controls.ButtonStyle().surface(@style.BoxStyle().width(100.0)),
+      styles=@style.Styles().set(
+        @controls.button_token,
+        @style.FlexStyle().width(100.0),
       ),
     ),
   )
@@ -431,8 +429,9 @@ test "structural changes refresh the actual set of layout style dependencies" {
   assert_eq(root.snapshot().unwrap().tree.nodes[1].frame.size.width, 100.0)
   root.set_theme(
     Theme(
-      styles=@style.Styles().add(
-        @controls.ButtonStyle().surface(@style.BoxStyle().width(180.0)),
+      styles=@style.Styles().set(
+        @controls.button_token,
+        @style.FlexStyle().width(180.0),
       ),
     ),
   )
@@ -442,8 +441,9 @@ test "structural changes refresh the actual set of layout style dependencies" {
   root.paint(renderer, size~)
   root.set_theme(
     Theme(
-      styles=@style.Styles().add(
-        @controls.ButtonStyle().surface(@style.BoxStyle().width(220.0)),
+      styles=@style.Styles().set(
+        @controls.button_token,
+        @style.FlexStyle().width(220.0),
       ),
     ),
   )
@@ -460,24 +460,17 @@ test "later type normal appearance overrides earlier hover and local appearance 
       @elements.column([
         @controls.button("theme").build(),
         @controls.button("local")
-        .style(
-          @controls.ButtonStyle().surface(
-            @style.BoxStyle().background(local_color),
-          ),
-        )
+        .style(@style.FlexStyle().background(local_color))
         .build(),
       ])
     },
     theme=Theme(
       styles=@style.Styles()
-        .add(
-          @controls.ButtonStyle().surface(
-            @style.BoxStyle().hovered(@style.Appearance().background(red)),
-          ),
+        .set(
+          @controls.button_token,
+          @style.FlexStyle().hovered(@style.Appearance().background(red)),
         )
-        .add(
-          @controls.ButtonStyle().surface(@style.BoxStyle().background(blue)),
-        ),
+        .set(@controls.button_token, @style.FlexStyle().background(blue)),
     ),
     text_layout_system=test_text_layout_system(),
   )
@@ -494,7 +487,7 @@ test "later type normal appearance overrides earlier hover and local appearance 
   ignore(root.pointer_move(size~, point=Point(x=5.0, y=45.0)))
   root.paint(renderer, size~)
   assert_eq(
-    root.snapshot().unwrap().tree.nodes[2].computed_style.unwrap().background,
+    root.snapshot().unwrap().tree.nodes[3].computed_style.unwrap().background,
     Some(local_color),
   )
 }

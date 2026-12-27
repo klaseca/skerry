@@ -1,4 +1,5 @@
 import {
+  "klaseca/skerry/headless",
   "klaseca/skerry/view",
   "klaseca/skerry/internal/control_action",
   "klaseca/skerry/foundation",

@@ -12,14 +12,12 @@ test "focus outline retains an even gap and separate border at fractional scales
         [
           @controls.button("")
           .style(
-            @controls.ButtonStyle().surface(
-              @style.BoxStyle()
-              .width(100.0)
-              .height(40.0)
-              .background(blue)
-              .stroke(red, width=2.0)
-              .radius(4.0),
-            ),
+            @style.FlexStyle()
+            .width(100.0)
+            .height(40.0)
+            .background(blue)
+            .stroke(red, width=2.0)
+            .radius(4.0),
           )
           .build(),
         ],

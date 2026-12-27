@@ -71,18 +71,18 @@ test "literal and computed fragments share state priority while projections reta
     fn() {
       @elements.column([
         @controls.button("Literal")
-        .style(@controls.ButtonStyle().surface(base.merge(normal)))
+        .style(@style.FlexStyle().surface(base.merge(normal)))
         .build(),
         @controls.button("Computed")
         .style(
-          @controls.ButtonStyle().surface(
+          @style.FlexStyle().surface(
             base.merge(@style.BoxStyle::computed(fn() { normal })),
           ),
         )
         .build(),
         @controls.button("Projected")
         .style(
-          @controls.ButtonStyle().surface(
+          @style.FlexStyle().surface(
             base.merge(
               PanelFrameStyle::{ surface: normal, }.select(s => s.surface),
             ),
@@ -96,7 +96,7 @@ test "literal and computed fragments share state priority while projections reta
   defer root.dispose()
   let size = @foundation.Size(width=240.0, height=180.0)
   root.paint(StyleRecorder(), size~)
-  for index in 1..<=3 {
+  for index in [1, 3, 5] {
     let node = root.snapshot().unwrap().tree.nodes[index]
     ignore(
       root.pointer_move(
@@ -112,7 +112,7 @@ test "literal and computed fragments share state priority while projections reta
     assert_true(node.state.hovered)
     assert_eq(
       node.computed_style.unwrap().background,
-      Some(if index == 3 { blue } else { red }),
+      Some(if index == 5 { blue } else { red }),
     )
   }
 }
@@ -125,7 +125,7 @@ test "projected theme states do not override a later local normal declaration" {
     fn() {
       @controls.button("Projected")
       .style(
-        @controls.ButtonStyle().surface(
+        @style.FlexStyle().surface(
           @style.BoxStyle()
           .radius(3.0)
           .merge(

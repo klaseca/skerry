@@ -44,7 +44,7 @@ test "explicit normal appearance survives automatic feedback without layout chan
         appearance.background.map(value => value.resolve(node.theme)),
       )
       assert_eq(
-        palette.color,
+        state_test_color(root, kind),
         appearance.color.map(value => value.resolve(node.theme)),
       )
       assert_eq(
@@ -55,7 +55,7 @@ test "explicit normal appearance survives automatic feedback without layout chan
       assert_eq(palette.background, Some(renderer.fills[0].0))
       assert_eq(palette.radius, Some(renderer.fills[0].1))
       assert_eq(palette.radius, Some(renderer.strokes[0].2))
-      assert_eq(palette.color, Some(renderer.text[0].color))
+      assert_eq(state_test_color(root, kind), Some(renderer.text[0].color))
       assert_eq(root.frame_stats().layout_count, counts.layout_count)
       assert_eq(root.frame_stats().layout_pass_count, counts.layout_pass_count)
       assert_eq(measures.val, measured)
@@ -102,7 +102,7 @@ test "active state patches compose after defaults and retain explicit hover prop
     assert_eq(pressed.background, Some(hovered))
     assert_eq(pressed.stroke_color, Some(border))
     assert_eq(pressed.stroke_width, Some(4.0))
-    assert_eq(pressed.color, Some(@foundation.Color::white()))
+    assert_eq(state_test_color(root, kind), Some(@foundation.Color::white()))
     assert_eq(pressed.radius, Some(if kind == 2 { 9.0 } else { 2.0 }))
     assert_eq(pressed.background, Some(renderer.fills[0].0))
     assert_eq(pressed.radius, Some(renderer.fills[0].1))
@@ -115,13 +115,13 @@ test "active state patches compose after defaults and retain explicit hover prop
     assert_eq(released.background, Some(hovered))
     assert_eq(released.stroke_color, Some(border))
     assert_eq(released.stroke_width, Some(4.0))
-    assert_eq(released.color, Some(focused))
+    assert_eq(state_test_color(root, kind), Some(focused))
     assert_eq(released.radius, Some(if kind == 2 { 9.0 } else { 1.0 }))
     root.pointer_leave()
     root.paint(renderer, size~)
     let no_hover = root.snapshot().unwrap().tree.nodes[0].computed_style.unwrap()
     assert_eq(no_hover.background, Some(background))
-    assert_eq(no_hover.color, Some(focused))
+    assert_eq(state_test_color(root, kind), Some(focused))
     assert_eq(
       no_hover.stroke_width,
       initial.computed_style.unwrap().stroke_width,
@@ -138,7 +138,7 @@ test "active state patches compose after defaults and retain explicit hover prop
 }
 
 ///|
-test "disabled feedback fades custom base colors and applies only disabled patches" {
+test "disabled feedback respects explicit flex colors and fades inline controls" {
   let background = @foundation.Color::accent()
   let style = @style.BoxStyle()
     .width(100.0)
@@ -174,10 +174,20 @@ test "disabled feedback fades custom base colors and applies only disabled patch
       let node = root.snapshot().unwrap().tree.nodes[0]
       let palette = node.computed_style.unwrap()
       assert_eq(node.state, ControlState(disabled=true))
-      assert_eq(palette.background, Some({ ..background, a: 0.45, }))
+      assert_eq(
+        palette.background,
+        Some({ ..background, a: if kind == 0 { 1.0 } else { 0.45 }, }),
+      )
       assert_eq(palette.background, Some(renderer.fills[0].0))
-      assert_eq(palette.color.unwrap().a, if patch { 1.0 } else { 0.45 })
-      assert_eq(palette.color, Some(renderer.text[0].color))
+      assert_eq(
+        state_test_color(root, kind).unwrap().a,
+        if patch || kind == 0 {
+          1.0
+        } else {
+          0.45
+        },
+      )
+      assert_eq(state_test_color(root, kind), Some(renderer.text[0].color))
       assert_eq(palette.stroke_width, Some(if patch { 0.0 } else { 3.0 }))
       assert_eq(renderer.strokes.length(), if patch { 0 } else { 1 })
       assert_eq(

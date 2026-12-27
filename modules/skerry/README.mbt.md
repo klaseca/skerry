@@ -944,8 +944,8 @@ test {
   ignore(
     @skerry.App(light_theme=light, dark_theme=dark, content=fn() {
       @elements.column() <| [
-        @controls.button("Theme color").style(@controls.ButtonStyle().surface(shared)).build(),
-        @controls.button("Fixed color").style(@controls.ButtonStyle().surface(fixed)).build(),
+        @controls.button("Theme color").style(@style.FlexStyle().surface(shared)).build(),
+        @controls.button("Fixed color").style(@style.FlexStyle().surface(fixed)).build(),
       ]
     }),
   )
@@ -982,9 +982,10 @@ to BoxStyle stores a snapshot. Pass the key itself to follow theme changes.
 Buttons, checkboxes and radio indicators also use state colors. By default,
 `control_hover_token` and `control_pressed_token` derive from the current
 `control_surface_token`. Pressing with the keyboard or pointer uses the same
-pressed color. The disabled keys `disabled_control_surface_token`,
+pressed color. Checkboxes and radio indicators use `disabled_control_surface_token`,
 `disabled_text_token`, `disabled_border_token` and `disabled_accent_token`
-use 45% of the corresponding base color's alpha. Override any of these keys
+for their disabled state. These keys default to 45% of the corresponding base
+color's alpha. Buttons instead apply opacity to the whole control. Override any of these keys
 independently with e.g. `Theme().token(@style.control_hover_token, color)`.
 Changing the hover color leaves the pressed color independent.
 
@@ -1089,7 +1090,8 @@ request a frame when it returns true; `needs_layout()` distinguishes metric chan
 Controls resolve built-in token defaults and automatic interaction feedback,
 then declarations of the matching concrete type in order, then the local style.
 Each declaration applies its normal properties followed by its active states.
-Disabled normal colors fade once; explicit disabled colors remain literal.
+Disabled controls apply only normal and disabled declarations. The standard
+button dims its background, label and any custom children.
 
 `CheckboxStyle` and `RadioStyle` contain `indicator: BoxStyle`, `label: TextStyle`
 and an independent `marker_color`. Their `frame` sets the whole control's metrics
@@ -1187,10 +1189,18 @@ Changing the font can also require layout.
 
 `@controls.button` uses the theme's control surface and text colors. Its
 label doubles as its accessible name, including when a signal changes.
-Use `ButtonStyle` locally or add it to `Styles` for a whole scope.
+The factory requires a label and returns a headless button with a Text child.
+Put required arguments on the factory so missing values are caught at compile time.
+Use builder methods for optional configuration. For an icon or multiple text
+children, supply an explicit accessible name.
+
+Set `@controls.button_token` to style button rows in a scope and
+`@controls.button_label_token` for their Text children. These rules apply
+automatically. Put hover, press and focus colors on the row so the label
+inherits them. An explicit label color overrides the inherited color.
 
 In this example, import `"klaseca/skerry/elements" @typed` alongside the legacy elements.
-Return a concrete `@controls.Button` or `@headless.Button` from helpers so
+Return a concrete `@headless.Button` from helpers so
 callers can attach handlers without forwarding arguments. Each
 `.style()` call adds a separate declaration. In `.style(a).style(b)`, a normal
 background in `b` overrides a hover background in `a`. With `.style(a.merge(b))`,
@@ -1205,20 +1215,20 @@ contents decorative. Nested interactive children are unsupported.
 
 ```mbt check
 ///|
-fn primary_button(title : String) -> @controls.Button {
-  let accent = @style.BoxStyle()
+fn primary_button(title : String) -> @headless.Button {
+  let accent = @style.FlexStyle()
     .background(@style.accent_token)
     .color(@style.on_accent_token)
-  @controls.button(title).style(@controls.ButtonStyle().surface(accent))
+  @controls.button(title).style(accent)
 }
 
 ///|
 test {
   let count = @reactive.signal(0)
   let add = fn() { count.update(n => n + 1) }
-  let compact = @style.BoxStyle().padding(@foundation.Insets::all(4.0))
+  let compact = @style.FlexStyle().padding(@foundation.Insets::all(4.0))
   let action = primary_button("Add")
-    .style(@controls.ButtonStyle().surface(compact))
+    .style(compact)
     .on_click(add)
   let style = @elements.FlexStyle().spacing(6.0)
   let icon = @headless.Button::root().style(style).child(@typed.text("+"))
@@ -1274,6 +1284,22 @@ Opacity affects painting only. A fully transparent element still participates
 in layout, hit testing and keyboard focus. Use `.disabled(true)` to disable
 interaction. Headless buttons leave the visual treatment to the caller.
 
+```mbt check
+///|
+test {
+  let custom = @style.FlexStyle()
+    .background(@style.accent_token)
+    .color(@style.on_accent_token)
+    .disabled(
+      @style.Appearance()
+      .opacity(1.0)
+      .background(@style.surface_token)
+      .color(@style.muted_text_token),
+    )
+  ignore(@controls.button("Save").style(custom).disabled(true))
+}
+```
+
 Custom renderers implement `SceneRenderer::with_opacity(opacity, draw)`.
 Multiply the current opacity by the supplied value, invoke `draw()` synchronously,
 then restore the previous opacity. Apply the multiplier to colors, text and images.
@@ -1282,14 +1308,14 @@ opacity is below 1. Use `fill_rect` for backgrounds inside custom painters.
 
 ### Concrete component styles and defaults
 
-Factories accept their concrete styles: ButtonStyle, TextInputStyle,
-CheckboxStyle, RadioStyle and TextStyle. Rows, columns and radio-group containers
-use FlexStyle. BoxStyle is the reusable surface/frame fragment. FlexStyle owns
+Buttons, rows, columns and radio-group containers use FlexStyle.
+Text inputs, checkboxes, radio buttons and text use TextInputStyle,
+CheckboxStyle, RadioStyle and TextStyle respectively. BoxStyle is the reusable surface/frame fragment. FlexStyle owns
 spacing/justify_content/align_items; grow/shrink/align_self describe an item and
 remain in the common box fragment.
 
 Style constructors take no arguments. Configure properties and parts through
-methods, for example `ButtonStyle().surface(shared).label(label)`. Repeated
+methods, for example `TextInputStyle().surface(shared).text(label)`. Repeated
 fragment setters merge their supplied fields; omitted properties stay unchanged.
 
 ```mbt check
@@ -1304,7 +1330,7 @@ test {
     .caret_color(@style.accent_token)
   ignore(@legacy.text_input(placeholder="Name", style=field))
   ignore(
-    @controls.button("Save").style(@controls.ButtonStyle().surface(surface).label(label)).build(),
+    @controls.button("Save").style(@style.FlexStyle().surface(surface)).build(),
   )
   ignore(
     @elements.column(
@@ -1323,11 +1349,8 @@ one ordered collection:
 ///|
 test {
   let styles = @style.Styles()
-    .add(
-      @controls.ButtonStyle().surface(
-        @style.BoxStyle().height(44.0).radius(22.0),
-      ),
-    )
+    .set(@controls.button_token, @style.FlexStyle().height(44.0).radius(22.0))
+    .set(@controls.button_label_token, @style.TextStyle().align(TextCenter))
     .add(
       @legacy.TextInputStyle().surface(
         @style.BoxStyle().height(44.0).radius(12.0),
@@ -1346,7 +1369,7 @@ test {
       },
     ),
   )
-  let buttons : ReadOnlyArray[@controls.ButtonStyle] = styles.get()
+  let buttons : ReadOnlyArray[@style.FlexStyle] = styles.get(token=@controls.button_token)
   assert_eq(buttons.length(), 1)
 }
 ```
@@ -1375,8 +1398,8 @@ test {
   ignore(
     @skerry.App(content=fn() {
       @view.style_scope(
-        styles=@style.Styles().add(
-          @controls.ButtonStyle().surface(@style.BoxStyle().radius(12.0)),
+        styles=@style.Styles().set(
+          @controls.button_token, @style.FlexStyle().radius(12.0),
         ),
       ) <| fn() { @controls.button("Save") }
     }),
@@ -1590,9 +1613,7 @@ hover, pressed, focused and disabled appearances. Use paint-only overrides on
 
 ```mbt nocheck
 ///|
-let button_style = @controls.ButtonStyle().surface(
-  @style.BoxStyle()
-  .background(@foundation.Color::accent())
+let button_style = @style.FlexStyle().background(@foundation.Color::accent())
   .stroke(@foundation.Color::black(), width=1.0)
   .hovered(
     @style.Appearance().background(@foundation.Color::rgb(r=40, g=130, b=230)),
@@ -1605,8 +1626,7 @@ let button_style = @controls.ButtonStyle().surface(
     @style.Appearance()
     .background(@foundation.Color::rgb(r=220, g=225, b=235))
     .color(@foundation.Color::rgb(r=100, g=110, b=125)),
-  ),
-)
+  )
 ```
 
 Built-in buttons, text inputs, checkbox/radio indicators and the Select field
@@ -1635,7 +1655,7 @@ test {
     width=3.0,
     offset=1.0,
   )
-  ignore(@controls.button("Save").style(@controls.ButtonStyle().focus_visible(focus)))
+  ignore(@controls.button("Save").style(@style.FlexStyle().focus_visible(focus)))
   ignore(
     @legacy.text_input(
       style=@legacy.TextInputStyle().surface(@style.BoxStyle().focus_visible(focus)),
@@ -1643,7 +1663,7 @@ test {
   )
   let hidden = @style.Appearance().outline(@style.accent_token, width=0.0)
   ignore(
-    @controls.button("Custom focus").style(@controls.ButtonStyle().focus_visible(hidden)).build(),
+    @controls.button("Custom focus").style(@style.FlexStyle().focus_visible(hidden)).build(),
   )
 }
 ```
@@ -1672,10 +1692,12 @@ Explicit hover properties also survive focus/press defaults, until an explicit
 later-state property overrides them.
 
 Disabled controls, including descendants of a disabled ancestor, start with
-their disabled defaults. Explicit base colors fade to 45% of their original
-alpha before explicit disabled overrides apply. Other state overrides do not
-participate. Explicit disabled colors
-replace the fade literally. `stroke(..., width=0.0)` hides only the surface stroke.
+their disabled defaults. The standard button applies 0.45 opacity even when
+you customize its background and label colors. Set the disabled opacity to
+1.0 to display custom disabled colors at their original alpha.
+Checkboxes, radio buttons and legacy controls fade explicit base colors to
+45% of their original alpha before applying explicit disabled overrides.
+Other state overrides do not participate. `stroke(..., width=0.0)` hides only the surface stroke.
 Use `outline(..., width=0.0)` to hide the separate outline on the base or a state.
 Checkbox/radio background, stroke and outline apply to the indicator, and `color` applies
 to the label. Radius applies to buttons, checkbox indicators and text inputs;
@@ -1790,7 +1812,7 @@ fragments. Container arrangement belongs to FlexStyle.
 | Row/Column | FlexStyle | Surface/frame, spacing and child arrangement |
 | ScrollView | BoxStyle | Viewport surface/padding; child controls content layout |
 | Image | ImageStyle | Frame and surface, image fitting and alignment |
-| Button | ButtonStyle | Surface and label |
+| Button | FlexStyle and TextStyle | `button_token` and `button_label_token` |
 | Checkbox/Radio | CheckboxStyle/RadioStyle | Frame, label, indicator size/appearance, gap and marker |
 | TextInput | TextInputStyle | Surface, edited text, placeholder, caret and selection |
 | Select | SelectStyle | Field, label/placeholder, floating list, option and selected option |
@@ -2343,9 +2365,7 @@ let input = @legacy.text_input(
 )
 
 ///|
-let button = @controls.button("Run").style(@controls.ButtonStyle().surface(
-    @style.BoxStyle().width(120.0).height(44.0).shrink(0.0),
-  )).build()
+let button = @controls.button("Run").style(@style.FlexStyle().width(120.0).height(44.0).shrink(0.0)).build()
 
 ///|
 let toolbar = @elements.row(

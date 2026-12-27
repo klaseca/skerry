@@ -62,9 +62,52 @@ test "styled button shares its applied text with button semantics" {
     title.set(label)
     ignore(root.record_scene(size=Size(width=180.0, height=50.0)))
     let nodes = root.snapshot().unwrap().tree.nodes
-    assert_eq(nodes.length(), 1)
-    assert_eq(nodes[0].component_name, "Button")
+    assert_eq(nodes.length(), 2)
+    assert_eq(nodes[0].components[0].name, "Button")
+    assert_eq(nodes[1].semantics, None)
     assert_eq(nodes[0].semantics, Some(Button(name=label, can_activate=true)))
+  }
+}
+
+///|
+test "button tokens style only their parts and allow explicit names and local overrides" {
+  let title = @reactive.signal("Save")
+  let font = @foundation.FontSpec::default().size(22.0)
+  let root = @runtime.mount(
+    fn() {
+      @typed.column().children([
+        @controls.button(title)
+        .accessible_name("Save document")
+        .style(@typed.FlexStyle().radius(4.0)),
+        @typed.row().child(@typed.text("Plain")),
+      ])
+    },
+    theme=Theme(
+      styles=@style.Styles()
+        .set(
+          @controls.button_token,
+          @typed.FlexStyle().height(64.0).radius(9.0),
+        )
+        .set(@controls.button_label_token, @typed.TextStyle().font(font)),
+    ),
+    text_layout_system=test_text_layout_system(),
+  )
+  defer root.dispose()
+  let renderer = StyleRecorder()
+  for value in ["Save", "Update"] {
+    title.set(value)
+    root.paint(renderer, size=Size(width=240.0, height=140.0))
+    let nodes = root.snapshot().unwrap().tree.nodes
+    assert_eq(nodes[1].frame.size.height, 64.0)
+    assert_eq(nodes[1].computed_style.unwrap().radius, Some(4.0))
+    assert_eq(
+      nodes[1].semantics,
+      Some(Button(name="Save document", can_activate=false)),
+    )
+    assert_eq(renderer.text[0].text, value)
+    assert_eq(renderer.text[0].font, font)
+    assert_eq(nodes[3].computed_style.unwrap().radius, None)
+    assert_not_eq(renderer.text[1].font, font)
   }
 }
 
@@ -72,11 +115,11 @@ test "styled button shares its applied text with button semantics" {
 test "typed button keeps style layers and callbacks local to each builder" {
   let calls = Ref(0)
   let base = @controls.button("Save")
-    .style(@controls.ButtonStyle().surface(@style.BoxStyle().radius(12.0)))
+    .style(@style.FlexStyle().radius(12.0))
     .on_click(fn() { calls.val += 1 })
   let compact = base
     .disabled(false)
-    .style(@controls.ButtonStyle().surface(@style.BoxStyle().height(28.0)))
+    .style(@style.FlexStyle().height(28.0))
     .on_click(fn() { calls.val += 10 })
   let root = @runtime.mount(
     fn() { @typed.column().children([base, compact]) },
@@ -86,10 +129,10 @@ test "typed button keeps style layers and callbacks local to each builder" {
   let size = @foundation.Size(width=140.0, height=100.0)
   ignore(root.record_scene(size~))
   let nodes = root.snapshot().unwrap().tree.nodes
-  assert_not_eq(nodes[1].id, nodes[2].id)
-  assert_eq(nodes[2].computed_style.unwrap().radius, Some(12.0))
-  assert_eq(nodes[2].frame.size.height, 28.0)
-  for index in [1, 2] {
+  assert_not_eq(nodes[1].id, nodes[3].id)
+  assert_eq(nodes[3].computed_style.unwrap().radius, Some(12.0))
+  assert_eq(nodes[3].frame.size.height, 28.0)
+  for index in [1, 3] {
     let point = nodes[index].frame.origin
     assert_true(
       root.click_at(size~, point=Point(x=point.x + 4.0, y=point.y + 4.0)),

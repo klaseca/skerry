@@ -74,17 +74,17 @@ test "unified scopes keep application overlays across a new base theme and can i
   let green = @foundation.Color::rgb(r=40, g=170, b=80)
   let local_theme = @style.Theme(
     palette={ ..Palette(), accent: green, },
-    styles=@style.Styles().add(
-      @controls.ButtonStyle().surface(@style.BoxStyle().height(70.0)),
+    styles=@style.Styles().set(
+      @controls.button_token,
+      @style.FlexStyle().height(70.0),
     ),
   )
   let root = @runtime.mount(
     fn() {
       @view.style_scope(
-        styles=@style.Styles().add(
-          @controls.ButtonStyle().surface(
-            @style.BoxStyle().height(54.0).background(@style.accent_token),
-          ),
+        styles=@style.Styles().set(
+          @controls.button_token,
+          @style.FlexStyle().height(54.0).background(@style.accent_token),
         ),
       ) <| fn() {
         @elements.column([
@@ -96,17 +96,16 @@ test "unified scopes keep application overlays across a new base theme and can i
           }),
           @view.style_scope(light_theme=local_theme, fn() {
             @controls.button("local")
-            .style(
-              @controls.ButtonStyle().surface(@style.BoxStyle().height(31.0)),
-            )
+            .style(@style.FlexStyle().height(31.0))
             .build()
           }),
         ])
       }
     },
     theme=Theme(
-      styles=@style.Styles().add(
-        @controls.ButtonStyle().surface(@style.BoxStyle().height(40.0)),
+      styles=@style.Styles().set(
+        @controls.button_token,
+        @style.FlexStyle().height(40.0),
       ),
     ),
     text_layout_system=test_text_layout_system(),
@@ -116,10 +115,10 @@ test "unified scopes keep application overlays across a new base theme and can i
   root.paint(renderer, size=Size(width=240.0, height=240.0))
   let nodes = root.snapshot().unwrap().tree.nodes
   assert_eq(nodes[1].frame.size.height, 54.0)
-  assert_eq(nodes[2].frame.size.height, 70.0)
-  assert_eq(nodes[3].frame.size.height, 31.0)
-  for i in 1..<4 {
-    let expected = if i == 2 {
+  assert_eq(nodes[3].frame.size.height, 70.0)
+  assert_eq(nodes[5].frame.size.height, 31.0)
+  for i in [1, 3, 5] {
+    let expected = if i == 3 {
       local_theme.resolve(@style.control_surface_token)
     } else {
       green
@@ -165,7 +164,9 @@ test "equal App themes still switch subtree variants and settle before wakeup" {
         (
           root.color_scheme(),
           computed.background,
-          computed.font.unwrap().point_size(),
+          snapshot.tree.nodes[1].computed_style.unwrap().font
+          .unwrap()
+          .point_size(),
         ),
       )
     }
@@ -357,7 +358,7 @@ test "control decoration tokens and plain input colors use the same concrete pal
 }
 
 ///|
-test "disabled token colors fade once and explicit state overrides remain literal" {
+test "disabled token colors respect the explicit state and control defaults" {
   let key = @style.ThemeToken("Control", fallback=@foundation.Color::accent())
   let color = @foundation.Color::rgba(r=120, g=150, b=180, a=200)
   let theme = @style.Theme(palette=@style.Palette::dark()).token(key, color)
@@ -377,8 +378,14 @@ test "disabled token colors fade once and explicit state overrides remain litera
     let renderer = StyleRecorder()
     root.paint(renderer, size=Size(width=150.0, height=50.0))
     let computed = root.snapshot().unwrap().tree.nodes[0].computed_style.unwrap()
-    assert_eq(computed.background, Some({ ..color, a: color.a * 0.45, }))
-    assert_eq(computed.color, Some(theme.resolve(@style.text_token)))
+    assert_eq(
+      computed.background,
+      Some({ ..color, a: if kind == 0 { color.a } else { color.a * 0.45 }, }),
+    )
+    assert_eq(
+      state_test_color(root, kind),
+      Some(theme.resolve(@style.text_token)),
+    )
     assert_eq(renderer.fills[0].0, computed.background.unwrap())
   }
 }
@@ -393,9 +400,7 @@ test "active state token appearances retheme without losing focus or pointer cap
     .focused(@style.Appearance().color(@style.on_accent_token))
     .pressed(@style.Appearance().stroke(@style.border_token, width=3.0))
   let root = @runtime.mount(
-    fn() {
-      @controls.button("active").style(@controls.ButtonStyle().surface(style))
-    },
+    fn() { @controls.button("active").style(@style.FlexStyle().surface(style)) },
     text_layout_system=test_text_layout_system(),
   )
   defer root.dispose()
@@ -421,7 +426,10 @@ test "active state token appearances retheme without losing focus or pointer cap
   assert_eq(after.focused_node_id, before.focused_node_id)
   assert_eq(after.tree.nodes[0].state, node.state)
   assert_eq(computed.background, Some(dark.resolve(@style.selection_token)))
-  assert_eq(computed.color, Some(dark.resolve(@style.on_accent_token)))
+  assert_eq(
+    after.tree.nodes[1].computed_style.unwrap().color,
+    Some(dark.resolve(@style.on_accent_token)),
+  )
   assert_eq(computed.stroke_color, Some(dark.resolve(@style.border_token)))
   assert_eq(computed.stroke_width, Some(3.0))
   assert_eq(renderer.fills[0].0, dark.resolve(@style.selection_token))
@@ -650,12 +658,12 @@ test "nested partial variants inherit the selected parent instead of the opposit
   root.paint(renderer, size~)
   let before = root.snapshot().unwrap().tree.nodes
   assert_eq(before[1].theme, light)
-  assert_eq(before[2].theme, light)
+  assert_eq(before[3].theme, light)
   app.set_theme_mode(Dark)
   root.paint(renderer, size~)
   let after = root.snapshot().unwrap().tree.nodes
   assert_eq(after[1].theme, dark)
-  assert_eq(after[2].theme, root.theme())
+  assert_eq(after[3].theme, root.theme())
   assert_eq(after[1].id, before[1].id)
   app.set_theme_mode(Light)
   root.paint(renderer, size~)
@@ -668,8 +676,9 @@ test "ordinary parent theme bindings retain effective styles once in both scheme
   let font_size = @reactive.signal(20.0)
   let app = @runtime.App(theme_mode=Light, content=fn() {
     @view.style_scope(
-      styles=@style.Styles().add(
-        @controls.ButtonStyle().surface(@style.BoxStyle().radius(13.0)),
+      styles=@style.Styles().set(
+        @controls.button_token,
+        @style.FlexStyle().radius(13.0),
       ),
     ) <| fn() {
       let font_theme = @reactive.bind(fn() {
@@ -690,7 +699,9 @@ test "ordinary parent theme bindings retain effective styles once in both scheme
   root.paint(renderer, size~)
   let before = root.snapshot().unwrap().tree.nodes[0]
   assert_eq(
-    (before.theme.styles.get() : ReadOnlyArray[@controls.ButtonStyle]).length(),
+    (
+      before.theme.styles.get(token=@controls.button_token) :
+      ReadOnlyArray[@style.FlexStyle]).length(),
     1,
   )
   assert_eq(before.computed_style.unwrap().radius, Some(13.0))
@@ -699,7 +710,9 @@ test "ordinary parent theme bindings retain effective styles once in both scheme
   root.paint(renderer, size~)
   let after = root.snapshot().unwrap().tree.nodes[0]
   assert_eq(
-    (after.theme.styles.get() : ReadOnlyArray[@controls.ButtonStyle]).length(),
+    (
+      after.theme.styles.get(token=@controls.button_token) :
+      ReadOnlyArray[@style.FlexStyle]).length(),
     1,
   )
   assert_eq(
@@ -707,6 +720,11 @@ test "ordinary parent theme bindings retain effective styles once in both scheme
     @style.Theme(palette=@style.Palette::dark()).tokens,
   )
   assert_eq(after.computed_style.unwrap().radius, Some(13.0))
-  assert_eq(after.computed_style.unwrap().font.unwrap().point_size(), 24.0)
+  assert_eq(
+    root.snapshot().unwrap().tree.nodes[1].computed_style.unwrap().font
+    .unwrap()
+    .point_size(),
+    24.0,
+  )
   assert_eq(after.id, before.id)
 }

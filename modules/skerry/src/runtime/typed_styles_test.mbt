@@ -276,21 +276,19 @@ test "nonfinite and negative indicator geometry produces empty finite boxes" {
 }
 
 ///|
-test "text parts override surface states inside a layer while later layers still win" {
+test "button text inherits surface states until the label token sets a color" {
   let red = @foundation.Color::rgb(r=180, g=20, b=30)
   let blue = @foundation.Color::rgb(r=20, g=40, b=180)
   let green = @foundation.Color::rgb(r=20, g=180, b=40)
   let root = @runtime.mount(
     fn() { @controls.button("Button") },
     theme=Theme(
-      styles=@style.Styles().add(
-        @controls.ButtonStyle()
-        .surface(@style.BoxStyle().hovered(@style.Appearance().color(red)))
-        .label(
-          @elements.TextStyle()
-          .color(blue)
-          .pressed(@elements.TextAppearance().color(green)),
-        ),
+      styles=@style.Styles().set(
+        @controls.button_token,
+        @style.FlexStyle()
+        .color(blue)
+        .hovered(@style.Appearance().color(red))
+        .pressed(@style.Appearance().color(green)),
       ),
     ),
     text_layout_system=test_text_layout_system(),
@@ -298,17 +296,20 @@ test "text parts override surface states inside a layer while later layers still
   defer root.dispose()
   let size = @foundation.Size(width=200.0, height=50.0)
   let renderer = StyleRecorder()
-  ignore(root.pointer_move(size~, point=Point(x=5.0, y=5.0)))
   root.paint(renderer, size~)
   assert_eq(renderer.text[0].color, blue)
+  ignore(root.pointer_move(size~, point=Point(x=5.0, y=5.0)))
+  root.paint(renderer, size~)
+  assert_eq(renderer.text[0].color, red)
   assert_true(root.pointer_down(size~, point=Point(x=5.0, y=5.0)))
   root.paint(renderer, size~)
   assert_eq(renderer.text[0].color, green)
   let theme = root.theme()
   root.set_theme({
     ..theme,
-    styles: theme.styles.add(
-      @controls.ButtonStyle().label(@elements.TextStyle().color(red)),
+    styles: theme.styles.set(
+      @controls.button_label_token,
+      @elements.TextStyle().color(red),
     ),
   })
   root.paint(renderer, size~)
@@ -444,7 +445,7 @@ test "nested concrete composition contracts forward root and child field styles"
 test "a self-typed field selector terminates and retains the original node" {
   let original = @controls.button("Button")
     .style(
-      @controls.ButtonStyle()
+      @style.FlexStyle()
       .surface(@style.BoxStyle().radius(13.0))
       .select(fn(value) { value }),
     )
@@ -469,7 +470,7 @@ test "a self-typed field selector terminates and retains the original node" {
 ///|
 #derive(Eq, Debug)
 pub struct ButtonChrome {
-  button : @controls.ButtonStyle
+  button : @style.FlexStyle
 }
 
 ///|
@@ -496,18 +497,18 @@ test "a user style can wrap a built-in control without codecs keys or paint type
   let clicks = Ref(0)
   let button = @controls.button("Button")
     .on_click(fn() { clicks.val += 1 })
-    .style(ButtonChrome::{ button: ButtonStyle(), }.select(s => s.button))
+    .style(ButtonChrome::{ button: @style.FlexStyle(), }.select(s => s.button))
     .build()
   let decorated = button
   let root = @runtime.mount(
     fn() { decorated },
     theme=Theme(
       styles=@style.Styles().add(ButtonChrome::{
-        button: @controls.ButtonStyle()
+        button: @style.FlexStyle()
         .surface(
           @style.BoxStyle().radius(15.0).background(@foundation.Color::black()),
         )
-        .label(@elements.TextStyle().color(@foundation.Color::white())),
+        .color(@foundation.Color::white()),
       }),
     ),
     text_layout_system=test_text_layout_system(),

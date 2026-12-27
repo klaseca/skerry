@@ -1,4 +1,11 @@
 ///|
+// A composed button paints its label on a separate text node.
+fn state_test_color(root : @runtime.UiRoot, kind : Int32) -> @foundation.Color? {
+  let nodes = root.snapshot().unwrap().tree.nodes
+  nodes[if kind == 0 { 1 } else { 0 }].computed_style.unwrap().color
+}
+
+///|
 fn control_test_style() -> @style.BoxStyle {
   @style.BoxStyle()
   .width(100.0)
@@ -38,7 +45,7 @@ fn state_test_control(
   match kind {
     0 =>
       @controls.button("button")
-      .style(@controls.ButtonStyle().surface(style))
+      .style(@style.FlexStyle().surface(style))
       .on_click(fn() { () })
       .disabled(disabled)
       .build()
@@ -105,14 +112,17 @@ test "all built-in controls share state palettes and paint-only pointer transiti
       palette.background,
       Some(@foundation.Color::rgb(r=60, g=70, b=80)),
     )
-    assert_eq(palette.color, Some(@foundation.Color::rgb(r=90, g=100, b=110)))
+    assert_eq(
+      state_test_color(root, kind),
+      Some(@foundation.Color::rgb(r=90, g=100, b=110)),
+    )
     assert_eq(
       palette.stroke_color,
       Some(@foundation.Color::rgb(r=120, g=130, b=140)),
     )
     assert_eq(palette.stroke_width, Some(4.0))
     assert_eq(palette.background, Some(renderer.fills[0].0))
-    assert_eq(palette.color, Some(renderer.text[0].color))
+    assert_eq(state_test_color(root, kind), Some(renderer.text[0].color))
     assert_eq(palette.stroke_color, Some(renderer.strokes[0].0))
     assert_eq(palette.stroke_width, Some(renderer.strokes[0].1))
     assert_true(root.pointer_up(size~, point=Point(x=10.0, y=10.0)))
@@ -141,7 +151,7 @@ test "dragging outside clears pressed but retains capture and never activates an
       @elements.column(
         Array::makei(2, index => {
           @controls.button("button")
-          .style(@controls.ButtonStyle().surface(control_test_style()))
+          .style(@style.FlexStyle().surface(control_test_style()))
           .on_click(fn() { clicks.push(index) })
           .build()
         }),
@@ -162,8 +172,8 @@ test "dragging outside clears pressed but retains capture and never activates an
   root.paint(renderer, size~)
   let nodes = root.snapshot().unwrap().tree.nodes
   assert_false(nodes[1].state.hovered || nodes[1].state.pressed)
-  assert_true(nodes[2].state.hovered)
-  assert_false(nodes[2].state.pressed)
+  assert_true(nodes[3].state.hovered)
+  assert_false(nodes[3].state.pressed)
   assert_true(root.pointer_move(size~, point=inside))
   root.paint(renderer, size~)
   assert_true(root.snapshot().unwrap().tree.nodes[1].state.pressed)
@@ -191,7 +201,7 @@ test "activation key press is paint-only and ends on matching keyup blur and rem
     fn() {
       @view.show(fn() { visible.get() }, fn() {
         @controls.button("button")
-        .style(@controls.ButtonStyle().surface(control_test_style()))
+        .style(@style.FlexStyle().surface(control_test_style()))
         .on_click(fn() { clicks.val += 1 })
         .build()
       })
@@ -274,10 +284,7 @@ test "disabled appearance wins for local and ancestor disabled controls" {
         node.computed_style.unwrap().background,
         Some(renderer.fills[0].0),
       )
-      assert_eq(
-        node.computed_style.unwrap().color,
-        Some(renderer.text[0].color),
-      )
+      assert_eq(state_test_color(root, kind), Some(renderer.text[0].color))
       assert_eq(node.computed_style.unwrap().stroke_width, Some(0.0))
       assert_eq(renderer.strokes.length(), 0)
       assert_eq(root.frame_stats().layout_count, layouts)
@@ -305,9 +312,11 @@ test "default disabled palette fades descendants and only action controls shade 
     disabled.paint(renderer, size~)
     let node = disabled.snapshot().unwrap().tree.nodes[1]
     assert_true(node.state.disabled)
-    assert_eq(node.computed_style.unwrap().background.unwrap().a, 0.45)
-    assert_eq(node.computed_style.unwrap().color.unwrap().a, 0.45)
-    assert_eq(renderer.fills[0].0.a, 0.45)
+    let style = node.computed_style.unwrap()
+    let opacity = style.opacity.unwrap_or(1.0)
+    assert_eq(style.background.unwrap().a * opacity, 0.45)
+    assert_eq(renderer.text[0].color.a * opacity, 0.45)
+    assert_eq(renderer.fills[0].0.a * opacity, 0.45)
     enabled.paint(renderer, size~)
     let base = renderer.fills[0].0
     ignore(enabled.pointer_move(size~, point=Point(x=10.0, y=10.0)))
@@ -335,7 +344,7 @@ test "default disabled palette fades descendants and only action controls shade 
 test "component instances have independent pointer keyboard and focus states in two roots" {
   let create = fn() {
     @controls.button("shared")
-    .style(@controls.ButtonStyle().surface(control_test_style()))
+    .style(@style.FlexStyle().surface(control_test_style()))
     .on_click(fn() { () })
     .build()
   }
@@ -383,11 +392,7 @@ test "stationary pointer follows scroll geometry and never hovers content throug
         @elements.column(
           Array::makei(3, _ => {
             @controls.button("button")
-            .style(
-              @controls.ButtonStyle().surface(
-                @style.BoxStyle().height(40.0).shrink(0.0),
-              ),
-            )
+            .style(@style.FlexStyle().height(40.0).shrink(0.0))
             .build()
           }),
         ),
@@ -407,8 +412,8 @@ test "stationary pointer follows scroll geometry and never hovers content throug
   root.paint(renderer, size~)
   let nodes = root.snapshot().unwrap().tree.nodes
   assert_false(nodes[2].state.hovered || nodes[2].state.pressed)
-  assert_true(nodes[3].state.hovered)
-  assert_false(nodes[3].state.pressed)
+  assert_true(nodes[4].state.hovered)
+  assert_false(nodes[4].state.pressed)
   assert_true(root.pointer_move(size~, point=Point(x=95.0, y=10.0)))
   root.paint(renderer, size~)
   for node in root.snapshot().unwrap().tree.nodes {
@@ -427,7 +432,7 @@ test "keyed reorder and removal reconcile hovered and pressed node identities" {
     fn() {
       @view.for_each(fn() { keys.get() }, fn(key) { key }, fn(key) {
         @controls.button("button")
-        .style(@controls.ButtonStyle().surface(control_test_style()))
+        .style(@style.FlexStyle().surface(control_test_style()))
         .on_click(fn() { clicks.push(key()) })
         .on_pointer_cancel(fn() { cancelled.val += 1 })
         .build()
@@ -444,14 +449,14 @@ test "keyed reorder and removal reconcile hovered and pressed node identities" {
   keys.set([2, 1])
   root.paint(renderer, size~)
   let nodes = root.snapshot().unwrap().tree.nodes
-  assert_eq(nodes[2].id, id)
-  assert_true(nodes[2].state.focused)
-  assert_false(nodes[2].state.pressed || nodes[2].state.hovered)
+  assert_eq(nodes[3].id, id)
+  assert_true(nodes[3].state.focused)
+  assert_false(nodes[3].state.pressed || nodes[3].state.hovered)
   assert_true(nodes[1].state.hovered)
   assert_false(nodes[1].state.pressed)
   assert_true(root.pointer_move(size~, point=Point(x=10.0, y=50.0)))
   root.paint(renderer, size~)
-  assert_true(root.snapshot().unwrap().tree.nodes[2].state.pressed)
+  assert_true(root.snapshot().unwrap().tree.nodes[3].state.pressed)
   keys.set([2])
   root.paint(renderer, size~)
   assert_eq(cancelled.val, 1)
@@ -466,7 +471,7 @@ test "disabling a mounted shared control ends its press and reenabling retains o
   let disabled = @reactive.signal(false)
   let cancels = Ref(0)
   let shared = @controls.button("button")
-    .style(@controls.ButtonStyle().surface(control_test_style()))
+    .style(@style.FlexStyle().surface(control_test_style()))
     .on_click(fn() { () })
     .on_pointer_cancel(fn() { cancels.val += 1 })
     .build()
@@ -511,18 +516,10 @@ test "hover projection follows resize translation clipping and z order" {
     fn() {
       @elements.row([
         @controls.button("first")
-        .style(
-          @controls.ButtonStyle().surface(
-            @style.BoxStyle().grow(1.0).min_width(0.0),
-          ),
-        )
+        .style(@style.FlexStyle().grow(1.0).min_width(0.0))
         .build(),
         @controls.button("second")
-        .style(
-          @controls.ButtonStyle().surface(
-            @style.BoxStyle().grow(1.0).min_width(0.0),
-          ),
-        )
+        .style(@style.FlexStyle().grow(1.0).min_width(0.0))
         .build(),
       ])
     },
@@ -537,28 +534,20 @@ test "hover projection follows resize translation clipping and z order" {
     ),
   )
   root.paint(renderer, size=Size(width=100.0, height=50.0))
-  assert_true(root.snapshot().unwrap().tree.nodes[2].state.hovered)
+  assert_true(root.snapshot().unwrap().tree.nodes[3].state.hovered)
   root.paint(renderer, size=Size(width=300.0, height=50.0))
   assert_true(root.snapshot().unwrap().tree.nodes[1].state.hovered)
-  assert_false(root.snapshot().unwrap().tree.nodes[2].state.hovered)
+  assert_false(root.snapshot().unwrap().tree.nodes[3].state.hovered)
   let clipped = @runtime.mount(
     fn() {
       @elements.stack([
         @controls.button("under")
-        .style(
-          @controls.ButtonStyle().surface(
-            @style.BoxStyle().width(100.0).height(40.0),
-          ),
-        )
+        .style(@style.FlexStyle().width(100.0).height(40.0))
         .build(),
         @elements.column(
           [
             @controls.button("over")
-            .style(
-              @controls.ButtonStyle().surface(
-                @style.BoxStyle().width(100.0).height(40.0),
-              ),
-            )
+            .style(@style.FlexStyle().width(100.0).height(40.0))
             .build(),
           ],
           style=@elements.FlexStyle().surface(
@@ -575,12 +564,12 @@ test "hover projection follows resize translation clipping and z order" {
   let size = @foundation.Size(width=150.0, height=50.0)
   ignore(clipped.pointer_move(size~, point=Point(x=25.0, y=10.0)))
   clipped.paint(renderer, size~)
-  assert_true(clipped.snapshot().unwrap().tree.nodes[3].state.hovered)
+  assert_true(clipped.snapshot().unwrap().tree.nodes[4].state.hovered)
   assert_false(clipped.snapshot().unwrap().tree.nodes[1].state.hovered)
   ignore(clipped.pointer_move(size~, point=Point(x=60.0, y=10.0)))
   clipped.paint(renderer, size~)
   assert_true(clipped.snapshot().unwrap().tree.nodes[1].state.hovered)
-  assert_false(clipped.snapshot().unwrap().tree.nodes[3].state.hovered)
+  assert_false(clipped.snapshot().unwrap().tree.nodes[4].state.hovered)
 }
 
 ///|

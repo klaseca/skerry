@@ -61,13 +61,8 @@ test "style tokens have independent identities and preserve declaration order" {
 
 ///|
 test "standard controls accept their own style family through style_token" {
-  let token : @style.StyleToken[@controls.ButtonStyle] = @style.StyleToken(
-    "Save",
-  )
-  let rules = @style.Styles().set(
-    token,
-    @controls.ButtonStyle().surface(@style.BoxStyle().height(64.0)),
-  )
+  let token : @style.StyleToken[@style.FlexStyle] = @style.StyleToken("Save")
+  let rules = @style.Styles().set(token, @style.FlexStyle().height(64.0))
   let root = @runtime.mount(
     fn() { @typed.column().child(@controls.button("Save").style_token(token)) },
     theme=Theme(styles=rules),

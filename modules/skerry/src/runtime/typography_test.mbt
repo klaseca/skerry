@@ -8,9 +8,7 @@ test "theme font measures paints and diagnoses text and every labeled control" {
           "text",
           style=@elements.TextStyle().frame(@style.BoxStyle().shrink(0.0)),
         ),
-        @controls.button("button")
-        .style(@controls.ButtonStyle().surface(@style.BoxStyle().shrink(0.0)))
-        .build(),
+        @controls.button("button").style(@style.FlexStyle().shrink(0.0)).build(),
         @controls.checkbox()
         .label("check")
         .style(@controls.CheckboxStyle().frame(@style.BoxStyle().shrink(0.0)))
@@ -38,11 +36,13 @@ test "theme font measures paints and diagnoses text and every labeled control" {
   }
   for i in 1..<snapshot.tree.nodes.length() {
     let node = snapshot.tree.nodes[i]
-    assert_eq(node.computed_style.unwrap().font, Some(font))
+    if node.component_name != "Row" {
+      assert_eq(node.computed_style.unwrap().font, Some(font))
+    }
     assert_eq(node.specified_style.unwrap().layout.text.font, None)
     assert_eq(
       node.frame.size.height,
-      if node.component_name == "Button" || node.component_name == "TextInput" {
+      if node.component_name == "Row" || node.component_name == "TextInput" {
         46.0
       } else {
         30.0
@@ -431,9 +431,7 @@ test "theme font changes reflow wrapping and scroll extents" {
             "abcdefghij",
             style=@elements.TextStyle().frame(@style.BoxStyle().shrink(0.0)),
           ),
-          @controls.button("last")
-          .style(@controls.ButtonStyle().surface(@style.BoxStyle().shrink(0.0)))
-          .build(),
+          @controls.button("last").style(@style.FlexStyle().shrink(0.0)).build(),
         ]),
       )
     },

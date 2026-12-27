@@ -85,7 +85,7 @@ test "disabling an ancestor cancels capture and blur even if cancel re-enables i
       @elements.column(
         [
           @controls.button("press")
-          .style(@controls.ButtonStyle().surface(control_test_style()))
+          .style(@style.FlexStyle().surface(control_test_style()))
           .on_click(fn() { events.push("click") })
           .on_pointer_cancel(fn() {
             events.push("cancel")
@@ -127,13 +127,13 @@ test "disabled ancestors block underlying pointer targets and skip descendants i
     fn() {
       @elements.stack([
         @controls.button("behind")
-        .style(@controls.ButtonStyle().surface(control_test_style()))
+        .style(@style.FlexStyle().surface(control_test_style()))
         .on_click(fn() { clicks.push("behind") })
         .build(),
         @elements.column(
           [
             @controls.button("front")
-            .style(@controls.ButtonStyle().surface(control_test_style()))
+            .style(@style.FlexStyle().surface(control_test_style()))
             .on_click(fn() { clicks.push("front") })
             .build(),
           ],
@@ -153,8 +153,8 @@ test "disabled ancestors block underlying pointer targets and skip descendants i
   assert_true(root.key_down(test_key_event(KeyEnter)))
   root.paint(StyleRecorder(), size~)
   let snapshot = root.snapshot().unwrap()
-  assert_true(snapshot.tree.nodes[2].disabled)
   assert_true(snapshot.tree.nodes[3].disabled)
+  assert_true(snapshot.tree.nodes[4].disabled)
   assert_eq(snapshot.focused_node_id, Some(snapshot.tree.nodes[1].id))
   disabled.set(false)
   assert_true(root.click_at(size~, point~))
@@ -170,7 +170,7 @@ test "interactive property replaces the local source and ends keyboard presses o
     fn() {
       @view.interactive(
         @controls.button("wrapped")
-        .style(@controls.ButtonStyle().surface(control_test_style()))
+        .style(@style.FlexStyle().surface(control_test_style()))
         .on_click(fn() { clicks.val += 1 })
         .disabled(first)
         .build(),
@@ -343,7 +343,7 @@ test "disable during paint defers snapshots until disabled geometry and appearan
           }),
         ),
         @controls.button("paint")
-        .style(@controls.ButtonStyle().surface(control_test_style()))
+        .style(@style.FlexStyle().surface(control_test_style()))
         .disabled(disabled)
         .build(),
       ])
@@ -468,7 +468,7 @@ test "disabled sources materialize once and input paint snapshots do not call pr
   let source = @reactive.signal(0)
   let reads = Ref(0)
   let view = @controls.button("cold")
-    .style(@controls.ButtonStyle().surface(control_test_style()))
+    .style(@style.FlexStyle().surface(control_test_style()))
     .disabled(
       @reactive.bind(fn() {
         reads.val += 1
@@ -520,11 +520,11 @@ test "all disabled properties commit before invalidation observers can dispatch 
         ),
         @controls.button("one")
         .disabled(disabled)
-        .style(@controls.ButtonStyle().surface(control_test_style()))
+        .style(@style.FlexStyle().surface(control_test_style()))
         .build(),
         @controls.button("two")
         .disabled(disabled)
-        .style(@controls.ButtonStyle().surface(control_test_style()))
+        .style(@style.FlexStyle().surface(control_test_style()))
         .on_click(fn() { clicks.val += 1 })
         .build(),
       ])

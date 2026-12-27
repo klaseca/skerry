@@ -85,11 +85,7 @@ fn form_view(model : FormModel) -> @elements.ScrollView {
         )
         .debug(name="save")
         .on_click(fn() { model.submit() })
-        .style(
-          @controls.ButtonStyle().surface(
-            @style.BoxStyle().width(120.0).height(40.0),
-          ),
-        )
+        .style(@style.FlexStyle().width(120.0).height(40.0))
         .disabled(@reactive.computed(fn() { !model.valid() })),
         @view.interactive(
           on_click=fn() {

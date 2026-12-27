@@ -152,10 +152,10 @@ test "content decorations run in the branch scope and keep their order" {
 test "properties and handlers preserve the concrete builder in either order" {
   let clicks = Ref(0)
   let base = @controls.button("Save").on_click(fn() { clicks.val += 1 })
-  let save : @controls.Button = base
+  let save : @headless.Button = base
     .debug(name="save")
     .clip()
-    .style(@controls.ButtonStyle().surface(@style.BoxStyle().height(32.0)))
+    .style(@style.FlexStyle().height(32.0))
     .on_click(fn() { clicks.val += 10 })
   let root = @runtime.mount(
     fn() { @typed.column().component("Form").children([save, base]) },
@@ -165,10 +165,10 @@ test "properties and handlers preserve the concrete builder in either order" {
   let size = @foundation.Size(width=240.0, height=180.0)
   ignore(root.record_scene(size~))
   let nodes = root.snapshot().unwrap().tree.nodes
-  assert_eq(nodes[1].debug_name, Some("save"))
+  assert_eq(nodes[1].components[0].debug_name, Some("save"))
   assert_eq(nodes[1].frame.size.height, 32.0)
-  assert_eq(nodes[2].debug_name, None)
-  for index in [1, 2] {
+  assert_eq(nodes[3].components[0].debug_name, None)
+  for index in [1, 3] {
     let origin = nodes[index].frame.origin
     assert_true(
       root.click_at(size~, point=Point(x=origin.x + 2.0, y=origin.y + 2.0)),

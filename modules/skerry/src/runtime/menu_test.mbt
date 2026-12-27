@@ -319,11 +319,7 @@ test "outside press closes the full menu chain and consumes the background click
       @elements.stack([
         @controls.button("Background")
         .on_click(fn() { background.val += 1 })
-        .style(
-          @controls.ButtonStyle().surface(
-            @style.BoxStyle().width(640.0).height(480.0),
-          ),
-        )
+        .style(@style.FlexStyle().width(640.0).height(480.0))
         .build(),
         @legacy.menu(
           @controls.button("Actions"),

@@ -27,7 +27,7 @@ test "directly nested theme providers keep the closest theme on the same node" {
   let renderer = StyleRecorder()
   let size = @foundation.Size(width=150.0, height=50.0)
   root.paint(renderer, size~)
-  assert_eq(root.snapshot().unwrap().tree.nodes.length(), 1)
+  assert_eq(root.snapshot().unwrap().tree.nodes.length(), 2)
   assert_eq(root.snapshot().unwrap().tree.nodes[0].theme, dark)
   mode.set(true)
   assert_false(root.needs_frame())

@@ -51,7 +51,7 @@ test "SDL Tab supplies host size and reveals a focused child before the first pa
       @elements.column([
         @elements.fill_box(100.0),
         @controls.button("button")
-        .style(@controls.ButtonStyle().surface(@style.BoxStyle().height(30.0)))
+        .style(@style.FlexStyle().height(30.0))
         .build(),
       ]),
       offset~,

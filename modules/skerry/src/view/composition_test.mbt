@@ -155,11 +155,7 @@ test "for_each updates wrapped content and preserves identity on reorder" {
             renders.val += 1
             @controls.button(item())
             .on_click(fn() { clicked.val = item() })
-            .style(
-              @controls.ButtonStyle().surface(
-                @style.BoxStyle().width(80.0).height(24.0),
-              ),
-            )
+            .style(@style.FlexStyle().width(80.0).height(24.0))
             .build()
           }),
         )

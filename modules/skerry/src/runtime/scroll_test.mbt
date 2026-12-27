@@ -209,11 +209,7 @@ test "scroll offsets clamp per viewport without mutating requested values in pai
 test "translated and clipped views keep identity and use the same paint input geometry" {
   let clicks = Ref(0)
   let button = @controls.button("x")
-    .style(
-      @controls.ButtonStyle().surface(
-        @style.BoxStyle().width(30.0).height(30.0),
-      ),
-    )
+    .style(@style.FlexStyle().width(30.0).height(30.0))
     .on_click(fn() { clicks.val += 1 })
     .build()
   let id = button.node_id_at_path([])
@@ -231,7 +227,7 @@ test "translated and clipped views keep identity and use the same paint input ge
   let node = root.snapshot().unwrap().tree.nodes[1]
   assert_eq(node.frame, Rect(x=20.0, y=10.0, width=30.0, height=30.0))
   assert_eq(node.clip, node.frame)
-  assert_eq(node.debug_name, Some("moved"))
+  assert_eq(node.components[0].debug_name, Some("moved"))
   assert_false(
     root.click_at(
       size=Size(width=100.0, height=100.0),
@@ -254,11 +250,7 @@ test "visible overflow children receive input unless their ancestor clips them" 
     let row = @elements.row(
       [
         @controls.button("")
-        .style(
-          @controls.ButtonStyle().surface(
-            @style.BoxStyle().width(60.0).height(30.0),
-          ),
-        )
+        .style(@style.FlexStyle().width(60.0).height(30.0))
         .on_click(fn() { clicks.push(1) })
         .build(),
       ],
@@ -560,11 +552,7 @@ test "disabled ancestors block painted overflow and explicit clips expose siblin
       @elements.row(
         [
           @controls.button("")
-          .style(
-            @controls.ButtonStyle().surface(
-              @style.BoxStyle().width(60.0).height(30.0),
-            ),
-          )
+          .style(@style.FlexStyle().width(60.0).height(30.0))
           .build(),
         ],
         style=@elements.FlexStyle().surface(@style.BoxStyle().height(10.0)),
@@ -576,11 +564,7 @@ test "disabled ancestors block painted overflow and explicit clips expose siblin
       fn() {
         @elements.stack([
           @controls.button("")
-          .style(
-            @controls.ButtonStyle().surface(
-              @style.BoxStyle().width(60.0).height(30.0),
-            ),
-          )
+          .style(@style.FlexStyle().width(60.0).height(30.0))
           .on_click(fn() { clicks.val += 1 })
           .build(),
           overlay,
@@ -637,9 +621,10 @@ test "scroll extent includes visible layout overflow but excludes clipped descen
       [
         @controls.button("")
         .style(
-          @controls.ButtonStyle().surface(
-            @style.BoxStyle().width(60.0).height(30.0),
-          ),
+          @style.FlexStyle()
+          .padding(@foundation.Insets::all(0.0))
+          .width(60.0)
+          .height(30.0),
         )
         .build(),
       ],

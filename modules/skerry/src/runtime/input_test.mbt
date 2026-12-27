@@ -8,20 +8,12 @@ test "tab and shift tab move keyboard focus" {
         @controls.button("One")
         .on_click(fn() { clicked.push("one") })
         .on_focus(fn() { focused.push("one") })
-        .style(
-          @controls.ButtonStyle().surface(
-            @style.BoxStyle().width(80.0).height(32.0),
-          ),
-        )
+        .style(@style.FlexStyle().width(80.0).height(32.0))
         .build(),
         @controls.button("Two")
         .on_click(fn() { clicked.push("two") })
         .on_focus(fn() { focused.push("two") })
-        .style(
-          @controls.ButtonStyle().surface(
-            @style.BoxStyle().width(80.0).height(32.0),
-          ),
-        )
+        .style(@style.FlexStyle().width(80.0).height(32.0))
         .build(),
       ]
     },
@@ -46,19 +38,11 @@ test "shift tab focuses last element without current focus" {
       @elements.column(style=@elements.FlexStyle().spacing(4.0)) <| [
         @controls.button("One")
         .on_focus(fn() { focused.push("one") })
-        .style(
-          @controls.ButtonStyle().surface(
-            @style.BoxStyle().width(80.0).height(32.0),
-          ),
-        )
+        .style(@style.FlexStyle().width(80.0).height(32.0))
         .build(),
         @controls.button("Two")
         .on_focus(fn() { focused.push("two") })
-        .style(
-          @controls.ButtonStyle().surface(
-            @style.BoxStyle().width(80.0).height(32.0),
-          ),
-        )
+        .style(@style.FlexStyle().width(80.0).height(32.0))
         .build(),
       ]
     },
@@ -77,19 +61,11 @@ test "modified tab does not move keyboard focus" {
       @elements.column(style=@elements.FlexStyle().spacing(4.0)) <| [
         @controls.button("One")
         .on_click(fn() { clicked.push("one") })
-        .style(
-          @controls.ButtonStyle().surface(
-            @style.BoxStyle().width(80.0).height(32.0),
-          ),
-        )
+        .style(@style.FlexStyle().width(80.0).height(32.0))
         .build(),
         @controls.button("Two")
         .on_click(fn() { clicked.push("two") })
-        .style(
-          @controls.ButtonStyle().surface(
-            @style.BoxStyle().width(80.0).height(32.0),
-          ),
-        )
+        .style(@style.FlexStyle().width(80.0).height(32.0))
         .build(),
       ]
     },
@@ -109,11 +85,7 @@ test "focused element ignores unhandled key" {
     fn() {
       @controls.button("Run")
       .on_click(fn() { clicked.val = clicked.val + 1 })
-      .style(
-        @controls.ButtonStyle().surface(
-          @style.BoxStyle().width(80.0).height(32.0),
-        ),
-      )
+      .style(@style.FlexStyle().width(80.0).height(32.0))
     },
     text_layout_system=test_text_layout_system(),
   )
@@ -140,11 +112,7 @@ test "escape clears focus when focused element does not handle it" {
       .on_click(fn() { clicked.val = clicked.val + 1 })
       .on_blur(fn() { blurred.val = blurred.val + 1 })
       .on_pointer_cancel(fn() { cancelled.val += 1 })
-      .style(
-        @controls.ButtonStyle().surface(
-          @style.BoxStyle().width(80.0).height(32.0),
-        ),
-      )
+      .style(@style.FlexStyle().width(80.0).height(32.0))
     },
     text_layout_system=test_text_layout_system(),
   )
@@ -194,11 +162,7 @@ test "pointer up requires a matching press and consumes it once" {
       @elements.column([
         @controls.button("Button")
         .on_click(fn() { clicks.val += 1 })
-        .style(
-          @controls.ButtonStyle().surface(
-            @style.BoxStyle().width(80.0).height(32.0),
-          ),
-        )
+        .style(@style.FlexStyle().width(80.0).height(32.0))
         .build(),
       ])
     },
@@ -327,19 +291,11 @@ test "pointer up over different target does not click it" {
       @elements.column(style=@elements.FlexStyle().spacing(4.0)) <| [
         @controls.button("One")
         .on_click(fn() { clicked.push("one") })
-        .style(
-          @controls.ButtonStyle().surface(
-            @style.BoxStyle().width(80.0).height(32.0),
-          ),
-        )
+        .style(@style.FlexStyle().width(80.0).height(32.0))
         .build(),
         @controls.button("Two")
         .on_click(fn() { clicked.push("two") })
-        .style(
-          @controls.ButtonStyle().surface(
-            @style.BoxStyle().width(80.0).height(32.0),
-          ),
-        )
+        .style(@style.FlexStyle().width(80.0).height(32.0))
         .build(),
       ]
     },
@@ -477,11 +433,7 @@ test "pointer capture follows keyed identity across reorder" {
     fn() {
       @view.for_each(fn() { order.get() }, fn(id) { id }, fn(item) {
         @controls.button("Button")
-        .style(
-          @controls.ButtonStyle().surface(
-            @style.BoxStyle().width(80.0).height(32.0),
-          ),
-        )
+        .style(@style.FlexStyle().width(80.0).height(32.0))
         .on_pointer_down(fn(_) { events.push("down \{item()}") })
         .on_pointer_up(fn(_) { events.push("up \{item()}") })
         .on_pointer_cancel(fn() { events.push("cancel \{item()}") })
@@ -625,11 +577,7 @@ test "cancellation that disposes the root cannot start another press" {
 test "focused non text input does not consume text input events" {
   let root = @runtime.mount(
     fn() {
-      @controls.button("Run").style(
-        @controls.ButtonStyle().surface(
-          @style.BoxStyle().width(80.0).height(32.0),
-        ),
-      )
+      @controls.button("Run").style(@style.FlexStyle().width(80.0).height(32.0))
     },
     text_layout_system=test_text_layout_system(),
   )
@@ -664,11 +612,7 @@ test "disabling a subtree ends input sessions and skips it during focus traversa
       @elements.column([
         @elements.column([input], disabled~),
         @controls.button("Outside")
-        .style(
-          @controls.ButtonStyle().surface(
-            @style.BoxStyle().width(120.0).height(32.0),
-          ),
-        )
+        .style(@style.FlexStyle().width(120.0).height(32.0))
         .on_click(fn() { outside_clicks.val += 1 })
         .build(),
       ])
@@ -710,11 +654,7 @@ test "disabling a target during focus prevents activation while retaining its id
     let cancelled = Ref(0)
     let blurred = Ref(0)
     let button = @controls.button("Run")
-      .style(
-        @controls.ButtonStyle().surface(
-          @style.BoxStyle().width(120.0).height(32.0),
-        ),
-      )
+      .style(@style.FlexStyle().width(120.0).height(32.0))
       .on_click(fn() { clicks.val += 1 })
       .on_focus(fn() { disabled.set(true) })
       .on_blur(fn() { blurred.val += 1 })

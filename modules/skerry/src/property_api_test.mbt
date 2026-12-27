@@ -20,11 +20,9 @@ test "public API exposes typed cancelable control proposals" {
 
 ///|
 test "public API style lookup retains concrete component types" {
-  let declaration = @controls.ButtonStyle().surface(
-    @style.BoxStyle().radius(12.0),
-  )
+  let declaration = @style.FlexStyle().radius(12.0)
   let theme = @style.Theme(styles=@style.Styles().add(declaration))
-  assert_eq((theme.styles.get() : ReadOnlyArray[@controls.ButtonStyle]), [
+  assert_eq((theme.styles.get() : ReadOnlyArray[@style.FlexStyle]), [
     declaration,
   ])
   assert_eq(

@@ -4,19 +4,16 @@ test "style scopes inherit append and isolate typed declarations" {
   let green = @foundation.Color::rgb(r=20, g=150, b=50)
   let blue = @foundation.Color::rgb(r=30, g=60, b=180)
   let font = @foundation.FontSpec::default().size(18.0)
-  let component = @controls.ButtonStyle().label(
-    @elements.TextStyle().color(blue),
-  )
+  let component = @style.FlexStyle().color(blue)
   let root = @runtime.mount(
     fn() {
       @elements.column([
         @controls.button("outside").build(),
         @view.style_scope(
           styles=@style.Styles()
-            .add(
-              @controls.ButtonStyle().surface(
-                @style.BoxStyle().radius(10.0).background(green),
-              ),
+            .set(
+              @controls.button_token,
+              @style.FlexStyle().radius(10.0).background(green),
             )
             .add(
               SimpleCardStyle().surface(
@@ -27,20 +24,15 @@ test "style scopes inherit append and isolate typed declarations" {
           @elements.column([
             @controls.button("outer").build(),
             @view.style_scope(
-              styles=@style.Styles().add(
-                @controls.ButtonStyle().surface(
-                  @style.BoxStyle().height(56.0).radius(14.0),
-                ),
+              styles=@style.Styles().set(
+                @controls.button_token,
+                @style.FlexStyle().height(56.0).radius(14.0),
               ),
             ) <| fn() {
               styled_card([
                 @controls.button("inner").build(),
                 @controls.button("local")
-                .style(
-                  @controls.ButtonStyle().surface(
-                    @style.BoxStyle().radius(2.0).background(blue),
-                  ),
-                )
+                .style(@style.FlexStyle().radius(2.0).background(blue))
                 .build(),
               ])
             },
@@ -53,15 +45,14 @@ test "style scopes inherit append and isolate typed declarations" {
       font~,
       palette=@style.Palette::dark(),
       styles=@style.Styles()
-        .add(component)
-        .add(
-          @controls.ButtonStyle().surface(
-            @style.BoxStyle()
-            .width(180.0)
-            .height(48.0)
-            .radius(4.0)
-            .hovered(@style.Appearance().background(red)),
-          ),
+        .set(@controls.button_token, component)
+        .set(
+          @controls.button_token,
+          @style.FlexStyle()
+          .width(180.0)
+          .height(48.0)
+          .radius(4.0)
+          .hovered(@style.Appearance().background(red)),
         ),
     ),
     text_layout_system=test_text_layout_system(),
@@ -71,8 +62,8 @@ test "style scopes inherit append and isolate typed declarations" {
   let size = @foundation.Size(width=400.0, height=600.0)
   root.paint(renderer, size~)
   let nodes = root.snapshot().unwrap().tree.nodes
-  assert_eq(nodes.length(), 8)
-  for pair in [(1, 4.0), (3, 10.0), (5, 14.0), (6, 2.0), (7, 10.0)] {
+  assert_eq(nodes.length(), 13)
+  for pair in [(1, 4.0), (4, 10.0), (7, 14.0), (9, 2.0), (11, 10.0)] {
     let (index, radius) = pair
     assert_eq(nodes[index].frame.size.width, 180.0)
     assert_eq(nodes[index].computed_style.unwrap().radius, Some(radius))
@@ -81,28 +72,31 @@ test "style scopes inherit append and isolate typed declarations" {
       nodes[index].theme.tokens,
       @style.Theme(palette=@style.Palette::dark()).tokens,
     )
-    assert_eq(nodes[index].theme.styles.get()[0], component)
+    assert_eq(
+      nodes[index].theme.styles.get(token=@controls.button_token)[0],
+      component,
+    )
   }
   assert_eq(nodes[1].frame.size.height, 48.0)
-  assert_eq(nodes[3].frame.size.height, 48.0)
-  assert_eq(nodes[5].frame.size.height, 56.0)
-  assert_eq(nodes[6].frame.size.height, 56.0)
-  assert_eq(nodes[7].frame.size.height, 48.0)
-  assert_eq(nodes[4].padding, @foundation.Insets::all(12.0))
+  assert_eq(nodes[4].frame.size.height, 48.0)
+  assert_eq(nodes[7].frame.size.height, 56.0)
+  assert_eq(nodes[9].frame.size.height, 56.0)
+  assert_eq(nodes[11].frame.size.height, 48.0)
+  assert_eq(nodes[6].padding, @foundation.Insets::all(12.0))
   ignore(
     root.pointer_move(
       size~,
       point=Point(
-        x=nodes[3].frame.origin.x + 5.0,
-        y=nodes[3].frame.origin.y + 5.0,
+        x=nodes[4].frame.origin.x + 5.0,
+        y=nodes[4].frame.origin.y + 5.0,
       ),
     ),
   )
   root.paint(renderer, size~)
-  let hovered = root.snapshot().unwrap().tree.nodes[3]
+  let hovered = root.snapshot().unwrap().tree.nodes[4]
   assert_true(hovered.state.hovered)
   assert_eq(hovered.computed_style.unwrap().background, Some(green))
-  assert_eq(nodes[6].computed_style.unwrap().background, Some(blue))
+  assert_eq(nodes[9].computed_style.unwrap().background, Some(blue))
 }
 
 ///|
@@ -115,15 +109,15 @@ test "consecutive style scopes keep one node and settle before synchronous wakeu
   let root = @runtime.mount(
     fn() {
       @view.style_scope(
-        styles=@style.Styles().add(
-          @controls.ButtonStyle().surface(@style.BoxStyle().radius(10.0)),
+        styles=@style.Styles().set(
+          @controls.button_token,
+          @style.FlexStyle().radius(10.0),
         ),
       ) <| fn() {
         @view.style_scope(
-          styles=@style.Styles().add(
-            @controls.ButtonStyle().surface(
-              @style.BoxStyle().padding(@foundation.Insets::all(12.0)),
-            ),
+          styles=@style.Styles().set(
+            @controls.button_token,
+            @style.FlexStyle().padding(@foundation.Insets::all(12.0)),
           ),
         ) <| fn() {
           builds.val += 1
@@ -136,8 +130,9 @@ test "consecutive style scopes keep one node and settle before synchronous wakeu
       }
     },
     theme=Theme(
-      styles=@style.Styles().add(
-        @controls.ButtonStyle().surface(@style.BoxStyle().color(red)),
+      styles=@style.Styles().set(
+        @controls.button_token,
+        @style.FlexStyle().color(red),
       ),
     ),
     text_layout_system=test_text_layout_system(),
@@ -147,13 +142,13 @@ test "consecutive style scopes keep one node and settle before synchronous wakeu
   let size = @foundation.Size(width=220.0, height=80.0)
   root.paint(renderer, size~)
   let initial = root.snapshot().unwrap().tree.nodes
-  assert_eq(initial.length(), 1)
+  assert_eq(initial.length(), 2)
   assert_eq(Some(initial[0].id), original_id.val)
   let fonts : Array[Double] = []
   let colors : Array[@foundation.Color?] = []
   root.set_wakeup(fn() {
     root.paint(renderer, size~)
-    let node = root.snapshot().unwrap().tree.nodes[0]
+    let node = root.snapshot().unwrap().tree.nodes[1]
     fonts.push(node.computed_style.unwrap().font.unwrap().point_size())
     colors.push(node.computed_style.unwrap().color)
   })
@@ -162,8 +157,9 @@ test "consecutive style scopes keep one node and settle before synchronous wakeu
     Theme(
       font~,
       palette=@style.Palette::dark(),
-      styles=@style.Styles().add(
-        @controls.ButtonStyle().surface(@style.BoxStyle().color(green)),
+      styles=@style.Styles().set(
+        @controls.button_token,
+        @style.FlexStyle().color(green),
       ),
     ),
   )
@@ -181,7 +177,9 @@ test "consecutive style scopes keep one node and settle before synchronous wakeu
   assert_eq(seen[0].font, font)
   assert_eq(seen[0].tokens, @style.Theme(palette=@style.Palette::dark()).tokens)
   assert_eq(
-    (seen[0].styles.get() : ReadOnlyArray[@controls.ButtonStyle]).length(),
+    (
+      seen[0].styles.get(token=@controls.button_token) :
+      ReadOnlyArray[@style.FlexStyle]).length(),
     3,
   )
 }
@@ -196,7 +194,7 @@ test "parent theme updates preserve scope state and distinguish paint from layou
         @style.BoxStyle().width(160.0).padding(@foundation.Insets::all(30.0)),
       ),
     )
-    .add(@controls.ButtonStyle().surface(@style.BoxStyle().height(40.0)))
+    .set(@controls.button_token, @style.FlexStyle().height(40.0))
   let root = @runtime.mount(
     fn() {
       @elements.column([
@@ -208,8 +206,9 @@ test "parent theme updates preserve scope state and distinguish paint from layou
           ),
         ) <| fn() {
           @view.style_scope(
-            styles=@style.Styles().add(
-              @controls.ButtonStyle().surface(@style.BoxStyle().radius(12.0)),
+            styles=@style.Styles().set(
+              @controls.button_token,
+              @style.FlexStyle().radius(12.0),
             ),
           ) <| fn() {
             builds.val += 1
@@ -246,13 +245,13 @@ test "parent theme updates preserve scope state and distinguish paint from layou
   assert_eq(painted.frame.text_measure_count, before.frame.text_measure_count)
   assert_eq(painted.tree.nodes[2].padding, @foundation.Insets::all(8.0))
   assert_eq(painted.tree.nodes[3].computed_style.unwrap().radius, Some(12.0))
-  assert_eq(painted.tree.nodes[4].computed_style.unwrap().radius, Some(6.0))
+  assert_eq(painted.tree.nodes[5].computed_style.unwrap().radius, Some(6.0))
   let changed_theme = @style.Theme(
     font=@foundation.FontSpec::default().size(20.0),
     palette=@style.Palette::dark(),
     styles=@style.Styles()
       .add(@legacy.TextInputStyle().surface(@style.BoxStyle().width(210.0)))
-      .add(@controls.ButtonStyle().surface(@style.BoxStyle().height(50.0))),
+      .set(@controls.button_token, @style.FlexStyle().height(50.0)),
   )
   root.set_theme(changed_theme)
   assert_eq(root.dirty(), NeedsLayout)
@@ -261,7 +260,7 @@ test "parent theme updates preserve scope state and distinguish paint from layou
   assert_eq(changed.tree.nodes[2].frame.size.width, 210.0)
   assert_eq(changed.tree.nodes[2].padding, @foundation.Insets::all(8.0))
   assert_eq(changed.tree.nodes[3].frame.size.height, 50.0)
-  assert_eq(changed.tree.nodes[4].frame.size.height, 50.0)
+  assert_eq(changed.tree.nodes[5].frame.size.height, 50.0)
   assert_eq(changed.focused_node_id, before.focused_node_id)
   assert_eq(root.copy_text(), Some("abc"))
   assert_eq(value.get(), "abc")
@@ -326,8 +325,9 @@ test "style scope context and subscriptions end with their dynamic branch" {
     fn() {
       @view.show(fn() { visible.get() }, fn() {
         @view.style_scope(
-          styles=@style.Styles().add(
-            @controls.ButtonStyle().surface(@style.BoxStyle().height(44.0)),
+          styles=@style.Styles().set(
+            @controls.button_token,
+            @style.FlexStyle().height(44.0),
           ),
         ) <| fn() {
           builds.val += 1
@@ -364,7 +364,12 @@ test "style scope context and subscriptions end with their dynamic branch" {
   assert_eq(reads.val, 3)
   let node = root.snapshot().unwrap().tree.nodes[1]
   assert_eq(node.frame.size.height, 44.0)
-  assert_eq(node.computed_style.unwrap().font.unwrap().point_size(), 20.0)
+  assert_eq(
+    root.snapshot().unwrap().tree.nodes[2].computed_style.unwrap().font
+    .unwrap()
+    .point_size(),
+    20.0,
+  )
   root.dispose()
   assert_eq(cleanups.val, 2)
   root.set_theme(Theme(palette=@style.Palette::dark()))
@@ -377,8 +382,9 @@ test "style scopes can replace base styles or derive them explicitly" {
   let root = @runtime.mount(
     fn() {
       @view.style_scope(
-        styles=@style.Styles().add(
-          @controls.ButtonStyle().surface(@style.BoxStyle().radius(9.0)),
+        styles=@style.Styles().set(
+          @controls.button_token,
+          @style.FlexStyle().radius(9.0),
         ),
       ) <| fn() {
         @elements.column([
@@ -394,8 +400,9 @@ test "style scopes can replace base styles or derive them explicitly" {
             fn() { @controls.button("derive") },
           ),
           @view.style_scope(
-            styles=@style.Styles().add(
-              @controls.ButtonStyle().surface(@style.BoxStyle().height(52.0)),
+            styles=@style.Styles().set(
+              @controls.button_token,
+              @style.FlexStyle().height(52.0),
             ),
           ) <| fn() { @controls.button("append") },
         ])
@@ -412,22 +419,22 @@ test "style scopes can replace base styles or derive them explicitly" {
   let size = @foundation.Size(width=260.0, height=240.0)
   root.paint(renderer, size~)
   let nodes = root.snapshot().unwrap().tree.nodes
-  assert_eq(nodes.length(), 4)
+  assert_eq(nodes.length(), 7)
   assert_eq(nodes[1].computed_style.unwrap().radius, Some(6.0))
-  assert_eq(nodes[2].computed_style.unwrap().radius, Some(9.0))
   assert_eq(nodes[3].computed_style.unwrap().radius, Some(9.0))
+  assert_eq(nodes[5].computed_style.unwrap().radius, Some(9.0))
   assert_eq(nodes[1].theme, Theme())
-  assert_eq(nodes[2].theme.tokens, @style.Theme().tokens)
+  assert_eq(nodes[3].theme.tokens, @style.Theme().tokens)
   assert_eq(
-    nodes[3].theme.tokens,
+    nodes[5].theme.tokens,
     @style.Theme(palette=@style.Palette::dark()).tokens,
   )
-  assert_eq(nodes[3].frame.size.height, 52.0)
+  assert_eq(nodes[5].frame.size.height, 52.0)
   root.set_theme(Theme(font=@foundation.FontSpec::default().size(24.0)))
   root.paint(renderer, size~)
   let updated = root.snapshot().unwrap().tree.nodes
   assert_eq(updated[1].theme, Theme())
-  assert_eq(updated[2].theme.font.point_size(), 24.0)
   assert_eq(updated[3].theme.font.point_size(), 24.0)
-  assert_eq(updated[3].theme.tokens, @style.Theme().tokens)
+  assert_eq(updated[5].theme.font.point_size(), 24.0)
+  assert_eq(updated[5].theme.tokens, @style.Theme().tokens)
 }

@@ -52,28 +52,28 @@ test "component instances resolve independent root themes and palette changes re
     Some(dark.resolve(@style.control_surface_token)),
   )
   assert_eq(
-    other.tree.nodes[3].computed_style.unwrap().marker_color,
-    Some(dark.resolve(@style.accent_token)),
-  )
-  assert_eq(
     other.tree.nodes[4].computed_style.unwrap().marker_color,
     Some(dark.resolve(@style.accent_token)),
   )
   assert_eq(
-    other.tree.nodes[5].computed_style.unwrap().placeholder_color,
+    other.tree.nodes[5].computed_style.unwrap().marker_color,
+    Some(dark.resolve(@style.accent_token)),
+  )
+  assert_eq(
+    other.tree.nodes[6].computed_style.unwrap().placeholder_color,
     Some(dark.resolve(@style.muted_text_token)),
   )
   assert_eq(
-    before.tree.nodes[6].computed_style.unwrap().background,
-    Some({ ..light.resolve(@style.control_surface_token), a: 0.45, }),
+    before.tree.nodes[7].computed_style.unwrap().background,
+    Some(light.resolve(@style.control_surface_token)),
   )
   assert_eq(
-    other.tree.nodes[6].computed_style.unwrap().background,
-    Some({ ..dark.resolve(@style.control_surface_token), a: 0.45, }),
+    other.tree.nodes[7].computed_style.unwrap().background,
+    Some(dark.resolve(@style.control_surface_token)),
   )
   assert_eq(
-    other.tree.nodes[6].computed_style.unwrap().color,
-    Some({ ..dark.resolve(@style.text_token), a: 0.45, }),
+    other.tree.nodes[8].computed_style.unwrap().color,
+    Some(dark.resolve(@style.text_token)),
   )
   let wakeups = Ref(0)
   a.set_wakeup(fn() { wakeups.val += 1 })
@@ -174,7 +174,7 @@ test "component theme states resolve before local base and state overrides" {
     .pressed(@style.Appearance().color(@foundation.Color::white()).radius(2.0))
   let theme = @style.Theme(
     styles=@style.Styles()
-      .add(@controls.ButtonStyle().surface(component))
+      .set(@controls.button_token, @style.FlexStyle().surface(component))
       .add(@controls.CheckboxStyle().frame(component))
       .add(@controls.RadioStyle().frame(component))
       .add(@legacy.TextInputStyle().surface(component)),
@@ -206,7 +206,7 @@ test "component theme states resolve before local base and state overrides" {
         Some(if custom { custom_color } else { hovered }),
       )
       assert_eq(
-        pressed.color,
+        state_test_color(root, kind),
         Some(if custom { custom_color } else { @foundation.Color::white() }),
       )
       assert_eq(
@@ -219,12 +219,12 @@ test "component theme states resolve before local base and state overrides" {
         Some(if kind == 2 { 9.0 } else if custom { 7.0 } else { 2.0 }),
       )
       assert_eq(pressed.background, Some(renderer.fills[0].0))
-      assert_eq(pressed.color, Some(renderer.text[0].color))
+      assert_eq(state_test_color(root, kind), Some(renderer.text[0].color))
       assert_eq(pressed.stroke_color, Some(renderer.strokes[0].0))
       assert_true(root.pointer_cancel())
       root.paint(renderer, size~)
       let focused = root.snapshot().unwrap().tree.nodes[0].computed_style.unwrap()
-      assert_eq(focused.color, Some(@foundation.Color::black()))
+      assert_eq(state_test_color(root, kind), Some(@foundation.Color::black()))
       assert_eq(focused.background, pressed.background)
       assert_eq(focused.stroke_color, pressed.stroke_color)
     }
@@ -232,7 +232,7 @@ test "component theme states resolve before local base and state overrides" {
 }
 
 ///|
-test "disabled theme colors remain literal while local normal colors still fade" {
+test "disabled theme colors and local overrides respect declaration order" {
   let themed = @foundation.Color::rgb(r=210, g=220, b=230)
   let custom_color = @foundation.Color::accent()
   let component = @style.BoxStyle()
@@ -240,7 +240,7 @@ test "disabled theme colors remain literal while local normal colors still fade"
     .hovered(@style.Appearance().background(@foundation.Color::black()))
   let theme = @style.Theme(
     styles=@style.Styles()
-      .add(@controls.ButtonStyle().surface(component))
+      .set(@controls.button_token, @style.FlexStyle().surface(component))
       .add(@controls.CheckboxStyle().frame(component))
       .add(@controls.RadioStyle().frame(component))
       .add(@legacy.TextInputStyle().surface(component)),
@@ -268,15 +268,15 @@ test "disabled theme colors remain literal while local normal colors still fade"
         palette.background,
         Some(
           match mode {
-            1 => { ..custom_color, a: 0.45, }
+            1 => { ..custom_color, a: if kind == 0 { 1.0 } else { 0.45 }, }
             2 => custom_color
             _ => themed
           },
         ),
       )
-      assert_eq(palette.color, Some(themed))
+      assert_eq(state_test_color(root, kind), Some(themed))
       assert_eq(palette.background, Some(renderer.fills[0].0))
-      assert_eq(palette.color, Some(renderer.text[0].color))
+      assert_eq(state_test_color(root, kind), Some(renderer.text[0].color))
     }
   }
 }
@@ -704,8 +704,9 @@ test "App mode selects complete custom themes and remains independent from anoth
   let light = @style.Theme(palette={ ..Palette(), accent, })
   let dark = @style.Theme(
     palette={ ..@style.Palette::dark(), accent, },
-    styles=@style.Styles().add(
-      @controls.ButtonStyle().surface(@style.BoxStyle().radius(8.0)),
+    styles=@style.Styles().set(
+      @controls.button_token,
+      @style.FlexStyle().radius(8.0),
     ),
   )
   let seen : Array[@style.Theme] = []

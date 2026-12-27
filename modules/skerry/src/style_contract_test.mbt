@@ -30,9 +30,9 @@ test "all built-in styles share the generic patch contract" {
     label.color(@style.accent_token),
   )
   assert_patch(
-    @controls.ButtonStyle().surface(surface).label(label),
-    @controls.ButtonStyle().surface(@style.BoxStyle().radius(0.0)),
-    @controls.ButtonStyle().surface(surface.radius(0.0)).label(label),
+    @legacy.ListItemStyle().surface(surface).label(label),
+    @legacy.ListItemStyle().surface(@style.BoxStyle().radius(0.0)),
+    @legacy.ListItemStyle().surface(surface.radius(0.0)).label(label),
   )
   assert_patch(
     @legacy.TextInputStyle().surface(surface).text(label),

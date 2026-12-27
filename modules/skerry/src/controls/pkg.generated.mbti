@@ -4,6 +4,7 @@ package "klaseca/skerry/controls"
 import {
   "klaseca/skerry/diagnostics",
   "klaseca/skerry/foundation",
+  "klaseca/skerry/headless",
   "klaseca/skerry/reactive",
   "klaseca/skerry/reactive/value",
   "klaseca/skerry/style",
@@ -12,7 +13,11 @@ import {
 }
 
 // Values
-pub fn button(&@value.StringValue) -> Button
+pub fn button(&@value.StringValue) -> @headless.Button
+
+pub let button_label_token : @style.StyleToken[@style.TextStyle]
+
+pub let button_token : @style.StyleToken[@style.FlexStyle]
 
 pub fn checkbox() -> Checkbox
 
@@ -21,56 +26,6 @@ pub fn radio() -> Radio
 // Errors
 
 // Types and methods
-type Button
-pub fn Button::accessible_name(Self, &@value.StringValue) -> Self
-pub fn Button::build(Self) -> @view.View
-pub fn Button::clip(Self) -> Self
-pub fn Button::component(Self, String) -> Self
-pub fn Button::debug(Self, name? : String, source? : @diagnostics.SourceLocation) -> Self
-pub fn Button::disabled(Self, &@value.BoolValue) -> Self
-pub fn Button::on_blur(Self, () -> Unit) -> Self
-pub fn Button::on_click(Self, () -> Unit) -> Self
-pub fn Button::on_focus(Self, () -> Unit) -> Self
-pub fn Button::on_hover(Self, (Bool) -> Unit) -> Self
-pub fn Button::on_key_down(Self, (@foundation.KeyEvent) -> Unit) -> Self
-pub fn Button::on_pointer_cancel(Self, () -> Unit) -> Self
-pub fn Button::on_pointer_down(Self, (@foundation.PointerEvent) -> Unit) -> Self
-pub fn Button::on_pointer_move(Self, (@foundation.PointerEvent) -> Unit) -> Self
-pub fn Button::on_pointer_up(Self, (@foundation.PointerEvent) -> Unit) -> Self
-pub fn Button::on_text_input(Self, (String) -> Unit) -> Self
-pub fn Button::style(Self, ButtonStyle) -> Self
-pub fn Button::style_token(Self, @style.StyleToken[ButtonStyle]) -> Self
-pub fn Button::translated(Self, @foundation.Point) -> Self
-pub impl @view.Content for Button
-pub impl @view.Element for Button
-pub impl @view.Interactive for Button
-
-#derive(Default, Eq, @debug.Debug)
-pub struct ButtonStyle {
-  surface : @style.BoxStyle
-  label : @style.TextStyle
-  // private fields
-}
-pub fn ButtonStyle::ButtonStyle() -> Self
-pub fn ButtonStyle::bind(@reactive.Binding[Self]) -> Self
-pub fn ButtonStyle::computed(() -> Self) -> Self
-pub fn ButtonStyle::disabled(Self, @style.Appearance) -> Self
-pub fn ButtonStyle::equal(Self, Self) -> Bool
-pub fn ButtonStyle::focus_visible(Self, @style.Appearance) -> Self
-pub fn ButtonStyle::focused(Self, @style.Appearance) -> Self
-pub fn ButtonStyle::hovered(Self, @style.Appearance) -> Self
-pub fn ButtonStyle::label(Self, @style.TextStyle) -> Self
-pub fn ButtonStyle::merge(Self, Self) -> Self
-pub fn ButtonStyle::metrics(Self) -> @style.StyleMetrics
-pub fn ButtonStyle::not_equal(Self, Self) -> Bool
-pub fn ButtonStyle::pressed(Self, @style.Appearance) -> Self
-pub fn ButtonStyle::root_style(Self) -> @style.BoxStyle
-pub fn[T : @style.SourceStyle] ButtonStyle::select(Self, (Self) -> T) -> T
-pub fn ButtonStyle::surface(Self, @style.BoxStyle) -> Self
-pub fn ButtonStyle::to_repr(Self) -> @debug.Repr
-pub impl @style.SourceStyle for ButtonStyle
-pub impl @style.StyleSpec for ButtonStyle
-
 type Checkbox
 pub fn Checkbox::accessible_name(Self, &@value.StringValue) -> Self
 pub fn Checkbox::build(Self) -> @view.View

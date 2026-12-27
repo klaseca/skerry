@@ -17,16 +17,13 @@ fn rounded_theme(palette : @style.Palette) -> @style.Theme {
   Theme(
     palette~,
     styles=@style.Styles()
-      .add(
-        @controls.ButtonStyle().surface(
-          @style.BoxStyle()
-          .height(44.0)
-          .padding(
-            @foundation.Insets::symmetric(horizontal=20.0, vertical=10.0),
-          )
-          .radius(22.0)
-          .shrink(0.0),
-        ),
+      .set(
+        @controls.button_token,
+        @style.FlexStyle()
+        .height(44.0)
+        .padding(@foundation.Insets::symmetric(horizontal=20.0, vertical=10.0))
+        .radius(22.0)
+        .shrink(0.0),
       )
       .add(
         @legacy.TextInputStyle().surface(
