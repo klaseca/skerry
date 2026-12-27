@@ -25,16 +25,17 @@ struct Binding[T] {
 
 ///|
 pub fn[T] bind(source : () -> T) -> Binding[T] {
-  let scope = Scope::current()
+  guard Scope::current() is Some(scope) else {
+    return { source: Getter(source), }
+  }
   {
     source: Getter(fn() {
-      match scope {
-        Some(scope) if !scope.is_disposed() =>
-          match Scope::current() {
-            Some(current) if !scope.shares_root(current) => source()
-            _ => scope.track(source)
-          }
-        _ => source()
+      if scope.is_disposed() {
+        return source()
+      }
+      match Scope::current() {
+        Some(current) if !scope.shares_root(current) => source()
+        _ => scope.track(source)
       }
     }),
   }

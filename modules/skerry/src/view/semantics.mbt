@@ -81,9 +81,9 @@ fn UiNode::mount_semantics(
   host : MountContext,
   info : SemanticInfo,
 ) -> () -> Unit {
-  let stop_name = if info.explicit_name {
-    let binding = text_reactivity(info.name, invalidate=fn(_) { () })
-    (binding.mount)(host)
+  let stop_name = if info.explicit_name &&
+    info.name.source.constant_value() is None {
+    info.name.subscribe(fn() { () })
   } else {
     fn() { () }
   }

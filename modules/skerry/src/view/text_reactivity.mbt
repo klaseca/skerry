@@ -29,36 +29,26 @@ pub fn TextContent::get(self : TextContent) -> String {
 }
 
 ///|
-fn text_reactivity(
+fn TextContent::subscribe(
   value : TextContent,
-  invalidate~ : (MountContext) -> Unit = fn(host) { host.invalidate_layout() },
-) -> Reactivity {
-  {
-    text_value: Some(value),
-    image_value: None,
-    manages_children: false,
-    mount: fn(host) {
-      if value.source.constant_value() is Some(_) {
-        return fn() { () }
-      }
-      let first_run = Ref(true)
-      let active = Ref(true)
-      let stop = value.source.subscribe(fn(next) {
-        guard active.val else { return }
-        let changed = !first_run.val
-        first_run.val = false
-        value.applied.val = Some(next)
-        if changed {
-          invalidate(host)
-        }
-      })
-      fn() {
-        guard active.val else { return }
-        active.val = false
-        stop()
-        value.applied.val = None
-      }
-    },
+  invalidate : () -> Unit,
+) -> () -> Unit {
+  let first_run = Ref(true)
+  let active = Ref(true)
+  let stop = value.source.subscribe(fn(next) {
+    guard active.val else { return }
+    let changed = !first_run.val
+    first_run.val = false
+    value.applied.val = Some(next)
+    if changed {
+      invalidate()
+    }
+  })
+  fn() {
+    guard active.val else { return }
+    active.val = false
+    stop()
+    value.applied.val = None
   }
 }
 
@@ -68,28 +58,22 @@ pub fn Reactivity::with_text(
   value : TextContent,
   needs_layout~ : () -> Bool = fn() { true },
 ) -> Reactivity {
-  let text = text_reactivity(value, invalidate=fn(host) {
-    if needs_layout() {
-      host.invalidate_layout()
-    }
-  })
-  { ..self.with_subscription(text), text_value: Some(value), }
-}
-
-///|
-// Keep the original node's content identity and child ownership.
-fn Reactivity::with_subscription(
-  self : Reactivity,
-  extra : Reactivity,
-) -> Reactivity {
+  if value.source.constant_value() is Some(_) {
+    return { ..self, text_value: Some(value), }
+  }
   {
     ..self,
+    text_value: Some(value),
     mount: fn(host) {
-      let stop_extra = (extra.mount)(host)
+      let stop_text = value.subscribe(fn() {
+        if needs_layout() {
+          host.invalidate_layout()
+        }
+      })
       let stop_other = (self.mount)(host)
       fn() {
         stop_other()
-        stop_extra()
+        stop_text()
       }
     },
   }
