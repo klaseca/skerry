@@ -1262,6 +1262,24 @@ test {
 }
 ```
 
+### Opacity
+
+`BoxStyle`, `FlexStyle`, `TextStyle`, `ImageStyle` and state `Appearance` accept
+`.opacity(value)`. Values are clamped to 0 through 1. Each primitive in the
+subtree has its alpha multiplied by the accumulated opacity. Two nested
+elements at 0.5 give 0.25 opacity. Overlapping shapes blend independently.
+Overlays painted separately do not inherit this opacity.
+
+Opacity affects painting only. A fully transparent element still participates
+in layout, hit testing and keyboard focus. Use `.disabled(true)` to disable
+interaction. Headless buttons leave the visual treatment to the caller.
+
+Custom renderers implement `SceneRenderer::with_opacity(opacity, draw)`.
+Multiply the current opacity by the supplied value, invoke `draw()` synchronously,
+then restore the previous opacity. Apply the multiplier to colors, text and images.
+Use `clear` to initialize the frame. Renderers ignore it when the accumulated
+opacity is below 1. Use `fill_rect` for backgrounds inside custom painters.
+
 ### Concrete component styles and defaults
 
 Factories accept their concrete styles: ButtonStyle, TextInputStyle,

@@ -5,18 +5,30 @@ pub fn apply_active_control_styles(
   state : @foundation.ControlState,
   theme~ : @style.Theme,
 ) -> @diagnostics.ComputedStyle {
+  apply_active_states(base, styles, state, (result, patch) => {
+    apply_appearance(result, patch, theme~)
+  })
+}
+
+///|
+fn[T] apply_active_states(
+  base : T,
+  styles : @style.ControlStyles,
+  state : @foundation.ControlState,
+  apply : (T, @style.Appearance?) -> T,
+) -> T {
   let mut result = base
   if state.hovered {
-    result = apply_appearance(result, styles.hovered, theme~)
+    result = apply(result, styles.hovered)
   }
   if state.focused {
-    result = apply_appearance(result, styles.focused, theme~)
+    result = apply(result, styles.focused)
   }
   if state.focus_visible {
-    result = apply_appearance(result, styles.focus_visible, theme~)
+    result = apply(result, styles.focus_visible)
   }
   if state.pressed {
-    result = apply_appearance(result, styles.pressed, theme~)
+    result = apply(result, styles.pressed)
   }
   result
 }
@@ -65,6 +77,7 @@ pub fn apply_appearance(
   guard appearance is Some(appearance) else { base }
   {
     ..base,
+    opacity: override_control_value(base.opacity, appearance.opacity),
     background: override_control_value(
       base.background,
       appearance.background.map(value => value.resolve(theme)),

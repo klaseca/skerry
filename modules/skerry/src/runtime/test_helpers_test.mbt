@@ -91,6 +91,15 @@ impl @foundation.SceneRenderer for TextRunRecorder with fn draw_text(self, run) 
 }
 
 ///|
+impl @foundation.SceneRenderer for TextRunRecorder with fn with_opacity(
+  _,
+  _,
+  draw,
+) {
+  draw()
+}
+
+///|
 impl @foundation.SceneRenderer for TextRunRecorder with fn push_clip(
   _self,
   _rect,

@@ -112,6 +112,15 @@ impl @foundation.SceneRenderer for ExtensionRecorder with fn stroke_rounded_rect
 }
 
 ///|
+impl @foundation.SceneRenderer for ExtensionRecorder with fn with_opacity(
+  _,
+  _,
+  draw,
+) {
+  draw()
+}
+
+///|
 impl @foundation.SceneRenderer for ExtensionRecorder with fn push_clip(_, _) {
   ()
 }

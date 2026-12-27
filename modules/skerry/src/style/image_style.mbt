@@ -20,6 +20,11 @@ pub fn ImageStyle::frame(self : ImageStyle, value : BoxStyle) -> ImageStyle {
 }
 
 ///|
+pub fn ImageStyle::opacity(self : ImageStyle, value : Double) -> ImageStyle {
+  { ..self, frame: self.frame.opacity(value), }
+}
+
+///|
 pub fn ImageStyle::fit(
   self : ImageStyle,
   value : @foundation.ImageFit,

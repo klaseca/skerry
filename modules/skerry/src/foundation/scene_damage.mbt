@@ -74,6 +74,15 @@ fn scene_command_damage(
   if old.length() == next.length() {
     for index in first..<old_end {
       if !same_scene_command(old[index], next[index]) {
+        if old[index].command is Opacity(a, before) &&
+          next[index].command is Opacity(b, after) &&
+          a == b &&
+          old[index].clip == next[index].clip {
+          if scene_block_damage(before, after) is Some(rect) {
+            result = scene_union(result, rect)
+          }
+          continue
+        }
         result = scene_union(result, old[index].bounds)
         result = scene_union(result, next[index].bounds)
       }

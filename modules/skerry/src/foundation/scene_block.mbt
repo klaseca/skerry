@@ -71,7 +71,12 @@ fn SceneRecorder::flush_commands(self : SceneRecorder) -> Unit {
   let mut has_images = false
   for item in commands {
     bounds = scene_union(bounds, item.bounds)
-    has_images = has_images || item.command is DrawImage(_, _)
+    has_images = has_images ||
+      (match item.command {
+        DrawImage(_, _) => true
+        Opacity(_, child) => child.has_images
+        _ => false
+      })
   }
   self.blocks.push({
     identity: scene_block_identity(),
@@ -91,6 +96,16 @@ pub fn SceneRecorder::record_fragment(
   self : SceneRecorder,
   draw : () -> Unit,
 ) -> SceneBlock {
+  let block = self.capture(draw)
+  self.blocks.push(block)
+  block
+}
+
+///|
+fn SceneRecorder::capture(
+  self : SceneRecorder,
+  draw : () -> Unit,
+) -> SceneBlock {
   self.flush_commands()
   let parent = self.blocks
   self.blocks = []
@@ -99,7 +114,6 @@ pub fn SceneRecorder::record_fragment(
   self.flush_commands()
   let block = scene_group(self.blocks, self.size, clip)
   self.blocks = parent
-  self.blocks.push(block)
   self.current_clip = clip
   block
 }
@@ -152,8 +166,10 @@ fn SceneBlock::collect_images(
       }
     Commands(commands) =>
       for item in commands {
-        if item.command is DrawImage(image, _) {
-          images.insert(image)
+        match item.command {
+          DrawImage(image, _) => images.insert(image)
+          Opacity(_, child) => child.collect_images(images, visited)
+          _ => ()
         }
       }
   }

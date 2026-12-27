@@ -57,7 +57,14 @@ impl @foundation.SceneRenderer for SkiaSceneRenderer with fn draw_image(
   }
   entry.used = true
   self.paint.set_style(Fill)
-  self.paint.set_color(@skia_lib.Color(a=255, r=255, g=255, b=255))
+  self.paint.set_color(
+    @skia_lib.Color(
+      a=color_component_to_byte(self.opacity),
+      r=255,
+      g=255,
+      b=255,
+    ),
+  )
   self.canvas.draw_image(
     entry.native,
     to_skia_rect(placement.source),

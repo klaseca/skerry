@@ -9,6 +9,7 @@ priv enum DrawCommand {
   Line(Point, Point, Color, Double)
   Text(TextRun)
   DrawImage(Image, ImagePlacement)
+  Opacity(Double, SceneBlock)
 }
 
 ///|
@@ -146,6 +147,10 @@ fn replay_scene_block(
         renderer.draw_line(start, end, color, width)
       Text(run) => renderer.draw_text(run)
       DrawImage(image, placement) => renderer.draw_image(image, placement)
+      Opacity(opacity, child) =>
+        renderer.with_opacity(opacity, fn() {
+          replay_scene_block(child, renderer, region, fringe, current_clip)
+        })
     }
   }
 }
@@ -360,6 +365,22 @@ pub impl SceneRenderer for SceneRecorder with fn draw_image(
   placement,
 ) {
   self.record(DrawImage(image, placement), placement.destination)
+}
+
+///|
+pub impl SceneRenderer for SceneRecorder with fn with_opacity(
+  self,
+  opacity,
+  draw,
+) {
+  if opacity >= 1.0 {
+    draw()
+    return
+  }
+  let block = self.capture(draw)
+  if block.bounds is Some(bounds) && opacity > 0.0 {
+    self.record(Opacity(opacity, block), bounds)
+  }
 }
 
 ///|

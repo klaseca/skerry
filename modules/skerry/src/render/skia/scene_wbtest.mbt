@@ -1,4 +1,92 @@
 ///|
+test "fade overlapping primitives independently, nest opacity, and restore the clip on both targets" {
+  let painter = Renderer()
+  defer painter.dispose()
+  let draw = fn(renderer : &@foundation.SceneRenderer) {
+    let black = @foundation.Color::black()
+    let white = @foundation.Color::white()
+    renderer.clear(white)
+    renderer.with_opacity(0.0, fn() { renderer.clear(black) })
+    renderer.with_opacity(0.5, fn() {
+      renderer.clear(black)
+      renderer.fill_rect(Rect(x=0.0, y=0.0, width=2.0, height=1.0), black)
+      renderer.fill_rect(Rect(x=1.0, y=0.0, width=1.0, height=1.0), black)
+      renderer.push_clip(Rect(x=2.0, y=0.0, width=1.0, height=1.0))
+      renderer.with_opacity(0.5, fn() {
+        renderer.fill_rect(Rect(x=0.0, y=0.0, width=4.0, height=1.0), black)
+      })
+      renderer.pop_clip()
+    })
+    renderer.fill_rect(Rect(x=4.0, y=0.0, width=1.0, height=1.0), black)
+  }
+  let recorder = @foundation.SceneRecorder(Size(width=5.0, height=1.0))
+  draw(recorder)
+  let scene = recorder.finish()
+  for replay in [false, true] {
+    let paint = fn(renderer : &@foundation.SceneRenderer) {
+      if replay {
+        scene.replay(renderer)
+      } else {
+        draw(renderer)
+      }
+    }
+    let pixels = Bytes::make(20, b'\x00')
+    let target = @render.RasterTarget(
+      memory=raster_test_memory(pixels),
+      width=5,
+      height=1,
+      row_bytes=20,
+      format=Bgra8888Premultiplied,
+      scale=1.0,
+    )
+    painter.render_to_raster(target, r => paint(r))
+    let surface = @skia_lib.Surface(width=5, height=1)
+    defer surface.dispose()
+    painter.draw(surface.canvas(), r => paint(r))
+    for data in [pixels, surface.read_pixels().data] {
+      assert_true(data[4].to_int() >= 62 && data[4].to_int() <= 65)
+      assert_true(data[0].to_int() >= 126 && data[0].to_int() <= 128)
+      assert_true(data[8].to_int() >= 190 && data[8].to_int() <= 192)
+      assert_eq(data[12], b'\xff')
+      assert_eq(data[16], b'\x00')
+    }
+  }
+}
+
+///|
+test "text opacity multiplies glyph coverage and source alpha" {
+  let painter = Renderer()
+  defer painter.dispose()
+  let surface = @skia_lib.Surface(width=96, height=40)
+  defer surface.dispose()
+  let run : @foundation.TextRun = {
+    text: "Hello",
+    frame: Rect(x=0.0, y=0.0, width=96.0, height=40.0),
+    baseline: 30.0,
+    font: @foundation.FontSpec::default().size(24.0),
+    color: @foundation.Color::rgba(r=0, g=0, b=0, a=128),
+  }
+  fn render(opacity : Double) -> Bytes raise {
+    painter.draw(surface.canvas(), fn(renderer) {
+      renderer.clear(@foundation.Color::transparent())
+      renderer.with_opacity(opacity, fn() { renderer.draw_text(run) })
+    })
+    surface.read_pixels().data
+  }
+  let original = render(1.0)
+  let faded = render(0.5)
+  let mut visible = false
+  for i = 3; i < original.length(); i = i + 4 {
+    let alpha = original[i].to_int()
+    if alpha > 0 {
+      visible = true
+    }
+    assert_true((faded[i].to_int() * 2 - alpha).abs() <= 2)
+  }
+  assert_true(visible)
+}
+
+///|
 test "recorded scene replay equals immediate native paint including fractional clips and glyph overhang" {
   let text_system = @skia_text.text_layout_system()
   defer text_system.dispose()
@@ -100,7 +188,7 @@ test "preserved scene composition replaces discarded back buffers including tran
   let root = @runtime.mount(
     fn() {
       @view.element(
-        style=@style.BoxStyle(),
+        style=@style.BoxStyle().opacity(0.65),
         painter=@view.Painter(fn(context, _) {
           context.renderer.fill_rounded_rect(
             @foundation.RoundedRect(

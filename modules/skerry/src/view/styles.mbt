@@ -42,10 +42,49 @@ fn UiNode::snapshot_style(
   })
   Some(
     clipped_focus_style(
-      result,
+      { ..result, opacity: geometry.opacity(state), },
       state.focus_visible && self.geometry is Some({ clip_frame: true, .. }),
     ),
   )
+}
+
+///|
+// The merged style tells us whether any state can affect opacity. Keep the
+// original declaration order when resolving the value for a particular state.
+fn has_opacity(style : @style.BoxStyle) -> Bool {
+  let controls = style.controls
+  style.paint.opacity is Some(_) ||
+  controls.hovered is Some({ opacity: Some(_), .. }) ||
+  controls.focused is Some({ opacity: Some(_), .. }) ||
+  controls.focus_visible is Some({ opacity: Some(_), .. }) ||
+  controls.pressed is Some({ opacity: Some(_), .. }) ||
+  controls.disabled is Some({ opacity: Some(_), .. })
+}
+
+///|
+fn NodeGeometry::opacity(
+  self : NodeGeometry,
+  state : @foundation.ControlState,
+) -> Double? {
+  guard self.has_opacity else { return None }
+  fn apply(base : Double?, patch : @style.Appearance?) -> Double? {
+    match patch {
+      Some(value) => override_control_value(base, value.opacity)
+      None => base
+    }
+  }
+  let mut result = None
+  for layer in self.styles {
+    for root in layer.roots {
+      result = override_control_value(result, root.paint.opacity)
+      result = if state.disabled {
+        apply(result, root.controls.disabled)
+      } else {
+        apply_active_states(result, root.controls, state, apply)
+      }
+    }
+  }
+  result
 }
 
 ///|

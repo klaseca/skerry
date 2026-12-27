@@ -59,6 +59,15 @@ impl @foundation.SceneRenderer for ScrollRecorder with fn draw_text(_, _) {
 }
 
 ///|
+impl @foundation.SceneRenderer for ScrollRecorder with fn with_opacity(
+  _,
+  _,
+  draw,
+) {
+  draw()
+}
+
+///|
 impl @foundation.SceneRenderer for ScrollRecorder with fn push_clip(self, clip) {
   let effective = if self.clips.last() is Some(parent) {
     parent.intersect(clip)

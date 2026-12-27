@@ -77,6 +77,11 @@ impl @foundation.SceneRenderer for ClipRecorder with fn draw_image(self, _, _) {
 }
 
 ///|
+impl @foundation.SceneRenderer for ClipRecorder with fn with_opacity(_, _, draw) {
+  draw()
+}
+
+///|
 impl @foundation.SceneRenderer for ClipRecorder with fn push_clip(self, rect) {
   self.pushes += 1
   self.stack.push(rect)

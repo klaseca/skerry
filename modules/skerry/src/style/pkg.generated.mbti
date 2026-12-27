@@ -84,6 +84,7 @@ pub fn AlignSelf::to_repr(Self) -> @debug.Repr
 
 #derive(Default, Eq, @debug.Debug)
 pub struct Appearance {
+  opacity : Double?
   background : StyleColor?
   color : StyleColor?
   radius : Double?
@@ -99,6 +100,7 @@ pub fn Appearance::color(Self, &ColorValue) -> Self
 pub fn Appearance::equal(Self, Self) -> Bool
 pub fn Appearance::merge(Self, Self) -> Self
 pub fn Appearance::not_equal(Self, Self) -> Bool
+pub fn Appearance::opacity(Self, Double) -> Self
 pub fn Appearance::outline(Self, &ColorValue, width? : Double, offset? : Double) -> Self
 pub fn Appearance::radius(Self, Double) -> Self
 pub fn Appearance::stroke(Self, &ColorValue, width? : Double) -> Self
@@ -136,6 +138,7 @@ pub fn BoxStyle::metrics(Self) -> StyleMetrics
 pub fn BoxStyle::min_height(Self, &@value.DoubleValue) -> Self
 pub fn BoxStyle::min_width(Self, &@value.DoubleValue) -> Self
 pub fn BoxStyle::not_equal(Self, Self) -> Bool
+pub fn BoxStyle::opacity(Self, Double) -> Self
 pub fn BoxStyle::outline(Self, &ColorValue, width? : Double, offset? : Double) -> Self
 pub fn BoxStyle::padding(Self, @foundation.Insets) -> Self
 pub fn BoxStyle::pressed(Self, Appearance) -> Self
@@ -212,6 +215,7 @@ pub fn FlexStyle::metrics(Self) -> StyleMetrics
 pub fn FlexStyle::min_height(Self, &@value.DoubleValue) -> Self
 pub fn FlexStyle::min_width(Self, &@value.DoubleValue) -> Self
 pub fn FlexStyle::not_equal(Self, Self) -> Bool
+pub fn FlexStyle::opacity(Self, Double) -> Self
 pub fn FlexStyle::outline(Self, &ColorValue, width? : Double, offset? : Double) -> Self
 pub fn FlexStyle::padding(Self, @foundation.Insets) -> Self
 pub fn FlexStyle::pressed(Self, Appearance) -> Self
@@ -252,6 +256,7 @@ pub fn ImageStyle::metrics(Self) -> StyleMetrics
 pub fn ImageStyle::min_height(Self, &@value.DoubleValue) -> Self
 pub fn ImageStyle::min_width(Self, &@value.DoubleValue) -> Self
 pub fn ImageStyle::not_equal(Self, Self) -> Bool
+pub fn ImageStyle::opacity(Self, Double) -> Self
 pub fn ImageStyle::padding(Self, @foundation.Insets) -> Self
 pub fn ImageStyle::resolve(ReadOnlyArray[StyleDeclaration]) -> Self
 pub fn ImageStyle::root_style(Self) -> BoxStyle
@@ -486,6 +491,7 @@ pub fn TextStyle::metrics(Self) -> StyleMetrics
 pub fn TextStyle::min_height(Self, &@value.DoubleValue) -> Self
 pub fn TextStyle::min_width(Self, &@value.DoubleValue) -> Self
 pub fn TextStyle::not_equal(Self, Self) -> Bool
+pub fn TextStyle::opacity(Self, Double) -> Self
 pub fn TextStyle::padding(Self, @foundation.Insets) -> Self
 pub fn TextStyle::pressed(Self, TextAppearance) -> Self
 pub fn TextStyle::root_style(Self) -> BoxStyle

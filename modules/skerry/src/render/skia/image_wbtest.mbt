@@ -109,6 +109,24 @@ test "native image paint respects contain cover and alpha over the cleared surfa
 }
 
 ///|
+test "opacity multiplies the original image alpha" {
+  let image = load_image(image_fixture_path("colors.png"))
+  let renderer = Renderer()
+  defer renderer.dispose()
+  let surface = @skia_lib.Surface(width=2, height=1)
+  defer surface.dispose()
+  let frame = @foundation.Rect(x=0.0, y=0.0, width=2.0, height=1.0)
+  renderer.draw(surface.canvas(), fn(scene) {
+    scene.with_opacity(0.5, fn() {
+      scene.draw_image(image, image.placement(frame).unwrap())
+    })
+  })
+  let pixels = surface.read_pixels().data
+  assert_true((pixels[3].to_int() - 128).abs() <= 1)
+  assert_true((pixels[7].to_int() - 64).abs() <= 1)
+}
+
+///|
 test "native image cache reuses uploads and releases resources absent from the next frame" {
   let image = load_image(image_fixture_path("colors.png"))
   let other = load_image(image_fixture_path("solid.jpg"))

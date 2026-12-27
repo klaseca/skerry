@@ -1,5 +1,6 @@
 ///|
 struct StyleRecorder {
+  opacities : Array[Double]
   fills : Array[(@foundation.Color, Double)]
   strokes : Array[(@foundation.Color, Double, Double)]
   text : Array[@foundation.TextRun]
@@ -10,11 +11,12 @@ struct StyleRecorder {
 
 ///|
 fn StyleRecorder::StyleRecorder() -> StyleRecorder {
-  { fills: [], strokes: [], text: [], lines: [], }
+  { opacities: [], fills: [], strokes: [], text: [], lines: [], }
 }
 
 ///|
 impl @foundation.SceneRenderer for StyleRecorder with fn clear(self, _) {
+  self.opacities.clear()
   self.fills.clear()
   self.strokes.clear()
   self.text.clear()
@@ -73,6 +75,16 @@ impl @foundation.SceneRenderer for StyleRecorder with fn stroke_rounded_rect(
 ///|
 impl @foundation.SceneRenderer for StyleRecorder with fn draw_text(self, run) {
   self.text.push(run)
+}
+
+///|
+impl @foundation.SceneRenderer for StyleRecorder with fn with_opacity(
+  self,
+  opacity,
+  draw,
+) {
+  self.opacities.push(opacity)
+  draw()
 }
 
 ///|

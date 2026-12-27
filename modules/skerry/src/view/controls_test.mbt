@@ -63,6 +63,15 @@ impl @foundation.SceneRenderer for CheckboxPaintRecorder with fn draw_text(
 }
 
 ///|
+impl @foundation.SceneRenderer for CheckboxPaintRecorder with fn with_opacity(
+  _,
+  _,
+  draw,
+) {
+  draw()
+}
+
+///|
 impl @foundation.SceneRenderer for CheckboxPaintRecorder with fn push_clip(
   _self,
   _rect,

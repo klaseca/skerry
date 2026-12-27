@@ -116,6 +116,7 @@ fn Renderer::draw(
   defer self.release_unused_images()
   paint_scene({
     canvas,
+    opacity: 1.0,
     paint: self.paint,
     font: self.font,
     images: self.images,
@@ -128,6 +129,7 @@ fn Renderer::draw(
 
 ///|
 priv struct SkiaSceneRenderer {
+  mut opacity : Double
   canvas : @skia_lib.Canvas
   paint : @skia_lib.Paint
   font : @skia_lib.Font
@@ -137,7 +139,8 @@ priv struct SkiaSceneRenderer {
 
 ///|
 impl @foundation.SceneRenderer for SkiaSceneRenderer with fn clear(self, color) {
-  self.canvas.clear(to_skia_color(color))
+  guard self.opacity == 1.0 else { return }
+  self.canvas.clear(to_skia_color(color, 1.0))
 }
 
 ///|
@@ -147,7 +150,7 @@ impl @foundation.SceneRenderer for SkiaSceneRenderer with fn fill_rect(
   color,
 ) {
   self.paint.set_style(Fill)
-  self.paint.set_color(to_skia_color(color))
+  self.paint.set_color(to_skia_color(color, self.opacity))
   // Adjacent axis-aligned backgrounds must share a hard pixel edge. Separate
   // antialiased fills otherwise leave seams at fractional positions/scales.
   self.paint.set_antialias(false)
@@ -166,7 +169,7 @@ impl @foundation.SceneRenderer for SkiaSceneRenderer with fn draw_line(
   guard width > 0.0 else { return }
   self.paint.set_style(Stroke)
   self.paint.set_stroke_width(Float::from_double(width))
-  self.paint.set_color(to_skia_color(color))
+  self.paint.set_color(to_skia_color(color, self.opacity))
   self.canvas.draw_line(
     Float::from_double(start.x),
     Float::from_double(start.y),
@@ -185,7 +188,7 @@ impl @foundation.SceneRenderer for SkiaSceneRenderer with fn stroke_rect(
 ) {
   self.paint.set_style(Stroke)
   self.paint.set_stroke_width(Float::from_double(width))
-  self.paint.set_color(to_skia_color(color))
+  self.paint.set_color(to_skia_color(color, self.opacity))
   self.canvas.draw_round_rect(to_skia_rect(rect), 0.0, 0.0, self.paint)
 }
 
@@ -196,7 +199,7 @@ impl @foundation.SceneRenderer for SkiaSceneRenderer with fn fill_rounded_rect(
   color,
 ) {
   self.paint.set_style(Fill)
-  self.paint.set_color(to_skia_color(color))
+  self.paint.set_color(to_skia_color(color, self.opacity))
   let radius = Float::from_double(rounded.radius)
   self.canvas.draw_round_rect(
     to_skia_rect(rounded.rect),
@@ -215,7 +218,7 @@ impl @foundation.SceneRenderer for SkiaSceneRenderer with fn stroke_rounded_rect
 ) {
   self.paint.set_style(Stroke)
   self.paint.set_stroke_width(Float::from_double(width))
-  self.paint.set_color(to_skia_color(color))
+  self.paint.set_color(to_skia_color(color, self.opacity))
   let radius = Float::from_double(rounded.radius)
   self.canvas.draw_round_rect(
     to_skia_rect(rounded.rect),
@@ -230,7 +233,7 @@ impl @foundation.SceneRenderer for SkiaSceneRenderer with fn draw_text(
   self,
   run,
 ) {
-  draw_skia_text(self.canvas, self.paint, self.font, run)
+  draw_skia_text(self.canvas, self.paint, self.font, run, self.opacity)
 }
 
 ///|
@@ -248,14 +251,27 @@ impl @foundation.SceneRenderer for SkiaSceneRenderer with fn pop_clip(self) {
 }
 
 ///|
+impl @foundation.SceneRenderer for SkiaSceneRenderer with fn with_opacity(
+  self,
+  opacity,
+  draw,
+) {
+  let previous = self.opacity
+  self.opacity *= opacity
+  draw()
+  self.opacity = previous
+}
+
+///|
 fn draw_skia_text(
   canvas : @skia_lib.Canvas,
   paint : @skia_lib.Paint,
   font : @skia_lib.Font,
   run : @foundation.TextRun,
+  opacity : Double,
 ) -> Unit {
   paint.set_style(Fill)
-  paint.set_color(to_skia_color(run.color))
+  paint.set_color(to_skia_color(run.color, opacity))
   font.set_size(Float::from_double(run.font.point_size()))
   canvas.draw_text(
     @utf8.encode(run.text),
@@ -277,9 +293,12 @@ fn to_skia_rect(rect : @foundation.Rect) -> @skia_lib.Rect {
 }
 
 ///|
-fn to_skia_color(color : @foundation.Color) -> @skia_lib.Color {
+fn to_skia_color(
+  color : @foundation.Color,
+  opacity : Double,
+) -> @skia_lib.Color {
   Color(
-    a=color_component_to_byte(color.a),
+    a=color_component_to_byte(color.a * opacity),
     r=color_component_to_byte(color.r),
     g=color_component_to_byte(color.g),
     b=color_component_to_byte(color.b),

@@ -305,43 +305,51 @@ fn paint_node_contents(
   let context = context.with_state(state)
   let force = force ||
     recording.map(recording => recording.is_dirty(node.id)).unwrap_or(false)
-  match recording {
-    Some(recording) => recording.paint(node, context, geometry.frame, force)
-    None => (node.painter.paint)(context, geometry.frame)
-  }
-  if node.indicator_for is Some({ role, always_visible: false, }) &&
-    context.active_choice != Some(role) {
-    return
-  }
-  let child_context = if geometry.children.is_empty() {
-    context
-  } else {
-    { ..context, foreground: geometry.child_text(context.foreground, state), }
-  }
-  for index, child_geometry in geometry.children {
-    if node.children.val.get(index) is Some(child) &&
-      child.id == child_geometry.id {
-      if child.is_overlay() {
-        continue
-      }
-      let child_path = path.copy()
-      child_path.push(index)
-      paint_node(
-        child,
-        child_geometry,
-        child_path,
-        focused_path,
-        hovered,
-        pointer_pressed,
-        key_pressed,
-        Some(geometry.clip),
-        child_context,
-        recording,
-        force,
-      )
+  let opacity = geometry.opacity(state).unwrap_or(1.0)
+  fn draw() {
+    match recording {
+      Some(recording) => recording.paint(node, context, geometry.frame, force)
+      None => (node.painter.paint)(context, geometry.frame)
     }
+    if node.indicator_for is Some({ role, always_visible: false, }) &&
+      context.active_choice != Some(role) {
+      return
+    }
+    let child_context = if geometry.children.is_empty() {
+      context
+    } else {
+      { ..context, foreground: geometry.child_text(context.foreground, state), }
+    }
+    for index, child_geometry in geometry.children {
+      if node.children.val.get(index) is Some(child) &&
+        child.id == child_geometry.id {
+        if child.is_overlay() {
+          continue
+        }
+        let child_path = path.copy()
+        child_path.push(index)
+        paint_node(
+          child,
+          child_geometry,
+          child_path,
+          focused_path,
+          hovered,
+          pointer_pressed,
+          key_pressed,
+          Some(geometry.clip),
+          child_context,
+          recording,
+          force,
+        )
+      }
+    }
+    paint_scrollbar(geometry, context)
   }
-  paint_scrollbar(geometry, context)
+  if opacity < 1.0 {
+    context.renderer.with_opacity(opacity, fn() { draw() })
+  } else {
+    draw()
+  }
 }
 
 ///|

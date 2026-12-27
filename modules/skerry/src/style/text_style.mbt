@@ -92,6 +92,11 @@ pub fn TextStyle::font(
 }
 
 ///|
+pub fn TextStyle::opacity(self : TextStyle, value : Double) -> TextStyle {
+  { ..self, frame: self.frame.opacity(value), }
+}
+
+///|
 pub fn TextStyle::color(self : TextStyle, value : &ColorValue) -> TextStyle {
   { ..self, color: Some(value.to_style_color()), }
 }

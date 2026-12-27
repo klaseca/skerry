@@ -8,6 +8,7 @@
 /// Sizes and layout insets are available in NodeSnapshot geometry.
 #derive(Debug, Eq)
 pub(all) struct ComputedStyle {
+  opacity : Double?
   font : @foundation.FontSpec?
   color : @foundation.Color?
   background : @foundation.Color?
@@ -37,6 +38,7 @@ pub extend ComputedStyle with Eq::{equal, not_equal}
 
 ///|
 pub fn ComputedStyle::ComputedStyle(
+  opacity? : Double,
   font? : @foundation.FontSpec,
   color? : @foundation.Color,
   background? : @foundation.Color,
@@ -58,6 +60,7 @@ pub fn ComputedStyle::ComputedStyle(
   selection_color? : @foundation.Color,
 ) -> ComputedStyle {
   {
+    opacity,
     font,
     color,
     background,

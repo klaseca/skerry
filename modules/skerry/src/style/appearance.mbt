@@ -3,6 +3,7 @@
 /// keep the resolved appearance; these properties never affect layout or hit geometry.
 #derive(Eq, Debug, Default)
 pub struct Appearance {
+  opacity : Double?
   background : StyleColor?
   color : StyleColor?
   radius : Double?
@@ -38,6 +39,18 @@ pub fn Appearance::color(self : Appearance, color : &ColorValue) -> Appearance {
 }
 
 ///|
+/// Multiply each primitive's alpha throughout this subtree.
+/// Values are clamped to 0..1. Non-finite values restore full opacity.
+pub fn Appearance::opacity(self : Appearance, value : Double) -> Appearance {
+  let value = if value.is_finite() {
+    value.clamp(min=0.0, max=1.0)
+  } else {
+    1.0
+  }
+  { ..self, opacity: Some(value), }
+}
+
+///|
 pub fn Appearance::radius(self : Appearance, radius : Double) -> Appearance {
   { ..self, radius: Some(radius.max(0.0)), }
 }
@@ -59,6 +72,7 @@ pub fn Appearance::stroke(
 ///|
 pub fn Appearance::merge(self : Appearance, other : Appearance) -> Appearance {
   {
+    opacity: merge_option(self.opacity, other.opacity),
     background: merge_option(self.background, other.background),
     color: merge_option(self.color, other.color),
     radius: merge_option(self.radius, other.radius),

@@ -420,4 +420,5 @@ pub(open) trait SceneRenderer {
   fn draw_image(Self, Image, ImagePlacement) -> Unit
   fn push_clip(Self, Rect) -> Unit
   fn pop_clip(Self) -> Unit
+  fn with_opacity(Self, Double, () -> Unit) -> Unit
 }

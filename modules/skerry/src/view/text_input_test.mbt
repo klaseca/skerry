@@ -220,6 +220,15 @@ impl @foundation.SceneRenderer for TextInputPaintRecorder with fn draw_text(
 }
 
 ///|
+impl @foundation.SceneRenderer for TextInputPaintRecorder with fn with_opacity(
+  _,
+  _,
+  draw,
+) {
+  draw()
+}
+
+///|
 impl @foundation.SceneRenderer for TextInputPaintRecorder with fn push_clip(
   self,
   _rect,

@@ -202,6 +202,11 @@ pub fn FlexStyle::color(self : FlexStyle, value : &ColorValue) -> FlexStyle {
 }
 
 ///|
+pub fn FlexStyle::opacity(self : FlexStyle, value : Double) -> FlexStyle {
+  { ..self, surface: self.surface.opacity(value), }
+}
+
+///|
 pub fn FlexStyle::radius(self : FlexStyle, value : Double) -> FlexStyle {
   { ..self, surface: self.surface.radius(value), }
 }

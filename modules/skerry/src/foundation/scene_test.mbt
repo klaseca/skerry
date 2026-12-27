@@ -8,6 +8,31 @@ fn scene_test(
 }
 
 ///|
+test "opacity changes damage the whole subtree but nested edits retain local bounds" {
+  let left = @foundation.Rect(x=2.0, y=4.0, width=5.0, height=8.0)
+  let right = @foundation.Rect(x=20.0, y=4.0, width=5.0, height=8.0)
+  let build = fn(alpha, color) {
+    scene_test(renderer => {
+      renderer.with_opacity(alpha, fn() {
+        renderer.fill_rect(left, @foundation.Color::black())
+        renderer.fill_rect(right, color)
+      })
+    })
+  }
+  let one = build(0.5, @foundation.Color::black())
+  assert_eq(one.damage(build(0.5, @foundation.Color::black())), None)
+  assert_eq(one.damage(build(0.5, @foundation.Color::white())), Some(right))
+  for alpha in [0.0, 0.2, 1.0] {
+    let next = build(alpha, @foundation.Color::black())
+    assert_eq(
+      one.damage(next),
+      Some(Rect(x=2.0, y=4.0, width=23.0, height=8.0)),
+    )
+    assert_eq(next.damage(one), one.damage(next))
+  }
+}
+
+///|
 test "scene damage covers insertion removal and movement without unrelated background" {
   let caret = @foundation.Rect(x=12.0, y=8.0, width=1.0, height=20.0)
   let background = scene_test(renderer => {

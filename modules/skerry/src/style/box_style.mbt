@@ -176,6 +176,11 @@ pub fn BoxStyle::align(
 }
 
 ///|
+pub fn BoxStyle::opacity(self : BoxStyle, value : Double) -> BoxStyle {
+  { ..self, paint: self.paint.opacity(value), }
+}
+
+///|
 pub fn BoxStyle::radius(self : BoxStyle, radius : Double) -> BoxStyle {
   { ..self, paint: self.paint.radius(radius), }
 }

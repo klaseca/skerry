@@ -33,6 +33,7 @@ priv struct NodeGeometry {
   theme : @style.Theme
   font : @foundation.FontSpec
   styles : ReadOnlyArray[@style.StyleDeclaration]
+  has_opacity : Bool
   // Effective value, including ancestors, frozen for this projection.
   disabled : Bool
   children : Array[NodeGeometry]
@@ -305,6 +306,7 @@ fn node_geometry(
     theme,
     font: styles.resolved_font(),
     styles: styles.declarations,
+    has_opacity: has_opacity(styles.style),
     disabled,
     children,
   }

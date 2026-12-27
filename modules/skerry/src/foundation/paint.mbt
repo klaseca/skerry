@@ -84,6 +84,8 @@ pub extend Brush with Debug::{to_repr}
 
 ///|
 pub(open) trait SceneRenderer {
+  /// Initialize the frame background. Ignore clears under reduced opacity.
+  /// Painters should use fill_rect for backgrounds that blend with other draws.
   fn clear(Self, Color) -> Unit
   fn fill_rect(Self, Rect, Color) -> Unit
   fn stroke_rect(Self, Rect, Color, Double) -> Unit
@@ -95,6 +97,9 @@ pub(open) trait SceneRenderer {
   fn draw_image(Self, Image, ImagePlacement) -> Unit
   fn push_clip(Self, Rect) -> Unit
   fn pop_clip(Self) -> Unit
+  /// Multiply each primitive's alpha by the accumulated opacity during draw.
+  /// Invoke draw synchronously and restore the previous opacity afterwards.
+  fn with_opacity(Self, Double, () -> Unit) -> Unit
 }
 
 ///|

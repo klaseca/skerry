@@ -1,4 +1,18 @@
 ///|
+test "images remain reachable through nested opacity scopes" {
+  let image = @foundation.Image(width=1, height=1, b"\x00\x00\x00\xff")
+  let rect = @foundation.Rect(x=2.0, y=4.0, width=8.0, height=8.0)
+  let scene = scene_test(renderer => {
+    renderer.with_opacity(0.7, fn() {
+      renderer.with_opacity(0.4, fn() {
+        renderer.draw_image(image, image.placement(rect).unwrap())
+      })
+    })
+  })
+  assert_eq(scene.images, ReadOnlyArray::from_array([image]))
+}
+
+///|
 test "recorded fragments reuse commands and images only in the same clip and viewport" {
   let size = @foundation.Size(width=100.0, height=80.0)
   let image = @foundation.Image(width=1, height=1, b"\x00\x00\x00\xff")

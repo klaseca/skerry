@@ -97,6 +97,15 @@ impl @foundation.SceneRenderer for TextColorRecorder with fn draw_text(
 }
 
 ///|
+impl @foundation.SceneRenderer for TextColorRecorder with fn with_opacity(
+  _,
+  _,
+  draw,
+) {
+  draw()
+}
+
+///|
 impl @foundation.SceneRenderer for TextColorRecorder with fn push_clip(
   _self,
   _rect,
@@ -165,6 +174,15 @@ impl @foundation.SceneRenderer for TextRunRecorder with fn stroke_rounded_rect(
 ///|
 impl @foundation.SceneRenderer for TextRunRecorder with fn draw_text(self, run) {
   self.text.val = Some(run.text)
+}
+
+///|
+impl @foundation.SceneRenderer for TextRunRecorder with fn with_opacity(
+  _,
+  _,
+  draw,
+) {
+  draw()
 }
 
 ///|
