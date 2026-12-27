@@ -26,6 +26,8 @@ import {
 import {
   "klaseca/skerry/text/skia" @skia_text,
   "moonbitlang/core/bench",
+  "klaseca/skerry/elements" @typed,
+  "klaseca/skerry/headless",
   "klaseca/skerry/view",
   "klaseca/skerry/style",
   "klaseca/skerry/reactive",

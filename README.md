@@ -89,6 +89,33 @@ moon test --deny-warn
 moon build --deny-warn
 ```
 
+### Button benchmarks
+
+Run the native release benchmarks on the same machine before and after a change.
+Compare several runs with the same toolchain and Skia build.
+
+```sh
+moon bench --release --target native --deny-warn modules/skerry/src/render/skia/button_bench_wbtest.mbt
+```
+
+The suffix gives the number of items in a column. Each row has 48 logical
+pixels of available height. Scene recording excludes rasterization.
+
+| Case | Work per iteration |
+| --- | --- |
+| `build` | Build one styled button without mounting it |
+| `first` | Build and mount a column of buttons, record the first scene and dispose the root |
+| `text`, `row`, `headless` | Same lifecycle for 100 text elements, rows with text or headless buttons with text |
+| `hover-pair` | Enter and leave the first button, record both scenes and compute both damage regions |
+| `label` | Change the first label between two strings and record one scene |
+| `resize` | Alternate the viewport width between 160 and 200 logical pixels and record one scene |
+| `raster` | Fully repaint the mounted tree into a reusable Skia CPU buffer at scale 1 |
+
+The update cases reuse the mounted tree. Compare `label` across column sizes
+to see how much an edit to one child costs as the number of siblings grows.
+The benchmark checks that hover changes the scene without triggering layout
+and that changing the label triggers layout. No case includes window presentation.
+
 ## Documentation
 
 See the [API guide](modules/skerry/README.mbt.md) for application development and
