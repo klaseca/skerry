@@ -17,7 +17,7 @@ test "select options share edges and paint without seams at fractional scales" {
               .surface(@style.BoxStyle().width(220.0))
               .list(@style.BoxStyle().max_height(150.0))
               .option(
-                @controls.ButtonStyle().surface(
+                @legacy.ListItemStyle().surface(
                   @style.BoxStyle()
                   .height(37.4)
                   .background(background)
@@ -104,10 +104,10 @@ test "select list padding protects rounded corners and border throughout scrolli
                 .stroke(@foundation.Color::rgb(r=255, g=0, b=0)),
               )
               .option(
-                @controls.ButtonStyle().surface(@style.BoxStyle().height(40.0)),
+                @legacy.ListItemStyle().surface(@style.BoxStyle().height(40.0)),
               )
               .selected(
-                @controls.ButtonStyle().surface(
+                @legacy.ListItemStyle().surface(
                   @style.BoxStyle().background(blue),
                 ),
               ),
@@ -255,7 +255,7 @@ test "select arrow and selection check render as native geometry at fractional s
               )
               .label(@elements.TextStyle().color(black))
               .option(
-                @controls.ButtonStyle()
+                @legacy.ListItemStyle()
                 .surface(@style.BoxStyle().height(36.0).background(white))
                 .label(@elements.TextStyle().color(black)),
               ),

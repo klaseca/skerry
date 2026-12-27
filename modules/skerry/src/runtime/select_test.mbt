@@ -211,7 +211,7 @@ test "select reveals active rows and keeps its list the width of the field" {
           .surface(@style.BoxStyle().width(260.0))
           .list(@style.BoxStyle().max_height(120.0))
           .option(
-            @controls.ButtonStyle().surface(@style.BoxStyle().height(30.0)),
+            @legacy.ListItemStyle().surface(@style.BoxStyle().height(30.0)),
           ),
       )
     },

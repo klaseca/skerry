@@ -18,7 +18,7 @@ fn MenuSession::row(
     component_name="MenuItem",
     style=self.style
       .select(s => s.item)
-      .merge(@typed.ButtonStyle().surface(@style.BoxStyle().shrink(0.0))),
+      .merge(ListItemStyle().surface(@style.BoxStyle().shrink(0.0))),
     padding=@foundation.Insets::symmetric(horizontal=12.0, vertical=8.0),
     measure=fn(context) {
       list_item_measure(content.get(), context.font, context.text_layout_system)

@@ -458,7 +458,7 @@ test "menu styles project theme and local parts and disabled anchors block openi
           @legacy.MenuStyle()
           .surface(@style.BoxStyle().padding(@foundation.Insets::all(10.0)))
           .item(
-            @controls.ButtonStyle().label(
+            @legacy.ListItemStyle().label(
               @elements.TextStyle().font(
                 @foundation.FontSpec::default().size(22.0),
               ),

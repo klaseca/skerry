@@ -189,7 +189,9 @@ test "explicit hover pressed and disabled styles retain priority in both themes"
           @controls.button("Button").style(style).disabled(disabled).build(),
           @legacy.select(
             [@legacy.SelectOption(1, label="Option", disabled~)],
-            style=@legacy.SelectStyle().option(style),
+            style=@legacy.SelectStyle().option(
+              @legacy.ListItemStyle().surface(style.surface),
+            ),
           ),
         ])
       },

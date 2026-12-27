@@ -113,7 +113,7 @@ test "select explicit focus appearances still override default background feedba
       @legacy.select(
         [@legacy.SelectOption(1, label="")],
         style=@legacy.SelectStyle().option(
-          @controls.ButtonStyle().focused(
+          @legacy.ListItemStyle().focused(
             @style.Appearance().background(color).stroke(color, width=3.0),
           ),
         ),

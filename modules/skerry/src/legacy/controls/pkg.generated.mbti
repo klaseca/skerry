@@ -45,6 +45,32 @@ pub fn DialogStyle::to_repr(Self) -> @debug.Repr
 pub impl @style.SourceStyle for DialogStyle
 pub impl @style.StyleSpec for DialogStyle
 
+#derive(Default, Eq, @debug.Debug)
+pub struct ListItemStyle {
+  surface : @style.BoxStyle
+  label : @style.TextStyle
+  // private fields
+}
+pub fn ListItemStyle::ListItemStyle() -> Self
+pub fn ListItemStyle::bind(@reactive.Binding[Self]) -> Self
+pub fn ListItemStyle::computed(() -> Self) -> Self
+pub fn ListItemStyle::disabled(Self, @style.Appearance) -> Self
+pub fn ListItemStyle::equal(Self, Self) -> Bool
+pub fn ListItemStyle::focus_visible(Self, @style.Appearance) -> Self
+pub fn ListItemStyle::focused(Self, @style.Appearance) -> Self
+pub fn ListItemStyle::hovered(Self, @style.Appearance) -> Self
+pub fn ListItemStyle::label(Self, @style.TextStyle) -> Self
+pub fn ListItemStyle::merge(Self, Self) -> Self
+pub fn ListItemStyle::metrics(Self) -> @style.StyleMetrics
+pub fn ListItemStyle::not_equal(Self, Self) -> Bool
+pub fn ListItemStyle::pressed(Self, @style.Appearance) -> Self
+pub fn ListItemStyle::root_style(Self) -> @style.BoxStyle
+pub fn[T : @style.SourceStyle] ListItemStyle::select(Self, (Self) -> T) -> T
+pub fn ListItemStyle::surface(Self, @style.BoxStyle) -> Self
+pub fn ListItemStyle::to_repr(Self) -> @debug.Repr
+pub impl @style.SourceStyle for ListItemStyle
+pub impl @style.StyleSpec for ListItemStyle
+
 type MenuItem
 pub fn MenuItem::MenuItem(&@value.StringValue, on_select~ : () -> Unit, disabled? : &@value.BoolValue) -> Self
 pub fn MenuItem::separator() -> Self
@@ -53,7 +79,7 @@ pub fn MenuItem::submenu(&@value.StringValue, ArrayView[Self], disabled? : &@val
 #derive(Default, Eq, @debug.Debug)
 pub struct MenuStyle {
   surface : @style.BoxStyle
-  item : @klaseca/skerry/controls.ButtonStyle
+  item : ListItemStyle
   separator : @style.BoxStyle
   // private fields
 }
@@ -61,7 +87,7 @@ pub fn MenuStyle::MenuStyle() -> Self
 pub fn MenuStyle::bind(@reactive.Binding[Self]) -> Self
 pub fn MenuStyle::computed(() -> Self) -> Self
 pub fn MenuStyle::equal(Self, Self) -> Bool
-pub fn MenuStyle::item(Self, @klaseca/skerry/controls.ButtonStyle) -> Self
+pub fn MenuStyle::item(Self, ListItemStyle) -> Self
 pub fn MenuStyle::merge(Self, Self) -> Self
 pub fn MenuStyle::metrics(Self) -> @style.StyleMetrics
 pub fn MenuStyle::not_equal(Self, Self) -> Bool
@@ -85,8 +111,8 @@ pub struct SelectStyle {
   label : @style.TextStyle
   placeholder : @style.TextStyle
   list : @style.BoxStyle
-  option : @klaseca/skerry/controls.ButtonStyle
-  selected : @klaseca/skerry/controls.ButtonStyle
+  option : ListItemStyle
+  selected : ListItemStyle
   // private fields
 }
 pub fn SelectStyle::SelectStyle() -> Self
@@ -101,12 +127,12 @@ pub fn SelectStyle::list(Self, @style.BoxStyle) -> Self
 pub fn SelectStyle::merge(Self, Self) -> Self
 pub fn SelectStyle::metrics(Self) -> @style.StyleMetrics
 pub fn SelectStyle::not_equal(Self, Self) -> Bool
-pub fn SelectStyle::option(Self, @klaseca/skerry/controls.ButtonStyle) -> Self
+pub fn SelectStyle::option(Self, ListItemStyle) -> Self
 pub fn SelectStyle::placeholder(Self, @style.TextStyle) -> Self
 pub fn SelectStyle::pressed(Self, @style.Appearance) -> Self
 pub fn SelectStyle::root_style(Self) -> @style.BoxStyle
 pub fn[T : @style.SourceStyle] SelectStyle::select(Self, (Self) -> T) -> T
-pub fn SelectStyle::selected(Self, @klaseca/skerry/controls.ButtonStyle) -> Self
+pub fn SelectStyle::selected(Self, ListItemStyle) -> Self
 pub fn SelectStyle::surface(Self, @style.BoxStyle) -> Self
 pub fn SelectStyle::to_repr(Self) -> @debug.Repr
 pub impl @style.SourceStyle for SelectStyle

@@ -2550,7 +2550,7 @@ The arrow and check are vector strokes, independent of font glyph coverage.
 Custom renderers implement `SceneRenderer::draw_line(start, end, color, width)`
 in logical coordinates; the Skia renderer scales and antialiases these strokes.
 `SelectStyle` has `surface`, `label`, `placeholder`, `list`,
-`option` and `selected` parts. `option` and `selected` accept `ButtonStyle` for
+`option` and `selected` parts. `option` and `selected` accept `ListItemStyle` for
 their surface/text declarations; `selected` layers over `option` for the committed
 value, also marked with a check, while focus marks the active navigation target.
 Global SelectStyle rules,

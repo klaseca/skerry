@@ -94,12 +94,12 @@ test "select projects global theme rules and reactive parts into its floating li
     .surface(@style.BoxStyle().width(230.0).background(field))
     .list(@style.BoxStyle().background(list).max_height(100.0))
     .option(
-      @controls.ButtonStyle().surface(
+      @legacy.ListItemStyle().surface(
         @style.BoxStyle().background(normal).height(height),
       ),
     )
     .selected(
-      @controls.ButtonStyle().surface(@style.BoxStyle().background(chosen)),
+      @legacy.ListItemStyle().surface(@style.BoxStyle().background(chosen)),
     ),
   )
   let root = @runtime.mount(
@@ -184,7 +184,7 @@ test "select supports structural values and locally scoped theme projections" {
   let theme = @style.Theme(
     styles=@style.Styles().add(
       @legacy.SelectStyle().selected(
-        @controls.ButtonStyle().surface(@style.BoxStyle().background(color)),
+        @legacy.ListItemStyle().surface(@style.BoxStyle().background(color)),
       ),
     ),
   )
