@@ -16,13 +16,10 @@ let next_style_sheet_id : Ref[Int32] = Ref(0)
 priv struct SheetEntry {
   witness : () -> Unit
   payload : StylePayload
-  update : (Styles) -> Bool
-  observers : Array[RuleObserver?]
-}
-
-///|
-priv struct RuleObserver {
-  mut notify : (() -> Unit)?
+  update : (SheetEntry, Styles) -> Bool
+  mut dynamic : Bool
+  observers : Map[Int64, (Bool) -> Unit]
+  mut next_id : Int64
 }
 
 ///|
@@ -62,15 +59,16 @@ pub fn StyleSheet::set(self : StyleSheet, styles : Styles) -> Unit {
       }
     }
     for entry in entries {
-      if (entry.update)(styles) {
+      if (entry.update)(entry, styles) {
         changed.push(entry)
       }
     }
   })
   for entry in changed {
-    for observer in entry.observers.copy() {
-      if observer is Some(observer) && observer.notify is Some(notify) {
-        notify()
+    // A callback can remove a pending observer or register a new one.
+    for id in entry.observers.keys().to_array() {
+      if entry.observers.get(id) is Some(notify) {
+        notify(entry.dynamic)
       }
     }
   }
@@ -88,17 +86,18 @@ pub fn[T : StyleSpec] StyleSheet::get(self : StyleSheet) -> ReadOnlyArray[T] {
       value.val
     }
     _ => {
-      let value : @reactive.Signal[ReadOnlyArray[T]] = @reactive.signal(
-        self.styles.val.get(),
-      )
-      let observers : Array[RuleObserver?] = []
+      let rules : ReadOnlyArray[T] = self.styles.val.get()
+      let value = @reactive.signal(rules)
       self.entries.set(key, {
-        observers,
+        dynamic: has_dynamic_rule(rules),
+        observers: {},
+        next_id: 0L,
         witness,
         payload: erase_style(Ref(value)),
-        update: fn(styles) {
+        update: fn(entry, styles) {
           let next = styles.get()
           if value.peek() != next {
+            entry.dynamic = has_dynamic_rule(next)
             value.set(next)
             true
           } else {
@@ -113,6 +112,11 @@ pub fn[T : StyleSpec] StyleSheet::get(self : StyleSheet) -> ReadOnlyArray[T] {
 }
 
 ///|
+fn[T : StyleSpec] has_dynamic_rule(rules : ReadOnlyArray[T]) -> Bool {
+  rules.any(rule => source_kind(rule) is Dynamic)
+}
+
+///|
 /// Observe changes to a family without allocating an effect per static node.
 pub fn[T : StyleSpec] StyleSheet::observe(
   self : StyleSheet,
@@ -122,24 +126,15 @@ pub fn[T : StyleSpec] StyleSheet::observe(
   ignore(@reactive.untracked(fn() -> ReadOnlyArray[T] { self.get() }))
   let key = describe_style((panic : () -> Ref[T]))
   let entry = self.entries.get(key).unwrap()
-  let observer = {
-    notify: Some(fn() {
-      let rules : ReadOnlyArray[T] = self.styles.val.get()
-      let dynamic = rules.iter().any(rule => source_kind(rule) is Dynamic)
-      receive(dynamic)
-    }),
-  }
-  entry.observers.push(Some(observer))
-  observer.notify.unwrap()()
-  let registration = Ref(Some((entry, observer)))
+  let id = entry.next_id
+  entry.next_id += 1L
+  entry.observers[id] = receive
+  receive(entry.dynamic)
+  let registration = Ref(Some(entry))
   fn() {
-    guard registration.val is Some((entry, observer)) else { return }
+    guard registration.val is Some(entry) else { return }
     registration.val = None
-    observer.notify = None
-    entry.observers.retain(value => {
-      value is Some(value) && !physical_equal(value, observer)
-    })
-    entry.observers.release_unused(placeholder=None)
+    entry.observers.remove(id)
   }
 }
 

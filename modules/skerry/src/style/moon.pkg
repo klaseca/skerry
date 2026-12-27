@@ -4,3 +4,7 @@ import {
   "klaseca/skerry/reactive",
   "klaseca/skerry/reactive/value",
 }
+
+import {
+  "moonbitlang/core/bench",
+} for "wbtest"
