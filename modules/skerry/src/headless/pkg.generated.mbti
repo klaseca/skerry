@@ -95,6 +95,58 @@ pub impl @view.Content for Indicator
 pub impl @view.Element for Indicator
 pub impl @view.Parent for Indicator
 
+type Popup
+pub fn Popup::accessible_name(Self, &@value.StringValue) -> Self
+pub fn Popup::build(Self) -> @view.View
+pub fn Popup::child(Self, &@view.Content) -> Self
+pub fn Popup::children(Self, Array[&@view.Content]) -> Self
+pub fn Popup::clip(Self) -> Self
+pub fn Popup::component(Self, String) -> Self
+pub fn Popup::content() -> PopupContent
+pub fn Popup::debug(Self, name? : String, source? : @diagnostics.SourceLocation) -> Self
+pub fn Popup::disabled(Self, &@value.BoolValue) -> Self
+pub fn Popup::root() -> Self
+pub fn Popup::style(Self, @style.FlexStyle) -> Self
+pub fn Popup::style_token(Self, @style.StyleToken[@style.FlexStyle]) -> Self
+pub fn Popup::translated(Self, @foundation.Point) -> Self
+pub fn Popup::trigger() -> PopupAnchor
+pub impl @elements.FlexStyled for Popup
+pub impl @view.Content for Popup
+pub impl @view.Element for Popup
+pub impl @view.Parent for Popup
+
+type PopupAnchor
+pub fn PopupAnchor::accessible_name(Self, &@value.StringValue) -> Self
+pub fn PopupAnchor::child(Self, &@view.Content) -> Self
+pub fn PopupAnchor::children(Self, Array[&@view.Content]) -> Self
+pub fn PopupAnchor::clip(Self) -> Self
+pub fn PopupAnchor::component(Self, String) -> Self
+pub fn PopupAnchor::debug(Self, name? : String, source? : @diagnostics.SourceLocation) -> Self
+pub fn PopupAnchor::disabled(Self, &@value.BoolValue) -> Self
+pub fn PopupAnchor::style(Self, @style.FlexStyle) -> Self
+pub fn PopupAnchor::style_token(Self, @style.StyleToken[@style.FlexStyle]) -> Self
+pub fn PopupAnchor::translated(Self, @foundation.Point) -> Self
+pub impl @elements.FlexStyled for PopupAnchor
+pub impl @view.Content for PopupAnchor
+pub impl @view.Element for PopupAnchor
+pub impl @view.Parent for PopupAnchor
+
+type PopupContent
+pub fn PopupContent::accessible_name(Self, &@value.StringValue) -> Self
+pub fn PopupContent::child(Self, &@view.Content) -> Self
+pub fn PopupContent::children(Self, Array[&@view.Content]) -> Self
+pub fn PopupContent::clip(Self) -> Self
+pub fn PopupContent::component(Self, String) -> Self
+pub fn PopupContent::debug(Self, name? : String, source? : @diagnostics.SourceLocation) -> Self
+pub fn PopupContent::disabled(Self, &@value.BoolValue) -> Self
+pub fn PopupContent::style(Self, @style.FlexStyle) -> Self
+pub fn PopupContent::style_token(Self, @style.StyleToken[@style.FlexStyle]) -> Self
+pub fn PopupContent::translated(Self, @foundation.Point) -> Self
+pub impl @elements.FlexStyled for PopupContent
+pub impl @view.Content for PopupContent
+pub impl @view.Element for PopupContent
+pub impl @view.Parent for PopupContent
+
 type Radio
 pub fn Radio::accessible_name(Self, &@value.StringValue) -> Self
 pub fn Radio::build(Self) -> @view.View

@@ -142,12 +142,6 @@ pub fn empty() -> View {
 }
 
 ///|
-/// A declaration keeps its place in the UI tree without contributing a flex gap.
-pub fn overlay_placeholder() -> View {
-  empty_leaf("OverlayPlaceholder", absolute_at_origin(empty_style()))
-}
-
-///|
 fn empty_leaf(name : String, layout : @css_style.Style) -> View {
   view_from_node({
     id: next_ui_node_id(),

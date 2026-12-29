@@ -110,7 +110,10 @@ fn snapshot_node(
     scroll: geometry.scroll,
     overlay: match node.geometry {
       Some({ overlay: Some(spec), .. }) =>
-        Some({ trigger_id: spec.trigger_id, behavior: spec.behavior(), })
+        spec.trigger.val.map(id => {
+          trigger_id: id,
+          behavior: spec.behavior(),
+        })
       _ => None
     },
     image: geometry.image,
@@ -142,11 +145,7 @@ fn snapshot_node(
         pointer_pressed,
         key_pressed,
         painted_semantics,
-        if child.is_overlay() {
-          Default::default()
-        } else {
-          child_text
-        },
+        child_text,
         nodes,
         themes,
       )

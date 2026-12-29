@@ -2315,7 +2315,30 @@ Virtualized lists are a future extension.
 
 ## Popups
 
-`popup` attaches floating content to an anchor while keeping its logical parent,
+Use `@headless.Popup` to compose a trigger and floating content under one root.
+Both parts can be nested inside other containers. The content declaration takes
+no layout space. Each opening builds a fresh subtree with the declaration's
+providers. The panel inherits the theme, text color and alignment at the declaration, even
+when the trigger has a different theme. The trigger determines its position.
+Both parts must belong to the same overlay layer.
+
+```mbt nocheck
+@headless.Popup::root().children([
+  @headless.Popup::trigger().child(@elements.text("Details")),
+  @headless.Popup::content().child(@elements.text("Saved locally")),
+])
+```
+
+Use one trigger and one content declaration per root. The trigger ignores
+activation while the content is absent or disabled. Disabling the trigger,
+the content itself or an ancestor of either part
+suspends an open panel without discarding its state. Re-enabling that branch
+restores the panel. Removing either part closes it.
+
+For explicit control over placement,
+open state or dismissal from inside the surface, use `@view.popup`.
+
+`@view.popup` attaches floating content to an anchor while keeping its logical parent,
 context, theme and disabled state. It occupies only the anchor's space in normal
 layout. The surface paints above ordinary content, including later siblings,
 and escapes ancestor clips and scroll viewports. Paint, hit testing and snapshots

@@ -138,6 +138,21 @@ fn LayoutState::paint_materialized(
     if layer.node.children.val.is_empty() {
       continue
     }
+    // Layers paint outside the ancestor traversal, even when it was cached.
+    let mut ancestor = geometry
+    let mut foreground = context.foreground
+    for index in layer.path {
+      let state = node_control_state(
+        ancestor,
+        focus == Some(ancestor.id),
+        focus_ring,
+        hovered,
+        pointer_pressed,
+        key_press,
+      )
+      foreground = ancestor.child_text(foreground, state)
+      ancestor = ancestor.children[index]
+    }
     paint_node(
       layer.node,
       layer.geometry,
@@ -147,7 +162,7 @@ fn LayoutState::paint_materialized(
       pointer_pressed,
       key_press,
       None,
-      context,
+      { ..context, foreground, },
       recording,
       recording
       .map(recording => recording.dirty_ancestor(view.node, layer.path))

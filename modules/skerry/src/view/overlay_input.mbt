@@ -2,6 +2,7 @@
 // Paths are relative to the containing layer. Validate the endpoint on each
 // lookup because keyed moves can change indices without remounting a node.
 fn OverlaySpec::anchor_enabled(self : OverlaySpec, root : UiNode) -> Bool {
+  guard self.trigger.val is Some(trigger_id) else { return false }
   let mut node = root
   let mut enabled = !node.blocks_input(node.is_disabled())
   for i in self.anchor_path {
@@ -11,11 +12,10 @@ fn OverlaySpec::anchor_enabled(self : OverlaySpec, root : UiNode) -> Bool {
     node = child
     enabled = enabled && !node.blocks_input(node.is_disabled())
   }
-  if node.id == self.trigger_id {
+  if node.id == trigger_id {
     return enabled && node.is_anchor()
   }
-  guard path_for_node_id(root, self.trigger_id, [], layer_only=true)
-    is Some(path) else {
+  guard path_for_node_id(root, trigger_id, [], layer_only=true) is Some(path) else {
     return false
   }
   self.anchor_path = path

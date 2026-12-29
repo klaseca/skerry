@@ -3,14 +3,19 @@ test "overlay declarations and empty dynamic fragments do not introduce flex gap
   let box = fn() {
     @typed.row().style(@typed.FlexStyle().width(20.0).height(10.0))
   }
+  let declaration = fn() {
+    @view.popup_surface(
+      @view.OverlayAnchor(),
+      open=@reactive.signal(false),
+      @typed.column(),
+    )
+  }
   let tree = @fixture.row(style=@typed.FlexStyle().spacing(10.0), [
     box().build(),
-    @view.overlay_placeholder(),
+    declaration(),
     @view.show(fn() { false }, box).build(),
     @view.show(fn() { true }, fn() {
-      @fixture.for_each(fn() { [1, 2] }, k => k, fn(_) {
-        @view.overlay_placeholder()
-      })
+      @fixture.for_each(fn() { [1, 2] }, k => k, fn(_) { declaration() })
     }).build(),
     box().build(),
     @view.show(fn() { true }, box).build(),

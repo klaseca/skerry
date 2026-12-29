@@ -38,9 +38,9 @@ pub fn interactive(on_click? : () -> Unit, on_focus? : () -> Unit, on_blur? : ()
 
 pub fn modal(View, open? : @reactive.Signal[Bool], trigger? : PopupTrigger, style? : @style.FlexStyle, close_on_escape? : Bool, close_on_backdrop? : Bool, on_change? : (@foundation.ChangeEvent[Bool]) -> Unit, (() -> Unit) -> View) -> View
 
-pub fn overlay_placeholder() -> View
-
 pub fn popup(View, open? : @reactive.Signal[Bool], trigger? : PopupTrigger, placement? : PopupPlacement, gap? : Double, focus? : Bool, match_anchor_width? : Bool, on_change? : (@foundation.ChangeEvent[Bool]) -> Unit, (() -> Unit) -> View) -> View
+
+pub fn[C : Element + Content] popup_surface(OverlayAnchor, open~ : @reactive.Signal[Bool], C) -> View
 
 pub fn resolve_box_style(@foundation.ControlState, @style.Theme, ReadOnlyArray[@style.StyleDeclaration], surface? : Bool) -> @diagnostics.ComputedStyle
 
@@ -176,6 +176,10 @@ pub fn MountContext::invalidate_paint(Self) -> Unit
 pub fn MountContext::now(Self) -> Double
 pub fn MountContext::post_delayed(Self, Int32, () -> Unit) -> () -> Unit
 pub fn MountContext::request_focus(Self, Int32) -> Bool
+
+type OverlayAnchor
+pub fn OverlayAnchor::OverlayAnchor() -> Self
+pub fn OverlayAnchor::attach(Self, View) -> View
 
 pub struct OverlayTarget {
   node_id : Int32

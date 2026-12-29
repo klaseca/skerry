@@ -147,7 +147,7 @@ priv struct PendingSurface {
   layout : @crater_core.Layout
   styles : StyleContext
   disabled : Bool
-  trigger : Int32
+  trigger : Int32?
   children : Array[NodeGeometry]
   index : Int32
 }
@@ -160,8 +160,8 @@ fn OverlayProjection::finish(
   viewport : @foundation.Rect,
 ) -> Unit {
   for surface in self.surfaces {
-    let (frame, blocked) = self.anchors
-      .get(surface.trigger)
+    let (frame, blocked) = surface.trigger
+      .bind(id => self.anchors.get(id))
       .unwrap_or((viewport, true))
     let nested : OverlayProjection = { anchors: {}, surfaces: [], }
     let projected = node_geometry(
@@ -340,7 +340,7 @@ fn node_geometry(
           layout: child_layout,
           styles,
           disabled: input_blocked,
-          trigger: spec.trigger_id,
+          trigger: spec.trigger.val,
           children,
           index,
         })

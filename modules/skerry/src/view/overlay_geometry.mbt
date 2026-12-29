@@ -33,7 +33,7 @@ fn LayoutState::layout_overlays(
   let layout = if node.geometry is Some({ overlay: Some(spec), .. }) &&
     !node.children.val.is_empty() {
     let anchor_width = widths
-      .bind(index => index.get(spec.trigger_id))
+      .bind(index => spec.trigger.val.bind(id => index.get(id)))
       .unwrap_or(0.0)
     let crater = node.crater_content(self.text_layout_system, parent_styles)
     let crater = spec.policy.layout(crater, viewport, anchor_width)

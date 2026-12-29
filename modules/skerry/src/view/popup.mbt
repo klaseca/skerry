@@ -64,17 +64,37 @@ pub fn popup(
   anchor : View,
   open? : @reactive.Signal[Bool],
   trigger~ : PopupTrigger = Click,
-  placement~ : PopupPlacement = BottomStart,
-  gap~ : Double = 4.0,
-  focus~ : Bool = true,
-  match_anchor_width~ : Bool = false,
+  placement? : PopupPlacement,
+  gap? : Double,
+  focus? : Bool,
+  match_anchor_width? : Bool,
   on_change? : (@foundation.ChangeEvent[Bool]) -> Unit,
   content : (() -> Unit) -> View,
 ) -> View {
   let (anchor, surface, state) = overlay_session(
     anchor, open, trigger, on_change, content,
   )
-  let spec : OverlaySpec = {
+  let spec = popup_spec(
+    Ref(Some(anchor.node.id)),
+    state,
+    placement?,
+    gap?,
+    focus?,
+    match_anchor_width?,
+  )
+  overlay_view(anchor, popup_frame(surface), spec, "PopupAnchor")
+}
+
+///|
+fn popup_spec(
+  trigger : Ref[Int32?],
+  state : OverlayState,
+  placement~ : PopupPlacement = BottomStart,
+  gap~ : Double = 4.0,
+  focus~ : Bool = true,
+  match_anchor_width~ : Bool = false,
+) -> OverlaySpec {
+  {
     policy: PopupSpec::{
       placement,
       gap: if gap >= 0.0 && gap.is_finite() {
@@ -86,11 +106,15 @@ pub fn popup(
       match_anchor_width,
     },
     dismiss: fn() { state.change(false) },
-    trigger_id: anchor.node.id,
+    trigger,
     anchor_path: [],
   }
+}
+
+///|
+fn popup_frame(surface : View) -> View {
   let children = surface.node.children
-  let surface = view_from_node({
+  view_from_node({
     ..surface.node,
     component_name: "Popup",
     styles: None,
@@ -104,5 +128,25 @@ pub fn popup(
       )
     },
   })
-  overlay_view(anchor, surface, spec, "PopupAnchor")
+}
+
+///|
+/// Mount an independently declared surface in its own inherited environment.
+/// The disabled binding belongs to the layer, including while it is closed.
+pub fn[C : Element + Content] popup_surface(
+  anchor : OverlayAnchor,
+  open~ : @reactive.Signal[Bool],
+  content : C,
+) -> View {
+  let props = Element::properties(content)
+  let body = Element::with_properties(content, { ..props, disabled: None, })
+  let (surface, state) = overlay_branch(Some(open), None, fn(_) {
+    Content::build(body)
+  })
+  let view = overlay_surface(popup_frame(surface), popup_spec(anchor.id, state))
+  match props.disabled {
+    Some(disabled) =>
+      ViewProperties::disabled(Default::default(), disabled).apply(view)
+    None => view
+  }
 }
