@@ -54,15 +54,22 @@ fn PaintRecording::prepare(
     ] {
     if before != after {
       if before is Some(id) {
-        cache.invalidate_branch(id)
+        cache.invalidate_interaction(id)
       }
       if after is Some(id) {
-        cache.invalidate_branch(id)
+        cache.invalidate_interaction(id)
       }
     }
   }
   cache.interaction = interaction
   cache.pointer = pointer
+}
+
+///|
+fn PaintCache::invalidate_interaction(self : PaintCache, id : Int32) -> Unit {
+  // The indicator and its owner share hover and press feedback.
+  let part = self.entries.get(id).bind(entry => entry.interaction_part)
+  self.invalidate_branch(part.unwrap_or(id))
 }
 
 ///|
@@ -100,6 +107,7 @@ fn index_paint_tree(
 ) -> Unit {
   entries[node.id] = {
     parent,
+    interaction_part: geometry.interaction_part,
     paint: if geometry.clip.is_empty() {
       None
     } else {

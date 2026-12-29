@@ -69,12 +69,11 @@ fn LayoutState::paint_materialized(
     size,
     StyleContext(theme, overrides),
   )
+  let target = focused_path.bind(path => geometry_at_path(geometry, path, 0))
+  let focus = target.map(node => node.id)
+  let key_press = if keyboard_pressed_node_id == focus { focus } else { None }
   let focus_ring = if show_focus {
-    focused_path.bind(path => {
-      geometry_at_path(geometry, path, 0).map(target => {
-        target.focus_part.unwrap_or(target.id)
-      })
-    })
+    target.map(node => node.interaction_part.unwrap_or(node.id))
   } else {
     None
   }
@@ -106,13 +105,11 @@ fn LayoutState::paint_materialized(
         view.node,
         geometry,
         {
-          focus: focused_path.bind(path => {
-            node_at_path(view.node, path, 0).map(node => node.id)
-          }),
+          focus,
           focus_ring,
           hover: hovered,
           pointer_press: pointer_pressed,
-          key_press: keyboard_pressed_node_id,
+          key_press,
         },
         pointer,
       )
@@ -131,7 +128,7 @@ fn LayoutState::paint_materialized(
     focused_path,
     hovered,
     pointer_pressed,
-    keyboard_pressed_node_id,
+    key_press,
     None,
     context,
     recording,
@@ -148,7 +145,7 @@ fn LayoutState::paint_materialized(
       focused_path,
       hovered,
       pointer_pressed,
-      keyboard_pressed_node_id,
+      key_press,
       None,
       context,
       recording,
@@ -174,7 +171,7 @@ fn LayoutState::paint_materialized(
     self.painted_ring = focus_ring
     self.painted_hover = hovered
     self.painted_pointer_press = pointer_pressed
-    self.painted_key_press = keyboard_pressed_node_id
+    self.painted_key_press = key_press
   }
   let mut layout_ms = None
   let mut paint_ms = None
@@ -264,8 +261,7 @@ fn paint_node_contents(
   force : Bool,
 ) -> Unit {
   let state = node_control_state(
-    node.id,
-    geometry.disabled,
+    geometry,
     path_is_focused(path, focused_path),
     context.focus_ring,
     hovered,
@@ -414,23 +410,21 @@ pub fn LayoutState::hovered_node_id(self : LayoutState) -> Int32? {
 
 ///|
 fn node_control_state(
-  node_id : Int32,
-  disabled : Bool,
+  geometry : NodeGeometry,
   focused : Bool,
   focus_ring : Int32?,
   hovered : Int32?,
   pointer_pressed : Int32?,
   key_pressed : Int32?,
 ) -> @foundation.ControlState {
+  let disabled = geometry.disabled
+  let owner = geometry.interaction_owner
   {
-    hovered: !disabled && hovered == Some(node_id),
+    hovered: !disabled && hovered == Some(owner),
     pressed: !disabled &&
-    (
-      pointer_pressed == Some(node_id) ||
-      (focused && key_pressed == Some(node_id))
-    ),
+    (pointer_pressed == Some(owner) || key_pressed == Some(owner)),
     focused: !disabled && focused,
-    focus_visible: !disabled && focus_ring == Some(node_id),
+    focus_visible: !disabled && focus_ring == Some(geometry.id),
     disabled,
   }
 }

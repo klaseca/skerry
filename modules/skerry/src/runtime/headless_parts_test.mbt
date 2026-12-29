@@ -142,7 +142,8 @@ test "a translated indicator shares hover, capture and activation with its owner
     pressed[1].state.pressed &&
     pressed[1].state.focused,
   )
-  assert_false(pressed[3].state.hovered || pressed[3].state.pressed)
+  assert_true(pressed[3].state.hovered && pressed[3].state.pressed)
+  assert_false(pressed[3].state.focused || pressed[3].focusable)
   assert_true(root.pointer_up(size~, point~))
   assert_true(checked.get())
   assert_true(root.click_at(size~, point~))
@@ -439,6 +440,90 @@ test "pointer and keyboard switch the ring without changing the focus owner" {
   check(false)
   assert_true(root.pointer_up(size~, point~))
   check(false)
+}
+
+///|
+fn feedback_checkbox() -> @headless.Checkbox {
+  @headless.Checkbox::root().children([
+    @headless.Checkbox::indicator().style(
+      @style.FlexStyle()
+      .width(18.0)
+      .height(18.0)
+      .hovered(@style.Appearance().background(@foundation.Color::black()))
+      .pressed(@style.Appearance().background(@foundation.Color::white())),
+    ),
+    @typed.text("Mail"),
+  ])
+}
+
+///|
+test "label hover and pointer cancellation repaint the cached indicator without layout" {
+  let root = @runtime.mount(
+    feedback_checkbox,
+    text_layout_system=test_text_layout_system(),
+  )
+  defer root.dispose()
+  let size = @foundation.Size(width=140.0, height=40.0)
+  let initial = root.record_scene(size~)
+  let origin = root.snapshot().unwrap().tree.nodes[2].frame.origin
+  let point = @foundation.Point(x=origin.x + 2.0, y=origin.y + 2.0)
+  ignore(root.pointer_move(size~, point~))
+  let hover = root.record_scene(size~)
+  assert_true(initial.damage(hover) is Some(_))
+  assert_true(root.pointer_down(size~, point~))
+  let press = root.record_scene(size~)
+  assert_true(hover.damage(press) is Some(_))
+  assert_true(root.pointer_cancel())
+  root.pointer_leave()
+  assert_eq(initial.damage(root.record_scene(size~)), None)
+  assert_eq(root.frame_stats().layout_count, 1)
+}
+
+///|
+test "space press and release repaint the indicator without layout" {
+  let root = @runtime.mount(
+    feedback_checkbox,
+    text_layout_system=test_text_layout_system(),
+  )
+  defer root.dispose()
+  let size = @foundation.Size(width=140.0, height=40.0)
+  assert_true(root.key_down(test_key_event(KeyTab)))
+  let before = root.record_scene(size~)
+  assert_true(root.key_down(test_key_event(KeySpace)))
+  let pressed = root.record_scene(size~)
+  assert_true(before.damage(pressed) is Some(_))
+  assert_true(root.snapshot().unwrap().tree.nodes[1].state.pressed)
+  assert_true(root.key_up(test_key_event(KeySpace)))
+  assert_eq(before.damage(root.record_scene(size~)), None)
+  assert_false(root.snapshot().unwrap().tree.nodes[1].state.pressed)
+  assert_eq(root.frame_stats().layout_count, 1)
+}
+
+///|
+test "a stale keyboard press cannot keep an unfocused indicator pressed" {
+  let view = feedback_checkbox().build()
+  let state = @view.LayoutState(text_layout_system=test_text_layout_system())
+  defer state.dispose()
+  let size = @foundation.Size(width=140.0, height=40.0)
+  let id = view.node_id_at_path([]).unwrap()
+  let initial = state.record_scene(view, size~, focused_path=None)
+  let pressed = state.record_scene(
+    view,
+    size~,
+    focused_path=Some([]),
+    show_focus=false,
+    keyboard_pressed_node_id=id,
+  )
+  assert_true(initial.damage(pressed) is Some(_))
+  let blurred = state.record_scene(
+    view,
+    size~,
+    focused_path=None,
+    keyboard_pressed_node_id=id,
+  )
+  assert_eq(initial.damage(blurred), None)
+  let nodes = state.snapshot(view).unwrap().nodes
+  assert_false(nodes[0].state.pressed || nodes[1].state.pressed)
 }
 
 ///|

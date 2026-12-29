@@ -44,6 +44,7 @@ priv struct CachedPaint {
 ///|
 priv struct PaintEntry {
   parent : Int32?
+  interaction_part : Int32?
   mut paint : CachedPaint?
   mut block : @foundation.SceneBlock?
   mut revision : Int32

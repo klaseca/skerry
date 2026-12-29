@@ -1,19 +1,19 @@
 ///|
-// Projection-local. Only the owner retains the chosen ID in its geometry.
-priv struct FocusScope {
+// Projection-local. The first visible matching part shares hover and press with its owner.
+priv struct InteractionScope {
   owner : Int32
   role : SemanticRole
   mut target : Int32?
 }
 
 ///|
-fn UiNode::focus_scope(
+fn UiNode::interaction_scope(
   self : UiNode,
-  parent : FocusScope?,
+  parent : InteractionScope?,
   disabled : Bool,
   frame : @foundation.Rect,
   clip : @foundation.Rect,
-) -> FocusScope? {
+) -> InteractionScope? {
   guard !disabled && !clip.is_empty() else { return None }
   if self.visual_selection is Some(selection) && !self.children.val.is_empty() {
     return Some({ owner: self.id, role: selection.role, target: None, })

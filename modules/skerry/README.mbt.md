@@ -637,7 +637,8 @@ row and each part independently. The matching `Checkbox::indicator()` or
 stay mounted and paint only while selected. Use decorative content inside
 the indicator. The root handles focus and activation for the whole row.
 The focus ring appears automatically on the first visible matching indicator
-or track. Without one, the ring surrounds the row. Use `.focus_visible(...)` on
+or track. That part also reflects hover and press on the whole row. Without
+one, the ring surrounds the row. Use `.focus_visible(...)` on
 the part that draws the ring to customize it. The indicator and its children
 are decorative. The visible indicator frame extends the owner's hit area
 even when translated outside the row. Tab skips the whole part. Popups and

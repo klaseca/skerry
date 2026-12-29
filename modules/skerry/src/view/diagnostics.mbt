@@ -54,8 +54,7 @@ fn snapshot_node(
   let border = geometry.border
   let disabled = geometry.disabled
   let state = node_control_state(
-    node.id,
-    disabled,
+    geometry,
     focus is Some([]),
     focus_ring,
     hovered,
