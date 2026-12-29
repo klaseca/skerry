@@ -89,12 +89,12 @@ test "show updates wrapped content and disposes hidden subscriptions" {
     let label = @reactive.signal("shown")
     let clicks = Ref(0)
     let builds = Ref(0)
-    let root = @runtime.mount(
+    let root = @fixture.mount(
       fn() {
         builds.val += 1
         test_composition_wrapper(
           kind,
-          @view.show(fn() { visible.get() }, fn() {
+          @fixture.show(fn() { visible.get() }, fn() {
             @view.interactive(
               @fixture.text_of(
                 label,
@@ -104,7 +104,7 @@ test "show updates wrapped content and disposes hidden subscriptions" {
               ),
               on_click=fn() { clicks.val += 1 },
             )
-          }),
+          }).build(),
         )
       },
       text_layout_system=test_text_layout_system(),
@@ -146,18 +146,18 @@ test "for_each updates wrapped content and preserves identity on reorder" {
     let clicked = Ref("")
     let renders = Ref(0)
     let builds = Ref(0)
-    let root = @runtime.mount(
+    let root = @fixture.mount(
       fn() {
         builds.val += 1
         test_composition_wrapper(
           kind,
-          @view.for_each(fn() { items.get() }, fn(item) { item }, fn(item) {
+          @fixture.for_each(fn() { items.get() }, fn(item) { item }, fn(item) {
             renders.val += 1
             @controls.button(item())
             .on_click(fn() { clicked.val = item() })
             .style(@style.FlexStyle().width(80.0).height(24.0))
             .build()
-          }),
+          }).build(),
         )
       },
       text_layout_system=test_text_layout_system(),
@@ -205,11 +205,13 @@ test "for_each updates keyed values and callbacks without rebuilding views" {
     let items = @reactive.signal([(1, "old")])
     let clicked = Ref("")
     let renders = Ref(0)
-    let root = @runtime.mount(
+    let root = @fixture.mount(
       fn() {
         test_composition_wrapper(
           kind,
-          @view.for_each(fn() { items.get() }, fn(item) { item.0 }, fn(item) {
+          @fixture.for_each(fn() { items.get() }, fn(item) { item.0 }, fn(
+            item,
+          ) {
             renders.val += 1
             @view.interactive(
               @fixture.text(
@@ -220,7 +222,7 @@ test "for_each updates keyed values and callbacks without rebuilding views" {
               ),
               on_click=fn() { clicked.val = item().1 },
             )
-          }),
+          }).build(),
         )
       },
       text_layout_system=test_text_layout_system(),
@@ -308,7 +310,7 @@ test "for_each matches duplicate keys by occurrence" {
   let renders = Ref(0)
   let root = @runtime.mount(
     fn() {
-      @view.for_each(fn() { items.get() }, fn(item) { item.0 }, fn(item) {
+      @fixture.for_each(fn() { items.get() }, fn(item) { item.0 }, fn(item) {
         renders.val += 1
         @view.interactive(
           @fixture.text(
@@ -351,12 +353,12 @@ test "for_each getter updates nested show content" {
   let items = @reactive.signal([(1, "hidden", false)])
   let renders = Ref(0)
   let clicks = Ref("")
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @fixture.stack([
         @view.for_each(fn() { items.get() }, fn(item) { item.0 }, fn(item) {
           renders.val += 1
-          @view.show(fn() { item().2 }, fn() {
+          @fixture.show(fn() { item().2 }, fn() {
             @view.interactive(
               @fixture.text(
                 @reactive.bind(fn() { item().1 }),
@@ -367,7 +369,7 @@ test "for_each getter updates nested show content" {
               on_click=fn() { clicks.val = item().1 },
             )
           })
-        }),
+        }).build(),
       ])
     },
     text_layout_system=test_text_layout_system(),
@@ -397,18 +399,18 @@ test "for_each getter updates nested show content" {
 test "tree changes refresh layout after hit testing before paint" {
   for kind in ["column", "stack", "fragment", "interactive", "nested"] {
     let visible = @reactive.signal(false)
-    let root = @runtime.mount(
+    let root = @fixture.mount(
       fn() {
         test_composition_wrapper(
           kind,
-          @view.show(fn() { visible.get() }, fn() {
+          @fixture.show(fn() { visible.get() }, fn() {
             @fixture.text(
               "shown",
               style=@fixture.TextStyle().frame(
                 @style.BoxStyle().width(80.0).height(24.0),
               ),
             )
-          }),
+          }).build(),
         )
       },
       text_layout_system=test_text_layout_system(),

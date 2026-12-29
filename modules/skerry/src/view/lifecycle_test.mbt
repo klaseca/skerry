@@ -6,11 +6,11 @@ test "show releases user subscriptions through composition wrappers" {
     let runs : Array[Int32] = []
     let watched : Array[(Int32, Int32)] = []
     let cleanups = Ref(0)
-    let root = @runtime.mount(
+    let root = @fixture.mount(
       fn() {
         test_composition_wrapper(
           kind,
-          @view.show(fn() { visible.get() }, fn() {
+          @fixture.show(fn() { visible.get() }, fn() {
             ignore(@reactive.effect(fn() { runs.push(source.get()) }))
             ignore(
               @reactive.watch(fn() { source.get() }, fn(value, previous) {
@@ -19,7 +19,7 @@ test "show releases user subscriptions through composition wrappers" {
             )
             @reactive.on_cleanup(fn() { cleanups.val += 1 })
             @view.empty()
-          }),
+          }).build(),
         )
       },
       text_layout_system=test_text_layout_system(),
@@ -53,11 +53,13 @@ test "keyed entries retain ownership on updates and reorder" {
   let cleaned : Array[Int32] = []
   let calls : Array[(Int32, Int32)] = []
   let changes : Array[(Int32, String)] = []
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @view.interactive(
         @fixture.stack([
-          @view.for_each(fn() { items.get() }, fn(item) { item.0 }, fn(item) {
+          @fixture.for_each(fn() { items.get() }, fn(item) { item.0 }, fn(
+            item,
+          ) {
             let key = item().0
             rendered.push(key)
             @reactive.on_cleanup(fn() { cleaned.push(key) })
@@ -68,7 +70,7 @@ test "keyed entries retain ownership on updates and reorder" {
               }),
             )
             @view.empty()
-          }),
+          }).build(),
         ]),
       )
     },
@@ -131,7 +133,7 @@ test "nested branches finish child cleanup before parent cleanup" {
             cleanup_order.push(("inner", child_cleanups.val))
             inner_cleanups.val += 1
           })
-          @view.for_each(fn() { [1, 2] }, fn(item) { item }, fn(_) {
+          @fixture.for_each(fn() { [1, 2] }, fn(item) { item }, fn(_) {
             @reactive.on_cleanup(fn() { child_cleanups.val += 1 })
             ignore(
               @reactive.effect(fn() {
@@ -167,7 +169,7 @@ test "effects created on later runs inherit the branch lifetime" {
   let cleanups = Ref(0)
   let root = @runtime.mount(
     fn() {
-      @view.show(fn() { visible.get() }, fn() {
+      @fixture.show(fn() { visible.get() }, fn() {
         ignore(
           @reactive.effect(fn() {
             if trigger.get() {
@@ -206,7 +208,7 @@ test "duplicate keys keep separate subscription lifetimes" {
   let cleaned : Array[String] = []
   let root = @runtime.mount(
     fn() {
-      @view.for_each(fn() { items.get() }, fn(_) { 0 }, fn(item) {
+      @fixture.for_each(fn() { items.get() }, fn(_) { 0 }, fn(item) {
         let initial = item()
         ignore(
           @reactive.effect(fn() {
@@ -263,9 +265,9 @@ test "branch cleanup can dispose its root during removal" {
     let root = @runtime.mount(
       fn() {
         if kind == "show" {
-          @view.show(fn() { visible.get() }, fn() { content(1) })
+          @fixture.show(fn() { visible.get() }, fn() { content(1) })
         } else {
-          @view.for_each(fn() { items.get() }, fn(item) { item }, fn(item) {
+          @fixture.for_each(fn() { items.get() }, fn(item) { item }, fn(item) {
             content(item())
           })
         }

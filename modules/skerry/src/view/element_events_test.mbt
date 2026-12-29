@@ -25,13 +25,13 @@ test "event disabled sources are cold shared per root and subscribed once throug
     @view.interactive(@view.interactive(leaf))
   }
   assert_eq(reads.val, 0)
-  let first = @runtime.mount(
+  let first = @fixture.mount(
     build,
     providers=[context.provide(true)],
     text_layout_system=test_text_layout_system(),
   )
   defer first.dispose()
-  let second = @runtime.mount(
+  let second = @fixture.mount(
     build,
     providers=[context.provide(false)],
     text_layout_system=test_text_layout_system(),
@@ -103,7 +103,7 @@ test "focus entry and decorated handlers retain their separate construction cont
   let context = @reactive.Context("default")
   let entry_context = Ref("")
   let clicks : Array[String] = []
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       let inner = @reactive.provide([context.provide("inner")], fn() {
         event_test_leaf(

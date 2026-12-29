@@ -264,15 +264,16 @@ and `ImageStyle` types from `klaseca/skerry/style`.
 Import `klaseca/skerry/controls` for buttons, checkboxes and radios.
 Pass `@controls.button("Save").on_click(save)` directly to a container.
 
-Custom components can return a concrete builder or a `View`. Accept
-`&@view.Content` for a slot that can contain either. Use `.child(...)` to
-append one item or `.children(...)` for a batch. Building an existing view
-preserves its identity and its single-mount restriction.
+Pass component descriptions directly to `.child(...)` and `.children(...)`.
+Use `&@view.Content` for a slot stored by a parent. Each time the parent builds,
+its children get fresh instances in that scope, including on every popup opening.
+A concrete `View` is single-use and cannot be stored as a child.
 
-The content callbacks of `App`, `mount`, `style_scope`, `show`, `for_each`,
-`popup` and `modal` build their result inside the corresponding scope.
+The content callbacks of `App`, `mount`, `style_scope`, `show` and `for_each`
+return descriptions that are built inside the corresponding scope.
 Hidden branches stay lazy and keyed rows retain their identity.
-`interactive`, `viewport` and overlay anchors accept content directly.
+Low-level `interactive`, `viewport`, `popup` and `modal` consume concrete views.
+Overlay callbacks create a fresh view each time the overlay opens.
 Apply `.debug()`, `.component()`, `.clip()` and `.translated()` directly to
 builders. Each method preserves the builder type, so you can still call
 `.style()` or `.on_click()` afterwards. The last translation wins. Each
@@ -280,7 +281,7 @@ builders. Each method preserves the builder type, so you can still call
 On an existing `View` the same methods return a `View` immediately.
 
 Most custom components can return an existing builder. For a new type,
-implement `Content` to participate in composition. To support these methods
+implement `Content` so every build creates a fresh tree. To support these methods
 and `.disabled()`, implement `Element`, store `ViewProperties` and apply them to
 the root once during construction. Expose the methods with `pub extend`.
 
@@ -1640,7 +1641,12 @@ The host owns root allocation. `stack` and `fragment` overlap their children and
 have no `style` argument. Custom leaves created with `element` accept a concrete
 `style` and participate in the shared layout and style contracts.
 
-## Keyed lists
+## Conditional content and keyed lists
+
+`@view.show` and `@view.for_each` return a reusable `Fragment`. Pass it directly
+to `.child()` or `.children()`. Each build reads the initial condition or items
+under the parent's providers and creates its own subscriptions. Call `.build()`
+only at a boundary that requires a concrete `View`.
 
 `for_each(items, key, render)` retains each entry's view and local state when its
 key is reused or reordered. The render callback receives a reactive getter
@@ -1649,17 +1655,17 @@ both text and event callbacks:
 
 ```mbt nocheck
 ///|
-fn list_view() -> @view.View {
+fn list_view() -> @elements.Flex {
   let entries = @reactive.signal([(1, "First"), (2, "Second")])
-  @elements.column([
+  @elements.column().children([
     @view.for_each(fn() { entries.get() }, fn(entry) { entry.0 }, fn(entry) {
-      @view.interactive(@elements.text(@reactive.bind(fn() { entry().1 })), on_click=fn() {
+      @controls.button(@reactive.bind(fn() { entry().1 })).on_click(fn() {
         println(entry().1)
       })
     }),
     @controls.button("Update").on_click(fn() {
       entries.set([(2, "Second updated"), (1, "First")])
-    }).build(),
+    }),
   ])
 }
 ```

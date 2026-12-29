@@ -73,7 +73,7 @@ pub fn ScrollView::scrollbar_gutter(
 pub impl @view.Content for ScrollView with fn build(self) {
   self.properties.apply(
     @raw.scroll_view(
-      self.child.build(),
+      @view.Content::build(self.child),
       axis=self.axis,
       offset?=self.offset,
       style=self.styles.as_style(),

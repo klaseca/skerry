@@ -1,7 +1,7 @@
 ///|
 test "overlay host targets and frozen snapshots carry each layer's input policy" {
   let open = @reactive.signal(false)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @fixture.column([
         @view.popup(

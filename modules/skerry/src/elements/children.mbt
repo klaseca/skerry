@@ -13,7 +13,7 @@ fn Children::build(self : Children) -> Array[@view.View] {
   let children = []
   for batch in self.0.rev() {
     for item in batch {
-      children.push(item.build())
+      children.push(@view.Content::build(item))
     }
   }
   children

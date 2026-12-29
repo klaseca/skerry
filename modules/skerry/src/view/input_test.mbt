@@ -38,7 +38,7 @@ test "interactive exposes click focus and keyboard events" {
       }
     },
   ) <| @fixture.box(style=@style.BoxStyle().width(80.0).height(32.0))
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() { view },
     text_layout_system=test_text_layout_system(),
   )
@@ -56,7 +56,7 @@ test "interactive exposes click focus and keyboard events" {
 ///|
 test "interactive is focusable by default" {
   let focused = Ref(0)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @view.interactive(on_focus=fn() { focused.val = focused.val + 1 }) <| @fixture.box(
         style=@style.BoxStyle().width(80.0).height(32.0),
@@ -77,7 +77,7 @@ test "interactive is focusable by default" {
 ///|
 test "interactive activates click from keyboard" {
   let clicked = Ref(0)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @view.interactive(on_click=fn() { clicked.val = clicked.val + 1 }) <| @fixture.box(
         style=@style.BoxStyle().width(80.0).height(32.0),
@@ -116,7 +116,7 @@ test "interactive pointer arguments receive local pointer events" {
       }
     },
   ) <| @fixture.box(style=@style.BoxStyle().width(80.0).height(32.0))
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() { view },
     text_layout_system=test_text_layout_system(),
   )
@@ -138,7 +138,7 @@ test "disabled argument removes interaction and focus" {
     .on_click(fn() { clicked.val = clicked.val + 1 })
     .disabled(true)
     .build()
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() { view },
     text_layout_system=test_text_layout_system(),
   )
@@ -386,7 +386,7 @@ test "wrapped controls activate the same callback chain from mouse and keyboard"
             calls.push("wrapper \{index}")
           })
         }
-        let root = @runtime.mount(
+        let root = @fixture.mount(
           fn() { control },
           text_layout_system=test_text_layout_system(),
         )

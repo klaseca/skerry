@@ -202,9 +202,8 @@ test "flex widths reflow text and keep sibling paint and input positions consist
     fn() {
       @typed.column().children([
         @typed.row().children([
-          @fixture.text(
-            "abcdefghij",
-            style=@fixture.TextStyle().frame(
+          @typed.text("abcdefghij").style(
+            @typed.TextStyle().frame(
               @style.BoxStyle()
               .grow(1.0)
               .min_width(0.0)

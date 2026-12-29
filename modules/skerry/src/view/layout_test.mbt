@@ -60,7 +60,7 @@ test "row and column apply frame size padding spacing and background" {
         (11.0, 17.0)
       },
     )
-    let root = @runtime.mount(
+    let root = @fixture.mount(
       fn() { view },
       text_layout_system=test_text_layout_system(),
     )
@@ -121,7 +121,7 @@ test "control dimensions include their padding" {
     (80.0, 36.0),
     //     (80.0, 36.0),
   ])
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() { view },
     text_layout_system=test_text_layout_system(),
   )
@@ -147,7 +147,7 @@ test "button layout and paint wrap using the padded content width" {
   let size = @foundation.Size(width=200.0, height=150.0)
   let layout = view.layout(size~, text_layout_system=test_text_layout_system())
   assert_eq((layout.children[0].width, layout.children[0].height), (32.0, 45.5))
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() { view },
     text_layout_system=test_text_layout_system(),
   )
@@ -175,7 +175,7 @@ test "button wrapping follows parent width through resize and hit testing" {
     ),
   ])
   let state = @view.LayoutState(text_layout_system=test_text_layout_system())
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() { view },
     text_layout_system=test_text_layout_system(),
   )
@@ -272,7 +272,7 @@ test "wrapped text reflows through nested rows and columns" {
       @fixture.box(style=@style.BoxStyle().width(10.0).height(10.0)),
     ])
     let state = @view.LayoutState(text_layout_system=test_text_layout_system())
-    let root = @runtime.mount(
+    let root = @fixture.mount(
       fn() { view },
       text_layout_system=test_text_layout_system(),
     )
@@ -359,7 +359,7 @@ test "wrapped text preserves explicit line breaks at parent width" {
   let layout = view.layout(size~, text_layout_system=test_text_layout_system())
   assert_eq(layout.children[0].height, 50.0)
   assert_eq(layout.children[1].y, 50.0)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() { view },
     text_layout_system=test_text_layout_system(),
   )
@@ -395,7 +395,7 @@ test "wrapped text measures the width remaining after row shrink" {
       @fixture.box(style=@style.BoxStyle().width(10.0).height(10.0)),
     ])
     let state = @view.LayoutState(text_layout_system=test_text_layout_system())
-    let root = @runtime.mount(
+    let root = @fixture.mount(
       fn() { view },
       text_layout_system=test_text_layout_system(),
     )
@@ -461,10 +461,12 @@ test "wrapped layout respects narrow frame widths and resets on style changes" {
     )
   }
   let large = @reactive.signal(false)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @fixture.column([
-        @view.for_each(fn() { [large.get()] }, fn(value) { value }, fn(value) {
+        @fixture.for_each(fn() { [large.get()] }, fn(value) { value }, fn(
+          value,
+        ) {
           let style = if value() {
             @style.BoxStyle()
             .font(font.size(20.0))
@@ -481,7 +483,7 @@ test "wrapped layout respects narrow frame widths and resets on style changes" {
           @controls.button("abcdef")
           .style(@style.FlexStyle().surface(style))
           .build()
-        }),
+        }).build(),
         @fixture.box(style=@style.BoxStyle().width(10.0).height(10.0)),
       ])
     },
@@ -503,7 +505,7 @@ test "dynamic wrapped text moves sibling hit testing before paint" {
   let text = @reactive.signal("abcdef")
   let clicks = Ref(0)
   let style = @style.BoxStyle().font(@foundation.FontSpec::default().size(10.0))
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @fixture.column([
         @fixture.text_of(text, style=@fixture.TextStyle().frame(style)),
@@ -630,7 +632,7 @@ test "checkbox and radio captions wrap at the remaining width during resize" {
       ),
     ])
     let state = @view.LayoutState(text_layout_system=test_text_layout_system())
-    let root = @runtime.mount(
+    let root = @fixture.mount(
       fn() { view },
       text_layout_system=test_text_layout_system(),
     )

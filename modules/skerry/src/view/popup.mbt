@@ -60,8 +60,8 @@ priv struct PopupSpec {
 ///   fn(close) { @controls.button("Close").on_click(close).build() },
 /// )
 /// ```
-pub fn[C : Content] popup(
-  anchor : &Content,
+pub fn popup(
+  anchor : View,
   open? : @reactive.Signal[Bool],
   trigger~ : PopupTrigger = Click,
   placement~ : PopupPlacement = BottomStart,
@@ -69,7 +69,7 @@ pub fn[C : Content] popup(
   focus~ : Bool = true,
   match_anchor_width~ : Bool = false,
   on_change? : (@foundation.ChangeEvent[Bool]) -> Unit,
-  content : (() -> Unit) -> C,
+  content : (() -> Unit) -> View,
 ) -> View {
   let (anchor, surface, state) = overlay_session(
     anchor, open, trigger, on_change, content,

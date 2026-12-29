@@ -99,7 +99,7 @@ test "SDL system theme events update System apps without window input geometry" 
   defer text_system.dispose()
   with_render_state(fn(_) { @view.empty() }, (_, _, _) => {
     let reported = system_theme()
-    let app = @runtime.App(content=@view.empty)
+    let app = @fixture.app(content=@view.empty)
     let root = app.mount(
       text_layout_system=text_system,
       system_theme=if reported is Some(Dark) { Light } else { Dark },

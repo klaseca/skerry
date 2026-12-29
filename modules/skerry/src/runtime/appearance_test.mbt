@@ -12,7 +12,7 @@ test "explicit normal appearance survives automatic feedback without layout chan
       .appearance(appearance)
       .width(100.0)
       .height(40.0)
-    let root = @runtime.mount(
+    let root = @fixture.mount(
       fn() { state_test_control(kind, style, false) },
       text_layout_system=test_text_layout_system(on_measure=fn() {
         measures.val += 1
@@ -84,7 +84,7 @@ test "active state patches compose after defaults and retain explicit hover prop
     .pressed(@style.Appearance().color(@foundation.Color::white()).radius(2.0))
   let size = @foundation.Size(width=150.0, height=50.0)
   for kind in 0..<3 {
-    let root = @runtime.mount(
+    let root = @fixture.mount(
       fn() { state_test_control(kind, style, false) },
       text_layout_system=test_text_layout_system(),
     )
@@ -164,7 +164,7 @@ test "disabled feedback respects explicit flex colors and fades inline controls"
       } else {
         style
       }
-      let root = @runtime.mount(
+      let root = @fixture.mount(
         fn() { state_test_control(kind, style, true) },
         text_layout_system=test_text_layout_system(),
       )
@@ -227,7 +227,7 @@ test "explicit zero base or hovered outline suppresses focus without removing th
       } else {
         base.appearance(appearance)
       }
-      let root = @runtime.mount(
+      let root = @fixture.mount(
         fn() { state_test_control(kind, style, false) },
         text_layout_system=test_text_layout_system(),
       )
@@ -257,7 +257,7 @@ test "surface outlines paint without a background and preserve layout geometry" 
         .height(40.0)
         .radius(5.0)
         .stroke(border, width=if visible { 3.0 } else { 0.0 })
-      let root = @runtime.mount(
+      let root = @fixture.mount(
         fn() { appearance_test_surface(kind, style) },
         text_layout_system=test_text_layout_system(),
       )

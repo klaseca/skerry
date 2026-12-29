@@ -31,7 +31,7 @@ test "raster scale preserves logical geometry while Skia draws full resolution i
   )
   let renderer = Renderer()
   defer renderer.dispose()
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @fixture.column(
         [
@@ -133,7 +133,7 @@ test "raster scale transforms clips together with paint" {
   defer text_system.dispose()
   let renderer = Renderer()
   defer renderer.dispose()
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @fixture.column(
         [

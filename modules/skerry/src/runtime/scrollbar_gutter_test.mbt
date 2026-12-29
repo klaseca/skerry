@@ -3,7 +3,7 @@ test "stable scrollbar gutter reserves its styled thickness and keeps pointer ca
   for axis in [@foundation.Axis::Vertical, Horizontal] {
     let offset = @reactive.signal(0.0)
     let clicks = Ref(0)
-    let root = @runtime.mount(
+    let root = @fixture.mount(
       fn() {
         let content = match axis {
           Vertical => @fixture.fill_box(400.0)
@@ -70,7 +70,7 @@ test "stable scrollbar gutter reserves its styled thickness and keeps pointer ca
 ///|
 test "stable gutter persists when content fits and disappears when the scrollbar is disabled" {
   for scrollbar in [true, false] {
-    let root = @runtime.mount(
+    let root = @fixture.mount(
       fn() {
         @fixture.scroll_view(
           @fixture.fill_box(200.0),

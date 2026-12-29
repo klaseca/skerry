@@ -138,10 +138,21 @@ fn UiNode::with_crater(
 
 ///|
 pub fn empty() -> View {
+  empty_leaf("Empty", empty_style())
+}
+
+///|
+/// A declaration keeps its place in the UI tree without contributing a flex gap.
+pub fn overlay_placeholder() -> View {
+  empty_leaf("OverlayPlaceholder", absolute_at_origin(empty_style()))
+}
+
+///|
+fn empty_leaf(name : String, layout : @css_style.Style) -> View {
   view_from_node({
     id: next_ui_node_id(),
     lifecycle: NodeLifecycle(),
-    component_name: "Empty",
+    component_name: name,
     styles: None,
     metadata: None,
     semantics: None,
@@ -150,7 +161,7 @@ pub fn empty() -> View {
     geometry: None,
     specified_style: Some(StyleDeclaration(@style.BoxStyle())),
     make_crater: fn(_text_layout_system, _styles) {
-      leaf_node("empty", empty_style(), @foundation.Size::zero())
+      leaf_node("empty", layout, @foundation.Size::zero())
     },
     painter: box_painter(),
     events: ElementEvents(),
@@ -175,10 +186,9 @@ pub fn interactive(
   on_pointer_cancel? : () -> Unit,
   handle_key_down? : (@foundation.KeyEvent) -> KeyHandling,
   editable~ : Bool = false,
-  child : &Content,
+  child : View,
   disabled? : &@value.BoolValue,
 ) -> View {
-  let child = child.build()
   let previous = child.node.events
   let next_click = on_click.map(scoped_callback)
   let on_click = chain_action(previous.on_click, next_click)

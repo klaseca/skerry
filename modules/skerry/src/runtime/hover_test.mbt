@@ -1,7 +1,7 @@
 ///|
 test "hover enters ancestors once and exits descendants before ancestors" {
   let events : Array[String] = []
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @fixture.column(
         [
@@ -44,7 +44,7 @@ test "hover enters ancestors once and exits descendants before ancestors" {
 test "hover callbacks do not enter a target detached by an exit callback" {
   let visible = @reactive.signal(true)
   let events : Array[String] = []
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @fixture.column(
         [
@@ -56,13 +56,13 @@ test "hover callbacks do not enter a target detached by an exit callback" {
               visible.set(false)
             }
           }),
-          @view.show(fn() { visible.get() }, fn() {
+          @fixture.show(fn() { visible.get() }, fn() {
             @fixture.box(style=@style.BoxStyle().height(40.0)).on_hover(fn(
               hovered,
             ) {
               events.push("second \{hovered}")
             })
-          }),
+          }).build(),
         ],
         style=@fixture.FlexStyle().width(80.0),
       )

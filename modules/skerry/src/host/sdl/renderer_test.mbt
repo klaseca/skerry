@@ -61,7 +61,7 @@ test "a frame error propagates without rerunning the renderer factory or mountin
     let disposals = Ref(0)
     let failed = try {
       @sdl.run(
-        @runtime.App(content=fn() {
+        @fixture.app(content=fn() {
           mounts.val += 1
           @view.empty()
         }),
@@ -90,7 +90,7 @@ test "OpenGL initialization failure leaves the app unmounted" {
     let mounted = Ref(false)
     let failed = try {
       @sdl.run(
-        @runtime.App(content=@view.empty, on_mount=fn(root) {
+        @fixture.app(content=@view.empty, on_mount=fn(root) {
           mounted.val = true
           root.dispose()
         }),
@@ -114,7 +114,7 @@ test "text initialization failure disposes the selected renderer before mounting
     let disposals = Ref(0)
     let failed = try {
       @sdl.run(
-        @runtime.App(content=fn() {
+        @fixture.app(content=fn() {
           mounts.val += 1
           @view.empty()
         }),
@@ -142,7 +142,7 @@ test "an unavailable D3D12 surface can fall back to CPU before mounting" {
     let fell_back = Ref(false)
     let info : Ref[@runtime.RenderingInfo?] = Ref(None)
     @sdl.run(
-      @runtime.App(
+      @fixture.app(
         content=fn() {
           mounts.val += 1
           @view.empty()

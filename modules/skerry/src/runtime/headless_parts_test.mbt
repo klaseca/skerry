@@ -1,4 +1,12 @@
 ///|
+priv struct ProbeChild(() -> @view.View)
+
+///|
+impl @view.Content for ProbeChild with fn build(self) {
+  (self.0)()
+}
+
+///|
 test "reusing a headless checkbox builder keeps local state per build" {
   let changes : Array[Bool] = []
   let checkbox = @headless.Checkbox::root()
@@ -22,7 +30,9 @@ test "a decorative text indicator leaves the checkbox label unambiguous" {
   let root = @runtime.mount(
     fn() {
       @headless.Checkbox::root().children([
-        @typed.text("X").build().selection_indicator(Checkbox),
+        ProbeChild(fn() {
+          @typed.text("X").build().selection_indicator(Checkbox)
+        }),
         @typed.text("Mail"),
       ])
     },
@@ -41,7 +51,9 @@ test "a decorative text indicator alone cannot name the checkbox" {
   let root = @runtime.mount(
     fn() {
       @headless.Checkbox::root().child(
-        @typed.text("X").build().selection_indicator(Checkbox),
+        ProbeChild(fn() {
+          @typed.text("X").build().selection_indicator(Checkbox)
+        }),
       )
     },
     text_layout_system=test_text_layout_system(),
@@ -149,18 +161,24 @@ test "a decorative subtree never promotes a popup to an overlay" {
     .checked(checked)
     .child(
       @headless.Checkbox::indicator().child(
-        @view.popup(@typed.text("x"), open~, trigger=Manual, focus=false, fn(
-          _,
-        ) {
-          @view.element(
-            style=@style.BoxStyle().width(16.0).height(16.0),
-            painter=@view.Painter(fn(_, _) { draws.val += 1 }),
+        ProbeChild(fn() {
+          @view.popup(
+            @typed.text("x").build(),
+            open~,
+            trigger=Manual,
+            focus=false,
+            fn(_) {
+              @view.element(
+                style=@style.BoxStyle().width(16.0).height(16.0),
+                painter=@view.Painter(fn(_, _) { draws.val += 1 }),
+              )
+            },
           )
         }),
       ),
     )
     .build()
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() { view },
     text_layout_system=test_text_layout_system(),
   )
@@ -521,10 +539,14 @@ test "a custom painter reads selection from a headless root through a nested row
       .checked(checked)
       .child(
         @typed.row().child(
-          @view.element(
-            style=@style.BoxStyle().width(20.0).height(20.0),
-            painter=@view.Painter(fn(context, _) { seen.val = context.selected }).with_selection(),
-          ),
+          ProbeChild(fn() {
+            @view.element(
+              style=@style.BoxStyle().width(20.0).height(20.0),
+              painter=@view.Painter(fn(context, _) {
+                seen.val = context.selected
+              }).with_selection(),
+            )
+          }),
         ),
       )
     },
@@ -611,10 +633,16 @@ test "nested radio indicator responds to keyboard activation" {
       .style(@style.FlexStyle().spacing(4.0))
       .child(
         @typed.row().child(
-          @headless.Radio::indicator().child(marker(radio_draws)),
+          @headless.Radio::indicator().child(
+            ProbeChild(fn() { marker(radio_draws) }),
+          ),
         ),
       )
-      .child(@headless.Checkbox::indicator().child(marker(other_draws)))
+      .child(
+        @headless.Checkbox::indicator().child(
+          ProbeChild(fn() { marker(other_draws) }),
+        ),
+      )
       .child(@typed.text("A"))
     },
     text_layout_system=test_text_layout_system(),

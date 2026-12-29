@@ -109,7 +109,7 @@ test "text declarations preserve text and frame properties while computed report
   let style = base.merge(
     @style.BoxStyle().color(color).radius(0.0).width(120.0).align(TextEnd),
   )
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @view.interactive(
         @fixture.text("text", style=@fixture.TextStyle().frame(style)).debug(
@@ -300,7 +300,7 @@ test "container defaults spacing and decorators preserve specified styles throug
     .background(@foundation.Color::surface())
     .radius(5.0)
     .width(120.0)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @view.interactive(
         @fixture.column(
@@ -351,7 +351,7 @@ test "computed style reads keep getters tracking and idle frames unchanged" {
   let checked = @reactive.signal(false)
   let trigger = @reactive.signal(0)
   let getters = Ref(0)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @fixture.column([
         @fixture.text(
@@ -402,9 +402,9 @@ test "computed style reads keep getters tracking and idle frames unchanged" {
 ///|
 test "roots sharing a view retain independent painted focus styles" {
   let create = fn() { @controls.checkbox().label("shared").build() }
-  let a = @runtime.mount(create, text_layout_system=test_text_layout_system())
+  let a = @fixture.mount(create, text_layout_system=test_text_layout_system())
   defer a.dispose()
-  let b = @runtime.mount(create, text_layout_system=test_text_layout_system())
+  let b = @fixture.mount(create, text_layout_system=test_text_layout_system())
   defer b.dispose()
   assert_true(a.key_down(test_key_event(KeyTab)))
   snapshot_paint(a)
@@ -442,7 +442,7 @@ test "a custom host can reuse its focus path without changing painted styles" {
 ///|
 test "paint callbacks keep declarations without inferred computed styles and ancestor disabling fades controls" {
   let calls = Ref(0)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @view.interactive(
         @fixture.column([
@@ -452,10 +452,10 @@ test "paint callbacks keep declarations without inferred computed styles and anc
           ),
           @controls.button("button").build(),
           @view.empty(),
-          @view.show(fn() { false }, @view.empty),
-          @view.for_each(fn() { [] }, fn(item : Int32) { item }, fn(_) {
+          @fixture.show(fn() { false }, @view.empty).build(),
+          @fixture.for_each(fn() { [] }, fn(item : Int32) { item }, fn(_) {
             @view.empty()
-          }),
+          }).build(),
         ]),
         disabled=true,
       )

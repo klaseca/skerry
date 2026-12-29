@@ -3,7 +3,7 @@ test "mounted controls can request focus without clearing it for invalid targets
   let context : Ref[@view.MountContext?] = Ref(None)
   let blocked = @reactive.signal(true)
   let now = Ref(50.0)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @fixture.column([
         @controls.button("First").build(),

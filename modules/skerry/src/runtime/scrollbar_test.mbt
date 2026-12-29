@@ -10,7 +10,7 @@ test "custom scrollbar style shares inset geometry with paint and dragging" {
       .thumb_color(thumb_color)
       .thumb_radius(5.0)
       .thumb_inset(3.0)
-    let root = @runtime.mount(
+    let root = @fixture.mount(
       fn() {
         let content = match axis {
           Vertical => @fixture.fill_box(200.0)
@@ -61,7 +61,7 @@ test "custom scrollbar style shares inset geometry with paint and dragging" {
 test "overlay scrollbar paint and snapshots share proportional translated geometry" {
   for axis in [@foundation.Axis::Vertical, Horizontal] {
     let offset = @reactive.signal(50.0)
-    let root = @runtime.mount(
+    let root = @fixture.mount(
       fn() {
         let content = match axis {
           Vertical => @fixture.fill_box(200.0)
@@ -114,7 +114,7 @@ test "thumb dragging keeps the grab point and captures outside the viewport on b
   for axis in [@foundation.Axis::Vertical, Horizontal] {
     let offset = @reactive.signal(0.0)
     let clicks = Ref(0)
-    let root = @runtime.mount(
+    let root = @fixture.mount(
       fn() {
         let content = match axis {
           Vertical => @fixture.fill_box(200.0)
@@ -213,7 +213,7 @@ test "thumb dragging keeps the grab point and captures outside the viewport on b
 test "scrollbar hides when content fits or explicitly disabled and keeps travel in tiny viewports" {
   for scrollbar in [true, false] {
     let clicks = Ref(0)
-    let root = @runtime.mount(
+    let root = @fixture.mount(
       fn() {
         @fixture.scroll_view(
           @view.interactive(@fixture.fill_box(200.0), on_click=fn() {
@@ -255,7 +255,7 @@ test "scrollbar hides when content fits or explicitly disabled and keeps travel 
 test "captured thumb adapts to resize and never becomes content input when the scrollbar disappears" {
   let offset = @reactive.signal(0.0)
   let callbacks = Ref(0)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @view.interactive(
         @fixture.scroll_view(@fixture.fill_box(200.0), offset~),
@@ -305,7 +305,7 @@ test "captured thumb adapts to resize and never becomes content input when the s
 test "outer scrollbar overlays nested content while inner scrollbar scrolls only its own viewport" {
   let outer = @reactive.signal(0.0)
   let inner = @reactive.signal(0.0)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @fixture.scroll_view(
         @fixture.column([
@@ -337,12 +337,12 @@ test "outer scrollbar overlays nested content while inner scrollbar scrolls only
 test "thumb capture is per root between instances sharing an offset signal" {
   let offset = @reactive.signal(0.0)
   let create = fn() { @fixture.scroll_view(@fixture.fill_box(200.0), offset~) }
-  let first = @runtime.mount(
+  let first = @fixture.mount(
     create,
     text_layout_system=test_text_layout_system(),
   )
   defer first.dispose()
-  let second = @runtime.mount(
+  let second = @fixture.mount(
     create,
     text_layout_system=test_text_layout_system(),
   )
@@ -362,16 +362,16 @@ test "keyed reorder preserves thumb capture and removal or focus loss ends it" {
   let keys = @reactive.signal([1, 2])
   let first = @reactive.signal(0.0)
   let second = @reactive.signal(0.0)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @fixture.column([
-        @view.for_each(fn() { keys.get() }, fn(key) { key }, fn(key) {
+        @fixture.for_each(fn() { keys.get() }, fn(key) { key }, fn(key) {
           @fixture.scroll_view(
             @fixture.fill_box(200.0),
             offset=if key() == 1 { first } else { second },
             style=@style.BoxStyle().height(100.0),
           )
-        }),
+        }).build(),
       ])
     },
     text_layout_system=test_text_layout_system(),
@@ -398,7 +398,7 @@ test "cancellation during a track signal update never delivers scrollbar release
   let offset = @reactive.signal(0.0)
   let root_ref : Ref[@runtime.UiRoot?] = Ref(None)
   let releases = Ref(0)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @reactive.effect(fn() {
         if offset.get() > 0.0 && root_ref.val is Some(root) {

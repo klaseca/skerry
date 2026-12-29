@@ -53,7 +53,7 @@
 test "cached geometry follows scrolling before paint and preserves frozen snapshots" {
   let offset = @reactive.signal(0.0)
   let clicks : Array[Int32] = []
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     () => {
       @fixture.scroll_view(
         @fixture.column([
@@ -89,7 +89,7 @@ test "style disabled and theme updates refresh cached projection without relayou
   let color = @reactive.signal(@foundation.Color::white())
   let disabled = @reactive.signal(false)
   let clicks = Ref(0)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     () => {
       @view.interactive(
         @fixture.box(
@@ -135,7 +135,7 @@ test "scroll changes inside a painter cannot publish the previous projection" {
   let offset = @reactive.signal(0.0)
   let change = @reactive.signal(false)
   let first = Ref(true)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     () => {
       @fixture.scroll_view(
         @fixture.column([
@@ -226,7 +226,7 @@ test "scoped themes and overlay sessions refresh the shared projection" {
   let clicks = Ref(0)
   let root = @runtime.mount(
     () => {
-      @view.style_scope(
+      @fixture.style_scope(
         light_theme=@reactive.bind(() => {
           @style.Theme(
             palette=if dark.get() {

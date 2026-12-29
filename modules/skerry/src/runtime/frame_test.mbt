@@ -2,7 +2,7 @@
 test "signal changes during paint request another layout frame" {
   let value = @reactive.signal("before")
   let first = Ref(true)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @fixture.column([
         @view.element(
@@ -33,7 +33,7 @@ test "signal changes during paint request another layout frame" {
 test "paint-only signal changes during paint request another frame" {
   let selected = @reactive.signal(false)
   let first = Ref(true)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @fixture.column([
         @view.element(
@@ -63,7 +63,7 @@ test "paint-only signal changes during paint request another frame" {
 test "frame requests coalesce and paint-only updates reuse layout" {
   let value = @reactive.signal("first")
   let checked = @reactive.signal(false)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @fixture.column([
         @fixture.text_of(value),
@@ -105,7 +105,7 @@ test "frame requests coalesce and paint-only updates reuse layout" {
 test "invalidation during measurement does not restore a stale layout cache" {
   let value = @reactive.signal("first")
   let first = Ref(true)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() { @fixture.text_of(value) },
     text_layout_system=test_text_layout_system(on_measure=fn() {
       if first.val {
@@ -132,7 +132,7 @@ test "recursive paint schedules another frame without reentering the painter" {
   let size = @foundation.Size(width=160.0, height=80.0)
   let root_ref : Ref[@runtime.UiRoot?] = Ref(None)
   let paints = Ref(0)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @view.element(
         style=@style.BoxStyle(),
@@ -160,7 +160,7 @@ test "recursive paint schedules another frame without reentering the painter" {
 
 ///|
 test "frame observers distinguish painted and presented frames without extra work" {
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() { @view.empty() },
     text_layout_system=test_text_layout_system(),
   )
@@ -275,7 +275,7 @@ test "frame observers isolate subscriptions and cleanup from application effects
   let unrelated = @reactive.signal(0)
   let cleanups = Ref(0)
   let first = Ref(true)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() { @view.empty() },
     text_layout_system=test_text_layout_system(),
   )
@@ -308,7 +308,7 @@ test "frame observers isolate subscriptions and cleanup from application effects
 
 ///|
 test "a replaced observer remains attached when the previous disposer runs" {
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() { @view.empty() },
     text_layout_system=test_text_layout_system(),
   )
@@ -334,7 +334,7 @@ test "a replaced observer remains attached when the previous disposer runs" {
 
 ///|
 test "an observer can request another frame without recursive notifications" {
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() { @view.empty() },
     text_layout_system=test_text_layout_system(),
   )
@@ -361,7 +361,7 @@ test "an observer can request another frame without recursive notifications" {
 test "disposing during paint cancels pending frames and diagnostic delivery" {
   let root_ref : Ref[@runtime.UiRoot?] = Ref(None)
   let calls = Ref(0)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @view.element(
         style=@style.BoxStyle(),

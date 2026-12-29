@@ -14,7 +14,6 @@ import {
   "klaseca/skerry/render",
   "klaseca/skerry/text/skia" @skia_text,
   "klaseca/skerry/foundation",
-  "klaseca/skerry/runtime",
   "klaseca/skerry/view",
   "klaseca/skerry/style",
   "klaseca/skerry/reactive",
@@ -31,8 +30,8 @@ import {
   "klaseca/skerry/style",
   "klaseca/skerry/reactive",
   "klaseca/skerry/controls",
-  "klaseca/skerry/internal/test_runtime" @fixture,
   "moonbitlang/core/json",
   "moonbitlang/core/double",
   "moonbitlang/x/fs",
+  "klaseca/skerry/internal/test_runtime" @fixture,
 } for "wbtest"

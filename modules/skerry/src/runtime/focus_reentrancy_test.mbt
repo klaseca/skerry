@@ -11,7 +11,7 @@ test "nested focus requests win and deliver exactly one matching blur" {
       )
     }
     let style = @style.FlexStyle().width(100.0).height(40.0)
-    let root = @runtime.mount(
+    let root = @fixture.mount(
       fn() {
         @fixture.column([
           @controls.button("A")
@@ -70,7 +70,7 @@ test "blur callbacks cannot focus a disabled removed or disposed target" {
     let events : Array[String] = []
     let size = @foundation.Size(width=120.0, height=100.0)
     let style = @style.FlexStyle().width(100.0).height(40.0)
-    let root = @runtime.mount(
+    let root = @fixture.mount(
       fn() {
         @fixture.column([
           @controls.button("A")
@@ -86,14 +86,14 @@ test "blur callbacks cannot focus a disabled removed or disposed target" {
             }
           })
           .build(),
-          @view.show(fn() { visible.get() }, fn() {
+          @fixture.show(fn() { visible.get() }, fn() {
             @controls.button("B")
             .style(style)
             .disabled(blocked)
             .on_focus(fn() { events.push("B+") })
             .on_blur(fn() { events.push("B-") })
             .build()
-          }),
+          }).build(),
         ])
       },
       text_layout_system=test_text_layout_system(),
@@ -115,7 +115,7 @@ test "on_focus removal or disable blurs the new focus once" {
     let events : Array[String] = []
     let root = @runtime.mount(
       fn() {
-        @view.show(fn() { visible.get() }, fn() {
+        @fixture.show(fn() { visible.get() }, fn() {
           @controls.button("temporary")
           .disabled(blocked)
           .on_focus(fn() {

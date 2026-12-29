@@ -5,7 +5,7 @@ test "root releases user effects watches and cleanup once" {
   let watched : Array[(Int32, Int32)] = []
   let cleanups = Ref(0)
   let effect_cleanups = Ref(0)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       ignore(
         @reactive.effect(fn() {
@@ -57,12 +57,12 @@ test "roots keep independent subscriptions and restore the caller context" {
     @reactive.on_cleanup(fn() { cleanups.val += 1 })
     @view.empty()
   }
-  let first = @runtime.mount(
+  let first = @fixture.mount(
     fn() { content(first_runs, first_cleanups) },
     text_layout_system=test_text_layout_system(),
   )
   defer first.dispose()
-  let second = @runtime.mount(
+  let second = @fixture.mount(
     fn() { content(second_runs, second_cleanups) },
     text_layout_system=test_text_layout_system(),
   )
@@ -91,7 +91,7 @@ test "root cleanup can update a dependency without rerunning disposed effects" {
   let source = @reactive.signal(0)
   let runs = Ref(0)
   let cleanups = Ref(0)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       ignore(
         @reactive.effect(fn() {
@@ -121,7 +121,7 @@ test "root disposal cancels subscriptions waiting for batch completion" {
   let runs : Array[Int32] = []
   let watched : Array[Int32] = []
   let cleanups = Ref(0)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       ignore(@reactive.effect(fn() { runs.push(source.get()) }))
       ignore(
@@ -151,10 +151,10 @@ test "a root created by another builder has an independent lifetime" {
   let calls = Ref(0)
   let cleanups = Ref(0)
   let nested : Ref[@runtime.UiRoot?] = Ref(None)
-  let parent = @runtime.mount(
+  let parent = @fixture.mount(
     fn() {
       nested.val = Some(
-        @runtime.mount(
+        @fixture.mount(
           fn() {
             ignore(
               @reactive.effect(fn() {
@@ -190,7 +190,7 @@ test "effect cleanup keeps its root context across updates from another scope" {
   let source = @reactive.signal(0)
   let nested_source = @reactive.signal(0)
   let calls = Ref(0)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       ignore(
         @reactive.effect(fn() {

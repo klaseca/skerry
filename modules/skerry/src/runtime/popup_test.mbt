@@ -38,7 +38,7 @@ test "popup escapes ancestor clips and later siblings for paint and pointer inpu
   let clicks : Array[String] = []
   let red = @foundation.Color::rgb(r=200, g=0, b=0)
   let blue = @foundation.Color::rgb(r=0, g=0, b=200)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @fixture.stack([
         @fixture.column(
@@ -96,7 +96,7 @@ test "popup escapes ancestor clips and later siblings for paint and pointer inpu
 ///|
 test "popup flips at window edges and follows translated anchors on resize" {
   let open = @reactive.signal(true)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @fixture.column([
         @view.popup(
@@ -131,7 +131,7 @@ test "popup outside dismissal consumes the whole press and can be prevented" {
   let proposals = Ref(0)
   let proposed : Array[Bool] = []
   let clicks = Ref(0)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @fixture.column([
         @view.popup(
@@ -182,7 +182,7 @@ test "popup outside dismissal consumes the whole press and can be prevented" {
 test "opening from an anchor enters popup focus Tab stays inside and Escape restores" {
   let open = @reactive.signal(false)
   let focused : Array[String] = []
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @fixture.column([
         @view.popup(
@@ -222,7 +222,7 @@ test "opening from an anchor enters popup focus Tab stays inside and Escape rest
 test "passive popup preserves focus and Escape works without a focus target" {
   let open = @reactive.signal(true)
   let focused = Ref(0)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @view.popup(
         popup_test_button("anchor", on_focus=fn() { focused.val += 1 }),
@@ -245,7 +245,7 @@ test "nested popup Escape closes only the top layer and restores its parent entr
   let outer = @reactive.signal(true)
   let inner = @reactive.signal(false)
   let focused : Array[String] = []
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @view.popup(
         popup_test_button("anchor", on_focus=fn() { focused.push("anchor") }),
@@ -289,7 +289,7 @@ test "popup content has one reactive lifetime per session and no work after deta
   let stops = Ref(0)
   let root = @runtime.mount(
     fn() {
-      @view.show(fn() { visible.get() }, fn() {
+      @fixture.show(fn() { visible.get() }, fn() {
         @view.popup(popup_test_button("anchor"), open~, fn(_close) {
           builds.val += 1
           @reactive.on_cleanup(fn() { stops.val += 1 })
@@ -333,7 +333,7 @@ test "popup content has one reactive lifetime per session and no work after deta
 test "popup follows scroll without changing the parent's content extent" {
   let open = @reactive.signal(true)
   let offset = @reactive.signal(0.0)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @fixture.column([
         @fixture.scroll_view(
@@ -374,7 +374,7 @@ test "popup follows scroll without changing the parent's content extent" {
 test "popup no-op updates keep instances and layout idle" {
   let open = @reactive.signal(true)
   let text = @reactive.signal("first")
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @view.popup(popup_test_button("anchor"), open~, fn(_close) {
         @fixture.text(text)
@@ -398,7 +398,7 @@ test "popup no-op updates keep instances and layout idle" {
 ///|
 test "opening a popup after a closed layout updates its branch across resizes" {
   let open = @reactive.signal(false)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @fixture.column([
         @fixture.text("Sibling"),
@@ -428,7 +428,7 @@ test "opening a popup after a closed layout updates its branch across resizes" {
 ///|
 test "popup measurement shrinks to content and wraps within the window" {
   let open = @reactive.signal(true)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @view.popup(popup_test_button("anchor"), open~, focus=false, fn(_close) {
         @fixture.text("small")
@@ -448,7 +448,7 @@ test "popup measurement shrinks to content and wraps within the window" {
 test "closing a popup by its own anchor does not reopen or activate a popup entry" {
   let open = @reactive.signal(false)
   let changes = Ref(0)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @view.popup(
         popup_test_button("anchor", on_click=fn() {
@@ -479,7 +479,7 @@ test "disabled popup ancestor suspends floating input focus and paint without lo
   let disabled = @reactive.signal(false)
   let focused = Ref(0)
   let clicks = Ref(0)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @fixture.column(
         [
@@ -544,7 +544,7 @@ test "popup focus reveal and wheel never scroll the anchor's outer viewport" {
   let open = @reactive.signal(true)
   let outer = @reactive.signal(10.0)
   let inner = @reactive.signal(0.0)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @fixture.column([
         @fixture.scroll_view(
@@ -603,7 +603,7 @@ test "popup focus handler can immediately close or dispose its owner" {
   for dispose in [false, true] {
     let open = @reactive.signal(false)
     let owner : Ref[@runtime.UiRoot?] = Ref(None)
-    let root = @runtime.mount(
+    let root = @fixture.mount(
       fn() {
         @view.popup(popup_test_button("anchor"), open~, fn(_close) {
           popup_test_button("entry", on_focus=fn() {
@@ -640,12 +640,12 @@ test "popup roots share an open model but keep independent instances and focus" 
       popup_test_button("entry", on_click=fn() { clicks.val += 1 })
     })
   }
-  let first = @runtime.mount(
+  let first = @fixture.mount(
     create,
     text_layout_system=test_text_layout_system(),
   )
   defer first.dispose()
-  let second = @runtime.mount(
+  let second = @fixture.mount(
     create,
     text_layout_system=test_text_layout_system(),
   )
@@ -665,7 +665,7 @@ test "a popup opened below an existing layer does not steal its keyboard focus" 
   let first = @reactive.signal(false)
   let second = @reactive.signal(true)
   let clicks : Array[String] = []
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @fixture.column([
         @view.popup(popup_test_button("anchor one"), open=first, fn(_close) {
@@ -696,7 +696,7 @@ test "popup keeps scoped themes and reactive local styles across the visual laye
   let theme = @reactive.signal(@style.Theme(palette=@style.Palette::dark()))
   let root = @runtime.mount(
     fn() {
-      @view.style_scope(light_theme=theme, inherit_styles=false, fn() {
+      @fixture.style_scope(light_theme=theme, inherit_styles=false, fn() {
         @view.popup(popup_test_button("anchor"), open~, focus=false, fn(
           _close,
         ) {
@@ -738,7 +738,7 @@ test "popup dismissal skips the default model write when its handler detaches th
   let visible = @reactive.signal(true)
   let root = @runtime.mount(
     fn() {
-      @view.show(fn() { visible.get() }, fn() {
+      @fixture.show(fn() { visible.get() }, fn() {
         @view.popup(
           popup_test_button("anchor"),
           open~,
@@ -758,7 +758,7 @@ test "popup dismissal skips the default model write when its handler detaches th
 ///|
 test "popup infrastructure does not apply global flex styles a second time" {
   let open = @reactive.signal(true)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @fixture.column([
         @view.popup(popup_test_button("anchor"), open~, focus=false, fn(
@@ -789,7 +789,7 @@ test "disabling only the anchor suspends popup focus input and painting" {
   let open = @reactive.signal(true)
   let disabled = @reactive.signal(false)
   let clicks = Ref(0)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @view.popup(
         @controls.button("anchor").disabled(disabled).build(),
@@ -820,7 +820,7 @@ test "popup outside press never calls a stale dismiss handler after measurement 
   let open = @reactive.signal(true)
   let owner : Ref[@runtime.UiRoot?] = Ref(None)
   let changes = Ref(0)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @view.popup(
         popup_test_button("anchor"),
@@ -852,7 +852,7 @@ test "popup outside press never calls a stale dismiss handler after measurement 
 test "visible popup content overflow is inside for dismissal and pointer input" {
   let open = @reactive.signal(true)
   let clicks = Ref(0)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @view.popup(popup_test_button("anchor"), open~, focus=false, fn(_close) {
         @view.interactive(

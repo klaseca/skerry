@@ -6,7 +6,7 @@ test "focus outline retains an even gap and separate border at fractional scales
   defer renderer.dispose()
   let red = @foundation.Color::rgb(r=255, g=0, b=0)
   let blue = @foundation.Color::rgb(r=0, g=0, b=255)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @fixture.column(
         [

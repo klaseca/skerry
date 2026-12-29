@@ -10,7 +10,7 @@ test "scrollbar stays at the padded viewport edge for paint wheel and captured d
         bottom: 11.0,
         left: 5.0,
       }
-      let root = @runtime.mount(
+      let root = @fixture.mount(
         fn() {
           let content = match axis {
             Vertical => @fixture.fill_box(400.0)

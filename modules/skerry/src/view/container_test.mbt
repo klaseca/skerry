@@ -2,7 +2,7 @@
 test "custom containers preserve child identity, sizing and input" {
   let clicks = Ref(0)
   let row = @fixture.fill_box(24.0)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @view.container(
         [row, @fixture.box(style=@style.BoxStyle().height(16.0))],
@@ -34,7 +34,7 @@ test "a stack honors its own dimensions inside a flex parent" {
     layout=Stack,
     style=@style.BoxStyle().width(70.0).height(32.0),
   )
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @fixture.column(style=@fixture.FlexStyle().align_items(Start), [
         panel,

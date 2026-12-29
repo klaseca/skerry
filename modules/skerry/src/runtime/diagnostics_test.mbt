@@ -78,7 +78,7 @@ fn snapshot_paint(root : @runtime.UiRoot) -> Unit {
 test "snapshots share paint input and box model geometry" {
   let frames : Array[@foundation.Rect] = []
   let padding = @foundation.Insets::symmetric(horizontal=7.0, vertical=3.0)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @fixture.column(
         [
@@ -183,7 +183,7 @@ test "keyed selection survives reorder and snapshots do not retain removed lifet
   let root = @runtime.mount(
     fn() {
       @view.show(fn() { visible.get() }, fn() {
-        @view.for_each(fn() { items.get() }, fn(item) { item }, fn(item) {
+        @fixture.for_each(fn() { items.get() }, fn(item) { item }, fn(item) {
           let key = item()
           @reactive.on_cleanup(fn() { cleanup.push(key) })
           @fixture.text(@reactive.bind(fn() { item().to_string() }))
@@ -230,12 +230,12 @@ test "keyed selection survives reorder and snapshots do not retain removed lifet
 ///|
 test "snapshot identities and geometry are independent across component instances" {
   let create = fn() { @fixture.text("shared") }
-  let first = @runtime.mount(
+  let first = @fixture.mount(
     create,
     text_layout_system=test_text_layout_system(),
   )
   defer first.dispose()
-  let second = @runtime.mount(
+  let second = @fixture.mount(
     create,
     text_layout_system=test_text_layout_system(),
   )
@@ -259,7 +259,7 @@ test "snapshot identities and geometry are independent across component instance
 ///|
 test "on demand snapshots and observer attachment keep an idle root idle" {
   let measurements = Ref(0)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() { @fixture.text("text") },
     text_layout_system=test_text_layout_system(on_measure=fn() {
       measurements.val += 1
@@ -301,7 +301,7 @@ test "unstable paints never publish mixed logical and layout snapshots" {
         value.set("after")
       }
     }
-    let root = @runtime.mount(
+    let root = @fixture.mount(
       fn() {
         @fixture.column([
           @view.element(
@@ -338,7 +338,7 @@ test "snapshots are captured before frame observers mutate the live tree" {
   let visible = @reactive.signal(true)
   let root = @runtime.mount(
     fn() {
-      @view.show(fn() { visible.get() }, fn() {
+      @fixture.show(fn() { visible.get() }, fn() {
         @controls.button("old").build()
       })
     },
@@ -385,7 +385,7 @@ test "snapshots are captured before frame observers mutate the live tree" {
 test "snapshot observers isolate tracking subscriptions and cleanup" {
   let trigger = @reactive.signal(0)
   let unrelated = @reactive.signal(0)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     @view.empty,
     text_layout_system=test_text_layout_system(),
   )
@@ -432,7 +432,7 @@ test "snapshot observers isolate tracking subscriptions and cleanup" {
 
 ///|
 test "observer replacement disposal and captured delivery respect lifetimes" {
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     @view.empty,
     text_layout_system=test_text_layout_system(),
   )
@@ -463,7 +463,7 @@ test "observer replacement disposal and captured delivery respect lifetimes" {
 
 ///|
 test "immediate snapshot delivery cannot reenter paint actions or present" {
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     @view.empty,
     text_layout_system=test_text_layout_system(),
   )
@@ -494,7 +494,7 @@ test "immediate snapshot delivery cannot reenter paint actions or present" {
 
 ///|
 test "hit testing another viewport never relabels its layout as painted geometry" {
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     @view.empty,
     text_layout_system=test_text_layout_system(),
   )
@@ -520,7 +520,7 @@ test "hit testing another viewport never relabels its layout as painted geometry
 test "a projection replaced during drawing is not published as that paint" {
   let root_ref : Ref[@runtime.UiRoot?] = Ref(None)
   let first = Ref(true)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @view.element(
         style=@style.BoxStyle(),

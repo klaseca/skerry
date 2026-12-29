@@ -75,7 +75,7 @@ test "all built-in controls share state palettes and paint-only pointer transiti
   for kind in 0..<3 {
     let measures = Ref(0)
     let style = control_test_style()
-    let root = @runtime.mount(
+    let root = @fixture.mount(
       fn() { state_test_control(kind, style, false) },
       text_layout_system=test_text_layout_system(on_measure=fn() {
         measures.val += 1
@@ -146,7 +146,7 @@ test "all built-in controls share state palettes and paint-only pointer transiti
 ///|
 test "dragging outside clears pressed but retains capture and never activates another node" {
   let clicks : Array[Int32] = []
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @fixture.column(
         Array::makei(2, index => {
@@ -199,7 +199,7 @@ test "activation key press is paint-only and ends on matching keyup blur and rem
   let clicks = Ref(0)
   let root = @runtime.mount(
     fn() {
-      @view.show(fn() { visible.get() }, fn() {
+      @fixture.show(fn() { visible.get() }, fn() {
         @controls.button("button")
         .style(@style.FlexStyle().surface(control_test_style()))
         .on_click(fn() { clicks.val += 1 })
@@ -246,7 +246,7 @@ test "activation key press is paint-only and ends on matching keyup blur and rem
 test "disabled appearance wins for local and ancestor disabled controls" {
   for kind in 0..<3 {
     for inherited in [false, true] {
-      let root = @runtime.mount(
+      let root = @fixture.mount(
         fn() {
           let control = state_test_control(
             kind,
@@ -297,12 +297,12 @@ test "default disabled palette fades descendants and only action controls shade 
   for kind in 0..<3 {
     let style = @style.BoxStyle().width(100.0).height(40.0)
     let normal = fn() { state_test_control(kind, style, false) }
-    let enabled = @runtime.mount(
+    let enabled = @fixture.mount(
       normal,
       text_layout_system=test_text_layout_system(),
     )
     defer enabled.dispose()
-    let disabled = @runtime.mount(
+    let disabled = @fixture.mount(
       fn() { @view.interactive(@fixture.column([normal()]), disabled=true) },
       text_layout_system=test_text_layout_system(),
     )
@@ -348,12 +348,12 @@ test "component instances have independent pointer keyboard and focus states in 
     .on_click(fn() { () })
     .build()
   }
-  let first = @runtime.mount(
+  let first = @fixture.mount(
     create,
     text_layout_system=test_text_layout_system(),
   )
   defer first.dispose()
-  let second = @runtime.mount(
+  let second = @fixture.mount(
     create,
     text_layout_system=test_text_layout_system(),
   )
@@ -386,7 +386,7 @@ test "component instances have independent pointer keyboard and focus states in 
 ///|
 test "stationary pointer follows scroll geometry and never hovers content through the scrollbar" {
   let offset = @reactive.signal(0.0)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @fixture.scroll_view(
         @fixture.column(
@@ -430,7 +430,7 @@ test "keyed reorder and removal reconcile hovered and pressed node identities" {
   let cancelled = Ref(0)
   let root = @runtime.mount(
     fn() {
-      @view.for_each(fn() { keys.get() }, fn(key) { key }, fn(key) {
+      @fixture.for_each(fn() { keys.get() }, fn(key) { key }, fn(key) {
         @controls.button("button")
         .style(@style.FlexStyle().surface(control_test_style()))
         .on_click(fn() { clicks.push(key()) })
@@ -477,7 +477,7 @@ test "disabling a mounted shared control ends its press and reenabling retains o
     .build()
   let root = @runtime.mount(
     fn() {
-      @view.show(
+      @fixture.show(
         fn() {
           ignore(disabled.get())
           true
@@ -512,7 +512,7 @@ test "disabling a mounted shared control ends its press and reenabling retains o
 
 ///|
 test "hover projection follows resize translation clipping and z order" {
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @fixture.row([
         @controls.button("first")
@@ -538,7 +538,7 @@ test "hover projection follows resize translation clipping and z order" {
   root.paint(renderer, size=Size(width=300.0, height=50.0))
   assert_true(root.snapshot().unwrap().tree.nodes[1].state.hovered)
   assert_false(root.snapshot().unwrap().tree.nodes[3].state.hovered)
-  let clipped = @runtime.mount(
+  let clipped = @fixture.mount(
     fn() {
       @fixture.stack([
         @controls.button("under")
@@ -576,7 +576,7 @@ test "hover projection follows resize translation clipping and z order" {
 test "custom painters see root-local state and snapshots read the last painted values" {
   let states : Array[@foundation.ControlState] = []
   let focused = Ref(false)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @view.element(
         style=@style.BoxStyle(),

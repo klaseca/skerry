@@ -21,15 +21,15 @@ priv struct ModalSpec {
 ///   ignore(view)
 /// }
 /// ```
-pub fn[C : Content] modal(
-  anchor : &Content,
+pub fn modal(
+  anchor : View,
   open? : @reactive.Signal[Bool],
   trigger~ : PopupTrigger = Click,
   style? : @style.FlexStyle,
   close_on_escape~ : Bool = true,
   close_on_backdrop~ : Bool = true,
   on_change? : (@foundation.ChangeEvent[Bool]) -> Unit,
-  content : (() -> Unit) -> C,
+  content : (() -> Unit) -> View,
 ) -> View {
   let (anchor, surface, state) = overlay_session(
     anchor, open, trigger, on_change, content,

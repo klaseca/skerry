@@ -4,7 +4,7 @@ fn main raise {
 }
 
 ///|
-fn app_view() -> @view.View {
+fn app_view() -> @view.Fragment {
   let app = @skerry.current_app()
   let count = @reactive.signal(0)
   //   let name = @reactive.signal("")

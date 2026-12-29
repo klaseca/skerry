@@ -4,7 +4,7 @@ test "unmeasured leaves use style bounds and padding while measured leaves keep 
   let measurements = Ref(0)
   let font = @foundation.FontSpec::default().size(22.0)
   let measured_font : Ref[@foundation.FontSpec?] = Ref(None)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @fixture.column(
         [

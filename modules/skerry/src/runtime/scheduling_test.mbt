@@ -3,7 +3,7 @@ fn scheduled_root(
   now : Ref[Double],
   content~ : () -> @view.View = @view.empty,
 ) -> @runtime.UiRoot {
-  @runtime.mount(content, text_layout_system=test_text_layout_system(), clock=fn() {
+  @fixture.mount(content, text_layout_system=test_text_layout_system(), clock=fn() {
     now.val
   })
 }
@@ -189,7 +189,7 @@ test "timer clocks and callbacks do not subscribe the caller and preserve postin
   let time = @reactive.signal(0.0)
   let trigger = @reactive.signal(0)
   let unrelated = @reactive.signal(0)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     @view.empty,
     text_layout_system=test_text_layout_system(),
     clock=fn() { time.get() },

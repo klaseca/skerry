@@ -1,7 +1,7 @@
 ///|
 test "theme font measures paints and diagnoses text and every labeled control" {
   let font = @foundation.FontSpec::default().size(24.0)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @fixture.column([
         @fixture.text(
@@ -53,7 +53,7 @@ test "theme font measures paints and diagnoses text and every labeled control" {
 
 ///|
 test "nearest container font wins with local overrides and no sibling leakage" {
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @fixture.column([
         @fixture.text("root"),
@@ -104,7 +104,7 @@ test "nearest container font wins with local overrides and no sibling leakage" {
 ///|
 test "font changes reflow without rebuilding and retain cached font metrics" {
   let builds = Ref(0)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       builds.val += 1
       @fixture.column([@fixture.text("abcd"), @controls.button("ok").build()])
@@ -142,10 +142,10 @@ test "font changes reflow without rebuilding and retain cached font metrics" {
 test "scoped theme font changes preserve scope views and explicit inheritance" {
   let size = @reactive.signal(20.0)
   let builds = Ref(0)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @fixture.column([
-        @view.style_scope(
+        @fixture.style_scope(
           light_theme=@reactive.bind(fn() {
             {
               ..@environment.current_theme(),
@@ -159,10 +159,10 @@ test "scoped theme font changes preserve scope views and explicit inheritance" {
               @controls.button("scoped button").build(),
             ])
           },
-        ),
+        ).build(),
         @fixture.column(
           [
-            @view.style_scope(
+            @fixture.style_scope(
               light_theme=@reactive.bind(fn() {
                 @style.Theme(
                   font=@foundation.FontSpec::default().size(size.get()),
@@ -170,7 +170,7 @@ test "scoped theme font changes preserve scope views and explicit inheritance" {
               }),
               inherit_styles=false,
               fn() { @fixture.text("explicit ancestor") },
-            ),
+            ).build(),
           ],
           style=@fixture.FlexStyle().surface(
             @style.BoxStyle().font(@foundation.FontSpec::default().size(28.0)),
@@ -205,13 +205,13 @@ test "component instances resolve root and scoped fonts independently" {
   let create = fn() {
     @fixture.column([@fixture.text("shared"), @fixture.text("label")])
   }
-  let first = @runtime.mount(
+  let first = @fixture.mount(
     create,
     theme=Theme(font=@foundation.FontSpec::default().size(18.0)),
     text_layout_system=test_text_layout_system(),
   )
   defer first.dispose()
-  let second = @runtime.mount(
+  let second = @fixture.mount(
     create,
     theme=Theme(font=@foundation.FontSpec::default().size(30.0)),
     text_layout_system=test_text_layout_system(),
@@ -330,14 +330,14 @@ test "component instances resolve root and scoped fonts independently" {
 test "dynamic and keyed children inherit current font while retaining identity" {
   let visible = @reactive.signal(false)
   let items = @reactive.signal([1, 2])
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @fixture.column(
         [
-          @view.show(fn() { visible.get() }, fn() { @fixture.text("late") }),
-          @view.for_each(fn() { items.get() }, fn(item) { item }, fn(item) {
+          @fixture.show(fn() { visible.get() }, fn() { @fixture.text("late") }).build(),
+          @fixture.for_each(fn() { items.get() }, fn(item) { item }, fn(item) {
             @fixture.text(@reactive.bind(fn() { item().to_string() }))
-          }),
+          }).build(),
         ],
         style=@fixture.FlexStyle().surface(
           @style.BoxStyle().font(@foundation.FontSpec::default().size(24.0)),
@@ -372,9 +372,9 @@ test "custom hosts invalidate layout for root and scoped fonts and reuse colors"
   defer scope.dispose()
   let theme = @reactive.signal(@style.Theme())
   let view = scope.run(fn() {
-    @view.style_scope(light_theme=theme, inherit_styles=false, fn() {
+    @fixture.style_scope(light_theme=theme, inherit_styles=false, fn() {
       @fixture.text("host")
-    })
+    }).build()
   })
   let state = @view.LayoutState(text_layout_system=test_text_layout_system())
   defer state.dispose()
@@ -420,7 +420,7 @@ test "custom hosts invalidate layout for root and scoped fonts and reuse colors"
 
 ///|
 test "theme font changes reflow wrapping and scroll extents" {
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @fixture.scroll_view(
         @fixture.column([
@@ -460,7 +460,7 @@ test "theme font changes reflow wrapping and scroll extents" {
 ///|
 test "root theme font and scoped dependent themes settle before synchronous wakeup" {
   let root = @runtime.mount(
-    fn() { @view.style_scope(fn() { @fixture.text("settled") }) },
+    fn() { @fixture.style_scope(fn() { @fixture.text("settled") }) },
     text_layout_system=test_text_layout_system(),
   )
   defer root.dispose()
@@ -517,7 +517,7 @@ test "root theme font and scoped dependent themes settle before synchronous wake
 ///|
 test "application theme modes update typography without reconstructing content" {
   let builds = Ref(0)
-  let app = @runtime.App(
+  let app = @fixture.app(
     light_theme=@style.Theme(font=@foundation.FontSpec::default().size(18.0)),
     dark_theme=@style.Theme(
       font=@foundation.FontSpec::default().size(26.0),

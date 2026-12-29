@@ -11,4 +11,5 @@ import {
 import {
   "klaseca/skerry/runtime",
   "klaseca/skerry/text",
+  "klaseca/skerry/internal/test_runtime" @fixture,
 } for "test"

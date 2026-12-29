@@ -15,7 +15,7 @@ pub fn UiRoot::theme(self : UiRoot) -> @style.Theme {
 ///       TextMetrics(width=0.0, line_height=20.0, baseline=16.0, caret_positions=[])
 ///     }),
 ///   )
-///   let root = @runtime.mount(@view.empty, text_layout_system=system)
+///   let root = @fixture.mount(@view.empty, text_layout_system=system)
 ///   defer root.dispose()
 ///   let dark = @style.Theme(palette=@style.Palette::dark())
 ///   root.set_theme(dark)

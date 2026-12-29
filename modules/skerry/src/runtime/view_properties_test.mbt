@@ -10,7 +10,7 @@ test "constant disabled sources compose before mounting" {
     for outer in [true, false] {
       let child = @typed.text("x").disabled(inner)
       let properties : @view.ViewProperties = Default::default()
-      let view = properties.disabled(outer).apply_interactive(child)
+      let view = properties.disabled(outer).apply_interactive(child.build())
       assert_eq(view.is_enabled_path([]), !(inner || outer))
     }
   }
@@ -18,7 +18,7 @@ test "constant disabled sources compose before mounting" {
   let properties : @view.ViewProperties = Default::default()
   let view = properties
     .disabled(@reactive.signal(false))
-    .apply_interactive(child)
+    .apply_interactive(child.build())
   assert_false(view.is_enabled_path([]))
 }
 
@@ -28,7 +28,7 @@ test "custom key handler runs before the fallback repeat guard" {
   let calls = Ref(0)
   let keys = Ref(0)
   let view = props.apply_interactive(
-    @typed.text("x"),
+    @typed.text("x").build(),
     activate=fn() { calls.val += 1 },
     handle_key_down=fn(event) {
       keys.val += 1

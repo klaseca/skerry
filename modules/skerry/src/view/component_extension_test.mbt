@@ -156,9 +156,9 @@ test "an external control shares primitive lifecycle input and reactive text con
     )
   }
   assert_eq(reads.val, 0)
-  let first = @runtime.mount(create, text_layout_system=extension_system())
+  let first = @fixture.mount(create, text_layout_system=extension_system())
   defer first.dispose()
-  let second = @runtime.mount(create, text_layout_system=extension_system())
+  let second = @fixture.mount(create, text_layout_system=extension_system())
   defer second.dispose()
   assert_eq(reads.val, 2)
   let size = @foundation.Size(width=100.0, height=40.0)
@@ -193,7 +193,7 @@ test "an external control shares primitive lifecycle input and reactive text con
 test "external change proposals revalidate disabled state independently of component name" {
   let blocked = @reactive.signal(false)
   let proposals = Ref(0)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       external_toggle("value", disabled=blocked, on_change=fn(_) {
         proposals.val += 1
@@ -223,7 +223,7 @@ test "a pointer-only element shares applied style geometry and opts into diagnos
   )
   let padding = @foundation.Insets::all(6.0)
   let color = @foundation.Color::accent()
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @fixture.column([
         @view.element(

@@ -109,7 +109,7 @@ test "scroll viewport clips paint and hit testing and translates pointer coordin
   let clicks : Array[Int32] = []
   let positions : Array[@foundation.Point] = []
   let offset = @reactive.signal(0.0)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @fixture.scroll_view(
         @fixture.column([
@@ -173,12 +173,12 @@ test "scroll offsets clamp per viewport without mutating requested values in pai
       offset~,
     )
   }
-  let first = @runtime.mount(
+  let first = @fixture.mount(
     create,
     text_layout_system=test_text_layout_system(),
   )
   defer first.dispose()
-  let second = @runtime.mount(
+  let second = @fixture.mount(
     create,
     text_layout_system=test_text_layout_system(),
   )
@@ -218,7 +218,7 @@ test "translated and clipped views keep identity and use the same paint input ge
     .clip()
     .debug(name="moved")
   assert_eq(moved.node_id_at_path([]), id)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() { @fixture.column([moved]) },
     text_layout_system=test_text_layout_system(),
   )
@@ -257,7 +257,7 @@ test "visible overflow children receive input unless their ancestor clips them" 
       style=@fixture.FlexStyle().surface(@style.BoxStyle().height(10.0)),
     )
     let row = if clipped { row.clip() } else { row }
-    let root = @runtime.mount(
+    let root = @fixture.mount(
       fn() { @fixture.column([row]) },
       text_layout_system=test_text_layout_system(),
     )
@@ -282,7 +282,7 @@ test "visible overflow children receive input unless their ancestor clips them" 
 test "nested wheel routing bubbles at boundaries and respects disabled overlays" {
   let inner = @reactive.signal(0.0)
   let outer = @reactive.signal(0.0)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @fixture.scroll_view(
         @fixture.column([
@@ -313,7 +313,7 @@ test "nested wheel routing bubbles at boundaries and respects disabled overlays"
   assert_eq(outer.get(), 0.0)
   let blocked_offset = @reactive.signal(0.0)
   let overlay_visible = @reactive.signal(true)
-  let blocked = @runtime.mount(
+  let blocked = @fixture.mount(
     fn() {
       @fixture.stack([
         @fixture.scroll_view(
@@ -321,12 +321,12 @@ test "nested wheel routing bubbles at boundaries and respects disabled overlays"
           offset=blocked_offset,
           style=@style.BoxStyle().width(60.0).height(50.0),
         ),
-        @view.show(fn() { overlay_visible.get() }, fn() {
+        @fixture.show(fn() { overlay_visible.get() }, fn() {
           @view.interactive(
             @fixture.box(style=@style.BoxStyle().width(60.0).height(50.0)),
             disabled=true,
           )
-        }),
+        }).build(),
       ])
     },
     text_layout_system=test_text_layout_system(),
@@ -342,7 +342,7 @@ test "nested wheel routing bubbles at boundaries and respects disabled overlays"
 ///|
 test "horizontal scroll clamps content width and skips points outside the viewport" {
   let offset = @reactive.signal(0.0)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @fixture.scroll_view(
         @fixture.row([
@@ -384,7 +384,7 @@ test "horizontal scroll clamps content width and skips points outside the viewpo
 ///|
 test "scroll viewport padding and resize share stable snapshots and child coordinates" {
   let offset = @reactive.signal(20.0)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @fixture.scroll_view(
         @fixture.column([
@@ -430,7 +430,7 @@ test "scroll viewport padding and resize share stable snapshots and child coordi
 test "captured release outside a scroll clip does not activate the child" {
   let clicks : Array[Int32] = []
   let released = Ref(0)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @fixture.scroll_view(
         @fixture.column([
@@ -457,7 +457,7 @@ test "scroll subscriptions stop on detach and snapshots never read live offsets"
   let visible = @reactive.signal(true)
   let root = @runtime.mount(
     fn() {
-      @view.show(fn() { visible.get() }, fn() {
+      @fixture.show(fn() { visible.get() }, fn() {
         @fixture.scroll_view(
           @fixture.column([@fixture.fill_box(100.0)]),
           offset~,
@@ -491,7 +491,7 @@ test "scroll subscriptions stop on detach and snapshots never read live offsets"
 test "scroll changes during paint keep one frozen projection until the next frame" {
   let offset = @reactive.signal(0.0)
   let first = Ref(true)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @fixture.scroll_view(
         @fixture.column([
@@ -557,7 +557,7 @@ test "disabled ancestors block painted overflow and explicit clips expose siblin
       disabled=true,
     )
     let overlay = if clipped { disabled.clip() } else { disabled }
-    let root = @runtime.mount(
+    let root = @fixture.mount(
       fn() {
         @fixture.stack([
           @controls.button("")
@@ -585,7 +585,7 @@ test "disabled ancestors block painted overflow and explicit clips expose siblin
 test "zero wheel work and disposal during measurement never change scroll state" {
   let offset = @reactive.signal(0.0)
   let root_ref : Ref[@runtime.UiRoot?] = Ref(None)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @fixture.scroll_view(@fixture.text("text that needs layout"), offset~)
     },
@@ -628,7 +628,7 @@ test "scroll extent includes visible layout overflow but excludes clipped descen
       style=@fixture.FlexStyle().surface(@style.BoxStyle().height(10.0)),
     )
     let content = if clipped { content.clip() } else { content }
-    let root = @runtime.mount(
+    let root = @fixture.mount(
       fn() { @fixture.scroll_view(content, offset~) },
       text_layout_system=test_text_layout_system(),
     )

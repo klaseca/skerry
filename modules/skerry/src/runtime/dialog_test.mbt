@@ -11,7 +11,7 @@
 ///|
 test "modal owns visibility enters focus traps Tab and restores after closing" {
   let focused : Array[String] = []
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @fixture.column([
         @view.modal(
@@ -53,7 +53,7 @@ test "modal owns visibility enters focus traps Tab and restores after closing" {
 test "modal backdrop consumes presses without activating its anchor or background" {
   let open = @reactive.signal(true)
   let clicks = Ref(0)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @fixture.stack([
         @view.modal(
@@ -86,7 +86,7 @@ test "modal dismissal policies leave explicit close available and changes cancel
   let prevent = Ref(true)
   let proposals : Array[Bool] = []
   let close : Ref[(() -> Unit)?] = Ref(None)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @view.modal(
         popup_test_button("open"),
@@ -127,7 +127,7 @@ test "modal dismissal policies leave explicit close available and changes cancel
 test "prevented backdrop and Escape dismissal do not release modal input" {
   let open = @reactive.signal(true)
   let proposals = Ref(0)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @view.modal(
         popup_test_button("open"),
@@ -253,7 +253,7 @@ test "prevented backdrop and Escape dismissal do not release modal input" {
 ///|
 test "nested dialog and popup close top first restoring each focus owner" {
   let focused : Array[String] = []
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @view.modal(
         popup_test_button("outer", on_focus=fn() { focused.push("outer") }),
@@ -300,7 +300,7 @@ test "modal sessions dispose once and stale close cannot close a later session" 
   let creates = Ref(0)
   let disposes = Ref(0)
   let close : Ref[(() -> Unit)?] = Ref(None)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @view.modal(popup_test_button("open"), open~, fn(action) {
         creates.val += 1
@@ -336,7 +336,7 @@ test "modal rejects background focus requests including redirects from focus cal
   let context : Ref[@view.MountContext?] = Ref(None)
   let outside = Ref(-1)
   let redirected : Ref[Bool?] = Ref(None)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       let background = popup_test_button("outside")
       outside.val = background.node_id_at_path([]).unwrap()
@@ -432,7 +432,7 @@ test "modal rejects background focus requests including redirects from focus cal
 test "opening modal during background focus stops that background activation" {
   let open = @reactive.signal(false)
   let clicks = Ref(0)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @fixture.column([
         @controls.button("outside")

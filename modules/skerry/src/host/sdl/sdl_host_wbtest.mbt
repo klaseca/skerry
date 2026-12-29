@@ -1,6 +1,6 @@
 ///|
 fn input_test_root(builder : () -> @view.View) -> @runtime.UiRoot {
-  @runtime.mount(
+  @fixture.mount(
     builder,
     text_layout_system=@text.TextLayoutSystem::from_metrics(
       TextMetricsProvider(measure=fn(input) {

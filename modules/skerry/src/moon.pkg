@@ -21,9 +21,9 @@ import {
   "klaseca/skerry/style",
   "klaseca/skerry/view",
   "klaseca/skerry/controls",
-  "klaseca/skerry/internal/test_runtime" @fixture,
   "klaseca/skerry/runtime",
   "klaseca/skerry/render/skia" @skia_render,
   "klaseca/skerry/render",
   "moonbitlang/core/env",
+  "klaseca/skerry/internal/test_runtime" @fixture,
 } for "test"

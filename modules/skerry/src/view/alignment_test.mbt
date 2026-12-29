@@ -310,7 +310,7 @@ test "main alignment uses free space left after grow limits and shrink" {
 ///|
 test "cross alignment follows wrapped text height before paint and after resize" {
   let clicks = Ref(0)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @fixture.column([
         @fixture.row(
@@ -363,7 +363,7 @@ test "cross alignment follows wrapped text height before paint and after resize"
 ///|
 test "aligned paint input and snapshots agree through resize and preserve identity" {
   let clicks = Ref(0)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @fixture.row(
         [
@@ -418,7 +418,7 @@ test "aligned paint input and snapshots agree through resize and preserve identi
 test "aligned ScrollView child and content retain scroll extent and pointer coordinates" {
   let offset = @reactive.signal(0.0)
   let clicks = Ref(0)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @fixture.column([
         @fixture.scroll_view(

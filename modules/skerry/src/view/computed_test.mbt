@@ -4,7 +4,7 @@ test "computed text and disabled materialize once and preserve idle layout and I
   let text_reads = Ref(0)
   let disabled_reads = Ref(0)
   let builds = Ref(0)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       builds.val += 1
       let label = @reactive.computed(() => {
@@ -68,9 +68,9 @@ test "one Computed shares its model cache across independent root consumers" {
     model.get()
   })
   let create = fn() { @fixture.text(value) }
-  let a = @runtime.mount(create, text_layout_system=test_text_layout_system())
+  let a = @fixture.mount(create, text_layout_system=test_text_layout_system())
   defer a.dispose()
-  let b = @runtime.mount(create, text_layout_system=test_text_layout_system())
+  let b = @fixture.mount(create, text_layout_system=test_text_layout_system())
   defer b.dispose()
   assert_eq(reads.val, 1)
   let size = @foundation.Size(width=200.0, height=40.0)
@@ -104,7 +104,7 @@ test "detaching computed text stops reads and remount refreshes its shared cache
   })
   let root = @runtime.mount(
     fn() {
-      @view.show(() => visible.get(), fn() {
+      @fixture.show(() => visible.get(), fn() {
         @fixture.column([@fixture.text(value), @fixture.text(value)])
       })
     },

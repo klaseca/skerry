@@ -15,7 +15,7 @@ test "directly nested theme providers keep the closest theme on the same node" {
         }),
         inherit_styles=false,
         fn() {
-          @view.style_scope(light_theme=dark, inherit_styles=false, fn() {
+          @fixture.style_scope(light_theme=dark, inherit_styles=false, fn() {
             @controls.button("button").build()
           })
         },
@@ -129,7 +129,7 @@ test "equal subtree themes stay idle and provider source stops with its branch" 
   let root = @runtime.mount(
     fn() {
       @view.show(fn() { visible.get() }, fn() {
-        @view.style_scope(
+        @fixture.style_scope(
           light_theme=@reactive.bind(fn() {
             reads.val += 1
             if mode.get() == 0 {
@@ -177,7 +177,7 @@ test "scoped theme resolves scrollbar paint and input from the same geometry" {
   let dark = @style.Theme(palette=@style.Palette::dark())
   let root = @runtime.mount(
     fn() {
-      @view.style_scope(
+      @fixture.style_scope(
         light_theme=@reactive.bind(fn() {
           reads.val += 1
           dark
@@ -225,7 +225,7 @@ test "a subtree theme changed during paint rejects a mixed snapshot" {
   let first = Ref(true)
   let root = @runtime.mount(
     fn() {
-      @view.style_scope(
+      @fixture.style_scope(
         light_theme=@reactive.bind(fn() {
           if dark.get() {
             @style.Theme(palette=@style.Palette::dark())
@@ -271,7 +271,7 @@ test "subtree callbacks read the subtree theme rather than the root theme" {
   let seen : Array[@style.Theme] = []
   let root = @runtime.mount(
     fn() {
-      @view.style_scope(light_theme=dark, inherit_styles=false, fn() {
+      @fixture.style_scope(light_theme=dark, inherit_styles=false, fn() {
         @controls.button("button")
         .on_focus(fn() { seen.push(@environment.current_theme()) })
         .on_click(fn() { seen.push(@environment.current_theme()) })
@@ -307,7 +307,7 @@ test "custom hosts apply subtree theme notifications without losing cached layou
       }),
       inherit_styles=false,
       fn() { @controls.button("button") },
-    )
+    ).build()
   })
   let layout = @view.LayoutState(text_layout_system=test_text_layout_system())
   defer layout.dispose()

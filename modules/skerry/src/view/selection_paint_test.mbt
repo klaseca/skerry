@@ -51,7 +51,7 @@ test "a default checkbox keeps its visual state when diagnostics change roles" {
     Some(Radio(name="", selected=true)),
   )
   assert_false(painted.val)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() { view },
     text_layout_system=test_text_layout_system(),
   )

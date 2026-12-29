@@ -3,7 +3,7 @@ test "text sources are cold and mounted paint input and snapshots never read pro
   let value = @reactive.signal("first")
   let reads = Ref(0)
   let construction_reads = Ref(-1)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       let view = @fixture.text(
         @reactive.bind(fn() {
@@ -45,7 +45,7 @@ test "text sources are cold and mounted paint input and snapshots never read pro
 ///|
 test "text accepts direct String signals and constant or ready bindings" {
   let title = @reactive.signal("before")
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @fixture.column([
         @fixture.text("literal"),
@@ -75,7 +75,7 @@ test "text accepts direct String signals and constant or ready bindings" {
 test "equal final text keeps the root idle and reuses measured layout" {
   let count = @reactive.signal(0)
   let builds = Ref(0)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       builds.val += 1
       @fixture.text(@reactive.bind(fn() { (count.get() / 2).to_string() }))
@@ -119,13 +119,13 @@ test "text instances keep separate applied strings and owners in different roots
       }),
     )
   }
-  let a = @runtime.mount(
+  let a = @fixture.mount(
     create,
     providers=[key.provide(one)],
     text_layout_system=test_text_layout_system(),
   )
   defer a.dispose()
-  let b = @runtime.mount(
+  let b = @fixture.mount(
     create,
     providers=[key.provide(two)],
     text_layout_system=test_text_layout_system(),
@@ -165,12 +165,12 @@ test "text instances retain their own lexical providers" {
   let inner = @reactive.signal("inner")
   let other = @reactive.signal("other")
   let create = fn() { @fixture.text(@reactive.bind(fn() { key.get().get() })) }
-  let a = @runtime.mount(
+  let a = @fixture.mount(
     fn() { @reactive.provide([key.provide(inner)], create) },
     text_layout_system=test_text_layout_system(),
   )
   defer a.dispose()
-  let b = @runtime.mount(
+  let b = @fixture.mount(
     create,
     providers=[key.provide(other)],
     text_layout_system=test_text_layout_system(),
@@ -193,17 +193,17 @@ test "detaching a text branch releases its producer and remount reads it once" {
   let visible = @reactive.signal(true)
   let value = @reactive.signal("before")
   let reads = Ref(0)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @view.interactive(
-        @view.show(fn() { visible.get() }, fn() {
+        @fixture.show(fn() { visible.get() }, fn() {
           @fixture.text(
             @reactive.bind(fn() {
               reads.val += 1
               value.get()
             }),
           )
-        }),
+        }).build(),
       )
     },
     text_layout_system=test_text_layout_system(),
@@ -225,7 +225,7 @@ test "detaching a text branch releases its producer and remount reads it once" {
 test "frame wakeup sees all applied text values after a batch" {
   let first = @reactive.signal("one")
   let second = @reactive.signal("two")
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() { @fixture.column([@fixture.text(first), @fixture.text(second)]) },
     text_layout_system=test_text_layout_system(),
   )
@@ -251,7 +251,7 @@ test "text changed during paint invalidates the frame without paint pulling the 
   let value = @reactive.signal("before")
   let reads = Ref(0)
   let change = Ref(true)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @fixture.column([
         @fixture.text(
@@ -320,7 +320,7 @@ test "standalone paint inside a root builder reads before subscriptions mount" {
   let reads = Ref(0)
   let recorder = TextRunRecorder::{ text: Ref(None), }
   let size = @foundation.Size(width=200.0, height=40.0)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       let view = @fixture.text(
         @reactive.bind(fn() {
@@ -398,7 +398,7 @@ test "standalone text paint inside a mounted callback samples its own view" {
   let size = @foundation.Size(width=200.0, height=40.0)
   let state = @view.LayoutState(text_layout_system=test_text_layout_system())
   defer state.dispose()
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @controls.button("Render")
       .on_click(fn() {
@@ -434,7 +434,7 @@ test "standalone subtree paint inside its root reuses the applied string" {
   let size = @foundation.Size(width=200.0, height=80.0)
   let state = @view.LayoutState(text_layout_system=test_text_layout_system())
   defer state.dispose()
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @fixture.column([
         @controls.button("Render")

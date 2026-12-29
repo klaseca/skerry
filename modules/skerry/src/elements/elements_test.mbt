@@ -11,7 +11,7 @@ fn layout_system() -> @text.TextLayoutSystem {
 test "mixed content preserves order, identity and reactive state" {
   let disabled = @reactive.signal(false)
   let label = @reactive.signal("Before")
-  let existing = @elements.text("Existing").build()
+  let existing = @elements.text("Existing")
   let image = @foundation.Image(width=1, height=1, b"\x00\x00\x00\xff")
   let items : Array[&@view.Content] = [existing, @elements.image(image)]
   let base = @elements.row().child(@elements.text(label))
@@ -29,7 +29,7 @@ test "mixed content preserves order, identity and reactive state" {
   assert_eq(nodes.iter().map(n => n.component_name).to_array(), [
     "Column", "Row", "Text", "Text", "Image", "Box", "Row", "Text",
   ])
-  assert_eq(Some(nodes[3].id), existing.node_id_at_path([]))
+  assert_not_eq(Some(nodes[3].id), existing.build().node_id_at_path([]))
   assert_not_eq(nodes[2].id, nodes[7].id)
   label.set("After")
   assert_eq(root.dirty(), NeedsLayout)
@@ -150,14 +150,12 @@ impl @view.Content for TrackedContent with fn build(self) {
 test "overlay builds content only while open and disposes its scope on close" {
   let live = Ref(0)
   let open = @reactive.signal(false)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
-      @view.style_scope(fn() {
-        @elements.column().child(
-          @view.popup(@view.interactive(@elements.text("Open")), open~, fn(_) {
-            TrackedContent(live)
-          }),
-        )
+      @view.popup(@view.interactive(@elements.text("Open").build()), open~, fn(
+        _,
+      ) {
+        @view.Content::build(TrackedContent(live))
       })
     },
     text_layout_system=layout_system(),

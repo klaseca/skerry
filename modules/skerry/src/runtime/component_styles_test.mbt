@@ -86,7 +86,7 @@ test "later normal declarations beat earlier states and local styles win" {
       )
       .set(@controls.button_token, @style.FlexStyle().background(blue)),
   )
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @fixture.column([
         @controls.button("theme").build(),
@@ -118,7 +118,7 @@ test "later normal declarations beat earlier states and local styles win" {
 test "composed buttons preserve explicit colors and disabled overrides" {
   let color = @foundation.Color::accent()
   let white = @foundation.Color::white()
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @controls.button("disabled")
       .disabled(true)
@@ -278,12 +278,12 @@ test "scoped theme class styles update their subtree without leaking to siblings
       ),
     ),
   )
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @fixture.column([
-        @view.style_scope(light_theme=scoped, inherit_styles=false, fn() {
+        @fixture.style_scope(light_theme=scoped, inherit_styles=false, fn() {
           @controls.button("inside").build()
-        }),
+        }).build(),
         @controls.button("outside").build(),
       ])
     },
@@ -312,7 +312,7 @@ test "scoped theme class styles update their subtree without leaking to siblings
 ///|
 test "app supplied class style themes follow each host and survive another root disposal" {
   let builds = Ref(0)
-  let app = @runtime.App(
+  let app = @fixture.app(
     light_theme=@style.Theme(
       styles=@style.Styles().set(
         @controls.button_token,

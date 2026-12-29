@@ -120,7 +120,7 @@ test "button checkbox and radio feedback stays visible at black and preserves di
     @foundation.Color::{ r: 0.49, g: 0.49, b: 0.49, a: 0.5, },
   ]
   for index, color in colors {
-    let root = @runtime.mount(
+    let root = @fixture.mount(
       fn() {
         @fixture.column([
           @controls.button("Button").build(),

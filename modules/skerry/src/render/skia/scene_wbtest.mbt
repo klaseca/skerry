@@ -92,7 +92,7 @@ test "recorded scene replay equals immediate native paint including fractional c
   defer text_system.dispose()
   let renderer = Renderer()
   defer renderer.dispose()
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @view.element(
         style=@style.BoxStyle(),
@@ -185,7 +185,7 @@ test "preserved scene composition replaces discarded back buffers including tran
   let retained = RetainedFrame()
   defer retained.dispose()
   let visible = @reactive.signal(true)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @view.element(
         style=@style.BoxStyle().opacity(0.65),

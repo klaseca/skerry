@@ -55,7 +55,7 @@ test "component boundaries preserve the fitted indicators controls paint" {
     .height(26.0)
     .shrink(0.0)
     .padding(@foundation.Insets::all(7.0))
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @fixture.column([
         @controls.checkbox()
@@ -108,7 +108,7 @@ test "nested components preserve the primitive and each level's diagnostic value
     .debug(source=profile_source)
     .debug()
   let decorated = @view.interactive(profile)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() { @fixture.stack([decorated]) },
     text_layout_system=test_text_layout_system(),
   )
@@ -150,7 +150,7 @@ test "nested components preserve the primitive and each level's diagnostic value
 test "equal component names still identify distinct instances and nested boundaries" {
   let first = @fixture.column([]).component("Card").component("Card")
   let second = @fixture.column([]).component("Card")
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() { @fixture.row([first, second]) },
     text_layout_system=test_text_layout_system(),
   )

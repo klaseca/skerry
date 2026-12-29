@@ -1,4 +1,34 @@
 ///|
+test "fragment disabled applies to existing and newly mounted children" {
+  let disabled = @reactive.signal(false)
+  let visible = @reactive.signal(true)
+  let items = @reactive.signal([1])
+  let root = @runtime.mount(
+    fn() {
+      @typed.column().children([
+        @view.show(fn() { visible.get() }, fn() { @controls.button("Show") }).disabled(
+          disabled,
+        ),
+        @view.for_each(fn() { items.get() }, key => key, fn(_) {
+          @controls.button("Item")
+        }).disabled(disabled),
+      ])
+    },
+    text_layout_system=test_text_layout_system(),
+  )
+  defer root.dispose()
+  assert_eq(root.view().focusable_paths().length(), 2)
+  disabled.set(true)
+  assert_eq(root.view().focusable_paths().length(), 0)
+  visible.set(false)
+  items.set([2, 3])
+  visible.set(true)
+  assert_eq(root.view().focusable_paths().length(), 0)
+  disabled.set(false)
+  assert_eq(root.view().focusable_paths().length(), 3)
+}
+
+///|
 // test "show retains input identity selection and focus while its Bool stays equal" {
 //   let count = @reactive.signal(1)
 //   let alternative = @reactive.signal(1)
@@ -173,7 +203,7 @@
 test "keyed removal from an input callback leaves the other instance live" {
   let items = @reactive.signal([1, 2])
   let create = fn() {
-    @view.for_each(fn() { items.get() }, item => item, fn(item) {
+    @fixture.for_each(fn() { items.get() }, item => item, fn(item) {
       @controls.button("remove")
       .on_click(fn() { items.set(items.peek().filter(x => x != item())) })
       .build()
@@ -204,15 +234,17 @@ test "keyed mount samples current items and retains surviving constructed instan
   let items = @reactive.signal([(1, "old one"), (2, "old two")])
   let ids : Array[(Int32, Int32)] = []
   let cleanups : Array[Int32] = []
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
-      let list = @view.for_each(fn() { items.get() }, item => item.0, fn(item) {
+      let list = @fixture.for_each(fn() { items.get() }, item => item.0, fn(
+        item,
+      ) {
         let key = item().0
         @reactive.on_cleanup(fn() { cleanups.push(key) })
         let view = @fixture.text(@reactive.bind(fn() { item().1 }))
         ids.push((key, view.node_id_at_path([]).unwrap()))
         view
-      })
+      }).build()
       items.set([(2, "latest"), (3, "new")])
       list
     },
@@ -242,21 +274,33 @@ test "dynamic instances retain their own nested construction providers" {
   let context = @reactive.Context("outside")
   let visible = @reactive.signal(true)
   let items = @reactive.signal([1])
-  let create = fn() {
-    @fixture.column([
-      @view.show(fn() { visible.get() }, fn() { @fixture.text(context.get()) }),
-      @view.for_each(fn() { items.get() }, item => item, fn(_) {
-        @fixture.text(context.get())
-      }),
-    ])
-  }
-  let first = @runtime.mount(
+  let reads = Ref(0)
+  let tree = @typed.column().children([
+    @fixture.show(
+      fn() {
+        reads.val += 1
+        visible.get()
+      },
+      fn() { @fixture.text(context.get()) },
+    ),
+    @fixture.for_each(
+      fn() {
+        reads.val += 1
+        items.get()
+      },
+      item => item,
+      fn(_) { @fixture.text(context.get()) },
+    ),
+  ])
+  assert_eq(reads.val, 0)
+  let create = fn() { tree.build() }
+  let first = @fixture.mount(
     fn() { @reactive.provide([context.provide("local")], create) },
     text_layout_system=test_text_layout_system(),
     providers=[context.provide("first")],
   )
   defer first.dispose()
-  let second = @runtime.mount(
+  let second = @fixture.mount(
     create,
     text_layout_system=test_text_layout_system(),
     providers=[context.provide("second")],

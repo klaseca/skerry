@@ -376,7 +376,7 @@ test "disposing a root in a change handler skips the default write" {
 test "disabling an ancestor from a proposal blocks the default write" {
   let disabled = @reactive.signal(false)
   let checked = @reactive.signal(false)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @fixture.column(
         [
@@ -408,7 +408,7 @@ test "removing and remounting a fresh View cannot revive a pending change" {
     .build()
   }
   let root = @runtime.mount(
-    fn() { @view.show(fn() { visible.get() }, create) },
+    fn() { @fixture.show(fn() { visible.get() }, create) },
     text_layout_system=test_text_layout_system(),
   )
   defer root.dispose()
@@ -430,12 +430,12 @@ test "component instances use their roots change target and callback context" {
     .on_change(fn(_) { if dispose_here.get() { active.val.unwrap().dispose() } })
     .build()
   }
-  let first = @runtime.mount(
+  let first = @fixture.mount(
     create,
     providers=[dispose_here.provide(true)],
     text_layout_system=test_text_layout_system(),
   )
-  let second = @runtime.mount(
+  let second = @fixture.mount(
     create,
     providers=[dispose_here.provide(false)],
     text_layout_system=test_text_layout_system(),

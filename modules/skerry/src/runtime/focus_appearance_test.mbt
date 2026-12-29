@@ -20,7 +20,7 @@ test "all built-in controls share a theme focus outline and keep their explicit 
   let border = @foundation.Color::rgb(r=180, g=40, b=50)
   for dark in [false, true] {
     let blocked = @reactive.signal(false)
-    let root = @runtime.mount(
+    let root = @fixture.mount(
       fn() {
         @fixture.column(
           Array::makei(3, kind => {
@@ -115,7 +115,7 @@ test "focus outlines compose theme and reactive local overrides without layout o
   let hidden = @reactive.signal(false)
   let calls = Ref(0)
   let theme_color = @foundation.Color::rgb(r=160, g=20, b=40)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @controls.button("Focus")
       .style(
@@ -186,7 +186,7 @@ test "zero surface stroke retains default focus while zero outline hides it on e
       } else {
         style
       }
-      let root = @runtime.mount(
+      let root = @fixture.mount(
         fn() { state_test_control(kind, style, false) },
         text_layout_system=test_text_layout_system(),
       )
@@ -210,7 +210,7 @@ test "zero surface stroke retains default focus while zero outline hides it on e
 
 ///|
 test "interactive text can opt into the same focus outline through its frame style" {
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @view.interactive(
         @fixture.text(

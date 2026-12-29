@@ -1,6 +1,6 @@
 ///|
 test "text is not focusable or hit-testable by default" {
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @fixture.text(
         "Label",
@@ -24,7 +24,7 @@ test "text is not focusable or hit-testable by default" {
 ///|
 test "text defaults to black" {
   let recorder = text_color_recorder()
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() { @fixture.text("default") },
     text_layout_system=test_text_layout_system(),
   )
@@ -36,7 +36,7 @@ test "text defaults to black" {
 test "text_of signal update does not rebuild root" {
   let count = @reactive.signal(1)
   let builds = Ref(0)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       builds.val = builds.val + 1
       @fixture.text_of(
@@ -74,7 +74,7 @@ test "text layout and paint wrap at the explicit width" {
   let size = @foundation.Size(width=200.0, height=200.0)
   let layout = view.layout(size~, text_layout_system=test_text_layout_system())
   assert_eq((layout.children[0].width, layout.children[0].height), (44.0, 37.5))
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() { view },
     text_layout_system=test_text_layout_system(),
   )

@@ -94,7 +94,7 @@ impl Interactive with fn on_hover(self, value) {
 /// The optional key handler can consume input before click activation.
 pub fn ViewProperties::apply_interactive(
   properties : ViewProperties,
-  child : &Content,
+  child : View,
   editable~ : Bool = false,
   activate? : () -> Unit,
   handle_key_down? : (@foundation.KeyEvent) -> KeyHandling,

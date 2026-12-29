@@ -11,7 +11,7 @@ test "App providers, mode, scheme and custom initial theme are available before 
     @style.accent_token,
     @foundation.Color::rgb(r=17, g=92, b=143),
   )
-  let app = @runtime.App(providers=bindings, theme_mode=Dark, dark_theme~, content=fn() {
+  let app = @fixture.app(providers=bindings, theme_mode=Dark, dark_theme~, content=fn() {
     seen.push(label.get())
     initial_themes.push(@environment.current_theme())
     initial_schemes.push(@environment.current_color_scheme())
@@ -58,7 +58,7 @@ test "nested context providers restore callback context and own callback-created
   let source = @reactive.signal(0)
   let runs = Ref(0)
   let seen : Array[String] = []
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @fixture.row([
         @reactive.provide([key.provide("inner")], fn() {
@@ -103,13 +103,13 @@ test "component instances restore their own callback contexts" {
   let create = fn() {
     @controls.button("instance").on_click(fn() { seen.push(key.get()) }).build()
   }
-  let first = @runtime.mount(
+  let first = @fixture.mount(
     create,
     providers=[key.provide("first")],
     text_layout_system=test_text_layout_system(),
   )
   defer first.dispose()
-  let second = @runtime.mount(
+  let second = @fixture.mount(
     create,
     providers=[key.provide("second")],
     text_layout_system=test_text_layout_system(),
@@ -144,7 +144,7 @@ test "mount binds retained and decorated handles to their instance context autom
     })
     .build()
   let decorated = button.debug(name="retained")
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() { @fixture.column([decorated]) },
     providers=[key.provide("root")],
     text_layout_system=test_text_layout_system(),
@@ -169,7 +169,7 @@ test "dynamic branch context and subscriptions end when the branch disappears" {
   let seen : Array[String] = []
   let root = @runtime.mount(
     fn() {
-      @view.show(fn() { visible.get() }, fn() {
+      @fixture.show(fn() { visible.get() }, fn() {
         @reactive.provide([key.provide("branch")], fn() {
           @controls.button("branch")
           .on_click(fn() {

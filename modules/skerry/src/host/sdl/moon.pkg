@@ -22,8 +22,8 @@ import {
   "klaseca/skerry/reactive",
   "klaseca/skerry/view",
   "klaseca/skerry/controls",
-  "klaseca/skerry/internal/test_runtime" @fixture,
   "moonbitlang/core/env",
+  "klaseca/skerry/internal/test_runtime" @fixture,
 } for "test"
 
 import {
@@ -33,6 +33,6 @@ import {
   "klaseca/skerry/text",
   "klaseca/skerry/view",
   "klaseca/skerry/controls",
-  "klaseca/skerry/internal/test_runtime" @fixture,
   "moonbitlang/core/env",
+  "klaseca/skerry/internal/test_runtime" @fixture,
 } for "wbtest"

@@ -2,7 +2,7 @@
 test "tab and shift tab move keyboard focus" {
   let focused : Array[String] = []
   let clicked : Array[String] = []
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @fixture.column(style=@fixture.FlexStyle().spacing(4.0)) <| [
         @controls.button("One")
@@ -33,7 +33,7 @@ test "tab and shift tab move keyboard focus" {
 ///|
 test "shift tab focuses last element without current focus" {
   let focused : Array[String] = []
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @fixture.column(style=@fixture.FlexStyle().spacing(4.0)) <| [
         @controls.button("One")
@@ -56,7 +56,7 @@ test "shift tab focuses last element without current focus" {
 ///|
 test "modified tab does not move keyboard focus" {
   let clicked : Array[String] = []
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @fixture.column(style=@fixture.FlexStyle().spacing(4.0)) <| [
         @controls.button("One")
@@ -133,7 +133,7 @@ test "escape clears focus when focused element does not handle it" {
 test "key observer does not suppress default escape blur" {
   let observed = Ref(0)
   let blurred = Ref(0)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @view.interactive(
         on_blur=fn() { blurred.val = blurred.val + 1 },
@@ -157,7 +157,7 @@ test "key observer does not suppress default escape blur" {
 ///|
 test "pointer up requires a matching press and consumes it once" {
   let clicks = Ref(0)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @fixture.column([
         @controls.button("Button")
@@ -194,13 +194,13 @@ test "removing a focused child blurs before subsequent input" {
           @controls.button("Button").on_blur(fn() { blurs.val += 1 }).build()
         }
         if keyed {
-          @view.for_each(
+          @fixture.for_each(
             fn() { if visible.get() { [1] } else { [] } },
             fn(id) { id },
             fn(_) { render() },
           )
         } else {
-          @view.show(fn() { visible.get() }, render)
+          @fixture.show(fn() { visible.get() }, render)
         }
       },
       text_layout_system=test_text_layout_system(),
@@ -223,7 +223,7 @@ test "pointer callbacks cannot activate a target removed during dispatch" {
     let clicks = Ref(0)
     let root = @runtime.mount(
       fn() {
-        @view.show(fn() { visible.get() }, fn() {
+        @fixture.show(fn() { visible.get() }, fn() {
           @controls.button("Button")
           .on_focus(fn() { if phase == "focus" { visible.set(false) } })
           .on_pointer_down(fn(_) { if phase == "down" { visible.set(false) } })
@@ -286,7 +286,7 @@ test "pointer callbacks cannot activate a target removed during dispatch" {
 ///|
 test "pointer up over different target does not click it" {
   let clicked : Array[String] = []
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @fixture.column(style=@fixture.FlexStyle().spacing(4.0)) <| [
         @controls.button("One")
@@ -384,7 +384,7 @@ test "removing a captured child cancels before replacement receives input" {
     let cancelled = Ref(0)
     let blurred = Ref(0)
     let clicks = Ref(0)
-    let root = @runtime.mount(
+    let root = @fixture.mount(
       fn() {
         let render = fn() {
           @controls.button("Button")
@@ -395,13 +395,13 @@ test "removing a captured child cancels before replacement receives input" {
         }
         @fixture.stack([
           if keyed {
-            @view.for_each(
+            @fixture.for_each(
               fn() { if visible.get() { [1] } else { [] } },
               fn(id) { id },
               fn(_) { render() },
-            )
+            ).build()
           } else {
-            @view.show(fn() { visible.get() }, render)
+            @fixture.show(fn() { visible.get() }, render).build()
           },
         ])
       },
@@ -431,7 +431,7 @@ test "pointer capture follows keyed identity across reorder" {
   let events : Array[String] = []
   let root = @runtime.mount(
     fn() {
-      @view.for_each(fn() { order.get() }, fn(id) { id }, fn(item) {
+      @fixture.for_each(fn() { order.get() }, fn(id) { id }, fn(item) {
         @controls.button("Button")
         .style(@style.FlexStyle().width(80.0).height(32.0))
         .on_pointer_down(fn(_) { events.push("down \{item()}") })
@@ -490,7 +490,7 @@ test "teardown callbacks can request teardown again without recursion" {
   let blurred = Ref(0)
   let root = @runtime.mount(
     fn() {
-      @view.show(fn() { visible.get() }, fn() {
+      @fixture.show(fn() { visible.get() }, fn() {
         @controls.button("Button")
         .on_pointer_cancel(fn() {
           cancelled.val += 1
@@ -661,7 +661,7 @@ test "disabling a target during focus prevents activation while retaining its id
       .on_pointer_cancel(fn() { cancelled.val += 1 })
       .build()
     let node_id = button.node_id_at_path([]).unwrap()
-    let root = @runtime.mount(
+    let root = @fixture.mount(
       fn() { @fixture.column([button], disabled~) },
       text_layout_system=test_text_layout_system(),
     )

@@ -1,7 +1,7 @@
 ///|
 test "modal uses ordinary flex alignment instead of centering its content" {
   let panel_id = Ref(-1)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @view.modal(popup_test_button("open"), open=@reactive.signal(true), fn(
         _close,
@@ -34,7 +34,7 @@ test "modal layout reacts without rebuilding and uses positioned content for dis
   let creates = Ref(0)
   let clicks = Ref(0)
   let panel_id = Ref(-1)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @view.modal(
         popup_test_button("open"),

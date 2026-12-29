@@ -60,7 +60,13 @@ fn with_frame_app(
   let frames = Ref(0)
   let root : Ref[@runtime.UiRoot?] = Ref(None)
   @sdl.run(
-    App(title="Frame loop test", width=160, height=80, content~, on_mount~),
+    @fixture.app(
+      title="Frame loop test",
+      width=160,
+      height=80,
+      content~,
+      on_mount~,
+    ),
     factory => {
       let renderer = @skia_render.raster_renderer(factory)
       FrameRenderer::{ renderer, frames, root, }

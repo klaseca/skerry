@@ -5,11 +5,11 @@ test "style scopes inherit append and isolate typed declarations" {
   let blue = @foundation.Color::rgb(r=30, g=60, b=180)
   let font = @foundation.FontSpec::default().size(18.0)
   let component = @style.FlexStyle().color(blue)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @fixture.column([
         @controls.button("outside").build(),
-        @view.style_scope(
+        (@fixture.style_scope(
           styles=@style.Styles()
             .set(
               @controls.button_token,
@@ -23,7 +23,7 @@ test "style scopes inherit append and isolate typed declarations" {
         ) <| fn() {
           @fixture.column([
             @controls.button("outer").build(),
-            @view.style_scope(
+            (@fixture.style_scope(
               styles=@style.Styles().set(
                 @controls.button_token,
                 @style.FlexStyle().height(56.0).radius(14.0),
@@ -35,10 +35,10 @@ test "style scopes inherit append and isolate typed declarations" {
                 .style(@style.FlexStyle().radius(2.0).background(blue))
                 .build(),
               ])
-            },
+            }).build(),
             @controls.button("outer sibling").build(),
           ])
-        },
+        }).build(),
       ])
     },
     theme=Theme(
@@ -114,7 +114,7 @@ test "consecutive style scopes keep one node and settle before synchronous wakeu
           @style.FlexStyle().radius(10.0),
         ),
       ) <| fn() {
-        @view.style_scope(
+        @fixture.style_scope(
           styles=@style.Styles().set(
             @controls.button_token,
             @style.FlexStyle().padding(@foundation.Insets::all(12.0)),
@@ -324,7 +324,7 @@ test "style scope context and subscriptions end with their dynamic branch" {
   let root = @runtime.mount(
     fn() {
       @view.show(fn() { visible.get() }, fn() {
-        @view.style_scope(
+        @fixture.style_scope(
           styles=@style.Styles().set(
             @controls.button_token,
             @style.FlexStyle().height(44.0),
@@ -381,16 +381,18 @@ test "style scope context and subscriptions end with their dynamic branch" {
 test "style scopes can replace base styles or derive them explicitly" {
   let root = @runtime.mount(
     fn() {
-      @view.style_scope(
+      @fixture.style_scope(
         styles=@style.Styles().set(
           @controls.button_token,
           @style.FlexStyle().radius(9.0),
         ),
       ) <| fn() {
         @fixture.column([
-          @view.style_scope(light_theme=@style.Theme(), inherit_styles=false, fn() {
-            @controls.button("replace").build()
-          }),
+          @fixture.style_scope(
+            light_theme=@style.Theme(),
+            inherit_styles=false,
+            fn() { @controls.button("replace").build() },
+          ).build(),
           @view.style_scope(
             light_theme=@reactive.bind(fn() {
               let parent = @environment.current_theme()
@@ -398,13 +400,13 @@ test "style scopes can replace base styles or derive them explicitly" {
             }),
             inherit_styles=false,
             fn() { @controls.button("derive") },
-          ),
-          @view.style_scope(
+          ).build(),
+          (@view.style_scope(
             styles=@style.Styles().set(
               @controls.button_token,
               @style.FlexStyle().height(52.0),
             ),
-          ) <| fn() { @controls.button("append") },
+          ) <| fn() { @controls.button("append") }).build(),
         ])
       }
     },

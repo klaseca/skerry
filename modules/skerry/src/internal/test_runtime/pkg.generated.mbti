@@ -4,26 +4,38 @@ package "klaseca/skerry/internal/test_runtime"
 import {
   "klaseca/skerry/foundation",
   "klaseca/skerry/reactive",
+  "klaseca/skerry/runtime",
   "klaseca/skerry/style",
+  "klaseca/skerry/text",
   "klaseca/skerry/view",
 }
 
 // Values
+pub fn app(title? : String, width? : Int32, height? : Int32, clear? : @foundation.Color, theme_mode? : @runtime.ThemeMode, light_theme? : &@klaseca/skerry/value.ThemeSource, dark_theme? : &@klaseca/skerry/value.ThemeSource, providers? : Array[@reactive.ContextBinding], content~ : () -> @view.View, on_mount? : (@runtime.UiRoot) -> Unit) -> @runtime.App
+
 pub fn box(style? : @style.BoxStyle, disabled? : &@klaseca/skerry/reactive/value.BoolValue) -> @view.View
 
 pub fn column(style? : @style.FlexStyle, Array[@view.View], disabled? : &@klaseca/skerry/reactive/value.BoolValue) -> @view.View
 
 pub fn fill_box(Double, style? : @style.BoxStyle, disabled? : &@klaseca/skerry/reactive/value.BoolValue) -> @view.View
 
+pub fn[T, K : Eq] for_each(() -> Array[T], (T) -> K, (() -> T) -> @view.View, key_label? : (K) -> String) -> @view.Fragment
+
 pub fn fragment(Array[@view.View], disabled? : &@klaseca/skerry/reactive/value.BoolValue) -> @view.View
 
 pub fn image(&@klaseca/skerry/value.ImageValue, style? : @style.ImageStyle, disabled? : &@klaseca/skerry/reactive/value.BoolValue) -> @view.View
+
+pub fn mount(() -> @view.View, text_layout_system~ : @text.TextLayoutSystem, theme? : @style.Theme, color_scheme? : @style.ColorScheme, providers? : Array[@reactive.ContextBinding], clock? : () -> Double) -> @runtime.UiRoot
 
 pub fn row(style? : @style.FlexStyle, Array[@view.View], disabled? : &@klaseca/skerry/reactive/value.BoolValue) -> @view.View
 
 pub fn scroll_view(@view.View, axis? : @foundation.Axis, offset? : @reactive.Signal[Double], style? : @style.BoxStyle, disabled? : &@klaseca/skerry/reactive/value.BoolValue, scrollbar? : Bool, scrollbar_style? : @style.ScrollbarStyle, scrollbar_gutter? : Bool) -> @view.View
 
+pub fn show(() -> Bool, () -> @view.View) -> @view.Fragment
+
 pub fn stack(Array[@view.View], disabled? : &@klaseca/skerry/reactive/value.BoolValue) -> @view.View
+
+pub fn style_scope(light_theme? : &@klaseca/skerry/value.ThemeSource, dark_theme? : &@klaseca/skerry/value.ThemeSource, styles? : @style.Styles, inherit_styles? : Bool, () -> @view.View) -> @view.Fragment
 
 pub fn text(&@klaseca/skerry/reactive/value.StringValue, style? : @style.TextStyle, disabled? : &@klaseca/skerry/reactive/value.BoolValue) -> @view.View
 

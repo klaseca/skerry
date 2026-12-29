@@ -86,7 +86,7 @@ let panel_selections : Ref[Int32] = Ref(0)
 
 ///|
 test "a local custom part override is isolated and wins over its theme" {
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @fixture.column([
         panel("Local", @fixture.text("Body"), style={
@@ -136,7 +136,7 @@ test "indicator metrics and gap affect measurement painting and theme invalidati
         .add(@controls.RadioStyle().indicator(indicator).frame(frame).gap(gap)),
     )
   }
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @fixture.column([
         @controls.checkbox().label("Check").build(),
@@ -409,7 +409,7 @@ test "nested concrete composition contracts forward root and child field styles"
     @fixture.text("Body"),
     style=OuterPanelStyle::{ panel: PanelStyle(), }.select(s => s.panel),
   )
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() { original },
     theme=Theme(
       styles=@style.Styles().add(OuterPanelStyle::{
@@ -451,7 +451,7 @@ test "a self-typed field selector terminates and retains the original node" {
     )
     .build()
   let styled = original
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() { styled },
     text_layout_system=test_text_layout_system(),
   )
@@ -500,7 +500,7 @@ test "a user style can wrap a built-in control without codecs keys or paint type
     .style(ButtonChrome::{ button: @style.FlexStyle(), }.select(s => s.button))
     .build()
   let decorated = button
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() { decorated },
     theme=Theme(
       styles=@style.Styles().add(ButtonChrome::{
@@ -603,7 +603,7 @@ test "custom root geometry composes with flex container arrangement" {
       }),
     )
   }
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @fixture.column(
         [

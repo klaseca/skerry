@@ -332,7 +332,7 @@ test "theme changes during paint keep one theme per frame and reject stale snaps
   let dark = @style.Theme(palette=@style.Palette::dark())
   let seen : Array[@style.Theme] = []
   let first = Ref(true)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @fixture.column([
         @view.element(
@@ -395,7 +395,7 @@ test "custom layout hosts change themes without losing layout or input caches" {
 ///|
 test "theme scrollbar colors share input geometry and preserve an active thumb drag" {
   let offset = @reactive.signal(0.0)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @fixture.scroll_view(
         @fixture.column(Array::makei(5, _ => @fixture.fill_box(50.0))),
@@ -439,7 +439,7 @@ test "explicit scrollbar colors stay fixed while omitted roles follow the theme"
   let custom_scrollbar = @style.ScrollbarStyle()
     .thickness(24.0)
     .thumb_color(@foundation.Color::accent())
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @fixture.scroll_view(
         @fixture.fill_box(300.0),
@@ -559,7 +559,7 @@ test "snapshot delivery keeps the painted theme when a frame observer changes de
 test "App initializes root defaults before content and retains explicit window clear" {
   let dark = @style.Theme(palette=@style.Palette::dark())
   let observed : Array[@style.Theme] = []
-  let app = @runtime.App(
+  let app = @fixture.app(
     theme_mode=Dark,
     content=fn() {
       observed.push(@environment.current_theme())
@@ -575,7 +575,7 @@ test "App initializes root defaults before content and retains explicit window c
   let renderer = StyleRecorder()
   root.paint(renderer, size=Size(width=150.0, height=50.0))
   assert_eq(renderer.text[0].color, dark.resolve(@style.text_token))
-  let fixed = @runtime.App(
+  let fixed = @fixture.app(
     theme_mode=Dark,
     clear=@foundation.Color::white(),
     content=@view.empty,
@@ -707,7 +707,7 @@ test "App mode selects complete custom themes and remains independent from anoth
     ),
   )
   let seen : Array[@style.Theme] = []
-  let app = @runtime.App(light_theme=light, dark_theme=dark, content=fn() {
+  let app = @fixture.app(light_theme=light, dark_theme=dark, content=fn() {
     seen.push(@environment.current_theme())
     @controls.button("button").build()
   })
@@ -716,7 +716,7 @@ test "App mode selects complete custom themes and remains independent from anoth
     system_theme=Dark,
   )
   defer root.dispose()
-  let other = @runtime.App(content=@view.empty).mount(
+  let other = @fixture.app(content=@view.empty).mount(
     text_layout_system=test_text_layout_system(),
   )
   defer other.dispose()

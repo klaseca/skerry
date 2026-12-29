@@ -220,7 +220,7 @@ fn with_render_state(
     clears: observed_clears,
   }
   defer recorder.dispose()
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() { content(window) },
     text_layout_system=text_system,
     clock~,

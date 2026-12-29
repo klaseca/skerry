@@ -46,7 +46,7 @@ test "a concrete composition contract preserves the original node identity and b
   let original = styled_card([])
   let tagged = original
   assert_eq(original.node_id_at_path([]), tagged.node_id_at_path([]))
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() { tagged },
     theme=Theme(
       styles=@style.Styles()
@@ -170,7 +170,7 @@ test "a concrete composition contract preserves the original node identity and b
 
 ///|
 test "declaration order controls repeated typed layers and only effective metrics invalidate layout" {
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @fixture.column([
         @controls.button("one").build(),
@@ -235,12 +235,12 @@ test "scoped custom component defaults distinguish paint changes from metrics an
       ),
     ),
   )
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @fixture.column([
-        @view.style_scope(light_theme=scoped, inherit_styles=false, fn() {
+        @fixture.style_scope(light_theme=scoped, inherit_styles=false, fn() {
           styled_card([@fixture.text("Inside")])
-        }),
+        }).build(),
         styled_card([@fixture.text("Outside")]),
       ])
     },
@@ -288,7 +288,7 @@ test "scoped custom component defaults distinguish paint changes from metrics an
 test "choice controls resolve custom disabled declarations through the shared painter" {
   let color = @foundation.Color::accent()
   let white = @foundation.Color::white()
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @fixture.column([
         @controls.checkbox().label("check").disabled(true).build(),
@@ -333,7 +333,7 @@ test "choice controls resolve custom disabled declarations through the shared pa
 test "text typees resolve supported paint fields and direct fonts before ancestor fonts" {
   let font = @foundation.FontSpec::default().size(18.0)
   let color = @foundation.Color::accent()
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @fixture.column(
         [
@@ -404,7 +404,7 @@ test "structural changes refresh the actual set of layout style dependencies" {
   let visible = @reactive.signal(false)
   let root = @runtime.mount(
     fn() {
-      @view.show(() => visible.get(), fn() {
+      @fixture.show(() => visible.get(), fn() {
         @controls.button("Visible").build()
       })
     },
@@ -455,7 +455,7 @@ test "later type normal appearance overrides earlier hover and local appearance 
   let red = @foundation.Color::rgb(r=180, g=20, b=30)
   let blue = @foundation.Color::rgb(r=20, g=40, b=180)
   let local_color = @foundation.Color::white()
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @fixture.column([
         @controls.button("theme").build(),

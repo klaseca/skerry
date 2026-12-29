@@ -67,7 +67,7 @@ test "literal and computed fragments share state priority while projections reta
   let blue = @foundation.Color::rgb(r=20, g=40, b=190)
   let base = @style.BoxStyle().hovered(@style.Appearance().background(red))
   let normal = @style.BoxStyle().background(blue)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @fixture.column([
         @controls.button("Literal")
@@ -121,7 +121,7 @@ test "literal and computed fragments share state priority while projections reta
 test "projected theme states do not override a later local normal declaration" {
   let red = @foundation.Color::rgb(r=190, g=20, b=30)
   let blue = @foundation.Color::rgb(r=20, g=40, b=190)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @controls.button("Projected")
       .style(
@@ -208,7 +208,7 @@ test "nested projections retain theme and type origins without sampling on inspe
 test "a reactive base stays before projections and resumes when their override is removed" {
   let width = @reactive.signal(40.0)
   let builds = Ref(0)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       builds.val += 1
       @fixture.column(

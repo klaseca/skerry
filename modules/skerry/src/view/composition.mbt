@@ -92,23 +92,54 @@ pub fn[S : @style.StyleSpec] container(
 }
 
 ///|
-/// Keep the current branch while condition's Bool is unchanged. A real branch
-/// transition disposes the old instance and calls render to create a fresh one.
-pub fn[C : Content] show(
-  condition : () -> Bool,
-  render : () -> C,
-  disabled? : &@value.BoolValue,
-) -> View {
-  show_view(condition, fn() { render().build() }, disabled?)
+/// A dynamic description. Each build creates independent state in its parent's scope.
+struct Fragment {
+  create : () -> View
+  props : ViewProperties
 }
 
 ///|
-fn show_view(
-  condition : () -> Bool,
-  render : () -> View,
-  disabled? : &@value.BoolValue,
-  id? : Int32,
-) -> View {
+fn Fragment::Fragment(create : () -> View) -> Fragment {
+  { create, props: Default::default(), }
+}
+
+///|
+pub impl Content for Fragment with fn build(self) {
+  self.props.apply((self.create)())
+}
+
+///|
+pub impl Element for Fragment with fn properties(self) {
+  self.props
+}
+
+///|
+pub impl Element for Fragment with fn with_properties(self, props) {
+  { ..self, props, }
+}
+
+///|
+pub extend Fragment with Element::{
+  component,
+  debug,
+  disabled,
+  accessible_name,
+  translated,
+  clip,
+}
+
+///|
+pub extend Fragment with Content::{build}
+
+///|
+/// Sample the condition at build time. Keep the current branch while the
+/// condition stays true. Hiding the branch disposes its instance.
+pub fn[C : Content] show(condition : () -> Bool, render : () -> C) -> Fragment {
+  Fragment(fn() { show_view(condition, fn() { render().build() }) })
+}
+
+///|
+fn show_view(condition : () -> Bool, render : () -> View, id? : Int32) -> View {
   let state = {
     let scope = @reactive.Scope::new()
     let visible = scope.run(condition)
@@ -133,16 +164,14 @@ fn show_view(
     geometry: None,
     specified_style: Some(StyleDeclaration(@style.FlexStyle())),
     make_crater: fn(text_layout_system, styles) {
-      @crater_node.Node::new(
+      fragment_layout(
         "dynamic-fragment",
-        flex_style(
-          flex_spec(Vertical, @style.FlexStyle::resolve(styles.declarations)),
-        ),
+        styles,
         state.children.val.map(node => node.crater(text_layout_system, styles)),
       )
     },
     painter: flex_painter(),
-    events: ElementEvents(disabled?),
+    events: ElementEvents(),
     reactivity: dynamic_children_reactivity(state, condition, render),
     children: state.children,
   }
@@ -151,7 +180,7 @@ fn show_view(
 
 ///|
 /// Render each keyed entry once, retaining its view when the key is reused.
-/// Entries, scopes and structural updates belong to this View instance.
+/// Items are first sampled at build time. Each build owns its entries and scopes.
 /// `render` receives a reactive getter for the entry's current value. Read it in
 /// `text(bind(...))`, other reactive views, or callbacks to observe subsequent updates.
 /// Prefer unique keys. Repeated keys are paired with previous entries in their
@@ -164,9 +193,18 @@ pub fn[T, K : Eq, C : Content] for_each(
   key : (T) -> K,
   render : (() -> T) -> C,
   key_label? : (K) -> String,
-  disabled? : &@value.BoolValue,
-) -> View {
+) -> Fragment {
   let render = fn(item : () -> T) { render(item).build() }
+  Fragment(fn() { keyed_view(items, key, render, key_label?) })
+}
+
+///|
+fn[T, K : Eq] keyed_view(
+  items : () -> Array[T],
+  key : (T) -> K,
+  render : (() -> T) -> View,
+  key_label? : (K) -> String,
+) -> View {
   let state = {
     let scope = @reactive.Scope::new()
     let entries = scope.run(fn() {
@@ -190,20 +228,36 @@ pub fn[T, K : Eq, C : Content] for_each(
     geometry: None,
     specified_style: Some(StyleDeclaration(@style.FlexStyle())),
     make_crater: fn(text_layout_system, styles) {
-      @crater_node.Node::new(
+      fragment_layout(
         "keyed-fragment",
-        flex_style(
-          flex_spec(Vertical, @style.FlexStyle::resolve(styles.declarations)),
-        ),
+        styles,
         state.children.val.map(node => node.crater(text_layout_system, styles)),
       )
     },
     painter: flex_painter(),
-    events: ElementEvents(disabled?),
+    events: ElementEvents(),
     reactivity: keyed_children_reactivity(state, items, key, render, key_label),
     children: state.children,
   }
   view_from_node(node)
+}
+
+///|
+// A dynamic fragment with no in-flow children must not add its own gap.
+fn fragment_layout(
+  name : String,
+  styles : StyleContext,
+  children : Array[@crater_node.Node],
+) -> @crater_node.Node {
+  let style = flex_style(
+    flex_spec(Vertical, @style.FlexStyle::resolve(styles.declarations)),
+  )
+  let layout = if children.iter().all(child => child.style.position is Absolute) {
+    absolute_at_origin(style)
+  } else {
+    style
+  }
+  @crater_node.Node::new(name, layout, children)
 }
 
 ///|

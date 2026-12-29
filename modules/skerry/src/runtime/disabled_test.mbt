@@ -3,7 +3,7 @@ test "reactive disabled preserves built-in identity geometry and cached layout i
   for theme in [@style.Theme(), Theme(palette=@style.Palette::dark())] {
     for kind in 0..<3 {
       let disabled = @reactive.signal(false)
-      let root = @runtime.mount(
+      let root = @fixture.mount(
         fn() { state_test_control(kind, control_test_style(), disabled) },
         theme~,
         text_layout_system=test_text_layout_system(),
@@ -80,7 +80,7 @@ test "reactive disabled preserves built-in identity geometry and cached layout i
 test "disabling an ancestor cancels capture and blur even if cancel re-enables it" {
   let disabled = @reactive.signal(false)
   let events : Array[String] = []
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @fixture.column(
         [
@@ -123,7 +123,7 @@ test "disabling an ancestor cancels capture and blur even if cancel re-enables i
 test "disabled ancestors block underlying pointer targets and skip descendants in tab order" {
   let disabled = @reactive.signal(false)
   let clicks : Array[String] = []
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @fixture.stack([
         @controls.button("behind")
@@ -166,7 +166,7 @@ test "interactive property replaces the local source and ends keyboard presses o
   let first = @reactive.signal(false)
   let second = @reactive.signal(false)
   let clicks = Ref(0)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @view.interactive(
         @controls.button("wrapped")
@@ -216,7 +216,7 @@ test "equal disabled results remain idle snapshots are pure and removed bindings
   let reads = Ref(0)
   let root = @runtime.mount(
     fn() {
-      @view.show(fn() { visible.get() }, fn() {
+      @fixture.show(fn() { visible.get() }, fn() {
         @controls.button("conditional")
         .disabled(
           @reactive.bind(fn() {
@@ -270,13 +270,13 @@ test "component instances evaluate disabled in each root and dispose subscriptio
     .disabled(@reactive.bind(fn() { key.get().get() }))
     .build()
   }
-  let one = @runtime.mount(
+  let one = @fixture.mount(
     create,
     providers=[key.provide(first)],
     text_layout_system=test_text_layout_system(),
   )
   defer one.dispose()
-  let two = @runtime.mount(
+  let two = @fixture.mount(
     create,
     providers=[key.provide(second)],
     text_layout_system=test_text_layout_system(),
@@ -330,7 +330,7 @@ test "custom hosts receive paint and disabled transition callbacks without layou
 test "disable during paint defers snapshots until disabled geometry and appearance agree" {
   let disabled = @reactive.signal(false)
   let first = Ref(true)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @fixture.column([
         @view.element(
@@ -371,7 +371,7 @@ test "disabled blur sees a pending frame and cannot revive focus through observe
   let active : Ref[@runtime.UiRoot?] = Ref(None)
   let blurs = Ref(0)
   let observations : Array[Bool] = []
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @controls.button("blur")
       .on_blur(fn() {
@@ -409,7 +409,7 @@ test "disabled scroll views use root context block wheel and cancel scrollbar ca
   let key = @reactive.Context(@reactive.signal(true))
   let disabled = @reactive.signal(false)
   let offset = @reactive.signal(0.0)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @fixture.scroll_view(
         @fixture.fill_box(300.0),
@@ -477,7 +477,7 @@ test "disabled sources materialize once and input paint snapshots do not call pr
     )
     .build()
   assert_eq(reads.val, 0)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() { view },
     text_layout_system=test_text_layout_system(),
   )
@@ -511,7 +511,7 @@ test "all disabled properties commit before invalidation observers can dispatch 
   let disabled = @reactive.signal(false)
   let title = @reactive.signal("before")
   let clicks = Ref(0)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @fixture.column([
         @fixture.text(
@@ -564,7 +564,7 @@ test "a frame wakeup survives removal of the source that first requested it" {
   let visible = @reactive.signal(true)
   let root = @runtime.mount(
     fn() {
-      @view.show(fn() { visible.get() }, fn() {
+      @fixture.show(fn() { visible.get() }, fn() {
         @controls.button("gone").disabled(disabled).build()
       })
     },

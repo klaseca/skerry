@@ -9,7 +9,7 @@ fn performance_paint(root : @runtime.UiRoot, width~ : Double = 80.0) -> Unit {
 ///|
 test "performance counts provider calls and actual reflow passes" {
   let measures = Ref(0)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @fixture.column([
         @fixture.text(
@@ -91,9 +91,9 @@ test "separate roots sharing a metrics provider have independent counters" {
   let calls = Ref(0)
   let system = test_text_layout_system(on_measure=fn() { calls.val += 1 })
   let create = fn() { @fixture.text("shared text") }
-  let first = @runtime.mount(create, text_layout_system=system)
+  let first = @fixture.mount(create, text_layout_system=system)
   defer first.dispose()
-  let second = @runtime.mount(create, text_layout_system=system)
+  let second = @fixture.mount(create, text_layout_system=system)
   defer second.dispose()
   performance_paint(first)
   let first_stats = first.frame_stats()
@@ -116,7 +116,7 @@ test "profiling excludes layout from drawing and observer time" {
   let now = Ref(0.0)
   let clocks = Ref(0)
   let measures = Ref(0)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @fixture.column([
         @fixture.text(
@@ -186,7 +186,7 @@ test "profiling excludes layout from drawing and observer time" {
 ///|
 test "replacing and disposing profiling observers stops clock reads" {
   let clocks = Ref(0)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     @view.empty,
     text_layout_system=test_text_layout_system(),
     clock=fn() {
@@ -233,7 +233,7 @@ test "profiling clocks and diagnostic reads do not subscribe application effects
   let clocks = Ref(0)
   let effects = Ref(0)
   let wakeups = Ref(0)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     @view.empty,
     text_layout_system=test_text_layout_system(),
     clock=fn() {
@@ -268,7 +268,7 @@ test "changing profiling during paint suppresses partial times" {
   let now = Ref(0.0)
   let cancel : Ref[(() -> Unit)?] = Ref(None)
   let clocks = Ref(0)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @view.element(
         style=@style.BoxStyle(),
@@ -306,7 +306,7 @@ test "nested input layout during measurement is not timed twice" {
   let calls = Ref(0)
   let first = Ref(true)
   let root_ref : Ref[@runtime.UiRoot?] = Ref(None)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() { @fixture.text("nested layout") },
     text_layout_system=test_text_layout_system(on_measure=fn() {
       calls.val += 1
@@ -345,7 +345,7 @@ test "nested input layout during measurement is not timed twice" {
 test "disposal during paint does not replace the previous completed frame stats" {
   let dispose_next = Ref(false)
   let root_ref : Ref[@runtime.UiRoot?] = Ref(None)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @view.element(
         style=@style.BoxStyle(),

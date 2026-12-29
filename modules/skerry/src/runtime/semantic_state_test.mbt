@@ -2,7 +2,7 @@
 test "snapshot reads applied choice state without running the getter" {
   let calls = Ref(0)
   let checked = @reactive.signal(false)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @typed.text("X")
       .build()
@@ -40,7 +40,7 @@ test "replaced semantics never subscribe and visual state remains reactive" {
   let reads = Ref(0)
   let old = @reactive.signal("First")
   let checked = @reactive.signal(false)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @controls.checkbox()
       .checked(checked)

@@ -23,63 +23,65 @@ pub fn[C : Content] style_scope(
   styles~ : @style.Styles = Styles(),
   inherit_styles~ : Bool = true,
   content : () -> C,
-) -> View {
-  let light_theme = light_theme.map(theme => theme.to_binding())
-  let dark_theme = dark_theme.map(theme => theme.to_binding())
-  let parent = @reactive.Scope::current().unwrap()
-  let scope = parent.child()
-  scope.run(fn() {
-    let value = @reactive.signal(@environment.current_theme_environment())
-    ignore(
-      @reactive.render_effect(fn() {
-        let next = parent.track(fn() {
-          let inherited = @environment.current_theme_environment()
-          let selected = match inherited.context.color_scheme {
-            Light => light_theme
-            Dark => dark_theme
+) -> Fragment {
+  Fragment(fn() {
+    let light_theme = light_theme.map(theme => theme.to_binding())
+    let dark_theme = dark_theme.map(theme => theme.to_binding())
+    let parent = @reactive.Scope::current().unwrap()
+    let scope = parent.child()
+    scope.run(fn() {
+      let value = @reactive.signal(@environment.current_theme_environment())
+      ignore(
+        @reactive.render_effect(fn() {
+          let next = parent.track(fn() {
+            let inherited = @environment.current_theme_environment()
+            let selected = match inherited.context.color_scheme {
+              Light => light_theme
+              Dark => dark_theme
+            }
+            let base = match selected {
+              Some(source) => source.get().inherit_tokens(inherited.base)
+              None => inherited.base
+            }
+            @environment.ThemeEnvironment(
+              base,
+              color_scheme=inherited.context.color_scheme,
+              styles=if inherit_styles {
+                inherited.styles.merge(styles)
+              } else {
+                styles
+              },
+            )
+          })
+          if value.peek() != next {
+            value.set(next)
           }
-          let base = match selected {
-            Some(source) => source.get().inherit_tokens(inherited.base)
-            None => inherited.base
-          }
-          @environment.ThemeEnvironment(
-            base,
-            color_scheme=inherited.context.color_scheme,
-            styles=if inherit_styles {
-              inherited.styles.merge(styles)
-            } else {
-              styles
-            },
-          )
-        })
-        if value.peek() != next {
-          value.set(next)
-        }
-      }),
-    )
-    @reactive.provide([@environment.theme_binding(value)], fn() {
-      let view = content().build()
-      let geometry = view.node.geometry.unwrap_or({
-        translation: Point(x=0.0, y=0.0),
-        clip_frame: false,
-        overlay: None,
-        scroll: None,
-        theme: None,
-      })
-      // The closest provider owns a node returned by consecutive scopes.
-      if geometry.theme is Some(_) {
-        return view
-      }
-      view_from_node({
-        ..view.node,
-        geometry: Some({
-          ..geometry,
-          theme: Some({
-            initial: value.peek().context.theme,
-            source: fn() { value.get().context.theme },
-            provider: @environment.current_theme_provider().unwrap(),
-          }),
         }),
+      )
+      @reactive.provide([@environment.theme_binding(value)], fn() {
+        let view = content().build()
+        let geometry = view.node.geometry.unwrap_or({
+          translation: Point(x=0.0, y=0.0),
+          clip_frame: false,
+          overlay: None,
+          scroll: None,
+          theme: None,
+        })
+        // The closest provider owns a node returned by consecutive scopes.
+        if geometry.theme is Some(_) {
+          return view
+        }
+        view_from_node({
+          ..view.node,
+          geometry: Some({
+            ..geometry,
+            theme: Some({
+              initial: value.peek().context.theme,
+              source: fn() { value.get().context.theme },
+              provider: @environment.current_theme_provider().unwrap(),
+            }),
+          }),
+        })
       })
     })
   })

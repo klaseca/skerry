@@ -23,7 +23,6 @@ import {
 } for "test"
 
 import {
-  "klaseca/skerry/runtime",
   "klaseca/skerry/controls",
   "klaseca/skerry/internal/test_runtime" @fixture,
 } for "wbtest"

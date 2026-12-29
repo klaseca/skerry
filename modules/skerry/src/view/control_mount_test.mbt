@@ -13,12 +13,12 @@ test "checkbox and radio instances own independent values in each root" {
         .build()
       }
     }
-    let first = @runtime.mount(
+    let first = @fixture.mount(
       create,
       text_layout_system=test_text_layout_system(),
     )
     defer first.dispose()
-    let second = @runtime.mount(
+    let second = @fixture.mount(
       create,
       text_layout_system=test_text_layout_system(),
     )
@@ -252,11 +252,11 @@ test "shared explicit checkbox and radio signals stay shared after one root disp
         @controls.checkbox().checked(selected).build()
       }
     }
-    let first = @runtime.mount(
+    let first = @fixture.mount(
       create,
       text_layout_system=test_text_layout_system(),
     )
-    let second = @runtime.mount(
+    let second = @fixture.mount(
       create,
       text_layout_system=test_text_layout_system(),
     )

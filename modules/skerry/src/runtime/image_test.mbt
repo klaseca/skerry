@@ -9,7 +9,7 @@ test "image replacement preserves identity and only relayouts for changed intrin
   let same_size = test_image(40, 20)
   let larger = test_image(80, 40)
   let value = @reactive.signal(first)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() { @fixture.image(value, style=@fixture.ImageStyle().fit(Cover)) },
     text_layout_system=test_text_layout_system(),
   )
@@ -50,7 +50,7 @@ test "image getters are materialized per root and snapshot never evaluates a pro
     }),
   )
   assert_eq(reads.val, 0)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() { view },
     text_layout_system=test_text_layout_system(),
   )
@@ -78,7 +78,7 @@ test "image fit style sources repaint while frame sources request layout" {
   let resource = test_image(40, 20)
   let cover = @reactive.signal(false)
   let width = @reactive.signal(80.0)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @fixture.image(
         resource,
@@ -122,13 +122,13 @@ test "a shared image view keeps source values isolated between roots" {
   let create = fn() {
     @fixture.image(@reactive.bind(fn() { source.get().get() }))
   }
-  let left = @runtime.mount(
+  let left = @fixture.mount(
     create,
     providers=[source.provide(first_source)],
     text_layout_system=test_text_layout_system(),
   )
   defer left.dispose()
-  let right = @runtime.mount(
+  let right = @fixture.mount(
     create,
     providers=[source.provide(second_source)],
     text_layout_system=test_text_layout_system(),

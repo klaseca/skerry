@@ -2,7 +2,7 @@
 test "popup owns state and content can close it without an external signal" {
   let proposals : Array[Bool] = []
   let builds = Ref(0)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @view.popup(
         popup_test_button("anchor"),
@@ -37,7 +37,7 @@ test "popup change policy can prevent default opening and content closing" {
   let proposals : Array[Bool] = []
   let close_ref : Ref[(() -> Unit)?] = Ref(None)
   let builds = Ref(0)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @view.popup(
         popup_test_button("anchor"),
@@ -81,7 +81,7 @@ test "popup manual trigger preserves anchor behavior and uses the supplied model
   let clicks = Ref(0)
   let proposals : Array[Bool] = []
   let close_ref : Ref[(() -> Unit)?] = Ref(None)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @view.popup(
         popup_test_button("anchor", on_click=fn() { clicks.val += 1 }),
@@ -119,7 +119,7 @@ test "popup click trigger preserves pointer and keyboard anchor handlers exactly
   let open = @reactive.signal(false)
   let clicks = Ref(0)
   let proposals : Array[Bool] = []
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @view.popup(
         popup_test_button("anchor", on_click=fn() { clicks.val += 1 }),
@@ -148,7 +148,7 @@ test "popup click trigger preserves pointer and keyboard anchor handlers exactly
 ///|
 test "popup text anchor gets keyboard activation without repeating the toggle" {
   let proposals : Array[Bool] = []
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @view.popup(
         @fixture.text("anchor"),
@@ -176,7 +176,7 @@ test "popup close callback belongs to one session and becomes inert on detach" {
   let open = @reactive.signal(true)
   let closes : Array[() -> Unit] = []
   let proposals : Array[Bool] = []
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @view.popup(
         popup_test_button("anchor"),
@@ -216,7 +216,7 @@ test "popup anchor explicit model changes and removal precede automatic behavior
     let proposals : Array[Bool] = []
     let root = @runtime.mount(
       fn() {
-        @view.show(fn() { visible.get() }, fn() {
+        @fixture.show(fn() { visible.get() }, fn() {
           @view.popup(
             popup_test_button("anchor", on_click=fn() {
               if remove {
@@ -252,12 +252,12 @@ test "popup internal models remain independent across roots" {
       popup_test_button("close", on_click=close)
     })
   }
-  let first = @runtime.mount(
+  let first = @fixture.mount(
     create,
     text_layout_system=test_text_layout_system(),
   )
   defer first.dispose()
-  let second = @runtime.mount(
+  let second = @fixture.mount(
     create,
     text_layout_system=test_text_layout_system(),
   )
@@ -276,7 +276,7 @@ test "popup internal models remain independent across roots" {
 ///|
 test "popup click trigger respects a handled custom keyboard event" {
   let open = @reactive.signal(false)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @view.popup(
         @view.element(

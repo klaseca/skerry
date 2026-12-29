@@ -12,7 +12,7 @@ fn navigation_button(
 ///|
 test "Tab and Shift Tab reveal only the required part of a vertical viewport" {
   let offset = @reactive.signal(0.0)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @fixture.scroll_view(
         @fixture.column([
@@ -53,7 +53,7 @@ test "Tab and Shift Tab reveal only the required part of a vertical viewport" {
 ///|
 test "Tab before the first host size defers reveal until paint without a feedback frame" {
   let offset = @reactive.signal(0.0)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @fixture.scroll_view(
         @fixture.column([@fixture.fill_box(100.0), navigation_button("button")]),
@@ -79,7 +79,7 @@ test "Tab before the first host size defers reveal until paint without a feedbac
 test "nested focus reveal handles inner viewport before its offscreen outer viewport" {
   let inner = @reactive.signal(0.0)
   let outer = @reactive.signal(0.0)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @fixture.scroll_view(
         @fixture.column([
@@ -126,7 +126,7 @@ test "nested focus reveal handles inner viewport before its offscreen outer view
 test "root keyboard scroll uses axis keys page size bounds and ignores modified keys" {
   for axis in [@foundation.Axis::Vertical, Horizontal] {
     let offset = @reactive.signal(0.0)
-    let root = @runtime.mount(
+    let root = @fixture.mount(
       fn() {
         let content = match axis {
           Vertical => @fixture.fill_box(300.0)
@@ -219,7 +219,7 @@ test "root keyboard scroll uses axis keys page size bounds and ignores modified 
 test "keyboard scroll bubbles at a boundary or past an ancestor on the other axis" {
   let inner = @reactive.signal(0.0)
   let outer = @reactive.signal(0.0)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @fixture.scroll_view(
         @fixture.row([
@@ -261,7 +261,7 @@ test "keyboard scroll bubbles at a boundary or past an ancestor on the other axi
 ///|
 test "oversized focus target uses nearest edge and retains an already visible region" {
   let offset = @reactive.signal(0.0)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @fixture.scroll_view(
         @fixture.column([
@@ -289,17 +289,17 @@ test "oversized focus target uses nearest edge and retains an already visible re
 test "focus callbacks can reorder keyed children before reveal follows the stable node ID" {
   let keys = @reactive.signal([1, 2])
   let offset = @reactive.signal(0.0)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @fixture.scroll_view(
         @fixture.column([
           @fixture.fill_box(100.0),
-          @view.for_each(fn() { keys.get() }, fn(key) { key }, fn(key) {
+          @fixture.for_each(fn() { keys.get() }, fn(key) { key }, fn(key) {
             @controls.button("\{key()}")
             .style(@style.FlexStyle().height(30.0))
             .on_focus(fn() { if key() == 1 { keys.set([2, 1]) } })
             .build()
-          }),
+          }).build(),
         ]),
         offset~,
       )
@@ -329,7 +329,7 @@ test "focus loss or disposal in an inner scroll callback cancels remaining revea
     let inner = @reactive.signal(0.0)
     let outer = @reactive.signal(0.0)
     let root_ref : Ref[@runtime.UiRoot?] = Ref(None)
-    let root = @runtime.mount(
+    let root = @fixture.mount(
       fn() {
         @reactive.effect(fn() {
           if inner.get() > 0.0 && root_ref.val is Some(root) {
@@ -373,7 +373,7 @@ test "focus loss or disposal in an inner scroll callback cancels remaining revea
 ///|
 test "focus reveal respects static ancestor clips inside a viewport" {
   let offset = @reactive.signal(0.0)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @fixture.column([
         @fixture.fill_box(10.0),
@@ -411,7 +411,7 @@ test "focus reveal respects static ancestor clips inside a viewport" {
 ///|
 test "horizontal focus reveal includes viewport padding" {
   let offset = @reactive.signal(0.0)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @fixture.scroll_view(
         @fixture.row([
@@ -438,7 +438,7 @@ test "horizontal focus reveal includes viewport padding" {
 ///|
 test "explicit keyboard host size handles resize and zero dimensions without stale page length" {
   let offset = @reactive.signal(0.0)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() { @fixture.scroll_view(@fixture.fill_box(200.0), offset~) },
     text_layout_system=test_text_layout_system(),
   )
@@ -472,7 +472,7 @@ test "host resize during reveal cancels old-size updates and prepares the remain
   let outer = @reactive.signal(0.0)
   let root_ref : Ref[@runtime.UiRoot?] = Ref(None)
   let resized = Ref(false)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @reactive.effect(fn() {
         if inner.get() > 0.0 && !resized.val && root_ref.val is Some(root) {

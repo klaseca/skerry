@@ -17,17 +17,17 @@ test "shared local styles and inherited class rules resolve in each consuming pa
   let root = @runtime.mount(
     fn() {
       builds.val += 1
-      @view.style_scope(styles=@style.Styles().add(shared)) <| fn() {
+      @fixture.style_scope(styles=@style.Styles().add(shared)) <| fn() {
         @fixture.column([
           @fixture.box(style=shared),
-          @view.style_scope(light_theme=local_theme) <| fn() {
+          (@fixture.style_scope(light_theme=local_theme) <| fn() {
             @fixture.column([
               @fixture.box(),
               @fixture.box(
                 style=@style.BoxStyle().width(90.0).height(30.0).background(red),
               ),
             ])
-          },
+          }).build(),
         ])
       }
     },
@@ -81,24 +81,24 @@ test "unified scopes keep application overlays across a new base theme and can i
   )
   let root = @runtime.mount(
     fn() {
-      @view.style_scope(
+      @fixture.style_scope(
         styles=@style.Styles().set(
           @controls.button_token,
           @style.FlexStyle().height(54.0).background(@style.accent_token),
         ),
       ) <| fn() {
         @fixture.column([
-          @view.style_scope(light_theme=local_theme, fn() {
+          @fixture.style_scope(light_theme=local_theme, fn() {
             @controls.button("inherited").build()
-          }),
-          @view.style_scope(light_theme=local_theme, inherit_styles=false, fn() {
+          }).build(),
+          @fixture.style_scope(light_theme=local_theme, inherit_styles=false, fn() {
             @controls.button("isolated").build()
-          }),
-          @view.style_scope(light_theme=local_theme, fn() {
+          }).build(),
+          @fixture.style_scope(light_theme=local_theme, fn() {
             @controls.button("local")
             .style(@style.FlexStyle().height(31.0))
             .build()
-          }),
+          }).build(),
         ])
       }
     },
@@ -137,7 +137,7 @@ test "equal App themes still switch subtree variants and settle before wakeup" {
     light_theme=@style.Theme(),
     dark_theme=@style.Theme(),
     content=fn() {
-      @view.style_scope(
+      @fixture.style_scope(
         light_theme=@style.Theme(palette=Palette(control_surface=red)),
         dark_theme=@style.Theme(
           font=@foundation.FontSpec::default().size(22.0),
@@ -193,7 +193,9 @@ test "missing variants follow the selected parent scheme independently for each 
   let app = @runtime.App(
     dark_theme=@style.Theme(palette=Palette(accent=green)),
     content=fn() {
-      @view.style_scope(light_theme=@style.Theme(palette=Palette(accent=red))) <| fn() {
+      @fixture.style_scope(
+        light_theme=@style.Theme(palette=Palette(accent=red)),
+      ) <| fn() {
         @fixture.box(
           style=@style.BoxStyle()
             .width(70.0)
@@ -249,7 +251,7 @@ test "a shared theme binding has per-root subscriptions and snapshots do not run
   let key = @style.ThemeToken("Brand", fallback=red)
   let color = @reactive.signal(red)
   let reads = Ref(0)
-  let app = @runtime.App(
+  let app = @fixture.app(
     light_theme=@reactive.bind(fn() {
       reads.val += 1
       @style.Theme().token(key, color.get())
@@ -372,7 +374,7 @@ test "disabled token colors respect the explicit state and control defaults" {
     .color(@style.on_accent_token)
     .disabled(@style.Appearance().color(@style.text_token))
   for kind in 0..<3 {
-    let root = @runtime.mount(
+    let root = @fixture.mount(
       fn() { state_test_control(kind, style, true) },
       theme~,
       text_layout_system=test_text_layout_system(),
@@ -455,7 +457,7 @@ test "custom scrollbar token colors and default projections preserve geometry" {
     } else {
       @style.ScrollbarStyle().thickness(24.0)
     }
-    let root = @runtime.mount(
+    let root = @fixture.mount(
       fn() { @fixture.scroll_view(@fixture.fill_box(300.0), scrollbar_style~) },
       theme~,
       text_layout_system=test_text_layout_system(),
@@ -506,7 +508,7 @@ test "custom scrollbar token colors and default projections preserve geometry" {
 test "low-level hosts can change scheme atomically without changing Theme data" {
   let root = @runtime.mount(
     fn() {
-      @view.style_scope(
+      @fixture.style_scope(
         light_theme=@style.Theme(
           font=@foundation.FontSpec::default().size(18.0),
         ),
@@ -546,7 +548,7 @@ test "App reads only the active theme source and drops inactive dependencies" {
     reads.val += 1
     dark.get()
   })
-  let app = @runtime.App(theme_mode=Light, light_theme=light, dark_theme~, content=fn() {
+  let app = @fixture.app(theme_mode=Light, light_theme=light, dark_theme~, content=fn() {
     @controls.button("active").build()
   })
   assert_eq(reads.val, 0)
@@ -642,12 +644,12 @@ test "nested partial variants inherit the selected parent instead of the opposit
   let dark = @style.Theme(palette={ ..@style.Palette::dark(), accent: green, })
   let builds = Ref(0)
   let app = @runtime.App(theme_mode=Light, content=fn() {
-    @view.style_scope(light_theme=light) <| fn() {
+    @fixture.style_scope(light_theme=light) <| fn() {
       @fixture.column([
-        @view.style_scope(dark_theme=dark) <| fn() {
+        (@fixture.style_scope(dark_theme=dark) <| fn() {
           builds.val += 1
           @controls.button("nested").build()
-        },
+        }).build(),
         @controls.button("outer").build(),
       ])
     }

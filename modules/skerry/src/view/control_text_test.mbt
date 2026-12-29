@@ -31,7 +31,7 @@ test "control labels accept all StringValue forms" {
   ]
   let size = @foundation.Size(width=200.0, height=160.0)
   for index, view in views {
-    let root = @runtime.mount(
+    let root = @fixture.mount(
       fn() { view },
       text_layout_system=test_text_layout_system(),
     )
@@ -61,7 +61,7 @@ test "control text is cold equal results stay idle and mounted operations never 
   let reads = Ref(0)
   let construction_reads = Ref(-1)
   let builds = Ref(0)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       builds.val += 1
       let view = controls_with_text(
@@ -158,7 +158,7 @@ test "label wrapping and empty choice labels remeasure without changing models o
   let label = @reactive.signal("")
   let checked = @reactive.signal(true)
   let selected = @reactive.signal(true)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       let style = @style.BoxStyle().shrink(0.0)
       @fixture.column([
@@ -319,13 +319,13 @@ test "control instances keep independent applied strings and root subscriptions"
       }),
     )
   }
-  let a = @runtime.mount(
+  let a = @fixture.mount(
     create,
     providers=[key.provide(one)],
     text_layout_system=test_text_layout_system(),
   )
   defer a.dispose()
-  let b = @runtime.mount(
+  let b = @fixture.mount(
     create,
     providers=[key.provide(two)],
     text_layout_system=test_text_layout_system(),
@@ -359,7 +359,7 @@ test "detaching controls releases text subscriptions and remount samples once" {
   let reads = Ref(0)
   let root = @runtime.mount(
     fn() {
-      @view.show(fn() { visible.get() }, fn() {
+      @fixture.show(fn() { visible.get() }, fn() {
         controls_with_text(
           @reactive.bind(fn() {
             reads.val += 1

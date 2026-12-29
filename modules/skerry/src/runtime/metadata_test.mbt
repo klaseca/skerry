@@ -19,12 +19,12 @@ test "debug decorators merge values while preserving identity geometry and alias
     .debug(source=replacement)
     .debug()
   assert_eq(decorated.node_id_at_path([]), plain.node_id_at_path([]))
-  let plain_root = @runtime.mount(
+  let plain_root = @fixture.mount(
     fn() { @fixture.stack([@controls.button("Save").build()]) },
     text_layout_system=test_text_layout_system(),
   )
   defer plain_root.dispose()
-  let tagged_root = @runtime.mount(
+  let tagged_root = @fixture.mount(
     fn() { @fixture.stack([decorated]) },
     text_layout_system=test_text_layout_system(),
   )
@@ -62,18 +62,19 @@ test "metadata on logical regions and primitive nodes survives structural decora
   let visible = @reactive.signal(true)
   let cleanup = Ref(0)
   let source = @diagnostics.SourceLocation(file="src/status.mbt", line=8)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @fixture.fragment([
         @view.interactive(
-          @view.show(fn() { visible.get() }, fn() {
+          @fixture.show(fn() { visible.get() }, fn() {
             @reactive.on_cleanup(fn() { cleanup.val += 1 })
             @fixture.box()
             .component("Indicator")
             .debug(name="indicator", source~)
           })
           .component("Status")
-          .debug(name="status", source~),
+          .debug(name="status", source~)
+          .build(),
         ),
       ])
       .component("Screen")
@@ -124,7 +125,7 @@ test "Eq only keys keep labels and metadata across payload updates and reorder" 
   let source = @diagnostics.SourceLocation(file="src/list.mbt", line=24)
   let root = @runtime.mount(
     fn() {
-      @view.for_each(
+      @fixture.for_each(
         fn() { items.get() },
         fn(item) { MetadataKey::{ id: item.0, } },
         fn(item) {
@@ -205,7 +206,7 @@ test "repeated keys and colliding labels retain occurrence reconciliation" {
   let formatted = Ref(0)
   let root = @runtime.mount(
     fn() {
-      @view.for_each(
+      @fixture.for_each(
         fn() { items.get() },
         fn(item) { item },
         fn(item) { @fixture.text(item().to_string()) },
@@ -255,7 +256,7 @@ test "key formatters are untracked and use the keyed entry lifetime" {
   let cleanup = Ref(0)
   let root = @runtime.mount(
     fn() {
-      @view.for_each(
+      @fixture.for_each(
         fn() { items.get() },
         fn(item) { item },
         fn(item) { @fixture.text(item().to_string()) },

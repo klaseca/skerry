@@ -153,7 +153,7 @@ test "an additional overlay policy controls layout position and dismissal geomet
 test "a nonblocking layer can consume Escape and pass outside presses without dismissing" {
   let open = @reactive.signal(true)
   let clicks = Ref(0)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @fixture.column([
         @controls.button("background")
@@ -293,7 +293,7 @@ test "ignored dismissal events continue to a lower layer" {
   for escape in [false, true] {
     let lower = @reactive.signal(true)
     let upper = @reactive.signal(true)
-    let root = @runtime.mount(
+    let root = @fixture.mount(
       fn() {
         @fixture.column([
           policy_overlay(

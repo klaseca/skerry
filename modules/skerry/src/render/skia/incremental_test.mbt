@@ -155,9 +155,9 @@ test "partial raster frames equal full redraw with discarded lock memory at frac
         }),
       )
     }
-    let root = @runtime.mount(build, text_layout_system=text_system)
+    let root = @fixture.mount(build, text_layout_system=text_system)
     defer root.dispose()
-    let reference = @runtime.mount(build, text_layout_system=text_system)
+    let reference = @fixture.mount(build, text_layout_system=text_system)
     defer reference.dispose()
     for step in 0..<6 {
       match step {
@@ -360,9 +360,9 @@ test "failed partial writes discard preserved contents and fully reconstruct the
       }),
     )
   }
-  let root = @runtime.mount(build, text_layout_system=text_system)
+  let root = @fixture.mount(build, text_layout_system=text_system)
   defer root.dispose()
-  let reference = @runtime.mount(build, text_layout_system=text_system)
+  let reference = @fixture.mount(build, text_layout_system=text_system)
   defer reference.dispose()
   renderer.render(root, 120, 80, 1.0, @foundation.Color::transparent())
   visible.set(false)
@@ -486,9 +486,9 @@ test "moving hover between buttons redraws their bounds instead of unchanged tex
         @fixture.text("The rest of the window stays unchanged"),
       ])
     }
-    let root = @runtime.mount(build, text_layout_system=text_system)
+    let root = @fixture.mount(build, text_layout_system=text_system)
     defer root.dispose()
-    let reference = @runtime.mount(build, text_layout_system=text_system)
+    let reference = @fixture.mount(build, text_layout_system=text_system)
     defer reference.dispose()
     let size = @foundation.Size(width=240.0, height=180.0)
     let mut layouts = 0

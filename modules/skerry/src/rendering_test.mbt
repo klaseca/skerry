@@ -11,7 +11,7 @@ test "default run records the rendering path at mount and in snapshots" {
   let info : Ref[@runtime.RenderingInfo?] = Ref(None)
   let snapshot_info : Ref[@runtime.RenderingInfo?] = Ref(None)
   @skerry.run(
-    @skerry.App(width=80, height=60, content=@view.empty, on_mount=fn(root) {
+    @fixture.app(width=80, height=60, content=@view.empty, on_mount=fn(root) {
       info.val = root.rendering_info()
       ignore(
         root.observe_snapshots(snapshot => {
@@ -31,7 +31,7 @@ test "explicit host and renderer factory are used exactly once" {
   let renderers = Ref(0)
   let mounts = Ref(0)
   @skerry.run(
-    @skerry.App(content=fn() {
+    @fixture.app(content=fn() {
       mounts.val += 1
       @fixture.box(
         style=@style.BoxStyle()

@@ -8,7 +8,7 @@ test "select caches rule families independently from tokens fonts and other fami
   let rules = @style.Styles().add(
     PanelStyle().title(@fixture.TextStyle().color(@foundation.Color::white())),
   )
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() { @fixture.text("Title", style~) },
     theme=Theme(styles=rules),
     text_layout_system=test_text_layout_system(),
@@ -57,7 +57,7 @@ test "select tracks signals and separates layout from paint then disposes" {
   let width = @reactive.signal(60.0)
   let dark = @reactive.signal(false)
   let calls = Ref(0)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @fixture.column(
         [
@@ -174,7 +174,7 @@ test "separate projected instances keep independent source state in two roots" {
     )
   }
   let make = fn(amount) {
-    @runtime.mount(
+    @fixture.mount(
       fn() {
         @fixture.column(
           [child()],
@@ -221,7 +221,7 @@ test "late keyed children consume the latest projected theme" {
   let style = PanelStyle()
   let root = @runtime.mount(
     fn() {
-      @view.for_each(fn() { items.get() }, fn(item) { item }, fn(_) {
+      @fixture.for_each(fn() { items.get() }, fn(item) { item }, fn(_) {
         @fixture.text("Item", style=style.select(s => s.title))
       })
     },
@@ -261,12 +261,12 @@ test "scoped projected rules update independently from their parent sheet" {
       ),
     )
   })
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @fixture.column([
-        @view.style_scope(light_theme=theme, fn() {
+        @fixture.style_scope(light_theme=theme, fn() {
           @fixture.text("Scoped", style=PanelStyle().select(s => s.title))
-        }),
+        }).build(),
         @fixture.text("Outside", style=PanelStyle().select(s => s.title)),
       ])
     },
@@ -294,7 +294,7 @@ test "numeric style properties accept signals and computeds directly" {
   let width = @reactive.signal(40.0)
   let height = @reactive.computed(fn() { width.get() / 2.0 })
   let gap = @reactive.signal(4.0)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @fixture.column(
         [
@@ -328,7 +328,7 @@ test "typed theme rules switch between static and reactive sources without leaki
     calls.val += 1
     @style.BoxStyle().width(width.get())
   })
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @fixture.column(
         [@fixture.box(style=@style.BoxStyle().height(20.0))],
@@ -372,7 +372,7 @@ test "nested live label keeps the same state priority as a literal label" {
     calls.val += 1
     @fixture.TextStyle().color(white)
   })
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @fixture.column([
         @headless.Button::root()
@@ -543,7 +543,7 @@ test "a prebuilt projected view follows its later visual theme scope" {
     )
   })
   let root = @runtime.mount(
-    fn() { @view.style_scope(light_theme=theme, fn() { child }) },
+    fn() { @fixture.style_scope(light_theme=theme, fn() { child }) },
     text_layout_system=test_text_layout_system(),
   )
   defer root.dispose()

@@ -45,14 +45,13 @@ fn OverlaySpec::behavior(self : OverlaySpec) -> @foundation.OverlayBehavior {
 ///|
 // Shared visibility and ownership only; each concrete layer builds its own
 // surface and supplies its own layout/paint policy.
-fn[C : Content] overlay_session(
-  anchor : &Content,
+fn overlay_session(
+  anchor : View,
   open : @reactive.Signal[Bool]?,
   trigger : PopupTrigger,
   on_change : ((@foundation.ChangeEvent[Bool]) -> Unit)?,
-  content : (() -> Unit) -> C,
+  content : (() -> Unit) -> View,
 ) -> (View, View, OverlayState) {
-  let anchor = anchor.build()
   let state : OverlayState = {
     id: next_ui_node_id(),
     open: open.unwrap_or_else(fn() { @reactive.signal(false) }),
@@ -66,7 +65,7 @@ fn[C : Content] overlay_session(
         if !scope.is_disposed() {
           scope.run(fn() { state.change(false) })
         }
-      }).build()
+      })
     },
     id=state.id,
   )

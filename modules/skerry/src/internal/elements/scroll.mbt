@@ -25,7 +25,7 @@
 ///       TextMetrics(width=0.0, line_height=10.0, baseline=8.0, caret_positions=[])
 ///     }),
 ///   )
-///   let root = @runtime.mount(
+///   let root = @fixture.mount(
 ///     fn() { @elements.scroll_view(@elements.fill_box(90.0), offset~) },
 ///     text_layout_system=system,
 ///   )

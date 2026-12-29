@@ -23,7 +23,7 @@ test "local paint changes reuse neighbors while explicit root paints sample manu
   let b = Ref(0)
   let value = @reactive.signal(false)
   let manual = Ref(@foundation.Color::white())
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     () => {
       @fixture.column([
         paint_probe(
@@ -116,7 +116,7 @@ test "parent paint invalidation refreshes its subtree without repainting a sibli
   let b = Ref(0)
   let color = Ref(@foundation.Color::white())
   let active = @reactive.signal(false)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     () => {
       @fixture.column([
         @fixture.column(
@@ -153,7 +153,7 @@ test "hover focus and disabled context repaint only affected painters" {
   let b = Ref(0)
   let c = Ref(0)
   let disabled = @reactive.signal(false)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     () => {
       @fixture.column([
         paint_probe(a, events=@view.ElementEvents(focusable=true)),
@@ -193,7 +193,7 @@ test "local and global invalidation during a painter survive into the next frame
     let change = Ref(false)
     let value = @reactive.signal(0)
     let root_ref : Ref[@runtime.UiRoot?] = Ref(None)
-    let root = @runtime.mount(
+    let root = @fixture.mount(
       () => {
         @fixture.column([
           paint_probe(neighbor),
@@ -246,13 +246,13 @@ test "scrolling and keyed replacement update geometry and do not call removed pa
   let items = @reactive.signal([1, 2, 3])
   let offset = @reactive.signal(0.0)
   let stable = Ref(0)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     () => {
       @fixture.column([
         @fixture.scroll_view(
-          @view.for_each(() => items.get(), id => id, get => {
+          @fixture.for_each(() => items.get(), id => id, get => {
             paint_probe(counts[get()])
-          }),
+          }).build(),
           offset~,
           style=@style.BoxStyle().height(45.0),
         ),
@@ -329,7 +329,7 @@ test "disposal during recording cancels the frame and subsequent painter work" {
   let paints = Ref(0)
   let value = @reactive.signal(false)
   let root_ref : Ref[@runtime.UiRoot?] = Ref(None)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     () => {
       @view.element(
         style=@style.BoxStyle(),
@@ -436,7 +436,7 @@ test "removing an overlay during paint does not call its disposed painter" {
   let second = Ref(0)
   let popup = fn(open, other : @reactive.Signal[Bool], calls : Ref[Int32]) {
     @view.popup(
-      @controls.button("Anchor"),
+      @controls.button("Anchor").build(),
       open~,
       trigger=Manual,
       focus=false,
@@ -455,7 +455,7 @@ test "removing an overlay during paint does not call its disposed painter" {
       },
     )
   }
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     () => @fixture.column([popup(a, b, first), popup(b, a, second)]),
     text_layout_system=test_text_layout_system(),
   )
@@ -477,10 +477,10 @@ test "full invalidation during initial measurement still records floating conten
   let first = Ref(true)
   let paints = Ref(0)
   let owner : Ref[@runtime.UiRoot?] = Ref(None)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     () => {
       @view.popup(
-        @controls.button("Open"),
+        @controls.button("Open").build(),
         open=@reactive.signal(true),
         trigger=Manual,
         focus=false,

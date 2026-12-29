@@ -130,7 +130,7 @@ test "external metrics invalidation clears text and requests one layout frame" {
       )
     }),
   )
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() { @fixture.text("abc") },
     text_layout_system=system,
   )
@@ -167,7 +167,7 @@ test "external metrics invalidation clears text and requests one layout frame" {
 test "disposal during measurement leaves text caches empty" {
   let root_ref : Ref[@runtime.UiRoot?] = Ref(None)
   let first = Ref(true)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() { @fixture.text("dispose while wrapping this text") },
     text_layout_system=test_text_layout_system(on_measure=fn() {
       if first.val && root_ref.val is Some(root) {

@@ -89,7 +89,7 @@ test "text uses engine intrinsics and records alignment before replay" {
     system,
   )
   assert_eq(measure(100.0, 20.0).min_width, 17.0)
-  let root = @runtime.mount(
+  let root = @fixture.mount(
     fn() {
       @fixture.text(
         "engine",
