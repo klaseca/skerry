@@ -6,8 +6,9 @@ test "overlay declarations and empty dynamic fragments do not introduce flex gap
   let declaration = fn() {
     @view.popup_surface(
       @view.OverlayAnchor(),
-      open=@reactive.signal(false),
-      @typed.column(),
+      visible=fn() { false },
+      on_dismiss=fn() { () },
+      fn() { @typed.column().build() },
     )
   }
   let tree = @fixture.row(style=@typed.FlexStyle().spacing(10.0), [

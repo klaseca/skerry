@@ -11,6 +11,14 @@ struct ViewProperties {
 }
 
 ///|
+/// Separate the disabled binding from properties applied to a component's body.
+pub fn ViewProperties::split_disabled(
+  self : ViewProperties,
+) -> (&@value.BoolValue?, ViewProperties) {
+  (self.disabled, { ..self, disabled: None, })
+}
+
+///|
 /// Preserve the order of debug labels relative to component boundaries.
 priv struct Annotation {
   component : String?

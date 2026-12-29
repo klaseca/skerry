@@ -1,4 +1,242 @@
 ///|
+test "popup revalidates the trigger branch after an opening proposal" {
+  let blocked = @reactive.signal(false)
+  let model = @reactive.signal(false)
+  let ui = @runtime.mount(
+    fn() {
+      @headless.Popup::root()
+      .open(model)
+      .on_change(fn(_) { blocked.set(true) })
+      .children([
+        @typed.column()
+        .disabled(blocked)
+        .child(
+          @headless.Popup::trigger()
+          .style(@typed.FlexStyle().width(100.0).height(32.0))
+          .child(@typed.text("Open")),
+        ),
+        @headless.Popup::content().child(@typed.text("Body")),
+      ])
+    },
+    text_layout_system=test_text_layout_system(),
+  )
+  defer ui.dispose()
+  assert_true(
+    ui.click_at(size=Size(width=400.0, height=300.0), point=Point(x=5.0, y=5.0)),
+  )
+  assert_true(blocked.peek())
+  assert_false(model.peek())
+  blocked.set(false)
+  assert_true(ui.view().overlay_targets().is_empty())
+}
+
+///|
+test "popup focuses each new opening and restores the replacement trigger" {
+  let key = @reactive.signal(1)
+  let model = @reactive.signal(true)
+  let ui = @runtime.mount(
+    fn() {
+      @headless.Popup::root()
+      .open(model)
+      .children([
+        @view.for_each(fn() { [key.get()] }, k => k, fn(get) {
+          @headless.Popup::trigger()
+          .debug(name="trigger-\{get()}")
+          .child(@typed.text("Open"))
+        }),
+        @headless.Popup::content().child(
+          @headless.Button::root()
+          .debug(name="action")
+          .child(@typed.text("Body")),
+        ),
+      ])
+    },
+    text_layout_system=test_text_layout_system(),
+  )
+  defer ui.dispose()
+  let size = @foundation.Size(width=400.0, height=300.0)
+  fn check_focus(name : String) raise {
+    ignore(ui.record_scene(size~))
+    assert_true(
+      ui.snapshot().unwrap().tree.nodes.any(n => {
+        n.debug_name == Some(name) && n.state.focused
+      }),
+    )
+  }
+  check_focus("action")
+  key.set(2)
+  check_focus("action")
+  @reactive.during_update(fn() {
+    model.set(false)
+    model.set(true)
+  })
+  check_focus("action")
+  assert_true(ui.key_down(test_key_event(KeyEscape)))
+  assert_false(model.peek())
+  check_focus("trigger-2")
+}
+
+///|
+test "initially open popup mounts once in either declaration order" {
+  for trigger_first in [true, false] {
+    let model = @reactive.signal(true)
+    let builds = Ref(0)
+    let ui = @runtime.mount(
+      fn() {
+        let trigger = @headless.Popup::trigger().child(@typed.text("Open"))
+        let panel = @headless.Popup::content().child(
+          @view.show(fn() { true }, fn() {
+            builds.val += 1
+            @headless.Button::root().child(@typed.text("Action"))
+          }),
+        )
+        let root = @headless.Popup::root().open(model)
+        if trigger_first {
+          root.children([trigger, panel])
+        } else {
+          root.children([panel, trigger])
+        }
+      },
+      text_layout_system=test_text_layout_system(),
+    )
+    defer ui.dispose()
+    assert_eq(ui.view().overlay_targets().length(), 1)
+    assert_eq(builds.val, 1)
+    assert_true(ui.key_down(test_key_event(KeyEscape)))
+    assert_false(model.peek())
+  }
+}
+
+///|
+test "popup proposals can veto trigger, escape and outside presses" {
+  let model = @reactive.signal(false)
+  let blocked = @reactive.signal(true)
+  let veto = Ref(true)
+  let changes = []
+  let clicks = Ref(0)
+  let ui = @runtime.mount(
+    fn() {
+      @headless.Popup::root()
+      .open(model)
+      .on_change(fn(event) {
+        changes.push(event.value)
+        if veto.val {
+          event.prevent_default()
+        }
+      })
+      .children([
+        @headless.Popup::trigger()
+        .on_click(fn() { clicks.val += 1 })
+        .style(@typed.FlexStyle().width(100.0).height(32.0))
+        .child(@typed.text("Open")),
+        @headless.Popup::content().disabled(blocked).child(@typed.text("Body")),
+      ])
+    },
+    text_layout_system=test_text_layout_system(),
+  )
+  defer ui.dispose()
+  let size = @foundation.Size(width=400.0, height=300.0)
+  let point = @foundation.Point(x=5.0, y=5.0)
+  assert_true(ui.click_at(size~, point~))
+  assert_eq(changes.length(), 0)
+  blocked.set(false)
+  assert_true(ui.click_at(size~, point~))
+  assert_false(model.peek())
+  veto.val = false
+  assert_true(ui.click_at(size~, point~))
+  assert_true(model.peek())
+  assert_eq(clicks.val, 3)
+  veto.val = true
+  assert_true(ui.key_down(test_key_event(KeyEscape)))
+  assert_true(model.peek())
+  assert_true(ui.click_at(size~, point=Point(x=350.0, y=240.0)))
+  assert_true(model.peek())
+  veto.val = false
+  assert_true(ui.key_down(test_key_event(KeyEscape)))
+  assert_false(model.peek())
+  assert_eq(changes, [true, true, false, false, false])
+}
+
+///|
+test "external popup state survives missing parts and drives placement without proposals" {
+  let model = @reactive.signal(true)
+  let trigger = @reactive.signal(false)
+  let content = @reactive.signal(true)
+  let events = Ref(0)
+  let ui = @runtime.mount(
+    fn() {
+      @headless.Popup::root()
+      .open(model)
+      .on_change(fn(_) { events.val += 1 })
+      .children([
+        @view.show(fn() { content.get() }, fn() {
+          @headless.Popup::content()
+          .placement(RightStart)
+          .gap(12.0)
+          .match_anchor_width(true)
+          .focus(false)
+          .debug(name="body")
+          .child(@typed.text("Body"))
+        }),
+        @view.show(fn() { trigger.get() }, fn() {
+          @headless.Popup::trigger()
+          .style(@typed.FlexStyle().width(100.0).height(32.0))
+          .child(@typed.text("Open"))
+        }),
+      ])
+    },
+    text_layout_system=test_text_layout_system(),
+  )
+  defer ui.dispose()
+  assert_true(ui.view().overlay_targets().is_empty())
+  trigger.set(true)
+  let size = @foundation.Size(width=400.0, height=300.0)
+  ignore(ui.record_scene(size~))
+  assert_true(
+    ui.snapshot().unwrap().tree.nodes.any(n => {
+      n.debug_name == Some("body") &&
+      n.frame.origin.x == 112.0 &&
+      n.frame.size.width == 100.0
+    }),
+  )
+  for part in [trigger, content, model] {
+    part.set(false)
+    assert_true(ui.view().overlay_targets().is_empty())
+    part.set(true)
+    assert_eq(ui.view().overlay_targets().length(), 1)
+  }
+  assert_eq(events.val, 0)
+}
+
+///|
+test "popup discards a proposal when its handler removes the surface" {
+  let model = @reactive.signal(false)
+  let content = @reactive.signal(true)
+  let ui = @runtime.mount(
+    fn() {
+      @headless.Popup::root()
+      .open(model)
+      .on_change(fn(_) { content.set(false) })
+      .children([
+        @headless.Popup::trigger()
+        .style(@typed.FlexStyle().width(100.0).height(32.0))
+        .child(@typed.text("Open")),
+        @view.show(fn() { content.get() }, fn() {
+          @headless.Popup::content().child(@typed.text("Body"))
+        }),
+      ])
+    },
+    text_layout_system=test_text_layout_system(),
+  )
+  defer ui.dispose()
+  assert_true(
+    ui.click_at(size=Size(width=400.0, height=300.0), point=Point(x=5.0, y=5.0)),
+  )
+  assert_false(content.peek())
+  assert_false(model.peek())
+}
+
+///|
 test "popup anchors at a nested trigger and restores keyboard focus" {
   let disabled = @reactive.signal(false)
   let ui = @runtime.mount(

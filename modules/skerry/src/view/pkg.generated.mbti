@@ -40,7 +40,7 @@ pub fn modal(View, open? : @reactive.Signal[Bool], trigger? : PopupTrigger, styl
 
 pub fn popup(View, open? : @reactive.Signal[Bool], trigger? : PopupTrigger, placement? : PopupPlacement, gap? : Double, focus? : Bool, match_anchor_width? : Bool, on_change? : (@foundation.ChangeEvent[Bool]) -> Unit, (() -> Unit) -> View) -> View
 
-pub fn[C : Element + Content] popup_surface(OverlayAnchor, open~ : @reactive.Signal[Bool], C) -> View
+pub fn popup_surface(OverlayAnchor, visible~ : () -> Bool, on_dismiss~ : () -> Unit, disabled? : &@klaseca/skerry/reactive/value.BoolValue, placement? : PopupPlacement, gap? : Double, focus? : Bool, match_anchor_width? : Bool, () -> View) -> View
 
 pub fn resolve_box_style(@foundation.ControlState, @style.Theme, ReadOnlyArray[@style.StyleDeclaration], surface? : Bool) -> @diagnostics.ComputedStyle
 
@@ -183,6 +183,7 @@ pub fn OverlayAnchor::attach(Self, View) -> View
 
 pub struct OverlayTarget {
   node_id : Int32
+  content_id : Int32
   trigger_id : Int32
   path : Array[Int32]
   behavior : @foundation.OverlayBehavior
@@ -312,6 +313,7 @@ type ViewProperties
 pub fn ViewProperties::apply(Self, View) -> View
 pub fn ViewProperties::apply_interactive(Self, View, editable? : Bool, activate? : () -> Unit, handle_key_down? : (@foundation.KeyEvent) -> KeyHandling) -> View
 pub fn ViewProperties::disabled(Self, &@klaseca/skerry/reactive/value.BoolValue) -> Self
+pub fn ViewProperties::split_disabled(Self) -> (&@klaseca/skerry/reactive/value.BoolValue?, Self)
 
 // Type aliases
 pub type Measure = (Double, Double) -> @foundation.IntrinsicSize

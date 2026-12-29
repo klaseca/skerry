@@ -15,6 +15,9 @@ pub fn[T] dispatch_change(
   @reactive.during_update(fn() {
     let prevented = match on_change {
       Some(handler) => {
+        // A compound control can dispatch from a different, enabled node.
+        // Revalidate after the callback as it can disable or remove the target.
+        guard can_apply() else { return false }
         let event = @foundation.ChangeEvent(value)
         handler(event)
         event.default_prevented()
@@ -647,7 +650,11 @@ fn input_node_at_path(
   depth : Int32,
   layer~ : UiNode = node,
 ) -> UiNode? {
-  guard layer.enter_input(node) is Some(layer) else { None }
+  // A proposal to open a closed surface still depends on its anchor.
+  guard layer.enter_input(node, include_closed=depth == path.length())
+    is Some(layer) else {
+    None
+  }
   if depth == path.length() {
     Some(node)
   } else {

@@ -37,7 +37,7 @@ pub fn modal(
   let spec : OverlaySpec = {
     policy: ModalSpec::{ close_on_escape, close_on_backdrop, },
     dismiss: fn() { state.change(false) },
-    trigger: Ref(Some(anchor.node.id)),
+    trigger: Fixed(anchor.node.id),
     anchor_path: [],
   }
   let children = surface.node.children

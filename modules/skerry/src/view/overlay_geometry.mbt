@@ -33,7 +33,7 @@ fn LayoutState::layout_overlays(
   let layout = if node.geometry is Some({ overlay: Some(spec), .. }) &&
     !node.children.val.is_empty() {
     let anchor_width = widths
-      .bind(index => spec.trigger.val.bind(id => index.get(id)))
+      .bind(index => spec.trigger.id().bind(id => index.get(id)))
       .unwrap_or(0.0)
     let crater = node.crater_content(self.text_layout_system, parent_styles)
     let crater = spec.policy.layout(crater, viewport, anchor_width)
@@ -157,8 +157,10 @@ pub fn LayoutState::overlay_contains(
   }
   guard node.id == target.node_id &&
     !geometry.disabled &&
-    !node.children.val.is_empty() &&
+    node.children.val.get(0) is Some(content) &&
+    content.id == target.content_id &&
     node.geometry is Some({ overlay: Some(spec), .. }) &&
+    spec.trigger.id() == Some(target.trigger_id) &&
     spec.anchor_enabled(layer) else {
     return false
   }

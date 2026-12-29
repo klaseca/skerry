@@ -56,7 +56,12 @@ fn UiRoot::sync_overlays(self : UiRoot) -> Unit {
   let next = targets.map(target => {
     for session in previous {
       if session.target.node_id == target.node_id {
-        break { ..session, target, }
+        let restore = if session.restore == Some(session.target.trigger_id) {
+          Some(target.trigger_id)
+        } else {
+          session.restore
+        }
+        break { target, restore, }
       }
     } nobreak {
       { target, restore: None, }
@@ -96,18 +101,20 @@ fn UiRoot::sync_overlays(self : UiRoot) -> Unit {
   }
   for session in next {
     guard !self.disposed else { break }
-    if !previous.any(old => old.target.node_id == session.target.node_id) &&
+    if !previous.any(old => old.target.content_id == session.target.content_id) &&
       session.target.behavior.takes_focus() {
       let takes_focus = focus_owner.map(owner => owner.node_id) ==
         Some(session.target.node_id)
-      session.restore = Some(
-        if takes_focus ||
-          !previous.any(old => old.target.behavior.takes_focus()) {
-          self.focused_node_id.unwrap_or(session.target.trigger_id)
-        } else {
-          session.target.trigger_id
-        },
-      )
+      if session.restore is None {
+        session.restore = Some(
+          if takes_focus ||
+            !previous.any(old => old.target.behavior.takes_focus()) {
+            self.focused_node_id.unwrap_or(session.target.trigger_id)
+          } else {
+            session.target.trigger_id
+          },
+        )
+      }
       if takes_focus {
         ignore(self.pointer_cancel())
       }
@@ -167,6 +174,8 @@ fn same_overlay_paths(
   guard left.length() == right.length() else { return false }
   for index, target in left {
     if target.node_id != right[index].node_id ||
+      target.content_id != right[index].content_id ||
+      target.trigger_id != right[index].trigger_id ||
       target.path != right[index].path {
       return false
     }

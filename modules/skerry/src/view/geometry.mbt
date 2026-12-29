@@ -340,7 +340,7 @@ fn node_geometry(
           layout: child_layout,
           styles,
           disabled: input_blocked,
-          trigger: spec.trigger.val,
+          trigger: spec.trigger.id(),
           children,
           index,
         })

@@ -105,31 +105,17 @@ pub fn Popup::component(Self, String) -> Self
 pub fn Popup::content() -> PopupContent
 pub fn Popup::debug(Self, name? : String, source? : @diagnostics.SourceLocation) -> Self
 pub fn Popup::disabled(Self, &@value.BoolValue) -> Self
+pub fn Popup::on_change(Self, (@foundation.ChangeEvent[Bool]) -> Unit) -> Self
+pub fn Popup::open(Self, @reactive.Signal[Bool]) -> Self
 pub fn Popup::root() -> Self
 pub fn Popup::style(Self, @style.FlexStyle) -> Self
 pub fn Popup::style_token(Self, @style.StyleToken[@style.FlexStyle]) -> Self
 pub fn Popup::translated(Self, @foundation.Point) -> Self
-pub fn Popup::trigger() -> PopupAnchor
+pub fn Popup::trigger() -> PopupTrigger
 pub impl @elements.FlexStyled for Popup
 pub impl @view.Content for Popup
 pub impl @view.Element for Popup
 pub impl @view.Parent for Popup
-
-type PopupAnchor
-pub fn PopupAnchor::accessible_name(Self, &@value.StringValue) -> Self
-pub fn PopupAnchor::child(Self, &@view.Content) -> Self
-pub fn PopupAnchor::children(Self, Array[&@view.Content]) -> Self
-pub fn PopupAnchor::clip(Self) -> Self
-pub fn PopupAnchor::component(Self, String) -> Self
-pub fn PopupAnchor::debug(Self, name? : String, source? : @diagnostics.SourceLocation) -> Self
-pub fn PopupAnchor::disabled(Self, &@value.BoolValue) -> Self
-pub fn PopupAnchor::style(Self, @style.FlexStyle) -> Self
-pub fn PopupAnchor::style_token(Self, @style.StyleToken[@style.FlexStyle]) -> Self
-pub fn PopupAnchor::translated(Self, @foundation.Point) -> Self
-pub impl @elements.FlexStyled for PopupAnchor
-pub impl @view.Content for PopupAnchor
-pub impl @view.Element for PopupAnchor
-pub impl @view.Parent for PopupAnchor
 
 type PopupContent
 pub fn PopupContent::accessible_name(Self, &@value.StringValue) -> Self
@@ -139,6 +125,10 @@ pub fn PopupContent::clip(Self) -> Self
 pub fn PopupContent::component(Self, String) -> Self
 pub fn PopupContent::debug(Self, name? : String, source? : @diagnostics.SourceLocation) -> Self
 pub fn PopupContent::disabled(Self, &@value.BoolValue) -> Self
+pub fn PopupContent::focus(Self, Bool) -> Self
+pub fn PopupContent::gap(Self, Double) -> Self
+pub fn PopupContent::match_anchor_width(Self, Bool) -> Self
+pub fn PopupContent::placement(Self, @view.PopupPlacement) -> Self
 pub fn PopupContent::style(Self, @style.FlexStyle) -> Self
 pub fn PopupContent::style_token(Self, @style.StyleToken[@style.FlexStyle]) -> Self
 pub fn PopupContent::translated(Self, @foundation.Point) -> Self
@@ -146,6 +136,33 @@ pub impl @elements.FlexStyled for PopupContent
 pub impl @view.Content for PopupContent
 pub impl @view.Element for PopupContent
 pub impl @view.Parent for PopupContent
+
+type PopupTrigger
+pub fn PopupTrigger::accessible_name(Self, &@value.StringValue) -> Self
+pub fn PopupTrigger::child(Self, &@view.Content) -> Self
+pub fn PopupTrigger::children(Self, Array[&@view.Content]) -> Self
+pub fn PopupTrigger::clip(Self) -> Self
+pub fn PopupTrigger::component(Self, String) -> Self
+pub fn PopupTrigger::debug(Self, name? : String, source? : @diagnostics.SourceLocation) -> Self
+pub fn PopupTrigger::disabled(Self, &@value.BoolValue) -> Self
+pub fn PopupTrigger::on_blur(Self, () -> Unit) -> Self
+pub fn PopupTrigger::on_click(Self, () -> Unit) -> Self
+pub fn PopupTrigger::on_focus(Self, () -> Unit) -> Self
+pub fn PopupTrigger::on_hover(Self, (Bool) -> Unit) -> Self
+pub fn PopupTrigger::on_key_down(Self, (@foundation.KeyEvent) -> Unit) -> Self
+pub fn PopupTrigger::on_pointer_cancel(Self, () -> Unit) -> Self
+pub fn PopupTrigger::on_pointer_down(Self, (@foundation.PointerEvent) -> Unit) -> Self
+pub fn PopupTrigger::on_pointer_move(Self, (@foundation.PointerEvent) -> Unit) -> Self
+pub fn PopupTrigger::on_pointer_up(Self, (@foundation.PointerEvent) -> Unit) -> Self
+pub fn PopupTrigger::on_text_input(Self, (String) -> Unit) -> Self
+pub fn PopupTrigger::style(Self, @style.FlexStyle) -> Self
+pub fn PopupTrigger::style_token(Self, @style.StyleToken[@style.FlexStyle]) -> Self
+pub fn PopupTrigger::translated(Self, @foundation.Point) -> Self
+pub impl @elements.FlexStyled for PopupTrigger
+pub impl @view.Content for PopupTrigger
+pub impl @view.Element for PopupTrigger
+pub impl @view.Interactive for PopupTrigger
+pub impl @view.Parent for PopupTrigger
 
 type Radio
 pub fn Radio::accessible_name(Self, &@value.StringValue) -> Self

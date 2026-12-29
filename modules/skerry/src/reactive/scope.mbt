@@ -154,3 +154,15 @@ pub fn[T : Eq] watch(source : () -> T, callback : (T, T) -> Unit) -> () -> Unit 
     }
   })
 }
+
+///|
+/// Run a callback in the reactive scope where it was captured.
+pub fn[A, B] scoped_handler(handler : (A) -> B) -> (A) -> B {
+  let scope = Scope::current()
+  fn(arg) {
+    match scope {
+      Some(scope) => scope.run(fn() { handler(arg) })
+      None => handler(arg)
+    }
+  }
+}

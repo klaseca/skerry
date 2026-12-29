@@ -195,7 +195,7 @@ pub fn interactive(
   let keyboard = match handle_key_down {
     None => keyboard
     Some(handle) => {
-      let handle = scoped_handler(handle)
+      let handle = @reactive.scoped_handler(handle)
       fn(event) {
         match handle(event) {
           KeyIgnored => keyboard(event)
@@ -220,24 +220,27 @@ pub fn interactive(
     on_click,
     on_focus: chain_action(previous.on_focus, on_focus.map(scoped_callback)),
     on_blur: chain_action(previous.on_blur, on_blur.map(scoped_callback)),
-    on_key_down: observed_handler(keyboard, on_key_down.map(scoped_handler)),
+    on_key_down: observed_handler(
+      keyboard,
+      on_key_down.map(@reactive.scoped_handler),
+    ),
     on_text_input: observed_handler(
       previous.on_text_input,
-      on_text_input.map(scoped_handler),
+      on_text_input.map(@reactive.scoped_handler),
     ),
     on_pointer_down: pointer_handler(
       Some(previous.on_pointer_down),
-      on_pointer_down.map(scoped_handler),
+      on_pointer_down.map(@reactive.scoped_handler),
       PointerDown,
     ),
     on_pointer_move: pointer_handler(
       Some(previous.on_pointer_move),
-      on_pointer_move.map(scoped_handler),
+      on_pointer_move.map(@reactive.scoped_handler),
       PointerMove,
     ),
     on_pointer_up: pointer_handler(
       Some(previous.on_pointer_up),
-      on_pointer_up.map(scoped_handler),
+      on_pointer_up.map(@reactive.scoped_handler),
       PointerUp,
     ),
     on_pointer_cancel: fn() {

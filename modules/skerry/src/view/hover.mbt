@@ -17,7 +17,7 @@
 /// ```
 pub fn View::on_hover(self : View, on_change : (Bool) -> Unit) -> View {
   let previous = self.node.events.on_hover
-  let on_change = scoped_handler(on_change)
+  let on_change = @reactive.scoped_handler(on_change)
   view_from_node({
     ..self.node,
     events: {

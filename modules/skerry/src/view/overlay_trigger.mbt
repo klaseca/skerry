@@ -22,7 +22,7 @@ fn overlay_click_anchor(anchor : View, state : OverlayState) -> View {
     }
     state.toggle_after(lifecycle, before)
   })
-  let key_down = scoped_handler(fn(event : @foundation.KeyEvent) {
+  let key_down = @reactive.scoped_handler(fn(event : @foundation.KeyEvent) {
     let before = state.open.peek()
     match (previous.on_key_down)(event) {
       KeyActivated => {

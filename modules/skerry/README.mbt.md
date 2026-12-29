@@ -2333,10 +2333,43 @@ Use one trigger and one content declaration per root. The trigger ignores
 activation while the content is absent or disabled. Disabling the trigger,
 the content itself or an ancestor of either part
 suspends an open panel without discarding its state. Re-enabling that branch
-restores the panel. Removing either part closes it.
+restores the panel. Removing either part closes a locally managed popup.
 
-For explicit control over placement,
-open state or dismissal from inside the surface, use `@view.popup`.
+Pass a writable signal to `.open()` to control visibility. The signal can start
+as `true`. If either part is missing, the panel unmounts without changing the
+external signal. When both parts return, the panel follows the signal again.
+
+```mbt nocheck
+let expanded = @reactive.signal(false)
+@headless.Popup::root()
+.open(expanded)
+.on_change(fn(event) {
+  if !event.value && has_unsaved_changes() {
+    event.prevent_default()
+  }
+})
+.children([
+  @headless.Popup::trigger().child(@elements.text("Edit")),
+  @headless.Popup::content()
+  .placement(BottomStart)
+  .gap(8.0)
+  .match_anchor_width(true)
+  .child(@controls.button("Done").on_click(fn() { expanded.set(false) })),
+])
+```
+
+Trigger activation, Escape and outside presses propose a change through
+`.on_change()` before updating the signal. Direct writes to the signal bypass
+this callback. Use `.focus(false)` on the content for a passive panel that
+keeps keyboard focus in the application. The trigger accepts interactive
+handlers such as `.on_click()` alongside its built-in activation.
+
+`.gap(8.0)` requests eight layout units between the trigger and the panel.
+The positioner uses this distance when choosing which side fits the viewport.
+`.match_anchor_width(true)` follows the measured trigger width, capped by the
+viewport. Use it for a dropdown that should resize with its field. These
+options default to a gap of 4 and content-based width. Use `.style()` for
+padding, spacing between children and the appearance of the panel itself.
 
 `@view.popup` attaches floating content to an anchor while keeping its logical parent,
 context, theme and disabled state. It occupies only the anchor's space in normal

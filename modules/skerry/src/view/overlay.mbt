@@ -33,7 +33,7 @@ priv trait OverlayPolicy {
 ///|
 priv struct OverlaySpec {
   policy : &OverlayPolicy
-  trigger : Ref[Int32?]
+  trigger : AnchorSource
   mut anchor_path : Array[Int32]
   dismiss : () -> Unit
 }
@@ -53,7 +53,23 @@ fn overlay_session(
   on_change : ((@foundation.ChangeEvent[Bool]) -> Unit)?,
   content : (() -> Unit) -> View,
 ) -> (View, View, OverlayState) {
-  let (surface, state) = overlay_branch(open, on_change, content)
+  let state : OverlayState = {
+    id: next_ui_node_id(),
+    open: open.unwrap_or_else(fn() { @reactive.signal(false) }),
+    on_change: on_change.map(@reactive.scoped_handler),
+  }
+  let surface = show_view(
+    fn() { state.open.get() },
+    fn() {
+      let scope = @reactive.Scope::current().unwrap()
+      content(fn() {
+        if !scope.is_disposed() {
+          scope.run(fn() { state.change(false) })
+        }
+      })
+    },
+    id=state.id,
+  )
   let anchor = match trigger {
     Manual => anchor
     Click => overlay_click_anchor(anchor, state)
@@ -114,6 +130,8 @@ fn UiNode::is_overlay(self : UiNode) -> Bool {
 /// detach. Reading this does not evaluate application producers or run layout.
 pub struct OverlayTarget {
   node_id : Int32
+  // The declaration survives closing. Its mounted content identifies this opening.
+  content_id : Int32
   trigger_id : Int32
   path : Array[Int32]
   behavior : @foundation.OverlayBehavior
@@ -144,10 +162,12 @@ fn collect_overlay_targets(
 ) -> Unit {
   guard layer.enter_input(node) is Some(layer) else { return }
   if node.geometry is Some({ overlay: Some(spec), .. }) &&
-    spec.trigger.val is Some(trigger_id) &&
-    node.children.val.any(child => !(child.lifecycle.phase is Disposed)) {
+    spec.trigger.id() is Some(trigger_id) &&
+    node.children.val.get(0) is Some(content) &&
+    !(content.lifecycle.phase is Disposed) {
     result.push({
       node_id: node.id,
+      content_id: content.id,
       trigger_id,
       path: path.copy(),
       behavior: spec.behavior(),
@@ -265,30 +285,4 @@ fn overlay_surface(surface : View, spec : OverlaySpec) -> View {
     geometry: Some({ ..surface.node.current_geometry(), overlay: Some(spec), }),
     events: ElementEvents(editable=true, hit_testable=true),
   })
-}
-
-///|
-fn overlay_branch(
-  open : @reactive.Signal[Bool]?,
-  on_change : ((@foundation.ChangeEvent[Bool]) -> Unit)?,
-  content : (() -> Unit) -> View,
-) -> (View, OverlayState) {
-  let state : OverlayState = {
-    id: next_ui_node_id(),
-    open: open.unwrap_or_else(fn() { @reactive.signal(false) }),
-    on_change: on_change.map(scoped_handler),
-  }
-  let surface = show_view(
-    fn() { state.open.get() },
-    fn() {
-      let scope = @reactive.Scope::current().unwrap()
-      content(fn() {
-        if !scope.is_disposed() {
-          scope.run(fn() { state.change(false) })
-        }
-      })
-    },
-    id=state.id,
-  )
-  (surface, state)
 }

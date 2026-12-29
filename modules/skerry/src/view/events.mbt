@@ -108,7 +108,7 @@ pub fn ElementEvents::ElementEvents(
     focus_entry: focus_entry.map(scoped_callback),
     on_focus,
     on_blur,
-    on_hover: on_hover.map(scoped_handler),
+    on_hover: on_hover.map(@reactive.scoped_handler),
     on_key_down: observed_handler(handle_key_down, on_key_down),
     on_text_input: observed_handler(handle_text_input, on_text_input),
     on_text_edit: handle_text_edit,
@@ -137,12 +137,12 @@ pub fn ElementEvents::ElementEvents(
     on_click: events.on_click.map(scoped_callback),
     on_focus: events.on_focus.map(scoped_callback),
     on_blur: events.on_blur.map(scoped_callback),
-    on_key_down: scoped_handler(events.on_key_down),
-    on_text_input: scoped_handler(events.on_text_input),
-    on_text_edit: scoped_handler(events.on_text_edit),
-    on_pointer_down: scoped_handler(events.on_pointer_down),
-    on_pointer_move: scoped_handler(events.on_pointer_move),
-    on_pointer_up: scoped_handler(events.on_pointer_up),
+    on_key_down: @reactive.scoped_handler(events.on_key_down),
+    on_text_input: @reactive.scoped_handler(events.on_text_input),
+    on_text_edit: @reactive.scoped_handler(events.on_text_edit),
+    on_pointer_down: @reactive.scoped_handler(events.on_pointer_down),
+    on_pointer_move: @reactive.scoped_handler(events.on_pointer_move),
+    on_pointer_up: @reactive.scoped_handler(events.on_pointer_up),
     on_pointer_cancel: scoped_callback(events.on_pointer_cancel),
   }
 }
@@ -154,17 +154,6 @@ fn[T] scoped_callback(callback : () -> T) -> () -> T {
     match scope {
       Some(scope) => scope.run(callback)
       None => callback()
-    }
-  }
-}
-
-///|
-fn[A, B] scoped_handler(handler : (A) -> B) -> (A) -> B {
-  let scope = @reactive.Scope::current()
-  fn(arg) {
-    match scope {
-      Some(scope) => scope.run(fn() { handler(arg) })
-      None => handler(arg)
     }
   }
 }
