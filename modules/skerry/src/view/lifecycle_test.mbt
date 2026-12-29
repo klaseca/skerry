@@ -56,7 +56,7 @@ test "keyed entries retain ownership on updates and reorder" {
   let root = @runtime.mount(
     fn() {
       @view.interactive(
-        @elements.stack([
+        @fixture.stack([
           @view.for_each(fn() { items.get() }, fn(item) { item.0 }, fn(item) {
             let key = item().0
             rendered.push(key)

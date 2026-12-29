@@ -17,7 +17,7 @@ test "texture capacity rounding cannot overflow signed dimensions" {
 ///|
 test "queued UI actions wake SDL and prevent waiting until they are drained" {
   let value = @reactive.signal("first")
-  with_render_state(fn(_) { @elements.text_of(value) }, (state, _, _) => {
+  with_render_state(fn(_) { @fixture.text_of(value) }, (state, _, _) => {
     state.sync_frame()
     let event = @sdl_sys.Event()
     while @sdl_sys.poll_event(event) {
@@ -44,7 +44,7 @@ test "SDL waits for a future timer and treats its timeout as normal completion" 
   let now = Ref(0.0)
   let value = @reactive.signal("first")
   with_render_state(
-    fn(_) { @elements.text_of(value) },
+    fn(_) { @fixture.text_of(value) },
     (state, _, _) => {
       state.sync_frame()
       let event = @sdl_sys.Event()
@@ -296,7 +296,7 @@ test "SDL host paints each output size and reuses a clean frame" {
 
 ///|
 test "clean iterations reuse a frame and preserve pending paint" {
-  with_render_state(fn(_) { @elements.text("cached") }, (state, _, _) => {
+  with_render_state(fn(_) { @fixture.text("cached") }, (state, _, _) => {
     state.sync_frame()
     let before = state.root.frame_stats()
     state.sync_frame()
@@ -319,7 +319,7 @@ test "clean iterations reuse a frame and preserve pending paint" {
 
 ///|
 test "early size notifications leave pending paint to the main loop" {
-  with_render_state(fn(_) { @elements.text("cached") }, (state, window, _) => {
+  with_render_state(fn(_) { @fixture.text("cached") }, (state, window, _) => {
     state.sync_frame()
     let before = state.root.frame_stats()
     let window_id = window.id()
@@ -356,7 +356,7 @@ test "early size notifications leave pending paint to the main loop" {
 
 ///|
 test "a live-resize tick presents during the event callback for its window" {
-  with_render_state(fn(_) { @elements.text("resize") }, (state, window, _) => {
+  with_render_state(fn(_) { @fixture.text("resize") }, (state, window, _) => {
     state.sync_frame()
     let before = state.root.frame_stats()
     state.root.mark_paint_dirty()
@@ -396,7 +396,7 @@ test "shrinking the window lays out and presents each width before the next expo
 
 ///|
 test "CPU paints and idle keep one raster texture until capacity changes" {
-  with_render_state(fn(_) { @elements.text("cached") }, (state, window, surface) => {
+  with_render_state(fn(_) { @fixture.text("cached") }, (state, window, surface) => {
     state.sync_frame()
     let texture = surface.texture
     let before = state.root.frame_stats()
@@ -424,7 +424,7 @@ test "CPU paints and idle keep one raster texture until capacity changes" {
 
 ///|
 test "failed raster resize preserves the working frame and permits a later resize" {
-  with_render_state(fn(_) { @elements.text("cached") }, (state, window, surface) => {
+  with_render_state(fn(_) { @fixture.text("cached") }, (state, window, surface) => {
     state.sync_frame()
     let texture = surface.texture
     let capacity = (surface.texture_width, surface.texture_height)

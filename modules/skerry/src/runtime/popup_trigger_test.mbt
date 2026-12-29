@@ -126,7 +126,7 @@ test "popup click trigger preserves pointer and keyboard anchor handlers exactly
         open~,
         focus=false,
         on_change=fn(event) { proposals.push(event.value) },
-        fn(_) { @elements.text("hint") },
+        fn(_) { @fixture.text("hint") },
       )
     },
     text_layout_system=test_text_layout_system(),
@@ -151,10 +151,10 @@ test "popup text anchor gets keyboard activation without repeating the toggle" {
   let root = @runtime.mount(
     fn() {
       @view.popup(
-        @elements.text("anchor"),
+        @fixture.text("anchor"),
         focus=false,
         on_change=fn(event) { proposals.push(event.value) },
-        fn(_) { @elements.text("hint") },
+        fn(_) { @fixture.text("hint") },
       )
     },
     text_layout_system=test_text_layout_system(),
@@ -227,7 +227,7 @@ test "popup anchor explicit model changes and removal precede automatic behavior
             }),
             open~,
             on_change=fn(event) { proposals.push(event.value) },
-            fn(_) { @elements.text("hint") },
+            fn(_) { @fixture.text("hint") },
           )
         })
       },
@@ -287,7 +287,7 @@ test "popup click trigger respects a handled custom keyboard event" {
           }),
         ),
         open~,
-        fn(_) { @elements.text("hint") },
+        fn(_) { @fixture.text("hint") },
       )
     },
     text_layout_system=test_text_layout_system(),

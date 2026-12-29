@@ -25,14 +25,14 @@ fn test_key_event(key : @foundation.Key) -> @foundation.KeyEvent {
 }
 
 ///|
-fn test_shift_key_event(key : @foundation.Key) -> @foundation.KeyEvent {
-  KeyEvent(key~, modifiers=KeyModifiers(shift=true))
-}
+// fn test_shift_key_event(key : @foundation.Key) -> @foundation.KeyEvent {
+//   KeyEvent(key~, modifiers=KeyModifiers(shift=true))
+// }
 
 ///|
-fn test_control_key_event(key : @foundation.Key) -> @foundation.KeyEvent {
-  KeyEvent(key~, modifiers=KeyModifiers(control=true))
-}
+// fn test_control_key_event(key : @foundation.Key) -> @foundation.KeyEvent {
+//   KeyEvent(key~, modifiers=KeyModifiers(control=true))
+// }
 
 ///|
 struct TextColorRecorder {

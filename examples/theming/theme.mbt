@@ -25,17 +25,17 @@ fn rounded_theme(palette : @style.Palette) -> @style.Theme {
         .radius(22.0)
         .shrink(0.0),
       )
-      .add(
-        @legacy.TextInputStyle().surface(
-          @style.BoxStyle()
-          .height(44.0)
-          .padding(
-            @foundation.Insets::symmetric(horizontal=16.0, vertical=10.0),
-          )
-          .radius(12.0)
-          .shrink(0.0),
-        ),
-      )
+      //       .add(
+      //         @legacy.TextInputStyle().surface(
+      //           @style.BoxStyle()
+      //           .height(44.0)
+      //           .padding(
+      //             @foundation.Insets::symmetric(horizontal=16.0, vertical=10.0),
+      //           )
+      //           .radius(12.0)
+      //           .shrink(0.0),
+      //         ),
+      //       )
       .add(
         CardStyle()
         .surface(

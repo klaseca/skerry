@@ -15,7 +15,7 @@ priv struct ModalSpec {
 /// test {
 ///   let view = @view.modal(
 ///     @controls.button("Open").build(),
-///     style=@elements.FlexStyle().align_items(End).justify_content(End),
+///     style=@fixture.FlexStyle().align_items(End).justify_content(End),
 ///     fn(close) { @controls.button("Close").on_click(close).build() },
 ///   )
 ///   ignore(view)

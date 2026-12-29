@@ -3,7 +3,7 @@ test "hover enters ancestors once and exits descendants before ancestors" {
   let events : Array[String] = []
   let root = @runtime.mount(
     fn() {
-      @elements.column(
+      @fixture.column(
         [
           @view.element(
             style=@style.BoxStyle().height(40.0),
@@ -12,13 +12,13 @@ test "hover enters ancestors once and exits descendants before ancestors" {
               events.push("first \{hovered}")
             }),
           ),
-          @elements.box(style=@style.BoxStyle().height(40.0)).on_hover(fn(
+          @fixture.box(style=@style.BoxStyle().height(40.0)).on_hover(fn(
             hovered,
           ) {
             events.push("second \{hovered}")
           }),
         ],
-        style=@elements.FlexStyle().width(80.0).height(80.0),
+        style=@fixture.FlexStyle().width(80.0).height(80.0),
       ).on_hover(fn(hovered) { events.push("parent \{hovered}") })
     },
     text_layout_system=test_text_layout_system(),
@@ -46,9 +46,9 @@ test "hover callbacks do not enter a target detached by an exit callback" {
   let events : Array[String] = []
   let root = @runtime.mount(
     fn() {
-      @elements.column(
+      @fixture.column(
         [
-          @elements.box(style=@style.BoxStyle().height(40.0)).on_hover(fn(
+          @fixture.box(style=@style.BoxStyle().height(40.0)).on_hover(fn(
             hovered,
           ) {
             events.push("first \{hovered}")
@@ -57,14 +57,14 @@ test "hover callbacks do not enter a target detached by an exit callback" {
             }
           }),
           @view.show(fn() { visible.get() }, fn() {
-            @elements.box(style=@style.BoxStyle().height(40.0)).on_hover(fn(
+            @fixture.box(style=@style.BoxStyle().height(40.0)).on_hover(fn(
               hovered,
             ) {
               events.push("second \{hovered}")
             })
           }),
         ],
-        style=@elements.FlexStyle().width(80.0),
+        style=@fixture.FlexStyle().width(80.0),
       )
     },
     text_layout_system=test_text_layout_system(),

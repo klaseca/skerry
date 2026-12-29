@@ -1,11 +1,11 @@
 ///|
 test "row grow distributes free space after preferred widths padding and spacing on resize" {
-  let view = @elements.row(
+  let view = @fixture.row(
     [
-      @elements.box(style=@style.BoxStyle().width(20.0).height(10.0).grow(1.0)),
-      @elements.box(style=@style.BoxStyle().width(40.0).height(10.0).grow(3.0)),
+      @fixture.box(style=@style.BoxStyle().width(20.0).height(10.0).grow(1.0)),
+      @fixture.box(style=@style.BoxStyle().width(40.0).height(10.0).grow(3.0)),
     ],
-    style=@elements.FlexStyle()
+    style=@fixture.FlexStyle()
       .padding(@foundation.Insets::all(10.0))
       .spacing(10.0),
   )
@@ -27,10 +27,10 @@ test "row grow distributes free space after preferred widths padding and spacing
 
 ///|
 test "column grow uses the vertical axis and preserves a fixed sibling" {
-  let view = @elements.column([
-    @elements.box(style=@style.BoxStyle().height(10.0).grow(1.0)),
-    @elements.box(style=@style.BoxStyle().height(30.0).grow(3.0)),
-    @elements.box(style=@style.BoxStyle().height(20.0).shrink(0.0)),
+  let view = @fixture.column([
+    @fixture.box(style=@style.BoxStyle().height(10.0).grow(1.0)),
+    @fixture.box(style=@style.BoxStyle().height(30.0).grow(3.0)),
+    @fixture.box(style=@style.BoxStyle().height(20.0).shrink(0.0)),
   ])
   let layout = view.layout(
     size=Size(width=100.0, height=160.0),
@@ -42,15 +42,15 @@ test "column grow uses the vertical axis and preserves a fixed sibling" {
 
 ///|
 test "grow and shrink redistribute remaining space when a sibling reaches its bound" {
-  let grow = @elements.row([
-    @elements.box(style=@style.BoxStyle().width(20.0).grow(1.0).max_width(60.0)),
-    @elements.box(style=@style.BoxStyle().width(20.0).grow(1.0)),
+  let grow = @fixture.row([
+    @fixture.box(style=@style.BoxStyle().width(20.0).grow(1.0).max_width(60.0)),
+    @fixture.box(style=@style.BoxStyle().width(20.0).grow(1.0)),
   ])
-  let shrink = @elements.row([
-    @elements.box(
+  let shrink = @fixture.row([
+    @fixture.box(
       style=@style.BoxStyle().width(100.0).shrink(1.0).min_width(80.0),
     ),
-    @elements.box(
+    @fixture.box(
       style=@style.BoxStyle().width(200.0).shrink(1.0).min_width(0.0),
     ),
   ])
@@ -72,11 +72,11 @@ test "grow and shrink redistribute remaining space when a sibling reaches its bo
 
 ///|
 test "shrink is weighted by preferred size and zero keeps a control fixed" {
-  let view = @elements.row([
-    @elements.box(
+  let view = @fixture.row([
+    @fixture.box(
       style=@style.BoxStyle().width(100.0).shrink(2.0).min_width(0.0),
     ),
-    @elements.box(
+    @fixture.box(
       style=@style.BoxStyle().width(200.0).shrink(1.0).min_width(0.0),
     ),
   ])
@@ -86,11 +86,13 @@ test "shrink is weighted by preferred size and zero keeps a control fixed" {
   )
   assert_eq(layout.children.map(child => child.width), [50.0, 150.0])
   let fixed = @typed.row().children([
-    @legacy.text_input(
-      style=@legacy.TextInputStyle().surface(
-        @style.BoxStyle().width(180.0).height(32.0).min_width(0.0),
-      ),
+    @typed.box().style(
+      @style.BoxStyle().width(180.0).height(32.0).min_width(0.0),
     ),
+    //       style=@legacy.TextInputStyle().surface(
+    //         @style.BoxStyle().width(180.0).height(32.0).min_width(0.0),
+    //       ),
+    //     ),
     @controls.button("Run").style(
       @style.FlexStyle().width(120.0).height(32.0).shrink(0.0),
     ),
@@ -115,25 +117,29 @@ test "outer bounds apply to all styled built-ins" {
     .max_height(60.0)
     .padding(@foundation.Insets::all(5.0))
     .shrink(0.0)
-  let children : Array[&@view.Content] = [
-    @elements.box(style~),
-    @elements.fill_box(100.0, style~),
-    @elements.text("ABC", style=@elements.TextStyle().frame(style)),
-    @controls.button("ABC").style(@style.FlexStyle().surface(style)),
-    @legacy.text_input(style=@legacy.TextInputStyle().surface(style)),
+  let children : Array[@view.View] = [
+    @fixture.box(style~),
+    @fixture.fill_box(100.0, style~),
+    @fixture.text("ABC", style=@fixture.TextStyle().frame(style)),
+    @controls.button("ABC").style(@style.FlexStyle().surface(style)).build(),
+    //     @legacy.text_input(style=@legacy.TextInputStyle().surface(style)),
     @controls.checkbox()
     .label("ABC")
-    .style(@controls.CheckboxStyle().frame(style)),
-    @controls.radio().label("ABC").style(@controls.RadioStyle().frame(style)),
-    @elements.row([], style=@elements.FlexStyle().surface(style)),
-    @elements.column([], style=@elements.FlexStyle().surface(style)),
-    @elements.scroll_view(
-      @elements.box(style=@style.BoxStyle().height(200.0)),
+    .style(@controls.CheckboxStyle().frame(style))
+    .build(),
+    @controls.radio()
+    .label("ABC")
+    .style(@controls.RadioStyle().frame(style))
+    .build(),
+    @fixture.row([], style=@fixture.FlexStyle().surface(style)),
+    @fixture.column([], style=@fixture.FlexStyle().surface(style)),
+    @fixture.scroll_view(
+      @fixture.box(style=@style.BoxStyle().height(200.0)),
       style~,
     ),
   ]
   for child in children {
-    let view = @typed.column().child(child).build()
+    let view = @fixture.column([child])
     let layout = view.layout(
       size=Size(width=300.0, height=150.0),
       text_layout_system=test_text_layout_system(),
@@ -145,8 +151,8 @@ test "outer bounds apply to all styled built-ins" {
 
 ///|
 test "minimum bounds win over maximum bounds and may overflow the parent" {
-  let view = @elements.column([
-    @elements.box(
+  let view = @fixture.column([
+    @fixture.box(
       style=@style.BoxStyle()
         .width(10.0)
         .height(10.0)
@@ -166,9 +172,9 @@ test "minimum bounds win over maximum bounds and may overflow the parent" {
 
 ///|
 test "host root allocation overrides root bounds at initial layout and resize" {
-  let view = @elements.column(
+  let view = @fixture.column(
     [],
-    style=@elements.FlexStyle().surface(
+    style=@fixture.FlexStyle().surface(
       @style.BoxStyle()
       .min_width(200.0)
       .max_width(240.0)
@@ -196,9 +202,9 @@ test "flex widths reflow text and keep sibling paint and input positions consist
     fn() {
       @typed.column().children([
         @typed.row().children([
-          @elements.text(
+          @fixture.text(
             "abcdefghij",
-            style=@elements.TextStyle().frame(
+            style=@fixture.TextStyle().frame(
               @style.BoxStyle()
               .grow(1.0)
               .min_width(0.0)

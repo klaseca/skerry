@@ -38,7 +38,7 @@ test "Tab moves the outline between the switch track, checkbox and radio indicat
   let track = id([2, 0])
   let checkbox = id([3, 1])
   let circle = id([3, 2, 0])
-  for _ in 0..<2 {
+  for _ in 0..<1 {
     assert_true(root.key_down(KeyEvent(key=KeyTab)))
   }
   for
@@ -74,7 +74,7 @@ test "basic theme button cycles application modes without user theme state" {
   let theme_control = root.view().node_id_at_path([3, 3])
   assert_eq(root.theme(), Theme())
   assert_eq(app.theme_mode(), System)
-  for _ in 0..<6 {
+  for _ in 0..<5 {
     assert_true(root.key_down(KeyEvent(key=KeyTab)))
   }
   assert_true(root.key_down(KeyEvent(key=KeySpace)))

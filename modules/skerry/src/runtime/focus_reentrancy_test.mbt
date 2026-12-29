@@ -13,7 +13,7 @@ test "nested focus requests win and deliver exactly one matching blur" {
     let style = @style.FlexStyle().width(100.0).height(40.0)
     let root = @runtime.mount(
       fn() {
-        @elements.column([
+        @fixture.column([
           @controls.button("A")
           .style(style)
           .on_focus(fn() {
@@ -72,7 +72,7 @@ test "blur callbacks cannot focus a disabled removed or disposed target" {
     let style = @style.FlexStyle().width(100.0).height(40.0)
     let root = @runtime.mount(
       fn() {
-        @elements.column([
+        @fixture.column([
           @controls.button("A")
           .style(style)
           .on_focus(fn() { events.push("A+") })

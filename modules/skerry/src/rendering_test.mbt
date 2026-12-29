@@ -33,7 +33,7 @@ test "explicit host and renderer factory are used exactly once" {
   @skerry.run(
     @skerry.App(content=fn() {
       mounts.val += 1
-      @elements.box(
+      @fixture.box(
         style=@style.BoxStyle()
           .width(80.0)
           .height(60.0)

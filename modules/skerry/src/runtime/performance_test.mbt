@@ -11,12 +11,12 @@ test "performance counts provider calls and actual reflow passes" {
   let measures = Ref(0)
   let root = @runtime.mount(
     fn() {
-      @elements.column([
-        @elements.text(
+      @fixture.column([
+        @fixture.text(
           "a long wrapped line",
-          style=@elements.TextStyle().frame(@style.BoxStyle().width(35.0)),
+          style=@fixture.TextStyle().frame(@style.BoxStyle().width(35.0)),
         ),
-        @elements.box(style=@style.BoxStyle().height(10.0)),
+        @fixture.box(style=@style.BoxStyle().height(10.0)),
       ])
     },
     text_layout_system=test_text_layout_system(on_measure=fn() {
@@ -90,7 +90,7 @@ test "input layout contributes to totals but not cached paint work" {
 test "separate roots sharing a metrics provider have independent counters" {
   let calls = Ref(0)
   let system = test_text_layout_system(on_measure=fn() { calls.val += 1 })
-  let create = fn() { @elements.text("shared text") }
+  let create = fn() { @fixture.text("shared text") }
   let first = @runtime.mount(create, text_layout_system=system)
   defer first.dispose()
   let second = @runtime.mount(create, text_layout_system=system)
@@ -118,10 +118,10 @@ test "profiling excludes layout from drawing and observer time" {
   let measures = Ref(0)
   let root = @runtime.mount(
     fn() {
-      @elements.column([
-        @elements.text(
+      @fixture.column([
+        @fixture.text(
           "wrapped text",
-          style=@elements.TextStyle().frame(@style.BoxStyle().width(35.0)),
+          style=@fixture.TextStyle().frame(@style.BoxStyle().width(35.0)),
         ),
         @view.element(
           style=@style.BoxStyle(),
@@ -307,7 +307,7 @@ test "nested input layout during measurement is not timed twice" {
   let first = Ref(true)
   let root_ref : Ref[@runtime.UiRoot?] = Ref(None)
   let root = @runtime.mount(
-    fn() { @elements.text("nested layout") },
+    fn() { @fixture.text("nested layout") },
     text_layout_system=test_text_layout_system(on_measure=fn() {
       calls.val += 1
       now.val += 1.0

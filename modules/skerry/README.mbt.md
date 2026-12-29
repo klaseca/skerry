@@ -114,11 +114,9 @@ The examples below use the following paths relative to `klaseca/skerry/`.
 | `value` | `@value.StringValue`, `@value.BoolValue` |
 | `view` | `@view.View`, lifecycle, `@view.current_theme()`, `@view.current_color_scheme()` |
 | `elements` | Typed builders for layout, text, images and scrolling |
-| `legacy/elements` | Constructors returning concrete views |
 | `style` | `@style.Theme`, tokens and shared styles |
 | `controls` | Buttons, checkboxes, radios and their styles |
 | `headless` | Button and choice behavior for custom content |
-| `legacy/controls` as `@legacy` | Radio groups, text inputs, Select, menus and dialogs |
 | `runtime` | `@runtime.mount`, frame events and window state |
 | `diagnostics` | `@diagnostics.ComputedStyle` and tree snapshots |
 | `render/skia` as `@skia_render` | Image decoding and Skia renderers |
@@ -264,10 +262,7 @@ exposes the shared `FlexStyle`, `TextStyle`, `TextAppearance`, `TextStates`
 and `ImageStyle` types from `klaseca/skerry/style`.
 
 Import `klaseca/skerry/controls` for buttons, checkboxes and radios.
-When mixing them with controls still being migrated, import
-`"klaseca/skerry/legacy/controls" @legacy` in the same package.
-Pass `@controls.button("Save").on_click(save)` directly to a container. The legacy package no longer exports a button constructor
-or style.
+Pass `@controls.button("Save").on_click(save)` directly to a container.
 
 Custom components can return a concrete builder or a `View`. Accept
 `&@view.Content` for a slot that can contain either. Use `.child(...)` to
@@ -342,9 +337,7 @@ fn counter_row(count : @reactive.Signal[Int], action : &@view.Content) -> @eleme
 }
 ```
 
-Examples using the older constructor syntax elsewhere in this guide import
-`klaseca/skerry/legacy/elements` as `@elements`. Those constructors return
-`View` directly.
+Older constructor examples are historical and may require migration to typed builders.
 
 For a fixed group with its own event boundary or painter, use
 `@view.container` with `layout=Flex(Vertical)`, `Flex(Horizontal)` or `Stack`.
@@ -533,8 +526,8 @@ pixels)` constructs one from already decoded pixels and validates their length.
 ## Value sources
 
 Properties with a fixed result type accept ordinary values, Signals, Computed
-values and explicit Bindings. `disabled` uses `BoolValue`; `text`, control labels
-and TextInput placeholders use `StringValue`:
+values and explicit Bindings. `disabled` uses `BoolValue`. Text and control
+labels use `StringValue`.
 
 ```mbt check
 ///|
@@ -553,7 +546,6 @@ test {
   ignore(@controls.button(title))
   ignore(@controls.checkbox().label(title))
   ignore(@controls.radio().label(@reactive.computed(() => "Option: \{title.get()}")))
-  ignore(@legacy.text_input(placeholder=title))
 }
 ```
 
@@ -621,18 +613,15 @@ Callbacks and structural builders keep their function types. Writable input
 values, checked/selected models and scroll offsets keep their Signal types.
 Static BoxStyle parameters retain their existing types and update rules.
 
-`text`, the labels of `button`, `checkbox` and `radio`, and the `text_input`
-placeholder accept String, Signal[String], Computed[String] or Binding[String].
+`text` and labels on `button`, `checkbox` and `radio` accept String, Signal[String], Computed[String] or Binding[String].
 They store applied strings separately in each mount; equal strings remain idle
 and visible changes request layout. Updating labels preserves node identity,
-focus, presses and checked/selected models. Updating a placeholder preserves the
-input value, caret and selection. While the input is filled, placeholder changes
-do not request a frame; clearing the input displays the latest placeholder.
+focus, presses and checked/selected models.
 Layout, paint, input and snapshots of a mounted root do not call these producers.
 `text_of(signal)` remains a formatting helper for `T: Show`; custom formatting
 uses `text(bind(() => ...))`.
 
-### Checkboxes and radio groups
+### Checkboxes and radios
 
 Each mounted checkbox or standalone radio owns its state unless you pass a
 writable signal with `.checked(signal)` or `.selected(signal)`. A checkbox
@@ -684,66 +673,9 @@ test {
 }
 ```
 
-`@legacy.radio_group` calls its label factory once per option. Return a String for a
-static label, or a Signal, Computed or Binding for a reactive label:
-
-```mbt check
-///|
-test {
-  let selected = @reactive.signal(1)
-  let prefix = @reactive.signal("Option")
-  ignore(
-    @legacy.radio_group(selected, [1, 2], label=fn(option) {
-      @reactive.computed(() => "\{prefix.get()} \{option}")
-    }),
-  )
-}
-```
-
-The group has one Tab stop: its selected enabled option, or the first enabled
-option when the value is absent or unavailable. Tab/Shift+Tab leave the group;
-unmodified arrow keys move focus and propose a selection, wrapping at the ends.
-Space/Enter select the focused option. A canceled proposal keeps the new focus
-and the previous model value. Moving focus reveals the option in a ScrollView.
-Nested activation in the group supersedes an older pending selection, including
-when the nested action activates the already selected option.
-
-`item_disabled` is an optional predicate tracked separately for each option at
-mount. It can read Signals and Context; navigation, paint and snapshots use the
-applied availability without evaluating the predicate:
-
-```mbt check
-///|
-test {
-  let selected = @reactive.signal(1)
-  let unavailable = @reactive.signal(2)
-  ignore(
-    @legacy.radio_group(selected, [1, 2, 3], label=fn(option) {
-      "Option \{option}"
-    }, item_disabled=fn(option) { option == unavailable.get() }),
-  )
-}
-```
-
-Disabled options are skipped. Disabling a focused option moves focus to the next
-available option, wrapping if needed, without changing the selected value or
-emitting on_change. Empty or fully disabled groups have no Tab stop. Disabling the
-group or an ancestor clears its focus. Standalone radio controls retain their
-individual Tab stops. Custom hosts use View.tab_focus_paths for Tab traversal;
-View.focusable_paths still lists all enabled focus targets.
-
-Standalone `View.layout` and unmounted `LayoutState.layout/paint` sample text once
-before each operation without retaining subscriptions. Persistent low-level hosts
-mount reactivity and forward layout invalidation, then dispose the returned handle.
-Their paint reads the applied string. A reused unmounted LayoutState still needs
-invalidation when its data changes. Use UiRoot methods to run operations under
-the owning root's providers. Construct a fresh View for each root.
-
 ## Editable state and change proposals
 
-`checkbox.checked`, `radio.selected`, `radio_group.selected` and `text_input.value`
-accept Signals directly. Omitting the model on a checkbox, radio or text input
-gives the control its own state. Neither case requires a setter callback.
+Checkboxes and radios accept signals directly. Omit the model for local state.
 
 Internal state belongs to the control instance. Call its factory again to create
 another control; the same View cannot be mounted in several positions or roots,
@@ -770,35 +702,6 @@ Optional `on_change` receives `ChangeEvent[T]` **before** the default write.
 returns the previous value. Call `event.prevent_default()` to reject the edit
 or to handle the write yourself:
 
-```mbt check
-///|
-test {
-  let name = @reactive.signal("")
-  ignore(
-    @legacy.text_input(value=name, on_change=fn(event) {
-      if event.value.char_length() > 40 {
-        event.prevent_default()
-      }
-    }),
-  )
-  let accepted = @reactive.signal(false)
-  ignore(
-    @controls.checkbox().checked(accepted).on_change(fn(event) {
-      event.prevent_default()
-      @reactive.batch(fn() {
-        accepted.set(event.value)
-        name.set("")
-      })
-    }),
-  )
-  // An observer can leave the default write to a control with local state.
-  ignore(
-    @controls.checkbox().on_change(fn(event) {
-      println("Proposed checked: \{event.value}")
-    }),
-  )
-}
-```
 
 Without a handler, or when it returns without cancellation, the control applies
 the proposed value. A custom write needs `prevent_default()` to replace that
@@ -896,20 +799,6 @@ accept separate `light_theme` and `dark_theme` properties. App chooses the activ
 variant automatically; a missing variant uses its corresponding built-in theme.
 No theme bundle or selection callback is required.
 
-```mbt check
-///|
-test {
-  let dark = @style.Theme(
-    palette=@style.Palette::dark(),
-    styles=@style.Styles().add(
-      @legacy.TextInputStyle()
-      .surface(@style.BoxStyle().focus_visible(@style.Appearance().outline(@style.accent_token)))
-      .placeholder(@elements.TextStyle().color(@style.muted_text_token)),
-    ),
-  )
-  ignore(@skerry.App(dark_theme=dark, content=@view.empty))
-}
-```
 
 App follows System by default, with no application signals or selection callback.
 `current_color_scheme()` and `root.color_scheme()` report concrete Light or Dark,
@@ -1201,7 +1090,7 @@ Set `@controls.button_token` to style button rows in a scope and
 automatically. Put hover, press and focus colors on the row so the label
 inherits them. An explicit label color overrides the inherited color.
 
-In this example, import `"klaseca/skerry/elements" @typed` alongside the legacy elements.
+In this example, import `"klaseca/skerry/elements" @typed`.
 Return a concrete `@headless.Button` from helpers so
 callers can attach handlers without forwarding arguments. Each
 `.style()` call adds a separate declaration. In `.style(a).style(b)`, a normal
@@ -1310,71 +1199,15 @@ opacity is below 1. Use `fill_rect` for backgrounds inside custom painters.
 
 ### Concrete component styles and defaults
 
-Buttons, rows, columns and radio-group containers use FlexStyle.
-Text inputs, checkboxes, radio buttons and text use TextInputStyle,
-CheckboxStyle, RadioStyle and TextStyle respectively. BoxStyle is the reusable surface/frame fragment. FlexStyle owns
+Buttons, checkboxes, rows, columns and radio-group containers use FlexStyle.
+Radio buttons use RadioStyle and text uses TextStyle. BoxStyle is the reusable surface/frame fragment. FlexStyle owns
 spacing/justify_content/align_items; grow/shrink/align_self describe an item and
 remain in the common box fragment.
 
 Style constructors take no arguments. Configure properties and parts through
-methods, for example `TextInputStyle().surface(shared).text(label)`. Repeated
+methods, for example `FlexStyle().surface(shared)`. Repeated
 fragment setters merge their supplied fields; omitted properties stay unchanged.
 
-```mbt check
-///|
-test {
-  let surface = @style.BoxStyle().radius(12.0).height(44.0)
-  let label = @elements.TextStyle().color(@style.text_token)
-  let field = @legacy.TextInputStyle()
-    .surface(surface)
-    .text(label)
-    .placeholder(@elements.TextStyle().color(@style.muted_text_token))
-    .caret_color(@style.accent_token)
-  ignore(@legacy.text_input(placeholder="Name", style=field))
-  ignore(
-    @controls.button("Save").style(@style.FlexStyle().surface(surface)).build(),
-  )
-  ignore(
-    @elements.column(
-      [],
-      style=@elements.FlexStyle().spacing(12.0).padding(@foundation.Insets::all(16.0)),
-    ),
-  )
-}
-```
-
-The style's concrete type selects its defaults. No class declaration, key or
-registration accompanies a component. A theme contains different style types in
-one ordered collection:
-
-```mbt check
-///|
-test {
-  let styles = @style.Styles()
-    .set(@controls.button_token, @style.FlexStyle().height(44.0).radius(22.0))
-    .set(@controls.button_label_token, @style.TextStyle().align(TextCenter))
-    .add(
-      @legacy.TextInputStyle().surface(
-        @style.BoxStyle().height(44.0).radius(12.0),
-      ),
-    )
-    .add(@elements.FlexStyle().spacing(12.0))
-  ignore(
-    @skerry.App(
-      light_theme=@style.Theme(styles~),
-      dark_theme=@style.Theme(palette=@style.Palette::dark(), styles~),
-      content=fn() {
-        @elements.column() <| [
-          @legacy.text_input(placeholder="Name"),
-          @controls.button("Save").build(),
-        ]
-      },
-    ),
-  )
-  let buttons : ReadOnlyArray[@style.FlexStyle] = styles.get(token=@controls.button_token)
-  assert_eq(buttons.length(), 1)
-}
-```
 
 Both row and column consume FlexStyle defaults. Unrelated nominal style types
 remain distinct even when their fields have the same shape. `Styles.get()` uses
@@ -1649,26 +1482,6 @@ before highlighting a row.
 
 Customize it through the existing state API:
 
-```mbt check
-///|
-test {
-  let focus = @style.Appearance().outline(
-    @style.accent_token,
-    width=3.0,
-    offset=1.0,
-  )
-  ignore(@controls.button("Save").style(@style.FlexStyle().focus_visible(focus)))
-  ignore(
-    @legacy.text_input(
-      style=@legacy.TextInputStyle().surface(@style.BoxStyle().focus_visible(focus)),
-    ),
-  )
-  let hidden = @style.Appearance().outline(@style.accent_token, width=0.0)
-  ignore(
-    @controls.button("Custom focus").style(@style.FlexStyle().focus_visible(hidden)).build(),
-  )
-}
-```
 
 `Appearance.outline` and `BoxStyle.outline` also work in normal/state fragments.
 Offset measures the gap from the surface edge to the outline's inner edge;
@@ -1701,7 +1514,7 @@ Checkboxes, radio buttons and legacy controls fade explicit base colors to
 45% of their original alpha before applying explicit disabled overrides.
 Other state overrides do not participate. `stroke(..., width=0.0)` hides only the surface stroke.
 Use `outline(..., width=0.0)` to hide the separate outline on the base or a state.
-Checkbox/radio background, stroke and outline apply to the indicator, and `color` applies
+Radio background, stroke and outline apply to the indicator, and `color` applies
 to the label. Radius applies to buttons, checkbox indicators and text inputs;
 radio radius follows the indicator size. The text input placeholder keeps its separate
 default color. `BoxStyle.merge` merges each state's explicitly set fields.
@@ -1815,11 +1628,8 @@ fragments. Container arrangement belongs to FlexStyle.
 | ScrollView | BoxStyle | Viewport surface/padding; child controls content layout |
 | Image | ImageStyle | Frame and surface, image fitting and alignment |
 | Button | FlexStyle and TextStyle | `button_token` and `button_label_token` |
-| Checkbox/Radio | CheckboxStyle/RadioStyle | Frame, label, indicator size/appearance, gap and marker |
-| TextInput | TextInputStyle | Surface, edited text, placeholder, caret and selection |
-| Select | SelectStyle | Field, label/placeholder, floating list, option and selected option |
-| Menu | MenuStyle | Floating surface, command/submenu rows and separators |
-| Dialog | DialogStyle | Panel surface and full-window backdrop |
+| Checkbox | FlexStyle | Row and indicator, BoxStyle marker, TextStyle label |
+| Radio | RadioStyle | Frame, label, indicator size/appearance, gap and marker |
 
 Stroke is an overlay and reserves no layout space. Containers can draw an outline
 without a background; radius rounds the painted surface, without clipping children.
@@ -2355,32 +2165,7 @@ The root frame always follows the host size passed to layout or paint.
 
 Use `min_width(0.0)` to let a row child shrink below its automatic content minimum.
 The corresponding main axis in a column is height. A growing ScrollView can fill
-the remaining space; its content retains its natural scroll extent. The basic
-example keeps its header and Run button fixed while its input and list adapt:
-
-```mbt nocheck
-///|
-let input = @legacy.text_input(
-  style=@legacy.TextInputStyle().surface(
-    @style.BoxStyle().grow(1.0).min_width(0.0).max_width(600.0).height(44.0),
-  ),
-)
-
-///|
-let button = @controls.button("Run").style(@style.FlexStyle().width(120.0).height(44.0).shrink(0.0)).build()
-
-///|
-let toolbar = @elements.row(
-  [input, button],
-  style=@elements.FlexStyle().spacing(12.0),
-)
-
-///|
-let list = @elements.scroll_view(
-  content,
-  style=@style.BoxStyle().grow(1.0).min_height(0.0),
-)
-```
+the remaining space while its content retains its natural scroll extent.
 
 `justify_content` and `align_items` position children of a `row` or `column`.
 In a row, the main axis is horizontal and the cross axis is vertical; in a column
@@ -2521,124 +2306,6 @@ activation requires a visible hit on release.
 
 Virtualized lists are a future extension.
 
-## Select
-
-`select` builds a single-value selector on top of `popup` from an
-`ArrayView[SelectOption[T]]`. Each option describes a value of type `T`, its label
-and whether it is disabled. The writable model is `Signal[T?]`; `None` displays the placeholder.
-Without `selected`, the control owns an initially empty selection.
-
-```mbt check
-///|
-test "select with a typed model" {
-  let selected = @reactive.signal(Some("moonbit"))
-  let rust_label = @reactive.signal("Rust")
-  let go_disabled = @reactive.signal(true)
-  let control = @legacy.select(
-    [
-      @legacy.SelectOption("moonbit", label="MoonBit"),
-      @legacy.SelectOption("rust", label=rust_label),
-      @legacy.SelectOption("go", label="Go", disabled=go_disabled),
-    ],
-    selected~,
-    placeholder="Choose a language",
-    style=@legacy.SelectStyle()
-      .surface(@style.BoxStyle().width(220.0))
-      .list(@style.BoxStyle().max_height(180.0)),
-    on_change=fn(event) {
-      if event.value == Some("rust") {
-        event.prevent_default()
-      }
-    },
-  )
-  ignore(control)
-}
-```
-
-Click, Enter, Space or Up/Down opens the list at the selected enabled option
-(otherwise the first enabled one; Up starts at the last when selection is empty).
-Up/Down wraps through enabled options. Home/End goes to the first/last enabled
-option. Navigation moves focus and reveals that option without writing the model.
-Enter, Space or a click confirms it. A prevented change keeps the list open;
-confirming the current value simply closes it without another change event.
-Escape or an outside press dismisses without committing. Tab stays within the
-open popup. Closing restores focus to the field.
-
-Text input searches enabled labels by a case-insensitive prefix. A pause longer
-than 700 ms starts a new prefix; repeating a letter cycles matching options.
-Searching schedules no timer or idle work. Options are copied once. Each label
-accepts String, Signal[String], Computed[String] or Binding[String]; disabled
-accepts the corresponding Bool sources and defaults to false. Construction reads
-neither source. Option labels and availability are subscribed while the list is
-open; the selected field label is also subscribed while closed. Input, painting
-and snapshots read applied values. Descriptions can be reused in several Select
-instances; each instance owns its nodes and subscriptions. Values require Eq and
-do not need to implement Show.
-Empty options disable the field. A model value absent from the options displays
-the placeholder and is preserved until a user confirms another value.
-
-The floating list matches the field width, flips at window edges and contains a
-scroll viewport with a stable gutter so options do not lie beneath the scrollbar.
-Its default padding is four logical pixels on each side and stays in place while
-scrolling. Override it through `SelectStyle.list(BoxStyle().padding(...))`;
-explicit zero padding is preserved. For larger corner radii or borders, supply
-matching padding in that list style.
-Keyboard focus uses background feedback, like pointer hover, without a default
-option outline. Selection keeps its distinct background and check. Explicit
-`option`/`selected` state appearances can still supply their own colors or stroke.
-The arrow and check are vector strokes, independent of font glyph coverage.
-Custom renderers implement `SceneRenderer::draw_line(start, end, color, width)`
-in logical coordinates; the Skia renderer scales and antialiases these strokes.
-`SelectStyle` has `surface`, `label`, `placeholder`, `list`,
-`option` and `selected` parts. `option` and `selected` accept `ListItemStyle` for
-their surface/text declarations; `selected` layers over `option` for the committed
-value, also marked with a check, while focus marks the active navigation target.
-Global SelectStyle rules,
-theme tokens and reactive styles work through the same style projections as
-custom components. `placement` accepts the same positions as `popup`.
-
-## Menus
-
-`menu` anchors a command menu to an existing view. It owns its open state by
-default. An optional `open` signal exposes that state, and `on_change` can
-prevent opening or closing. Item labels and availability accept reactive sources.
-
-```mbt check
-///|
-test {
-  let changed = @reactive.signal(false)
-  let view = @legacy.menu(@controls.button("Actions"), [
-    @legacy.MenuItem(
-      "Save",
-      on_select=fn() { changed.set(false) },
-      disabled=@reactive.bind(fn() { !changed.get() }),
-    ),
-    @legacy.MenuItem::separator(),
-    @legacy.MenuItem::submenu("Export", [
-      @legacy.MenuItem("Text file", on_select=fn() { () }),
-      @legacy.MenuItem("Image", on_select=fn() { () }),
-    ]),
-  ])
-  ignore(view)
-}
-```
-
-Click, Enter or Space toggle the menu. Down and Up open at its first and last
-enabled item. Arrows and Home/End navigate, and typing searches labels. Hover or
-Right opens a submenu. Left and Escape return to its parent. Activating a command
-closes the menu chain and restores focus to the anchor. Outside presses dismiss
-the chain and consume the press. Closing releases the session's subscriptions.
-Opening with the mouse leaves items unhighlighted until hover or keyboard
-navigation. Hovered submenus remain open while the pointer is in their anchor
-or content and close when it leaves that branch, including the host window.
-Short menus reserve no scrollbar strip; long menus scroll with the track over
-the trailing padding, clear of labels and submenu indicators.
-
-`MenuStyle().surface(...).item(...).separator(...)` customizes the floating
-surface, command rows and separators. Its parts support theme rules and reactive
-style sources, including `select`, like the other component styles. Submenus
-share the menu style and use the popup placement rules at viewport edges.
-
 ## Popups
 
 `popup` attaches floating content to an anchor while keeping its logical parent,
@@ -2711,95 +2378,6 @@ Geometry and theme are frozen with the completed paint, as for ordinary nodes.
 Custom hosts can use `View::overlay_targets`, `View::overlay_tab_paths` and
 `LayoutState::overlay_contains` to implement the same dismissal and focus policy.
 `UiRoot` wires this automatically.
-
-## Dialogs
-
-`dialog` opens a centered modal surface with a full-window backdrop. The anchor
-opens it by click, Enter or Space; visibility is owned internally by default.
-An optional `open` signal and `trigger=Manual` support application-controlled
-opening, following the same conventions as `popup`.
-
-```mbt check
-///|
-test "dialog with internal state" {
-  let control = @legacy.dialog(@controls.button("Open")) <| fn(close) {
-    @elements.column(style=@elements.FlexStyle().spacing(16.0)) <| [
-      @elements.text("Save changes?"),
-      @controls.button("Close").on_click(close).build(),
-    ]
-  }
-  ignore(control)
-}
-```
-
-Content is constructed once per opening and disposed when closed. Keep persistent
-data outside the builder; a retained `close` cannot affect a later session.
-Escape, backdrop presses and the supplied `close` request `on_change(false)`;
-`event.prevent_default()` cancels the transition. `close_on_escape=false` and
-`close_on_backdrop=false` disable those dismissal routes while keeping an explicit
-close button usable. Direct writes to `open` remain ordinary model updates.
-
-The first available control receives focus. Tab and Shift+Tab cycle inside the
-dialog, and closing restores the previous live focus or its anchor. The backdrop
-blocks background presses and scrolling, including when closing is prevented.
-Dialogs without focusable content also block background keyboard/text input.
-Programmatic focus requests cannot move focus outside the active modal. Select
-and other popups inside a dialog paint above it; Escape dismisses the top layer
-first, restoring focus within its parent.
-
-The default surface is 420 logical pixels wide, with 24 pixels of padding and a
-24-pixel gap from window edges. Width and height are bounded by the available
-viewport; tall content scrolls within the surface. `DialogStyle.surface` controls
-the panel; `DialogStyle.backdrop` controls its background and window-edge padding.
-Both support theme rules, tokens and reactive declarations through the existing
-style system. The surface follows the current light/dark theme automatically.
-
-```mbt check
-///|
-test "dialog style and dismissal policy" {
-  let open = @reactive.signal(false)
-  let control = @legacy.dialog(
-    @controls.button("Open").build(),
-    open~,
-    close_on_backdrop=false,
-    style=@legacy.DialogStyle()
-      .surface(@style.BoxStyle().width(500.0).radius(16.0))
-      .backdrop(@style.BoxStyle().padding(@foundation.Insets::all(16.0))),
-    fn(close) { @controls.button("Close").on_click(close).build() },
-  )
-  ignore(control)
-}
-```
-
-Snapshots retain the logical hierarchy. `NodeSnapshot.overlay` contains an
-`OverlaySnapshot` with `trigger_id` and a value-only `OverlayBehavior`.
-`OverlayTarget` carries the same policies; its `trigger_id` is the fallback
-target for focus restoration. Component names describe identity for diagnostics;
-the host routes input through independent policies:
-
-| Field | Values | Meaning |
-| --- | --- | --- |
-| `focus` | `Preserve`, `Cycle`, `Contain` | Leave focus alone; enter/cycle/restore it; additionally restrict it to the layer. |
-| `pointer` | `PassThrough`, `BlockOutside` | Permit outside pointer/wheel input or block it and place the layer above background layers. |
-| `escape`, `outside_press` | `Ignore`, `Consume`, `Dismiss` | Forward the event, consume it without closing, or request closing and consume it. |
-
-These capabilities combine independently. A layer can block pointer input while
-preserving keyboard focus, or contain focus while permitting background clicks.
-Ignored events continue to lower eligible layers. Keyboard routing stays within
-the active containing focus scope; pointer routing stops at a blocking boundary.
-`Dismiss` consumes the event even when `on_change` prevents closing.
-Custom hosts use `View::focus_allows_path` for focus requests and
-`View::pointer_allows_path` for activation/capture, along with the shared overlay
-protocol. A popup uses `Cycle` (or `Preserve` for `focus=false`), `PassThrough`, and
-`Dismiss` for both closing routes. A dialog uses `Contain` and `BlockOutside`;
-disabled closing routes use `Consume`.
-`UiRoot` handles this automatically. The lower-level `@view.modal` primitive is
-available for compound controls that supply their own content and backdrop.
-Its `style` accepts `FlexStyle` and arranges content as a column inside the
-viewport-sized layer. Set `align_items` and `justify_content` to choose placement;
-`dialog` explicitly sets both to `Center`. Background and window-edge padding
-belong to the same style's surface. Modal input and dismissal policies apply
-independently of content placement.
 
 ## Disabled controls and wrappers
 
@@ -2923,9 +2501,7 @@ package paths may change during the `0.x` releases.
 
 This is a native desktop preview with a single-window SDL host, Skia CPU/OpenGL
 rendering and Windows D3D12 rendering. Renderer factories can be composed with
-platform-specific candidates and an initialization fallback to CPU. Built-in
-controls include text and choice inputs, Select, command menus with submenus,
-and modal dialogs.
+platform-specific candidates and an initialization fallback to CPU. Built-in controls include buttons, checkboxes and radios.
 
 Web targets, multiple native windows, accessibility integration, IME composition,
 grapheme-aware editing/complex text shaping, an animation system, virtualized

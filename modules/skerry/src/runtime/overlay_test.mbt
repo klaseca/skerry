@@ -3,14 +3,14 @@ test "overlay host targets and frozen snapshots carry each layer's input policy"
   let open = @reactive.signal(false)
   let root = @runtime.mount(
     fn() {
-      @elements.column([
+      @fixture.column([
         @view.popup(
           popup_test_button("popup"),
           open=@reactive.signal(true),
           focus=false,
-          fn(_close) { @elements.text("Passive popup") },
+          fn(_close) { @fixture.text("Passive popup") },
         ),
-        @legacy.dialog(
+        @view.modal(
           popup_test_button("dialog"),
           open~,
           close_on_escape=false,

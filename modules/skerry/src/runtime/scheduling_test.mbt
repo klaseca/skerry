@@ -15,7 +15,7 @@ test "timers respect deadlines, FIFO ties and one reactive batch" {
   let observed : Array[Int32] = []
   let stop = @reactive.effect(fn() { observed.push(value.get()) })
   defer stop()
-  let root = scheduled_root(now, content=fn() { @elements.text_of(value) })
+  let root = scheduled_root(now, content=fn() { @fixture.text_of(value) })
   defer root.dispose()
   root.paint(
     TextRunRecorder::{ text: Ref(None), },
@@ -255,7 +255,7 @@ test "present callbacks request a frame and run once after notification in a bat
   let observed : Array[Int32] = []
   let stop = @reactive.effect(fn() { observed.push(value.get()) })
   defer stop()
-  let root = scheduled_root(now, content=fn() { @elements.text_of(value) })
+  let root = scheduled_root(now, content=fn() { @fixture.text_of(value) })
   defer root.dispose()
   let renderer = TextRunRecorder::{ text: Ref(None), }
   let size = @foundation.Size(width=100.0, height=50.0)

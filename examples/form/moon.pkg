@@ -1,12 +1,4 @@
 import {
-  "klaseca/skerry",
-  "klaseca/skerry/foundation",
-  "klaseca/skerry/reactive",
-  "klaseca/skerry/style",
-  "klaseca/skerry/view",
-  "klaseca/skerry/elements",
-  "klaseca/skerry/controls",
-  "klaseca/skerry/legacy/controls" @legacy,
 }
 
 supported_targets = "native"

@@ -1,19 +1,19 @@
 ///|
-fn focus_test_control(
-  kind : Int32,
-  style : @style.BoxStyle,
-  disabled : &@value.BoolValue,
-) -> @view.View {
-  if kind < 4 {
-    state_test_control(kind, style, disabled)
-  } else {
-    @legacy.select(
-      [@legacy.SelectOption(1, label="Select")],
-      style=@legacy.SelectStyle().surface(style),
-      disabled~,
-    )
-  }
-}
+// fn focus_test_control(
+//   kind : Int32,
+//   style : @style.BoxStyle,
+//   disabled : &@value.BoolValue,
+// ) -> @view.View {
+//   if kind < 4 {
+//     state_test_control(kind, style, disabled)
+//   } else {
+//     @legacy.select(
+//       [@legacy.SelectOption(1, label="Select")],
+//       style=@legacy.SelectStyle().surface(style),
+//       disabled~,
+//     )
+//   }
+// }
 
 ///|
 test "all built-in controls share a theme focus outline and keep their explicit border" {
@@ -22,15 +22,15 @@ test "all built-in controls share a theme focus outline and keep their explicit 
     let blocked = @reactive.signal(false)
     let root = @runtime.mount(
       fn() {
-        @elements.column(
-          Array::makei(5, kind => {
-            focus_test_control(
+        @fixture.column(
+          Array::makei(3, kind => {
+            state_test_control(
               kind,
               @style.BoxStyle().stroke(border, width=3.0).height(40.0),
               blocked,
             )
           }),
-          style=@elements.FlexStyle()
+          style=@fixture.FlexStyle()
             .padding(@foundation.Insets::all(12.0))
             .spacing(12.0),
         )
@@ -46,14 +46,14 @@ test "all built-in controls share a theme focus outline and keep their explicit 
     root.paint(recorder, size~)
     let initial = root.snapshot().unwrap().tree.nodes
     let layouts = root.frame_stats().layout_count
-    for focused in 0..<5 {
+    for focused in 0..<3 {
       assert_true(root.key_down(test_key_event(KeyTab)))
       root.paint(recorder, size~)
       let nodes = root.snapshot().unwrap().tree.nodes
         .iter()
         .filter(node => node.focusable)
         .to_array()
-      assert_eq(nodes.length(), 5)
+      assert_eq(nodes.length(), 3)
       for index, node in nodes {
         let computed = node.computed_style.unwrap()
         assert_eq(node.state.focused, index == focused)
@@ -173,7 +173,7 @@ test "focus outlines compose theme and reactive local overrides without layout o
 
 ///|
 test "zero surface stroke retains default focus while zero outline hides it on every control" {
-  for kind in 0..<5 {
+  for kind in 0..<3 {
     for hide in [false, true] {
       let style = @style.BoxStyle().stroke(
         @foundation.Color::black(),
@@ -187,7 +187,7 @@ test "zero surface stroke retains default focus while zero outline hides it on e
         style
       }
       let root = @runtime.mount(
-        fn() { focus_test_control(kind, style, false) },
+        fn() { state_test_control(kind, style, false) },
         text_layout_system=test_text_layout_system(),
       )
       defer root.dispose()
@@ -213,9 +213,9 @@ test "interactive text can opt into the same focus outline through its frame sty
   let root = @runtime.mount(
     fn() {
       @view.interactive(
-        @elements.text(
+        @fixture.text(
           "Link",
-          style=@elements.TextStyle().frame(
+          style=@fixture.TextStyle().frame(
             @style.BoxStyle().focused(
               @style.Appearance().outline(@style.accent_token),
             ),

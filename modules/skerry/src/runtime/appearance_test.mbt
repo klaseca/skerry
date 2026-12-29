@@ -6,7 +6,7 @@ test "explicit normal appearance survives automatic feedback without layout chan
     .stroke(@foundation.Color::accent(), width=3.0)
     .radius(7.0)
   let size = @foundation.Size(width=150.0, height=50.0)
-  for kind in 0..<4 {
+  for kind in 0..<3 {
     let measures = Ref(0)
     let style = @style.BoxStyle()
       .appearance(appearance)
@@ -83,7 +83,7 @@ test "active state patches compose after defaults and retain explicit hover prop
     .focused(@style.Appearance().color(focused))
     .pressed(@style.Appearance().color(@foundation.Color::white()).radius(2.0))
   let size = @foundation.Size(width=150.0, height=50.0)
-  for kind in 0..<4 {
+  for kind in 0..<3 {
     let root = @runtime.mount(
       fn() { state_test_control(kind, style, false) },
       text_layout_system=test_text_layout_system(),
@@ -152,7 +152,7 @@ test "disabled feedback respects explicit flex colors and fades inline controls"
     )
     .focused(@style.Appearance().background(@foundation.Color::white()))
     .pressed(@style.Appearance().background(@foundation.Color::white()))
-  for kind in 0..<4 {
+  for kind in 0..<3 {
     for patch in [false, true] {
       let style = if patch {
         style.disabled(
@@ -202,17 +202,17 @@ test "disabled feedback respects explicit flex colors and fades inline controls"
 ///|
 fn appearance_test_surface(kind : Int32, style : @style.BoxStyle) -> @view.View {
   match kind {
-    0 => @elements.box(style~)
-    1 => @elements.fill_box(40.0, style~)
-    2 => @elements.row([], style=@elements.FlexStyle().surface(style))
-    3 => @elements.column([], style=@elements.FlexStyle().surface(style))
-    _ => @elements.scroll_view(@view.empty(), style~)
+    0 => @fixture.box(style~)
+    1 => @fixture.fill_box(40.0, style~)
+    2 => @fixture.row([], style=@fixture.FlexStyle().surface(style))
+    3 => @fixture.column([], style=@fixture.FlexStyle().surface(style))
+    _ => @fixture.scroll_view(@view.empty(), style~)
   }
 }
 
 ///|
 test "explicit zero base or hovered outline suppresses focus without removing the border" {
-  for kind in 0..<4 {
+  for kind in 0..<3 {
     for hovered in [false, true] {
       let appearance = @style.Appearance().outline(
         @foundation.Color::black(),

@@ -4,7 +4,7 @@ test "signal changes during paint request another layout frame" {
   let first = Ref(true)
   let root = @runtime.mount(
     fn() {
-      @elements.column([
+      @fixture.column([
         @view.element(
           style=@style.BoxStyle(),
           painter=@view.Painter(fn(_, _) {
@@ -14,7 +14,7 @@ test "signal changes during paint request another layout frame" {
             }
           }),
         ),
-        @elements.text_of(value),
+        @fixture.text_of(value),
       ])
     },
     text_layout_system=test_text_layout_system(),
@@ -35,7 +35,7 @@ test "paint-only signal changes during paint request another frame" {
   let first = Ref(true)
   let root = @runtime.mount(
     fn() {
-      @elements.column([
+      @fixture.column([
         @view.element(
           style=@style.BoxStyle(),
           painter=@view.Painter(fn(_, _) {
@@ -65,8 +65,8 @@ test "frame requests coalesce and paint-only updates reuse layout" {
   let checked = @reactive.signal(false)
   let root = @runtime.mount(
     fn() {
-      @elements.column([
-        @elements.text_of(value),
+      @fixture.column([
+        @fixture.text_of(value),
         @controls.checkbox().checked(checked).build(),
       ])
     },
@@ -106,7 +106,7 @@ test "invalidation during measurement does not restore a stale layout cache" {
   let value = @reactive.signal("first")
   let first = Ref(true)
   let root = @runtime.mount(
-    fn() { @elements.text_of(value) },
+    fn() { @fixture.text_of(value) },
     text_layout_system=test_text_layout_system(on_measure=fn() {
       if first.val {
         first.val = false

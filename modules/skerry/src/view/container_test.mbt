@@ -1,11 +1,11 @@
 ///|
 test "custom containers preserve child identity, sizing and input" {
   let clicks = Ref(0)
-  let row = @elements.fill_box(24.0)
+  let row = @fixture.fill_box(24.0)
   let root = @runtime.mount(
     fn() {
       @view.container(
-        [row, @elements.box(style=@style.BoxStyle().height(16.0))],
+        [row, @fixture.box(style=@style.BoxStyle().height(16.0))],
         layout=Flex(Vertical),
         style=@style.FlexStyle().spacing(4.0),
         component_name="Panel",
@@ -30,15 +30,15 @@ test "custom containers preserve child identity, sizing and input" {
 ///|
 test "a stack honors its own dimensions inside a flex parent" {
   let panel = @view.container(
-    [@elements.box(style=@style.BoxStyle().width(10.0).height(8.0))],
+    [@fixture.box(style=@style.BoxStyle().width(10.0).height(8.0))],
     layout=Stack,
     style=@style.BoxStyle().width(70.0).height(32.0),
   )
   let root = @runtime.mount(
     fn() {
-      @elements.column(style=@elements.FlexStyle().align_items(Start), [
+      @fixture.column(style=@fixture.FlexStyle().align_items(Start), [
         panel,
-        @elements.fill_box(16.0),
+        @fixture.fill_box(16.0),
       ])
     },
     text_layout_system=test_text_layout_system(),

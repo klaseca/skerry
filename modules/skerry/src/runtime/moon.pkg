@@ -13,8 +13,7 @@ import {
 
 import {
   "klaseca/skerry/controls",
-  "klaseca/skerry/legacy/controls" @legacy,
-  "klaseca/skerry/legacy/elements",
+  "klaseca/skerry/internal/test_runtime" @fixture,
   "klaseca/skerry/headless",
   "klaseca/skerry/elements" @typed,
 } for "test"

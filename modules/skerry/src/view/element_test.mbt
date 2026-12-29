@@ -6,7 +6,7 @@ test "unmeasured leaves use style bounds and padding while measured leaves keep 
   let measured_font : Ref[@foundation.FontSpec?] = Ref(None)
   let root = @runtime.mount(
     fn() {
-      @elements.column(
+      @fixture.column(
         [
           @view.element(
             style=@style.BoxStyle().padding(@foundation.Insets::all(4.0)),
@@ -37,7 +37,7 @@ test "unmeasured leaves use style bounds and padding while measured leaves keep 
             },
           ),
         ],
-        style=@elements.FlexStyle().align_items(Start),
+        style=@fixture.FlexStyle().align_items(Start),
       )
     },
     theme=@style.Theme(font~),

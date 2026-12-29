@@ -225,7 +225,7 @@ test "a pointer-only element shares applied style geometry and opts into diagnos
   let color = @foundation.Color::accent()
   let root = @runtime.mount(
     fn() {
-      @elements.column([
+      @fixture.column([
         @view.element(
           component_name="Checkbox",
           style=@style.BoxStyle().width(width).height(30.0).padding(padding),

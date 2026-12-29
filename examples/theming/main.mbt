@@ -15,7 +15,7 @@ fn main raise {
 ///|
 fn app_view() -> @elements.Flex {
   let app = @skerry.current_app()
-  let name = @reactive.signal("")
+  let name = @reactive.signal("Alex")
   let saved = @reactive.signal("")
   let shared = @style.BoxStyle()
     .background(@style.accent_token)
@@ -47,7 +47,9 @@ fn app_view() -> @elements.Flex {
       ),
     ) <| fn() {
       card("Account", [
-        @legacy.text_input(value=name, placeholder="Your name"),
+        // Restore the editable name when TextInput returns.
+        // @legacy.Control::text_input(value=name, placeholder="Your name"),
+        @elements.text(name),
         @controls.button("Save (scoped)").on_click(fn() {
           saved.set(name.get())
         }),
@@ -58,7 +60,7 @@ fn app_view() -> @elements.Flex {
           .background(@foundation.Color::rgb(r=150, g=50, b=60))
           .color(@foundation.Color::white()),
         )
-        .on_click(fn() { name.set("") }),
+        .on_click(fn() { saved.set("") }),
       ])
     },
     @controls.button(

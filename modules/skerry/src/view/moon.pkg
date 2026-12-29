@@ -19,13 +19,11 @@ import {
   "klaseca/skerry/runtime",
   "klaseca/skerry/elements" @typed,
   "klaseca/skerry/controls",
-  "klaseca/skerry/legacy/controls" @legacy,
-  "klaseca/skerry/legacy/elements",
+  "klaseca/skerry/internal/test_runtime" @fixture,
 } for "test"
 
 import {
   "klaseca/skerry/runtime",
   "klaseca/skerry/controls",
-  "klaseca/skerry/legacy/controls" @legacy,
-  "klaseca/skerry/legacy/elements",
+  "klaseca/skerry/internal/test_runtime" @fixture,
 } for "wbtest"

@@ -6,7 +6,6 @@ import {
   "klaseca/skerry/view",
   "klaseca/skerry/elements",
   "klaseca/skerry/controls",
-  "klaseca/skerry/legacy/controls" @legacy,
 }
 
 supported_targets = "native"

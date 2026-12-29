@@ -6,7 +6,7 @@
 /// ```mbt check
 /// test {
 ///   let hovered = @reactive.signal(false)
-///   let view = @elements.box(style=@style.BoxStyle().width(80.0).height(40.0)).on_hover(fn(
+///   let view = @fixture.box(style=@style.BoxStyle().width(80.0).height(40.0)).on_hover(fn(
 ///       inside,
 ///     ) {
 ///       hovered.set(inside)

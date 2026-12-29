@@ -5,7 +5,7 @@ test "UI actions are deferred FIFO, cancellable and batched before a frame" {
   let stop = @reactive.effect(fn() { observed.push(value.get()) })
   defer stop()
   let root = @runtime.mount(
-    fn() { @elements.text_of(value) },
+    fn() { @fixture.text_of(value) },
     text_layout_system=test_text_layout_system(),
   )
   defer root.dispose()
@@ -160,7 +160,7 @@ test "actions posted during paint stay deferred until the next action pass" {
   let first = Ref(true)
   let root = @runtime.mount(
     fn() {
-      @elements.column([
+      @fixture.column([
         @view.element(
           style=@style.BoxStyle(),
           painter=@view.Painter(fn(_, _) {
@@ -172,7 +172,7 @@ test "actions posted during paint stay deferred until the next action pass" {
             }
           }),
         ),
-        @elements.text_of(value),
+        @fixture.text_of(value),
       ])
     },
     text_layout_system=test_text_layout_system(),
@@ -212,7 +212,7 @@ test "painting requested from an action waits until the batch completes" {
 test "App on_mount posts work under root ownership" {
   let cleanups = Ref(0)
   let value = @reactive.signal("first")
-  let app = @runtime.App(content=fn() { @elements.text_of(value) }, on_mount=fn(
+  let app = @runtime.App(content=fn() { @fixture.text_of(value) }, on_mount=fn(
     root,
   ) {
     @reactive.on_cleanup(fn() { cleanups.val += 1 })

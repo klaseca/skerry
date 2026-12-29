@@ -36,7 +36,7 @@ fn UiNode::debug_metadata(self : UiNode) -> DebugMetadata {
 ///
 /// ```mbt check
 /// test {
-///   let column = @elements.column([])
+///   let column = @fixture.column([])
 ///   let card = column.component("Card").component("ProfileCard")
 ///   assert_eq(card.node_id_at_path([]), column.node_id_at_path([]))
 /// }

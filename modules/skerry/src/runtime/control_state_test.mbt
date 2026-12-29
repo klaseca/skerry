@@ -55,24 +55,24 @@ fn state_test_control(
       .style(@controls.CheckboxStyle().frame(style))
       .disabled(disabled)
       .build()
-    2 =>
+    _ =>
       @controls.radio()
       .label("radio")
       .style(@controls.RadioStyle().frame(style))
       .disabled(disabled)
       .build()
-    _ =>
-      @legacy.text_input(
-        value=@reactive.signal("value"),
-        style=@legacy.TextInputStyle().surface(style),
-        disabled~,
-      )
+    //     _ =>
+    //       @legacy.text_input(
+    //         value=@reactive.signal("value"),
+    //         style=@legacy.TextInputStyle().surface(style),
+    //         disabled~,
+    //       )
   }
 }
 
 ///|
 test "all built-in controls share state palettes and paint-only pointer transitions" {
-  for kind in 0..<4 {
+  for kind in 0..<3 {
     let measures = Ref(0)
     let style = control_test_style()
     let root = @runtime.mount(
@@ -148,7 +148,7 @@ test "dragging outside clears pressed but retains capture and never activates an
   let clicks : Array[Int32] = []
   let root = @runtime.mount(
     fn() {
-      @elements.column(
+      @fixture.column(
         Array::makei(2, index => {
           @controls.button("button")
           .style(@style.FlexStyle().surface(control_test_style()))
@@ -244,7 +244,7 @@ test "activation key press is paint-only and ends on matching keyup blur and rem
 
 ///|
 test "disabled appearance wins for local and ancestor disabled controls" {
-  for kind in 0..<4 {
+  for kind in 0..<3 {
     for inherited in [false, true] {
       let root = @runtime.mount(
         fn() {
@@ -294,7 +294,7 @@ test "disabled appearance wins for local and ancestor disabled controls" {
 
 ///|
 test "default disabled palette fades descendants and only action controls shade their background" {
-  for kind in 0..<4 {
+  for kind in 0..<3 {
     let style = @style.BoxStyle().width(100.0).height(40.0)
     let normal = fn() { state_test_control(kind, style, false) }
     let enabled = @runtime.mount(
@@ -303,7 +303,7 @@ test "default disabled palette fades descendants and only action controls shade 
     )
     defer enabled.dispose()
     let disabled = @runtime.mount(
-      fn() { @view.interactive(@elements.column([normal()]), disabled=true) },
+      fn() { @view.interactive(@fixture.column([normal()]), disabled=true) },
       text_layout_system=test_text_layout_system(),
     )
     defer disabled.dispose()
@@ -388,8 +388,8 @@ test "stationary pointer follows scroll geometry and never hovers content throug
   let offset = @reactive.signal(0.0)
   let root = @runtime.mount(
     fn() {
-      @elements.scroll_view(
-        @elements.column(
+      @fixture.scroll_view(
+        @fixture.column(
           Array::makei(3, _ => {
             @controls.button("button")
             .style(@style.FlexStyle().height(40.0).shrink(0.0))
@@ -514,7 +514,7 @@ test "disabling a mounted shared control ends its press and reenabling retains o
 test "hover projection follows resize translation clipping and z order" {
   let root = @runtime.mount(
     fn() {
-      @elements.row([
+      @fixture.row([
         @controls.button("first")
         .style(@style.FlexStyle().grow(1.0).min_width(0.0))
         .build(),
@@ -540,17 +540,17 @@ test "hover projection follows resize translation clipping and z order" {
   assert_false(root.snapshot().unwrap().tree.nodes[3].state.hovered)
   let clipped = @runtime.mount(
     fn() {
-      @elements.stack([
+      @fixture.stack([
         @controls.button("under")
         .style(@style.FlexStyle().width(100.0).height(40.0))
         .build(),
-        @elements.column(
+        @fixture.column(
           [
             @controls.button("over")
             .style(@style.FlexStyle().width(100.0).height(40.0))
             .build(),
           ],
-          style=@elements.FlexStyle().surface(
+          style=@fixture.FlexStyle().surface(
             @style.BoxStyle().width(30.0).height(40.0),
           ),
         )

@@ -6,9 +6,9 @@ test "local recording shares an entire sibling branch and keeps its index" {
   let scope = @reactive.Scope::root()
   defer scope.dispose()
   let view = scope.run(() => {
-    @elements.column([
-      @elements.column(
-        Array::makei(64, _ => @elements.box(style=@style.BoxStyle().height(2.0))),
+    @fixture.column([
+      @fixture.column(
+        Array::makei(64, _ => @fixture.box(style=@style.BoxStyle().height(2.0))),
       ),
       element(
         style=@style.BoxStyle().height(10.0),

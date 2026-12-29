@@ -1,5 +1,5 @@
 // Generated file, DON'T EDIT IT
-package "klaseca/skerry/legacy/elements"
+package "klaseca/skerry/internal/test_runtime"
 
 import {
   "klaseca/skerry/foundation",
