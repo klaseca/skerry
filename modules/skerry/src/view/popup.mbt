@@ -86,7 +86,8 @@ pub fn popup(
       match_anchor_width,
     },
     dismiss: fn() { state.change(false) },
-    trigger: anchor.node,
+    trigger_id: anchor.node.id,
+    anchor_path: [],
   }
   let children = surface.node.children
   let surface = view_from_node({

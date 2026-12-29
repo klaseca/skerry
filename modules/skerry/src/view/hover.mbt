@@ -49,10 +49,10 @@ pub fn View::hover_targets(
 ) -> Array[HoverTarget] {
   let result = []
   let mut node = self.node
+  let mut layer = node
   for depth in 0..<=path.length() {
-    guard !node.is_disabled() && !(node.lifecycle.phase is Disposed) else {
-      break
-    }
+    guard layer.enter_input(node) is Some(next) else { break }
+    layer = next
     if node.events.on_hover is Some(on_change) {
       result.push({ node_id: node.id, on_change, })
     }

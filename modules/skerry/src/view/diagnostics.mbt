@@ -110,7 +110,7 @@ fn snapshot_node(
     scroll: geometry.scroll,
     overlay: match node.geometry {
       Some({ overlay: Some(spec), .. }) =>
-        Some({ trigger_id: spec.trigger.id, behavior: spec.behavior(), })
+        Some({ trigger_id: spec.trigger_id, behavior: spec.behavior(), })
       _ => None
     },
     image: geometry.image,

@@ -1,9 +1,10 @@
 ///|
+fn UiNode::blocks_input(self : UiNode, disabled : Bool) -> Bool {
+  disabled || self.is_decorative() || self.lifecycle.phase is Disposed
+}
+
+///|
 fn UiNode::is_disabled(self : UiNode) -> Bool {
-  if self.geometry is Some({ overlay: Some(spec), .. }) &&
-    (spec.trigger.is_disabled() || spec.trigger.lifecycle.phase is Disposed) {
-    return true
-  }
   match self.events.disabled {
     None => false
     Some(spec) =>

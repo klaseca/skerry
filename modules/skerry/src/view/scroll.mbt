@@ -26,6 +26,7 @@ pub fn viewport(
       clip_frame: false,
       scroll: Some(scroll),
       theme: None,
+      anchor: false,
       overlay: None,
     }),
     make_crater: fn(text_layout_system, styles) {

@@ -869,3 +869,50 @@ test "visible popup content overflow is inside for dismissal and pointer input" 
   assert_true(open.get())
   assert_eq(clicks.val, 1)
 }
+
+///|
+test "moving an open popup during measurement does not dismiss it" {
+  let order = @reactive.signal([0, 1])
+  let open = @reactive.signal(true)
+  let moved = Ref(false)
+  let ui = @fixture.mount(
+    fn() {
+      @fixture.for_each(fn() { order.get() }, i => i, fn(i) {
+        if i() == 0 {
+          @view.popup(@fixture.text("anchor"), open~, fn(_) {
+            @fixture.box(style=@style.BoxStyle().width(80.0).height(60.0))
+          })
+        } else {
+          @fixture.box(style=@style.BoxStyle().height(1.0))
+        }
+      }).build()
+    },
+    text_layout_system=test_text_layout_system(on_measure=fn() {
+      if !moved.val {
+        moved.val = true
+        order.set([1, 0])
+      }
+    }),
+  )
+  defer ui.dispose()
+  let previous = ui.view().overlay_targets()[0]
+  ignore(
+    ui.pointer_down(
+      size=Size(width=300.0, height=200.0),
+      point=Point(x=5.0, y=40.0),
+    ),
+  )
+  assert_true(moved.val)
+  assert_true(open.peek())
+  let size = @foundation.Size(width=300.0, height=200.0)
+  ignore(ui.record_scene(size~))
+  let nodes = ui.snapshot().unwrap().tree.nodes
+  assert_true(
+    nodes
+    .iter()
+    .any(n => n.id == previous.node_id && n.frame.contains(Point(x=5.0, y=40.0))),
+  )
+  let next = ui.view().overlay_targets()[0]
+  assert_eq(next.node_id, previous.node_id)
+  assert_not_eq(next.path, previous.path)
+}

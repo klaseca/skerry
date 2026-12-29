@@ -4,6 +4,7 @@ priv struct GeometrySpec {
   clip_frame : Bool
   scroll : ScrollSpec?
   theme : ThemeSpec?
+  anchor : Bool
   overlay : OverlaySpec?
 }
 
@@ -60,6 +61,7 @@ fn UiNode::current_geometry(self : UiNode) -> GeometrySpec {
     clip_frame: false,
     scroll: None,
     theme: None,
+    anchor: false,
     overlay: None,
   })
 }
@@ -134,6 +136,51 @@ fn node_layout_extent(
 }
 
 ///|
+priv struct OverlayProjection {
+  anchors : Map[Int32, (@foundation.Rect, Bool)]
+  surfaces : Array[PendingSurface]
+}
+
+///|
+priv struct PendingSurface {
+  node : UiNode
+  layout : @crater_core.Layout
+  styles : StyleContext
+  disabled : Bool
+  trigger : Int32
+  children : Array[NodeGeometry]
+  index : Int32
+}
+
+///|
+// Finish this layer before projecting its nested layers. Only the anchor
+// supplies the position. Styles and disabled ancestors come from the declaration.
+fn OverlayProjection::finish(
+  self : OverlayProjection,
+  viewport : @foundation.Rect,
+) -> Unit {
+  for surface in self.surfaces {
+    let (frame, blocked) = self.anchors
+      .get(surface.trigger)
+      .unwrap_or((viewport, true))
+    let nested : OverlayProjection = { anchors: {}, surfaces: [], }
+    let projected = node_geometry(
+      surface.node,
+      surface.layout,
+      viewport.origin,
+      viewport,
+      surface.styles,
+      surface.disabled || blocked,
+      viewport,
+      frame,
+      nested,
+    )
+    nested.finish(viewport)
+    surface.children.insert(surface.index, projected)
+  }
+}
+
+///|
 fn node_geometry(
   node : UiNode,
   layout : @crater_core.Layout,
@@ -143,9 +190,12 @@ fn node_geometry(
   ancestor_disabled : Bool,
   viewport : @foundation.Rect,
   anchor : @foundation.Rect,
+  projection : OverlayProjection,
   owner~ : InteractionScope? = None,
+  input_blocked~ : Bool = false,
 ) -> NodeGeometry {
   let disabled = ancestor_disabled || node.is_disabled()
+  let input_blocked = input_blocked || node.blocks_input(disabled)
   let styles = node.style_context(styles)
   let theme = styles.theme
   let base = layout_frame(layout, parent.x, parent.y)
@@ -163,6 +213,9 @@ fn node_geometry(
       x=base.origin.x + translation.x,
       y=base.origin.y + translation.y,
     ),
+  }
+  if node.is_anchor() {
+    projection.anchors[node.id] = (frame, input_blocked)
   }
   let padding : @foundation.Insets = {
     top: layout.padding.top,
@@ -279,6 +332,20 @@ fn node_geometry(
   let scope = node.interaction_scope(owner, disabled, frame, clip)
   for index, child_layout in layout.children {
     if node.children.val.get(index) is Some(child) {
+      if child.geometry is Some({ overlay: Some(spec), .. }) &&
+        !child.children.val.is_empty() {
+        has_overlays = true
+        projection.surfaces.push({
+          node: child,
+          layout: child_layout,
+          styles,
+          disabled: input_blocked,
+          trigger: spec.trigger_id,
+          children,
+          index,
+        })
+        continue
+      }
       let projected = node_geometry(
         child,
         child_layout,
@@ -287,8 +354,10 @@ fn node_geometry(
         styles,
         disabled,
         viewport,
-        children.get(0).map(first => first.frame).unwrap_or(frame),
+        frame,
+        projection,
         owner=scope,
+        input_blocked~,
       )
       children.push(projected)
       has_overlays = has_overlays || projected.has_overlays

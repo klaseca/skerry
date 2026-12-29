@@ -63,6 +63,7 @@ pub fn[C : Content] style_scope(
         let geometry = view.node.geometry.unwrap_or({
           translation: Point(x=0.0, y=0.0),
           clip_frame: false,
+          anchor: false,
           overlay: None,
           scroll: None,
           theme: None,

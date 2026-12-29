@@ -160,13 +160,14 @@ fn UiRoot::dismiss_top_overlay(self : UiRoot) -> Bool {
 }
 
 ///|
-fn same_overlay_order(
+fn same_overlay_paths(
   left : Array[@view.OverlayTarget],
   right : Array[@view.OverlayTarget],
 ) -> Bool {
   guard left.length() == right.length() else { return false }
   for index, target in left {
-    if target.node_id != right[index].node_id {
+    if target.node_id != right[index].node_id ||
+      target.path != right[index].path {
       return false
     }
   }
@@ -190,9 +191,11 @@ fn UiRoot::dismiss_outside_overlay(
       point,
       size~,
     )
-    // A custom measurement can change ownership while computing geometry.
+    // Measuring can move a keyed layer without changing its ID. Consume
+    // this press if the geometry or the paths used for the hit test went stale.
     guard !self.disposed &&
-      same_overlay_order(targets, self.view.overlay_targets()) else {
+      !self.layout_state.needs_layout() &&
+      same_overlay_paths(targets, self.view.overlay_targets()) else {
       return true
     }
     if inside {

@@ -147,6 +147,7 @@ priv struct StyleTree {
   id : Int32
   theme : @style.Theme?
   styles : NodeStyles?
+  has_anchors : Bool
   has_overlays : Bool
   children : Array[StyleTree]
 }
@@ -158,6 +159,7 @@ fn UiNode::style_tree(self : UiNode) -> StyleTree {
     id: self.id,
     theme: self.provided_theme(),
     styles: self.styles,
+    has_anchors: self.is_anchor() || children.any(child => child.has_anchors),
     has_overlays: (self.is_overlay() && !children.is_empty()) ||
     children.any(child => child.has_overlays),
     children,

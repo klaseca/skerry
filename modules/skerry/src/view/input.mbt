@@ -296,11 +296,12 @@ fn collect_tab_focus_paths(
   path : Array[Int32],
   focused : Int32?,
   paths : Array[Array[Int32]],
+  layer~ : UiNode = node,
 ) -> Unit {
-  guard !node.is_decorative() && !node.is_disabled() else { return }
+  guard layer.enter_input(node) is Some(layer) else { return }
   if node.events.focus_entry is Some(preferred) {
     let members : Array[Array[Int32]] = []
-    collect_focusable_paths(node, [], members)
+    collect_focusable_paths(node, [], members, layer~)
     if members.is_empty() {
       return
     }
@@ -331,7 +332,7 @@ fn collect_tab_focus_paths(
   for index, child in node.children.val {
     let child_path = path.copy()
     child_path.push(index)
-    collect_tab_focus_paths(child, child_path, focused, paths)
+    collect_tab_focus_paths(child, child_path, focused, paths, layer~)
   }
 }
 
@@ -644,13 +645,14 @@ fn input_node_at_path(
   node : UiNode,
   path : Array[Int32],
   depth : Int32,
+  layer~ : UiNode = node,
 ) -> UiNode? {
-  guard !node.is_decorative() && !node.is_disabled() else { None }
+  guard layer.enter_input(node) is Some(layer) else { None }
   if depth == path.length() {
     Some(node)
   } else {
     match node.children.val.get(path[depth]) {
-      Some(child) => input_node_at_path(child, path, depth + 1)
+      Some(child) => input_node_at_path(child, path, depth + 1, layer~)
       None => None
     }
   }
@@ -661,20 +663,22 @@ fn path_for_node_id(
   node : UiNode,
   node_id : Int32,
   path : Array[Int32],
+  layer_only~ : Bool = false,
 ) -> Array[Int32]? {
   if node.id == node_id {
-    Some(path.copy())
-  } else {
-    for index, child in node.children.val {
-      let child_path = path.copy()
-      child_path.push(index)
-      if path_for_node_id(child, node_id, child_path) is Some(found) {
-        break Some(found)
-      }
-    } nobreak {
-      None
-    }
+    return Some(path)
   }
+  for index, child in node.children.val {
+    if layer_only && child.is_overlay() {
+      continue
+    }
+    path.push(index)
+    if path_for_node_id(child, node_id, path, layer_only~) is Some(found) {
+      return Some(found)
+    }
+    ignore(path.pop())
+  }
+  None
 }
 
 ///|
@@ -682,14 +686,15 @@ fn collect_focusable_paths(
   node : UiNode,
   path : Array[Int32],
   paths : Array[Array[Int32]],
+  layer~ : UiNode = node,
 ) -> Unit {
-  guard !node.is_decorative() && !node.is_disabled() else { return }
+  guard layer.enter_input(node) is Some(layer) else { return }
   if node.events.focusable {
     paths.push(path.copy())
   }
   for index, child in node.children.val {
     let child_path = path.copy()
     child_path.push(index)
-    collect_focusable_paths(child, child_path, paths)
+    collect_focusable_paths(child, child_path, paths, layer~)
   }
 }

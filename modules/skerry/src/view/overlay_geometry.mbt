@@ -1,4 +1,26 @@
 ///|
+// Only visit branches containing triggers. Overlay children are measured
+// separately, so a nested layer cannot supply a width to its parent.
+fn collect_anchor_widths(
+  node : UiNode,
+  tree : StyleTree,
+  layout : @crater_core.Layout,
+  widths : Map[Int32, Double],
+) -> Unit {
+  if node.is_anchor() {
+    widths[node.id] = layout.width
+  }
+  for index, branch in tree.children {
+    if branch.has_anchors &&
+      node.children.val.get(index) is Some(child) &&
+      !child.is_overlay() &&
+      layout.children.get(index) is Some(child_layout) {
+      collect_anchor_widths(child, branch, child_layout, widths)
+    }
+  }
+}
+
+///|
 fn LayoutState::layout_overlays(
   self : LayoutState,
   node : UiNode,
@@ -6,10 +28,13 @@ fn LayoutState::layout_overlays(
   layout : @crater_core.Layout,
   parent_styles : StyleContext,
   viewport : @foundation.Size,
-  anchor_width~ : Double = 0.0,
+  widths~ : Map[Int32, Double]? = None,
 ) -> @crater_core.Layout {
   let layout = if node.geometry is Some({ overlay: Some(spec), .. }) &&
     !node.children.val.is_empty() {
+    let anchor_width = widths
+      .bind(index => index.get(spec.trigger_id))
+      .unwrap_or(0.0)
     let crater = node.crater_content(self.text_layout_system, parent_styles)
     let crater = spec.policy.layout(crater, viewport, anchor_width)
     let measurements = Map([])
@@ -19,6 +44,15 @@ fn LayoutState::layout_overlays(
     layout
   }
   let styles = node.style_context(parent_styles)
+  let widths = if widths is None || node.is_overlay() {
+    let index = Map([])
+    if style_tree.has_anchors {
+      collect_anchor_widths(node, style_tree, layout, index)
+    }
+    index
+  } else {
+    widths.unwrap()
+  }
   let children = layout.children.mapi(fn(index, child_layout) {
     match node.children.val.get(index) {
       Some(child) if style_tree.children.get(index) is Some(branch) &&
@@ -29,10 +63,7 @@ fn LayoutState::layout_overlays(
           child_layout,
           styles,
           viewport,
-          anchor_width=layout.children
-            .get(0)
-            .map(first => first.width)
-            .unwrap_or(layout.width),
+          widths=Some(widths),
         )
       _ => child_layout
     }
@@ -106,19 +137,33 @@ pub fn LayoutState::overlay_contains(
   point : @foundation.Point,
   size~ : @foundation.Size,
 ) -> Bool {
-  let geometry = self.input_geometry(view, size)
-  if view.path_for_node_id(target.node_id) is Some(path) &&
-    node_at_path(view.node, path, 0)
-    is Some({ geometry: Some({ overlay: Some(spec), .. }), .. }) &&
-    geometry_at_path(geometry, path, 0) is Some(layer) &&
-    layer.id == target.node_id {
-    let trigger = match view.path_for_node_id(spec.trigger.id) {
-      Some(path) => geometry_at_path(geometry, path, 0)
-      None => None
+  let mut geometry = self.input_geometry(view, size)
+  let mut node = view.node
+  let mut layer = node
+  let mut layer_geometry = geometry
+  // The anchor path starts at the containing layer, even for nested popups.
+  for index in target.path {
+    if node.is_overlay() {
+      layer = node
+      layer_geometry = geometry
     }
-    return spec.policy.contains(layer, trigger, point)
+    guard node.children.val.get(index) is Some(child) &&
+      geometry.children.get(index) is Some(projected) &&
+      child.id == projected.id else {
+      return false
+    }
+    node = child
+    geometry = projected
   }
-  false
+  guard node.id == target.node_id &&
+    !geometry.disabled &&
+    !node.children.val.is_empty() &&
+    node.geometry is Some({ overlay: Some(spec), .. }) &&
+    spec.anchor_enabled(layer) else {
+    return false
+  }
+  let trigger = geometry_at_path(layer_geometry, spec.anchor_path, 0)
+  spec.policy.contains(geometry, trigger, point)
 }
 
 ///|

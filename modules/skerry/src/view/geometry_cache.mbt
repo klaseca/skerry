@@ -62,6 +62,7 @@ fn LayoutState::project_geometry(
   self.paint_cache.geometry = None
   self.paint_cache.layers = []
   let viewport = @foundation.Rect::from_size(size)
+  let projection : OverlayProjection = { anchors: {}, surfaces: [], }
   let geometry = node_geometry(
     view.node,
     layout,
@@ -71,7 +72,9 @@ fn LayoutState::project_geometry(
     false,
     viewport,
     viewport,
+    projection,
   )
+  projection.finish(viewport)
   if self.painted && previous != Some(geometry) {
     self.clear_painted_state()
   }

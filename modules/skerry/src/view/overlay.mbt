@@ -33,7 +33,8 @@ priv trait OverlayPolicy {
 ///|
 priv struct OverlaySpec {
   policy : &OverlayPolicy
-  trigger : UiNode
+  trigger_id : Int32
+  mut anchor_path : Array[Int32]
   dismiss : () -> Unit
 }
 
@@ -83,6 +84,10 @@ fn overlay_view(
   spec : OverlaySpec,
   component_name : String,
 ) -> View {
+  let anchor = {
+    ..anchor.node,
+    geometry: Some({ ..anchor.node.current_geometry(), anchor: true, }),
+  }
   let surface = view_from_node({
     ..surface.node,
     geometry: Some({
@@ -90,11 +95,12 @@ fn overlay_view(
       clip_frame: false,
       scroll: None,
       theme: None,
+      anchor: false,
       overlay: Some(spec),
     }),
     events: ElementEvents(editable=true, hit_testable=true),
   })
-  let nodes = [anchor.node, surface.node]
+  let nodes = [anchor, surface.node]
   view_from_node({
     id: next_ui_node_id(),
     lifecycle: NodeLifecycle(),
@@ -118,6 +124,11 @@ fn overlay_view(
     reactivity: empty_reactivity(),
     children: Ref(nodes),
   })
+}
+
+///|
+fn UiNode::is_anchor(self : UiNode) -> Bool {
+  self.geometry is Some({ anchor: true, .. })
 }
 
 ///|
@@ -159,17 +170,14 @@ fn collect_overlay_targets(
   node : UiNode,
   path : Array[Int32],
   result : Array[OverlayTarget],
+  layer~ : UiNode = node,
 ) -> Unit {
-  guard !node.is_decorative() &&
-    !node.is_disabled() &&
-    !(node.lifecycle.phase is Disposed) else {
-    return
-  }
+  guard layer.enter_input(node) is Some(layer) else { return }
   if node.geometry is Some({ overlay: Some(spec), .. }) &&
     node.children.val.any(child => !(child.lifecycle.phase is Disposed)) {
     result.push({
       node_id: node.id,
-      trigger_id: spec.trigger.id,
+      trigger_id: spec.trigger_id,
       path: path.copy(),
       behavior: spec.behavior(),
       dismiss: spec.dismiss,
@@ -178,7 +186,7 @@ fn collect_overlay_targets(
   for index, child in node.children.val {
     let next = path.copy()
     next.push(index)
-    collect_overlay_targets(child, next, result)
+    collect_overlay_targets(child, next, result, layer~)
   }
 }
 
