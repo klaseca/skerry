@@ -1,30 +1,75 @@
 ///|
+pub let checkbox_token : @style.StyleToken[@style.FlexStyle] = @style.StyleToken(
+  "checkbox",
+)
+
+///|
+pub let checkbox_indicator_token : @style.StyleToken[@style.FlexStyle] = @style.StyleToken(
+  "checkbox.indicator",
+)
+
+///|
+pub let checkbox_label_token : @style.StyleToken[@style.TextStyle] = @style.StyleToken(
+  "checkbox.label",
+)
+
+///|
+pub let checkbox_marker_token : @style.StyleToken[@style.FlexStyle] = @style.StyleToken(
+  "checkbox.marker",
+)
+
+///|
 struct Checkbox {
-  label : &@value.StringValue
-  model : @reactive.Signal[Bool]?
-  styles : @style.StyleLayers[CheckboxStyle]
-  properties : @view.ViewProperties
-  change : ((@foundation.ChangeEvent[Bool]) -> Unit)?
+  root : @headless.Checkbox
+  slots : ChoiceSlots
 }
 
 ///|
-/// Each build owns a fresh local signal unless a model is supplied.
+let checkbox_slots : ChoiceSlots = {
+  indicator: Slot(
+    @headless.Checkbox::indicator()
+    .style(choice_frame.radius(4.0))
+    .style_token(checkbox_indicator_token),
+  ),
+  marker: Slot(
+    @elements.row()
+    .style(choice_marker(10.0, 2.0))
+    .style_token(checkbox_marker_token),
+  ),
+  label: OptionalSlot(),
+}
+
+///|
 pub fn checkbox() -> Checkbox {
   {
-    label: "",
-    model: None,
-    styles: @style.StyleLayers(),
-    properties: Default::default(),
-    change: None,
+    root: @headless.Checkbox::root()
+    .component("Checkbox")
+    .style(choice_root)
+    .style_token(checkbox_token),
+    slots: checkbox_slots,
   }
 }
 
 ///|
+/// Set or replace the label without losing slot customizations.
 pub fn Checkbox::label(
   self : Checkbox,
   label : &@value.StringValue,
 ) -> Checkbox {
-  { ..self, label, }
+  let text = @elements.text(label).style_token(checkbox_label_token)
+  { ..self, slots: { ..self.slots, label: self.slots.label.set(text), }, }
+}
+
+///|
+/// Apply callbacks in declaration order on each build. The label callback
+/// runs only if the final builder has a label, regardless of call order.
+pub fn Checkbox::slots(
+  self : Checkbox,
+  indicator? : (@headless.Indicator) -> @headless.Indicator,
+  marker? : (@elements.Flex) -> @elements.Flex,
+  label? : (@elements.Text) -> @elements.Text,
+) -> Checkbox {
+  { ..self, slots: self.slots.update(indicator, marker, label), }
 }
 
 ///|
@@ -32,28 +77,23 @@ pub fn Checkbox::checked(
   self : Checkbox,
   value : @reactive.Signal[Bool],
 ) -> Checkbox {
-  { ..self, model: Some(value), }
+  { ..self, root: self.root.checked(value), }
 }
 
 ///|
-pub fn Checkbox::style(self : Checkbox, value : CheckboxStyle) -> Checkbox {
-  { ..self, styles: self.styles.style(value), }
+pub impl @elements.FlexStyled for Checkbox with fn update_style(self, f) {
+  { ..self, root: @elements.FlexStyled::update_style(self.root, f), }
 }
 
 ///|
-pub fn Checkbox::style_token(
-  self : Checkbox,
-  token : @style.StyleToken[CheckboxStyle],
-) -> Checkbox {
-  { ..self, styles: self.styles.style_token(token), }
-}
+pub extend Checkbox with @elements.FlexStyled::{style, style_token}
 
 ///|
 pub fn Checkbox::on_change(
   self : Checkbox,
   f : (@foundation.ChangeEvent[Bool]) -> Unit,
 ) -> Checkbox {
-  { ..self, change: Some(f), }
+  { ..self, root: self.root.on_change(f), }
 }
 
 ///|
@@ -75,12 +115,12 @@ pub extend Checkbox with @view.Interactive::{
 
 ///|
 pub impl @view.Element for Checkbox with fn properties(self) {
-  self.properties
+  @view.Element::properties(self.root)
 }
 
 ///|
 pub impl @view.Element for Checkbox with fn with_properties(self, properties) {
-  { ..self, properties, }
+  { ..self, root: @view.Element::with_properties(self.root, properties), }
 }
 
 ///|
@@ -98,53 +138,11 @@ pub extend Checkbox with @view.Content::{build}
 
 ///|
 pub impl @view.Content for Checkbox with fn build(self) {
-  let model = self.model.unwrap_or_else(fn() { @reactive.signal(false) })
-  let child = checkbox_leaf(self.label, self.styles.as_style())
-  @control_action.checkbox(child, self.properties, model, self.change)
-}
-
-///|
-fn checkbox_leaf(
-  label : &@value.StringValue,
-  style : CheckboxStyle,
-) -> @view.View {
-  choice_leaf(
-    label,
-    style,
-    component_name="Checkbox",
-    painter=checkbox_painter,
-    fn(layers) {
-      let resolved = resolved_checkbox_style(layers)
-      (resolved.indicator, resolved.gap)
-    },
-  )
-}
-
-///|
-fn checkbox_painter(text : @view.TextContent) -> @view.Painter {
-  choice_painter(
-    text,
-    fn(frame, state, theme, font, layers) {
-      resolve_choice_style(frame, state, theme, font, layers, radius=4.0, fn(
-        layer,
-      ) {
-        let style : CheckboxStyle? = layer.get()
-        style.map(s => ChoiceStyleParts::{
-          surface: s.frame,
-          indicator: s.indicator,
-          label: s.label,
-          marker_color: s.marker_color,
-          gap: s.gap,
-        })
-      })
-    },
-    fn(context, frame, palette) {
-      let marker = frame.inset(@foundation.Insets::all(4.0))
-      context.fill_box(
-        marker,
-        palette.marker_color.unwrap(),
-        palette.radius.unwrap() * 0.5,
-      )
-    },
-  )
+  let indicator = self.slots.indicator.resolve()
+  let marker = self.slots.marker.resolve()
+  let root = self.root.child(indicator.child(marker))
+  match self.slots.label.resolve() {
+    Some(label) => root.child(label).build()
+    None => root.build()
+  }
 }

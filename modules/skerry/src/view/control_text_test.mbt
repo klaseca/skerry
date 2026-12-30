@@ -5,11 +5,11 @@ fn controls_with_text(source : &@value.StringValue) -> @view.View {
     @controls.button(source).style(@style.FlexStyle().surface(style)).build(),
     @controls.checkbox()
     .label(source)
-    .style(@controls.CheckboxStyle().frame(style))
+    .style(@style.FlexStyle().surface(style))
     .build(),
     @controls.radio()
     .label(source)
-    .style(@controls.RadioStyle().frame(style))
+    .style(@style.FlexStyle().surface(style))
     .build(),
     //     @legacy.text_input(
     //       placeholder=source,
@@ -166,12 +166,12 @@ test "label wrapping and empty choice labels remeasure without changing models o
         @controls.checkbox()
         .checked(checked)
         .label(label)
-        .style(@controls.CheckboxStyle().frame(style))
+        .style(@style.FlexStyle().surface(style))
         .build(),
         @controls.radio()
         .selected(selected)
         .label(label)
-        .style(@controls.RadioStyle().frame(style))
+        .style(@style.FlexStyle().surface(style))
         .build(),
       ])
     },
@@ -182,13 +182,13 @@ test "label wrapping and empty choice labels remeasure without changing models o
   let recorder = text_color_recorder()
   root.paint(recorder, size~)
   let before = root.snapshot().unwrap()
-  assert_eq(before.tree.nodes[3].frame.size.height, 18.0)
-  assert_eq(before.tree.nodes[4].frame.size.height, 18.0)
+  assert_eq(before.tree.nodes[3].frame.size.height, 20.0)
+  assert_eq(before.tree.nodes[7].frame.size.height, 20.0)
   label.set("a long label that wraps over several lines")
   assert_eq(root.dirty(), NeedsLayout)
   root.paint(recorder, size~)
   let after = root.snapshot().unwrap()
-  for index in [1, 3, 4] {
+  for index in [1, 3, 7] {
     assert_eq(after.tree.nodes[index].id, before.tree.nodes[index].id)
     assert_true(
       after.tree.nodes[index].frame.size.height >
@@ -202,7 +202,7 @@ test "label wrapping and empty choice labels remeasure without changing models o
   root.paint(recorder, size~)
   let empty = root.snapshot().unwrap()
   assert_eq(empty.tree.nodes[3].frame, before.tree.nodes[3].frame)
-  assert_eq(empty.tree.nodes[4].frame, before.tree.nodes[4].frame)
+  assert_eq(empty.tree.nodes[7].frame, before.tree.nodes[7].frame)
   assert_false(recorder.runs.any(run => !run.text.is_empty()))
 }
 

@@ -197,7 +197,7 @@ test "declaration order controls repeated typed layers and only effective metric
           @controls.button_token,
           @style.FlexStyle().width(120.0).background(@foundation.Color::black()),
         )
-        .add(@controls.CheckboxStyle().frame(@style.BoxStyle().width(500.0))),
+        .set(@controls.checkbox_token, @style.FlexStyle().width(500.0)),
     ),
   )
   assert_eq(root.dirty(), NeedsPaint)
@@ -285,7 +285,7 @@ test "scoped custom component defaults distinguish paint changes from metrics an
 }
 
 ///|
-test "choice controls resolve custom disabled declarations through the shared painter" {
+test "choice controls resolve custom disabled declarations on their roots" {
   let color = @foundation.Color::accent()
   let white = @foundation.Color::white()
   let root = @fixture.mount(
@@ -297,21 +297,19 @@ test "choice controls resolve custom disabled declarations through the shared pa
     },
     theme=Theme(
       styles=@style.Styles()
-        .add(
-          @controls.CheckboxStyle().frame(
-            @style.BoxStyle()
-            .color(color)
-            .padding(@foundation.Insets::all(20.0))
-            .disabled(@style.Appearance().background(white)),
-          ),
+        .set(
+          @controls.checkbox_token,
+          @style.FlexStyle()
+          .color(color)
+          .padding(@foundation.Insets::all(20.0))
+          .disabled(@style.Appearance().background(white).color(color)),
         )
-        .add(
-          @controls.RadioStyle().frame(
-            @style.BoxStyle()
-            .color(color)
-            .padding(@foundation.Insets::all(20.0))
-            .disabled(@style.Appearance().background(white)),
-          ),
+        .set(
+          @controls.radio_token,
+          @style.FlexStyle()
+          .color(color)
+          .padding(@foundation.Insets::all(20.0))
+          .disabled(@style.Appearance().background(white).color(color)),
         ),
     ),
     text_layout_system=test_text_layout_system(),
@@ -320,12 +318,11 @@ test "choice controls resolve custom disabled declarations through the shared pa
   let renderer = StyleRecorder()
   root.paint(renderer, size=Size(width=240.0, height=100.0))
   let nodes = root.snapshot().unwrap().tree.nodes
-  for index in [1, 2] {
+  for index in [1, 5] {
     let computed = nodes[index].computed_style.unwrap()
-    assert_eq(computed.color, Some({ ..color, a: color.a * 0.45, }))
+    assert_eq(nodes[index + 3].computed_style.unwrap().color, Some(color))
     assert_eq(computed.background, Some(white))
     assert_eq(nodes[index].padding, @foundation.Insets::all(20.0))
-    assert_eq(computed.radius, Some(renderer.fills[index - 1].1))
   }
 }
 

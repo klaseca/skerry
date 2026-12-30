@@ -1,13 +1,9 @@
 import {
   "klaseca/skerry/headless",
   "klaseca/skerry/view",
-  "klaseca/skerry/internal/control_action",
   "klaseca/skerry/foundation",
-  "klaseca/skerry/diagnostics",
   "klaseca/skerry/elements",
   "klaseca/skerry/style",
   "klaseca/skerry/value",
-  "klaseca/skerry/internal/control_style",
-  "klaseca/skerry/text",
   "klaseca/skerry/reactive",
 }

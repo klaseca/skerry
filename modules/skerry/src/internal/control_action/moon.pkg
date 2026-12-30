@@ -1,5 +1,0 @@
-import {
-  "klaseca/skerry/view",
-  "klaseca/skerry/reactive",
-  "klaseca/skerry/foundation",
-}

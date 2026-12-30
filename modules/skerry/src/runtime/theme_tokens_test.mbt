@@ -383,10 +383,7 @@ test "disabled token colors respect the explicit state and control defaults" {
     let renderer = StyleRecorder()
     root.paint(renderer, size=Size(width=150.0, height=50.0))
     let computed = root.snapshot().unwrap().tree.nodes[0].computed_style.unwrap()
-    assert_eq(
-      computed.background,
-      Some({ ..color, a: if kind == 0 { color.a } else { color.a * 0.45 }, }),
-    )
+    assert_eq(computed.background, Some(color))
     assert_eq(
       state_test_color(root, kind),
       Some(theme.resolve(@style.text_token)),

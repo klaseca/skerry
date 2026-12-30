@@ -616,12 +616,12 @@ test "checkbox and radio captions wrap at the remaining width during resize" {
     let control = if radio {
       @controls.radio()
       .label("abcdef")
-      .style(@controls.RadioStyle().frame(style))
+      .style(@style.FlexStyle().surface(style))
       .build()
     } else {
       @controls.checkbox()
       .label("abcdef")
-      .style(@controls.CheckboxStyle().frame(style))
+      .style(@style.FlexStyle().surface(style))
       .build()
     }
     let view = @fixture.column([
@@ -658,9 +658,9 @@ test "checkbox and radio captions wrap at the remaining width during resize" {
       assert_true(root.click_at(size~, point=Point(x=5.0, y=height + 5.0)))
     }
     let empty = if radio {
-      @controls.radio().style(@controls.RadioStyle().frame(style)).build()
+      @controls.radio().style(@style.FlexStyle().surface(style)).build()
     } else {
-      @controls.checkbox().style(@controls.CheckboxStyle().frame(style)).build()
+      @controls.checkbox().style(@style.FlexStyle().surface(style)).build()
     }
     let layout = @fixture.column([empty]).layout(
       size=Size(width=100.0, height=150.0),

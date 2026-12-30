@@ -249,7 +249,7 @@ test "disabled argument removes interaction and focus" {
 //         "radio" =>
 //           @controls.radio()
 //           .selected(selected)
-//           .style(@controls.RadioStyle().frame(style))
+//           .style(@style.FlexStyle().surface(style))
 //           .disabled(true)
 //           .build()
 //         "radio group" =>
@@ -258,7 +258,7 @@ test "disabled argument removes interaction and focus" {
 //             [0, 1],
 //             label=fn(_) { "Option" },
 //             style=@elements.FlexStyle().surface(style),
-//             item_style=@controls.RadioStyle().frame(style),
+//             item_style=@style.FlexStyle().surface(style),
 //             disabled=true,
 //           )
 //         _ =>
@@ -369,14 +369,14 @@ test "wrapped controls activate the same callback chain from mouse and keyboard"
           "checkbox" =>
             @controls.checkbox()
             .checked(checked)
-            .style(@controls.CheckboxStyle().frame(style))
+            .style(@style.FlexStyle().surface(style))
             .on_key_down(on_key_down)
             .on_change(fn(_) { calls.push("control") })
             .build()
           _ =>
             @controls.radio()
             .selected(selected)
-            .style(@controls.RadioStyle().frame(style))
+            .style(@style.FlexStyle().surface(style))
             .on_key_down(on_key_down)
             .on_change(fn(_) { calls.push("control") })
             .build()

@@ -1,53 +1,93 @@
 ///|
+pub let radio_token : @style.StyleToken[@style.FlexStyle] = @style.StyleToken(
+  "radio",
+)
+
+///|
+pub let radio_indicator_token : @style.StyleToken[@style.FlexStyle] = @style.StyleToken(
+  "radio.indicator",
+)
+
+///|
+pub let radio_label_token : @style.StyleToken[@style.TextStyle] = @style.StyleToken(
+  "radio.label",
+)
+
+///|
+pub let radio_marker_token : @style.StyleToken[@style.FlexStyle] = @style.StyleToken(
+  "radio.marker",
+)
+
+///|
 struct Radio {
-  label : &@value.StringValue
-  model : @reactive.Signal[Bool]?
-  styles : @style.StyleLayers[RadioStyle]
-  properties : @view.ViewProperties
-  change : ((@foundation.ChangeEvent[Bool]) -> Unit)?
+  root : @headless.Radio
+  slots : ChoiceSlots
 }
 
 ///|
-/// Each build owns a fresh local signal unless a model is supplied.
+let radio_slots : ChoiceSlots = {
+  indicator: Slot(
+    @headless.Radio::indicator()
+    .style(choice_frame.radius(9.0))
+    .style_token(radio_indicator_token),
+  ),
+  marker: Slot(
+    @elements.row()
+    .style(choice_marker(8.0, 4.0))
+    .style_token(radio_marker_token),
+  ),
+  label: OptionalSlot(),
+}
+
+///|
 pub fn radio() -> Radio {
   {
-    label: "",
-    model: None,
-    styles: @style.StyleLayers(),
-    properties: Default::default(),
-    change: None,
+    root: @headless.Radio::root()
+    .component("Radio")
+    .style(choice_root)
+    .style_token(radio_token),
+    slots: radio_slots,
   }
 }
 
 ///|
+/// Set or replace the label without losing slot customizations.
 pub fn Radio::label(self : Radio, label : &@value.StringValue) -> Radio {
-  { ..self, label, }
+  let text = @elements.text(label).style_token(radio_label_token)
+  { ..self, slots: { ..self.slots, label: self.slots.label.set(text), }, }
+}
+
+///|
+/// Apply callbacks in declaration order on each build. The label callback
+/// runs only if the final builder has a label, regardless of call order.
+pub fn Radio::slots(
+  self : Radio,
+  indicator? : (@headless.Indicator) -> @headless.Indicator,
+  marker? : (@elements.Flex) -> @elements.Flex,
+  label? : (@elements.Text) -> @elements.Text,
+) -> Radio {
+  { ..self, slots: self.slots.update(indicator, marker, label), }
 }
 
 ///|
 pub fn Radio::selected(self : Radio, value : @reactive.Signal[Bool]) -> Radio {
-  { ..self, model: Some(value), }
+  { ..self, root: self.root.selected(value), }
 }
 
 ///|
-pub fn Radio::style(self : Radio, value : RadioStyle) -> Radio {
-  { ..self, styles: self.styles.style(value), }
+pub impl @elements.FlexStyled for Radio with fn update_style(self, f) {
+  { ..self, root: @elements.FlexStyled::update_style(self.root, f), }
 }
 
 ///|
-pub fn Radio::style_token(
-  self : Radio,
-  token : @style.StyleToken[RadioStyle],
-) -> Radio {
-  { ..self, styles: self.styles.style_token(token), }
-}
+pub extend Radio with @elements.FlexStyled::{style, style_token}
 
 ///|
 pub fn Radio::on_change(
   self : Radio,
   f : (@foundation.ChangeEvent[Bool]) -> Unit,
 ) -> Radio {
-  { ..self, change: Some(f), }
+  { ..self, root: self.root.on_change(f), }
 }
 
 ///|
@@ -69,12 +109,12 @@ pub extend Radio with @view.Interactive::{
 
 ///|
 pub impl @view.Element for Radio with fn properties(self) {
-  self.properties
+  @view.Element::properties(self.root)
 }
 
 ///|
 pub impl @view.Element for Radio with fn with_properties(self, properties) {
-  { ..self, properties, }
+  { ..self, root: @view.Element::with_properties(self.root, properties), }
 }
 
 ///|
@@ -92,57 +132,11 @@ pub extend Radio with @view.Content::{build}
 
 ///|
 pub impl @view.Content for Radio with fn build(self) {
-  let model = self.model.unwrap_or_else(fn() { @reactive.signal(false) })
-  let child = radio_indicator(self.label, self.styles.as_style())
-  @control_action.radio(child, self.properties, model, self.change)
-}
-
-///|
-fn radio_indicator(
-  label : &@value.StringValue,
-  style : RadioStyle,
-) -> @view.View {
-  choice_leaf(label, style, component_name="Radio", painter=radio_painter, fn(
-    layers,
-  ) {
-    let resolved = resolved_radio_style(layers)
-    (resolved.indicator, resolved.gap)
-  })
-}
-
-///|
-fn radio_painter(text : @view.TextContent) -> @view.Painter {
-  choice_painter(
-    text,
-    fn(frame, state, theme, font, layers) {
-      let result = resolve_choice_style(
-        frame,
-        state,
-        theme,
-        font,
-        layers,
-        radius=9.0,
-        fn(layer) {
-          let style : RadioStyle? = layer.get()
-          style.map(s => ChoiceStyleParts::{
-            surface: s.frame,
-            indicator: s.indicator,
-            label: s.label,
-            marker_color: s.marker_color,
-            gap: s.gap,
-          })
-        },
-      )
-      let size = result.indicator_size.unwrap()
-      { ..result, radius: Some(size.width.min(size.height) * 0.5), }
-    },
-    fn(context, frame, palette) {
-      let marker = frame.inset(@foundation.Insets::all(5.0))
-      context.fill_box(
-        marker,
-        palette.marker_color.unwrap(),
-        marker.size.width.min(marker.size.height) * 0.5,
-      )
-    },
-  )
+  let indicator = self.slots.indicator.resolve()
+  let marker = self.slots.marker.resolve()
+  let root = self.root.child(indicator.child(marker))
+  match self.slots.label.resolve() {
+    Some(label) => root.child(label).build()
+    None => root.build()
+  }
 }

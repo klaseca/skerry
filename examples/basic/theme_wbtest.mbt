@@ -44,7 +44,7 @@ test "Tab moves the outline between the switch track, checkbox and radio indicat
   for
     (target, outline) in [
       (id([2]), track),
-      (checkbox, checkbox),
+      (checkbox, id([3, 1, 0])),
       (id([3, 2]), circle),
     ] {
     assert_true(root.key_down(KeyEvent(key=KeyTab)))

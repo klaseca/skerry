@@ -137,7 +137,7 @@ test "button checkbox and radio feedback stays visible at black and preserves di
     root.paint(recorder, size~)
     let normal = root.snapshot().unwrap().tree.nodes
     let layouts = root.frame_stats().layout_count
-    for row in [1, 3, 4] {
+    for row in [1, 4, 8] {
       let point = @foundation.Point(
         x=normal[row].frame.origin.x + 4.0,
         y=normal[row].frame.origin.y + 4.0,
@@ -257,8 +257,14 @@ test "state tokens repaint mounted controls across themes without layout" {
     fn() {
       @typed.column().children([
         @controls.button("Button").on_click(fn() { () }).disabled(disabled),
-        @controls.checkbox().label("Mail").disabled(disabled),
-        @controls.radio().label("Daily").disabled(disabled),
+        @controls.checkbox()
+        .checked(@reactive.signal(true))
+        .label("Mail")
+        .disabled(disabled),
+        @controls.radio()
+        .selected(@reactive.signal(true))
+        .label("Daily")
+        .disabled(disabled),
       ])
     },
     text_layout_system=test_text_layout_system(),
@@ -279,7 +285,7 @@ test "state tokens repaint mounted controls across themes without layout" {
     )
     disabled.set(false)
     ignore(root.record_scene(size~))
-    for i in [1, 3, 4] {
+    for i in [1, 4, 8] {
       let origin = original.tree.nodes[i].frame.origin
       let point = @foundation.Point(x=origin.x + 4.0, y=origin.y + 4.0)
       ignore(root.pointer_move(size~, point~))
@@ -315,7 +321,7 @@ test "state tokens repaint mounted controls across themes without layout" {
     disabled.set(true)
     ignore(root.record_scene(size~))
     let snapshot = root.snapshot().unwrap()
-    for i in [1, 3, 4] {
+    for i in [1, 4, 8] {
       let node = snapshot.tree.nodes[i]
       assert_eq(node.id, original.tree.nodes[i].id)
       let style = node.computed_style.unwrap()
@@ -328,9 +334,15 @@ test "state tokens repaint mounted controls across themes without layout" {
         assert_eq(label.color, Some(palette.text))
       } else {
         assert_eq(style.background, Some(palette.surface))
-        assert_eq(style.color, Some(palette.muted_text))
+        assert_eq(
+          snapshot.tree.nodes[i + 2].computed_style.unwrap().color,
+          Some(palette.muted_text),
+        )
         assert_eq(style.stroke_color, Some(palette.selection))
-        assert_eq(style.marker_color, Some(palette.border))
+        assert_eq(
+          snapshot.tree.nodes[i + 1].computed_style.unwrap().background,
+          Some(palette.border),
+        )
       }
     }
     assert_eq(snapshot.frame.layout_count, original.frame.layout_count)

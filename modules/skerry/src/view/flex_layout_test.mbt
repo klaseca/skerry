@@ -172,11 +172,11 @@ test "outer bounds apply to all styled built-ins" {
     //     @legacy.text_input(style=@legacy.TextInputStyle().surface(style)),
     @controls.checkbox()
     .label("ABC")
-    .style(@controls.CheckboxStyle().frame(style))
+    .style(@style.FlexStyle().surface(style))
     .build(),
     @controls.radio()
     .label("ABC")
-    .style(@controls.RadioStyle().frame(style))
+    .style(@style.FlexStyle().surface(style))
     .build(),
     @fixture.row([], style=@fixture.FlexStyle().surface(style)),
     @fixture.column([], style=@fixture.FlexStyle().surface(style)),

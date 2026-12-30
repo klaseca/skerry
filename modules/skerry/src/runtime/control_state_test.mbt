@@ -1,8 +1,8 @@
 ///|
-// A composed button paints its label on a separate text node.
+// Labels are separate text nodes after the optional indicator and marker.
 fn state_test_color(root : @runtime.UiRoot, kind : Int32) -> @foundation.Color? {
   let nodes = root.snapshot().unwrap().tree.nodes
-  nodes[if kind == 0 { 1 } else { 0 }].computed_style.unwrap().color
+  nodes[if kind == 0 { 1 } else { 3 }].computed_style.unwrap().color
 }
 
 ///|
@@ -52,13 +52,13 @@ fn state_test_control(
     1 =>
       @controls.checkbox()
       .label("checkbox")
-      .style(@controls.CheckboxStyle().frame(style))
+      .style(@style.FlexStyle().surface(style))
       .disabled(disabled)
       .build()
     _ =>
       @controls.radio()
       .label("radio")
-      .style(@controls.RadioStyle().frame(style))
+      .style(@style.FlexStyle().surface(style))
       .disabled(disabled)
       .build()
     //     _ =>
@@ -286,7 +286,7 @@ test "disabled appearance wins for local and ancestor disabled controls" {
       )
       assert_eq(state_test_color(root, kind), Some(renderer.text[0].color))
       assert_eq(node.computed_style.unwrap().stroke_width, Some(0.0))
-      assert_eq(renderer.strokes.length(), 0)
+      assert_eq(renderer.strokes.length(), if kind == 0 { 0 } else { 1 })
       assert_eq(root.frame_stats().layout_count, layouts)
     }
   }
@@ -314,7 +314,15 @@ test "default disabled palette fades descendants and only action controls shade 
     assert_true(node.state.disabled)
     let style = node.computed_style.unwrap()
     let opacity = style.opacity.unwrap_or(1.0)
-    assert_eq(style.background.unwrap().a * opacity, 0.45)
+    let surface = disabled.snapshot().unwrap().tree.nodes[if kind == 0 {
+        1
+      } else {
+        2
+      }]
+    assert_eq(
+      surface.computed_style.unwrap().background.unwrap().a * opacity,
+      0.45,
+    )
     assert_eq(renderer.text[0].color.a * opacity, 0.45)
     assert_eq(renderer.fills[0].0.a * opacity, 0.45)
     enabled.paint(renderer, size~)

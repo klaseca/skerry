@@ -59,11 +59,11 @@ test "component boundaries preserve the fitted indicators controls paint" {
     fn() {
       @fixture.column([
         @controls.checkbox()
-        .style(@controls.CheckboxStyle().frame(frame))
+        .style(@style.FlexStyle().surface(frame))
         .build()
         .component("Column"),
         @controls.radio()
-        .style(@controls.RadioStyle().frame(frame))
+        .style(@style.FlexStyle().surface(frame))
         .build()
         .component("CustomChoice"),
       ])
@@ -75,20 +75,20 @@ test "component boundaries preserve the fitted indicators controls paint" {
   root.paint(renderer, size=Size(width=200.0, height=100.0))
   let snapshot = root.snapshot().unwrap()
   assert_eq(renderer.fills.length(), 2)
-  for index in 1..<3 {
-    let node = snapshot.tree.nodes[index]
-    let computed = node.computed_style.unwrap()
+  for index, offset in [1, 4] {
+    let node = snapshot.tree.nodes[offset]
+    let indicator = snapshot.tree.nodes[offset + 1]
     assert_eq(node.frame.size, Size(width=28.0, height=26.0))
     assert_eq(node.content.size, Size(width=14.0, height=12.0))
-    assert_eq(computed.indicator_size, Some(node.content.size))
-    assert_eq(renderer.fills[index - 1].0.size, node.content.size)
-    assert_eq(renderer.fills[index - 1].0.origin, node.content.origin)
-    assert_eq(computed.spacing, None)
+    assert_eq(renderer.fills[index].0, indicator.frame)
+    assert_eq(indicator.frame, node.content)
   }
-  assert_eq(snapshot.tree.nodes[1].component_name, "Checkbox")
-  assert_eq(snapshot.tree.nodes[1].components[0].name, "Column")
-  assert_eq(snapshot.tree.nodes[2].component_name, "Radio")
-  assert_eq(snapshot.tree.nodes[2].components[0].name, "CustomChoice")
+  assert_eq(snapshot.tree.nodes[1].components.map(c => c.name), [
+    "Column", "Checkbox",
+  ])
+  assert_eq(snapshot.tree.nodes[4].components.map(c => c.name), [
+    "CustomChoice", "Radio",
+  ])
 }
 
 ///|

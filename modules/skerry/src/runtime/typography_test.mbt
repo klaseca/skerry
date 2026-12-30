@@ -11,11 +11,11 @@ test "theme font measures paints and diagnoses text and every labeled control" {
         @controls.button("button").style(@style.FlexStyle().shrink(0.0)).build(),
         @controls.checkbox()
         .label("check")
-        .style(@controls.CheckboxStyle().frame(@style.BoxStyle().shrink(0.0)))
+        .style(@style.FlexStyle().surface(@style.BoxStyle().shrink(0.0)))
         .build(),
         @controls.radio()
         .label("radio")
-        .style(@controls.RadioStyle().frame(@style.BoxStyle().shrink(0.0)))
+        .style(@style.FlexStyle().surface(@style.BoxStyle().shrink(0.0)))
         .build(),
         //         @legacy.text_input(
         //           placeholder="hint",
@@ -34,20 +34,18 @@ test "theme font measures paints and diagnoses text and every labeled control" {
   for run in renderer.text {
     assert_eq(run.font, font)
   }
-  for i in 1..<snapshot.tree.nodes.length() {
-    let node = snapshot.tree.nodes[i]
-    if node.component_name != "Row" {
-      assert_eq(node.computed_style.unwrap().font, Some(font))
-    }
-    assert_eq(node.specified_style.unwrap().layout.text.font, None)
-    assert_eq(
-      node.frame.size.height,
-      if node.component_name == "Row" {
-        46.0
-      } else {
-        30.0
-      },
+  let nodes = snapshot.tree.nodes
+  for i in [1, 3, 7, 11] {
+    let node = nodes[i]
+    assert_eq(node.computed_style.unwrap().font, Some(font))
+    assert_false(
+      node.specified_style is Some(s) && s.layout.text.font is Some(_),
     )
+    assert_eq(node.frame.size.height, 30.0)
+  }
+  assert_eq(nodes[2].frame.size.height, 46.0)
+  for i in [4, 8] {
+    assert_eq(nodes[i].frame.size.height, 30.0)
   }
 }
 

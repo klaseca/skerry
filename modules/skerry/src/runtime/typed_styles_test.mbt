@@ -126,14 +126,14 @@ test "a local custom part override is isolated and wins over its theme" {
 ///|
 test "indicator metrics and gap affect measurement painting and theme invalidation" {
   let make_theme = fn(width, height, gap) {
-    let indicator = @style.BoxStyle().width(width).height(height)
-    let frame = @style.BoxStyle().shrink(0.0)
+    let indicator = @style.FlexStyle().width(width).height(height)
+    let frame = @style.FlexStyle().shrink(0.0).spacing(gap)
     @style.Theme(
       styles=@style.Styles()
-        .add(
-          @controls.CheckboxStyle().indicator(indicator).frame(frame).gap(gap),
-        )
-        .add(@controls.RadioStyle().indicator(indicator).frame(frame).gap(gap)),
+        .set(@controls.checkbox_token, frame)
+        .set(@controls.radio_token, frame)
+        .set(@controls.checkbox_indicator_token, indicator)
+        .set(@controls.radio_indicator_token, indicator),
     )
   }
   let root = @fixture.mount(
@@ -152,17 +152,11 @@ test "indicator metrics and gap affect measurement painting and theme invalidati
   let boxes = ScrollRecorder()
   root.paint(text, size~)
   let before = root.snapshot().unwrap().tree.nodes
-  for index in [1, 2] {
+  for i, index in [1, 5] {
     assert_eq(before[index].frame.size.height, 36.0)
-    assert_eq(
-      before[index].computed_style.unwrap().indicator_size,
-      Some(Size(width=30.0, height=36.0)),
-    )
-    assert_eq(before[index].computed_style.unwrap().indicator_gap, Some(14.0))
-    assert_eq(
-      text.text[index - 1].frame.origin.x,
-      before[index].frame.origin.x + 44.0,
-    )
+    assert_eq(before[index + 1].frame.size, Size(width=30.0, height=36.0))
+    assert_eq(before[index].computed_style.unwrap().spacing, Some(14.0))
+    assert_eq(text.text[i].frame.origin.x, before[index].frame.origin.x + 44.0)
   }
   root.paint(boxes, size~)
   assert_eq(boxes.fills[0].0.size, Size(width=30.0, height=36.0))
@@ -256,23 +250,24 @@ test "indicator metrics and gap affect measurement painting and theme invalidati
 // }
 
 ///|
-test "nonfinite and negative indicator geometry produces empty finite boxes" {
+test "nonfinite dimensions and spacing and negative lengths collapse to zero" {
   let root = @runtime.mount(
     fn() {
-      @controls.checkbox().style(
-        @controls.CheckboxStyle()
-        .indicator(@style.BoxStyle().width(@double.infinity).height(-10.0))
-        .frame(BoxStyle())
-        .gap(@double.not_a_number),
-      )
+      @controls.checkbox()
+      .label("Mail")
+      .style(@style.FlexStyle().spacing(@double.not_a_number))
+      .slots(indicator=i => {
+        i.style(@style.FlexStyle().width(@double.infinity).height(-10.0))
+      })
     },
     text_layout_system=test_text_layout_system(),
   )
   defer root.dispose()
   root.paint(StyleRecorder(), size=Size(width=100.0, height=50.0))
-  let style = root.snapshot().unwrap().tree.nodes[0].computed_style.unwrap()
-  assert_eq(style.indicator_size, Some(Size(width=0.0, height=0.0)))
-  assert_eq(style.indicator_gap, Some(0.0))
+  let nodes = root.snapshot().unwrap().tree.nodes
+  assert_eq(nodes[0].computed_style.unwrap().spacing, Some(0.0))
+  assert_eq(nodes[3].frame.origin.x, nodes[0].content.origin.x)
+  assert_eq(nodes[1].frame.size, Size(width=0.0, height=0.0))
 }
 
 ///|

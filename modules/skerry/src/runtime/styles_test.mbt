@@ -196,7 +196,7 @@ test "checkbox paint only updates reuse layout and separate focus outline is cap
       @controls.checkbox()
       .checked(checked)
       .label("check")
-      .style(@controls.CheckboxStyle().frame(@style.BoxStyle().radius(3.0)))
+      .slots(indicator=i => i.style(@style.FlexStyle().radius(3.0)))
     },
     text_layout_system=test_text_layout_system(),
   )
@@ -204,7 +204,7 @@ test "checkbox paint only updates reuse layout and separate focus outline is cap
   let renderer = StyleRecorder()
   root.paint(renderer, size=Size(width=200.0, height=100.0))
   let initial = root.snapshot().unwrap()
-  let palette = initial.tree.nodes[0].computed_style.unwrap()
+  let palette = initial.tree.nodes[1].computed_style.unwrap()
   assert_eq(palette.background, Some(renderer.fills[0].0))
   assert_eq(palette.radius, Some(3.0))
   assert_eq(palette.stroke_color, Some(renderer.strokes[0].0))
@@ -214,35 +214,35 @@ test "checkbox paint only updates reuse layout and separate focus outline is cap
   assert_true(root.snapshot() is None)
   root.paint(renderer, size=Size(width=200.0, height=100.0))
   let selected = root.snapshot().unwrap()
-  assert_eq(selected.tree.nodes[0].computed_style, Some(palette))
-  assert_eq(palette.marker_color, Some(renderer.fills[1].0))
+  assert_eq(selected.tree.nodes[1].computed_style, Some(palette))
+  assert_eq(
+    selected.tree.nodes[2].computed_style.unwrap().background,
+    Some(renderer.fills[1].0),
+  )
   assert_eq(selected.frame.layout_count, 1)
   assert_eq(selected.frame.paint_count, 2)
   assert_true(root.key_down(test_key_event(KeyTab)))
   root.paint(renderer, size=Size(width=200.0, height=100.0))
-  let focused = root.snapshot().unwrap().tree.nodes[0].computed_style.unwrap()
+  let focused = root.snapshot().unwrap().tree.nodes[1].computed_style.unwrap()
   assert_eq(focused.stroke_color, Some(renderer.strokes[0].0))
   assert_eq(focused.stroke_width, Some(1.0))
   assert_eq(focused.outline_color, Some(renderer.strokes[1].0))
   assert_eq(focused.outline_width, Some(renderer.strokes[1].1))
   assert_eq(
-    initial.tree.nodes[0].computed_style.unwrap().stroke_width,
+    initial.tree.nodes[1].computed_style.unwrap().stroke_width,
     Some(1.0),
   )
   assert_eq(root.frame_stats().layout_count, 1)
 }
 
 ///|
-test "radio radius follows painted geometry and marker palette matches selected paint" {
+test "radio indicator radius follows its slot style and marker palette matches selected paint" {
   let root = @runtime.mount(
     fn() {
       @controls.radio()
       .selected(@reactive.signal(true))
-      .style(
-        @controls.RadioStyle().frame(
-          @style.BoxStyle().radius(99.0).height(40.0),
-        ),
-      )
+      .style(@style.FlexStyle().height(40.0))
+      .slots(indicator=i => i.style(@style.FlexStyle().radius(99.0)))
       .disabled(true)
     },
     text_layout_system=test_text_layout_system(),
@@ -251,14 +251,20 @@ test "radio radius follows painted geometry and marker palette matches selected 
   let renderer = StyleRecorder()
   for height in [7.0, 30.0] {
     root.paint(renderer, size=Size(width=100.0, height~))
-    let node = root.snapshot().unwrap().tree.nodes[0]
-    let computed = node.computed_style.unwrap()
-    assert_eq(node.specified_style.unwrap().layout.paint.radius, Some(99.0))
+    let nodes = root.snapshot().unwrap().tree.nodes
+    let node = nodes[0]
+    let computed = nodes[1].computed_style.unwrap()
+    assert_eq(nodes[1].specified_style.unwrap().layout.paint.radius, Some(99.0))
     assert_eq(node.specified_style.unwrap().layout.layout.height, Some(40.0))
     assert_eq(node.frame.size.height, height)
+    assert_eq(nodes[1].frame.size.height, height.min(18.0))
+    assert_eq(nodes[2].frame.size.height, height.min(8.0))
     assert_eq(computed.radius, Some(renderer.fills[0].1))
-    assert_eq(computed.radius, Some(height.min(18.0) * 0.5))
-    assert_eq(computed.marker_color, Some(renderer.fills[1].0))
+    assert_eq(computed.radius, Some(99.0))
+    assert_eq(
+      nodes[2].computed_style.unwrap().background,
+      Some(renderer.fills[1].0),
+    )
     assert_eq(computed.stroke_color, Some(renderer.strokes[0].0))
   }
 }
@@ -410,11 +416,11 @@ test "roots sharing a view retain independent painted focus styles" {
   snapshot_paint(a)
   snapshot_paint(b)
   assert_eq(
-    a.snapshot().unwrap().tree.nodes[0].computed_style.unwrap().outline_width,
+    a.snapshot().unwrap().tree.nodes[1].computed_style.unwrap().outline_width,
     Some(2.0),
   )
   assert_eq(
-    b.snapshot().unwrap().tree.nodes[0].computed_style.unwrap().outline_width,
+    b.snapshot().unwrap().tree.nodes[1].computed_style.unwrap().outline_width,
     None,
   )
 }
@@ -432,7 +438,7 @@ test "a custom host can reuse its focus path without changing painted styles" {
     focused_path=Some(focus),
   )
   let before = state.snapshot(view).unwrap()
-  assert_eq(before.nodes[1].computed_style.unwrap().outline_width, Some(2.0))
+  assert_eq(before.nodes[2].computed_style.unwrap().outline_width, Some(2.0))
   focus[0] = 99
   assert_eq(state.snapshot(view), Some(before))
   state.invalidate()

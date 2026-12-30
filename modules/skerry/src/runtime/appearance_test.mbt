@@ -103,7 +103,7 @@ test "active state patches compose after defaults and retain explicit hover prop
     assert_eq(pressed.stroke_color, Some(border))
     assert_eq(pressed.stroke_width, Some(4.0))
     assert_eq(state_test_color(root, kind), Some(@foundation.Color::white()))
-    assert_eq(pressed.radius, Some(if kind == 2 { 9.0 } else { 2.0 }))
+    assert_eq(pressed.radius, Some(2.0))
     assert_eq(pressed.background, Some(renderer.fills[0].0))
     assert_eq(pressed.radius, Some(renderer.fills[0].1))
     assert_eq(pressed.stroke_color, Some(renderer.strokes[0].0))
@@ -116,7 +116,7 @@ test "active state patches compose after defaults and retain explicit hover prop
     assert_eq(released.stroke_color, Some(border))
     assert_eq(released.stroke_width, Some(4.0))
     assert_eq(state_test_color(root, kind), Some(focused))
-    assert_eq(released.radius, Some(if kind == 2 { 9.0 } else { 1.0 }))
+    assert_eq(released.radius, Some(1.0))
     root.pointer_leave()
     root.paint(renderer, size~)
     let no_hover = root.snapshot().unwrap().tree.nodes[0].computed_style.unwrap()
@@ -174,26 +174,16 @@ test "disabled feedback respects explicit flex colors and fades inline controls"
       let node = root.snapshot().unwrap().tree.nodes[0]
       let palette = node.computed_style.unwrap()
       assert_eq(node.state, ControlState(disabled=true))
-      assert_eq(
-        palette.background,
-        Some({ ..background, a: if kind == 0 { 1.0 } else { 0.45 }, }),
-      )
+      assert_eq(palette.background, Some(background))
       assert_eq(palette.background, Some(renderer.fills[0].0))
-      assert_eq(
-        state_test_color(root, kind).unwrap().a,
-        if patch || kind == 0 {
-          1.0
-        } else {
-          0.45
-        },
-      )
+      assert_eq(state_test_color(root, kind).unwrap().a, 1.0)
       assert_eq(state_test_color(root, kind), Some(renderer.text[0].color))
       assert_eq(palette.stroke_width, Some(if patch { 0.0 } else { 3.0 }))
-      assert_eq(renderer.strokes.length(), if patch { 0 } else { 1 })
       assert_eq(
-        palette.radius,
-        Some(if kind == 2 { 9.0 } else if patch { 0.0 } else { 7.0 }),
+        renderer.strokes.length(),
+        (if patch { 0 } else { 1 }) + (if kind == 0 { 0 } else { 1 }),
       )
+      assert_eq(palette.radius, Some(if patch { 0.0 } else { 7.0 }))
       assert_eq(palette.radius, Some(renderer.fills[0].1))
     }
   }
@@ -242,7 +232,7 @@ test "explicit zero base or hovered outline suppresses focus without removing th
       )
       assert_eq(node.computed_style.unwrap().stroke_width, Some(3.0))
       assert_eq(node.computed_style.unwrap().outline_width, Some(0.0))
-      assert_eq(renderer.strokes.length(), 1)
+      assert_eq(renderer.strokes.length(), if kind == 0 { 1 } else { 2 })
     }
   }
 }
