@@ -1,10 +1,11 @@
 ///|
-test "fit_parent can be overridden by local bounds or disabled" {
+test "percentage maximum can be overridden by local bounds or disabled" {
   let base = @style.FlexStyle()
     .width(30.0)
     .height(30.0)
     .shrink(0.0)
-    .fit_parent()
+    .max_width(@style.Percent(100.0))
+    .max_height(@style.Percent(100.0))
   let size = @foundation.Size(width=12.0, height=12.0)
   let system = test_text_layout_system()
   for
@@ -12,7 +13,15 @@ test "fit_parent can be overridden by local bounds or disabled" {
       (base, 12.0, 12.0),
       (base.max_width(8.0), 8.0, 12.0),
       (base.max_height(7.0), 12.0, 7.0),
-      (base.merge(@style.FlexStyle().fit_parent(enabled=false)), 30.0, 30.0),
+      (
+        base.merge(
+          @style.FlexStyle()
+          .max_width(@style.Length::Auto)
+          .max_height(@style.Length::Auto),
+        ),
+        30.0,
+        30.0,
+      ),
     ] {
     let view = @typed.row().child(@typed.row().style(style)).build()
     let layout = view.layout(size~, text_layout_system=system)
@@ -22,12 +31,13 @@ test "fit_parent can be overridden by local bounds or disabled" {
 }
 
 ///|
-test "fit_parent respects padding and recomputes both axes on cached resize" {
+test "percentage maximum respects padding and recomputes both axes on cached resize" {
   let style = @style.FlexStyle()
     .width(18.0)
     .height(18.0)
     .shrink(0.0)
-    .fit_parent()
+    .max_width(@style.Percent(100.0))
+    .max_height(@style.Percent(100.0))
   let frame = @style.FlexStyle().padding(@foundation.Insets::all(3.0))
   for
     view in [
@@ -364,7 +374,7 @@ test "growing bounded ScrollView fills remaining height and preserves content sc
     assert_eq(viewport.scroll.unwrap().offset, maximum)
     assert_eq(
       viewport.specified_style.unwrap().layout.layout.max_height,
-      Some(100.0),
+      Some(Px(100.0)),
     )
     assert_true(
       root.click_at(size~, point=Point(x=10.0, y=30.0 + viewport_height - 10.0)),
@@ -374,9 +384,14 @@ test "growing bounded ScrollView fills remaining height and preserves content sc
 }
 
 ///|
-test "fit_parent follows allocated cross sizes without caching pixel limits" {
+test "percentage maximum follows allocated cross sizes without caching pixel limits" {
   let child = @typed.row().style(
-    @style.FlexStyle().width(18.0).height(18.0).shrink(0.0).fit_parent(),
+    @style.FlexStyle()
+    .width(18.0)
+    .height(18.0)
+    .shrink(0.0)
+    .max_width(@style.Percent(100.0))
+    .max_height(@style.Percent(100.0)),
   )
   let base = @style.FlexStyle().padding(@foundation.Insets::all(3.0))
   for
@@ -413,4 +428,59 @@ test "fit_parent follows allocated cross sizes without caching pixel limits" {
       )
     }
   }
+}
+
+///|
+test "percent uses a hundred point scale and respects padding on both axes" {
+  let parent = @style.FlexStyle().padding(@foundation.Insets::all(4.0))
+  let child = @typed.row().style(
+    @style.FlexStyle()
+    .width(80.0)
+    .height(80.0)
+    .shrink(0.0)
+    .max_width(@style.Percent(50.0))
+    .max_height(@style.Percent(50.0)),
+  )
+  for
+    view in [
+      @typed.row().style(parent).child(child).build(),
+      @typed.column().style(parent).child(child).build(),
+    ] {
+    let layout = view.layout(
+      size=Size(width=48.0, height=24.0),
+      text_layout_system=test_text_layout_system(),
+    )
+    assert_eq(layout.children[0].width, 20.0)
+    assert_eq(layout.children[0].height, 8.0)
+  }
+}
+
+///|
+test "nested percentage heights use intrinsic content through public styles" {
+  let half = @style.FlexStyle()
+    .height(@style.Percent(50.0))
+    .min_height(0.0)
+    .shrink(0.0)
+  let view = @typed.column()
+    .child(
+      @typed.column().child(
+        @typed.column()
+        .style(half)
+        .child(
+          @typed.column()
+          .style(half)
+          .child(
+            @typed.row().style(@style.FlexStyle().height(40.0).shrink(0.0)),
+          ),
+        ),
+      ),
+    )
+    .build()
+  let p = view.layout(
+      size=Size(width=200.0, height=200.0),
+      text_layout_system=test_text_layout_system(),
+    ).children[0]
+  assert_eq(p.height, 40.0)
+  assert_eq(p.children[0].height, 20.0)
+  assert_eq(p.children[0].children[0].height, 10.0)
 }

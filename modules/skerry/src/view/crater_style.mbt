@@ -73,16 +73,6 @@ fn flex_style(spec : FlexSpec) -> @css_style.Style {
   apply_frame_size(
     {
       ..base,
-      max_width: if spec.fit_parent {
-        Percent(1.0)
-      } else {
-        base.max_width
-      },
-      max_height: if spec.fit_parent {
-        Percent(1.0)
-      } else {
-        base.max_height
-      },
       padding: css_rect_from_insets(spec.padding),
       justify_content: spec.justify_content
       .map(css_justify_content)
@@ -176,11 +166,13 @@ fn apply_frame_size(
 
 ///|
 fn css_optional_length(
-  value : Double?,
+  value : @style.Length?,
   fallback : @css_values.Dimension,
 ) -> @css_values.Dimension {
   match value {
-    Some(v) => Length(v)
+    Some(Px(v)) => Length(v)
+    Some(Percent(p)) => Percent(p / 100.0)
+    Some(Auto) => Auto
     None => fallback
   }
 }
@@ -199,9 +191,9 @@ fn css_rect_from_insets(
 
 ///|
 // FIXME: Remove needs_cross_limit, fit_cross_limit and FitChildren after
-// Crater resolves cross-axis percentage maxima against the content box.
+// Crater resolves cross-axis percentage bounds against the content box.
 // Crater 0.19.1-0.19.3 uses the outer flex cross size for percentage
-// maxima. Only track padded flex parents with fit_parent children.
+// bounds. Only track padded flex parents with percentage limits.
 fn needs_cross_limit(node : @crater_node.Node, row : Bool) -> Bool {
   guard node.style.display is Flex && !node.children.is_empty() else {
     return false
@@ -209,16 +201,31 @@ fn needs_cross_limit(node : @crater_node.Node, row : Bool) -> Bool {
   let padding = @css_values.resolve_rect(node.style.padding, 0.0)
   if row {
     padding.vertical_sum() > 0.0 &&
-    node.children.any(c => c.style.max_height is Percent(1.0))
+    node.children.any(c => {
+      c.style.min_height is Percent(_) || c.style.max_height is Percent(_)
+    })
   } else {
     padding.horizontal_sum() > 0.0 &&
-    node.children.any(c => c.style.max_width is Percent(1.0))
+    node.children.any(c => {
+      c.style.min_width is Percent(_) || c.style.max_width is Percent(_)
+    })
   }
 }
 
 ///|
-// Use the allocated size after flex shrink and min/max constraints. Keep
-// percentages until a child actually overflows, then follow any reflow.
+// Resolve both limits together so the minimum still wins when they conflict.
+fn cross_bound(
+  source : @css_values.Dimension,
+  current : @css_values.Dimension,
+  extent : Double,
+) -> @css_values.Dimension {
+  match source {
+    Percent(fraction) => Length(extent * fraction)
+    _ => current
+  }
+}
+
+///|
 fn fit_cross_limit(
   original : @crater_node.Node,
   child : @crater_node.Node,
@@ -226,34 +233,39 @@ fn fit_cross_limit(
   frame : @crater_core.Layout,
   row : Bool,
 ) -> @crater_node.Node {
-  let maximum = if row {
-    original.style.max_height
+  let style = child.style
+  let next = if row {
+    let h = (parent.height -
+    parent.padding.vertical_sum() -
+    parent.border.vertical_sum()).max(0.0)
+    let low = cross_bound(original.style.min_height, style.min_height, h)
+    if low == style.min_height &&
+      style.max_height is Percent(f) &&
+      frame.height <= h * f {
+      return child
+    }
+    let high = cross_bound(original.style.max_height, style.max_height, h)
+    if low == style.min_height && high == style.max_height {
+      return child
+    }
+    { ..style, min_height: low, max_height: high, }
   } else {
-    original.style.max_width
-  }
-  guard maximum is Percent(1.0) else { return child }
-  let limit = (if row {
-    parent.height - parent.padding.vertical_sum() - parent.border.vertical_sum()
-  } else {
-    parent.width -
+    let w = (parent.width -
     parent.padding.horizontal_sum() -
-    parent.border.horizontal_sum()
-  }).max(0.0)
-  let current = if row { child.style.max_height } else { child.style.max_width }
-  let actual = if row { frame.height } else { frame.width }
-  match current {
-    Length(previous) if previous == limit => return child
-    Percent(_) if actual <= limit => return child
-    _ => ()
+    parent.border.horizontal_sum()).max(0.0)
+    let low = cross_bound(original.style.min_width, style.min_width, w)
+    if low == style.min_width &&
+      style.max_width is Percent(f) &&
+      frame.width <= w * f {
+      return child
+    }
+    let high = cross_bound(original.style.max_width, style.max_width, w)
+    if low == style.min_width && high == style.max_width {
+      return child
+    }
+    { ..style, min_width: low, max_width: high, }
   }
-  with_node_style(
-    child,
-    if row {
-      { ..child.style, max_height: Length(limit), }
-    } else {
-      { ..child.style, max_width: Length(limit), }
-    },
-  )
+  with_node_style(child, next)
 }
 
 ///|

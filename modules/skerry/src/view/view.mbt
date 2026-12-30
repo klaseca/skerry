@@ -71,8 +71,8 @@ fn next_ui_node_id() -> Int32 {
 
 ///|
 priv struct FrameSpec {
-  width : Double?
-  height : Double?
+  width : @style.Length?
+  height : @style.Length?
 }
 
 ///|

@@ -6,7 +6,6 @@ pub struct FlexStyle {
   priv source : StyleSource[FlexStyle]?
   surface : BoxStyle
   spacing : Double?
-  fit_parent : Bool?
   justify_content : JustifyContent?
   align_items : AlignItems?
 }
@@ -31,7 +30,6 @@ pub impl StyleSpec for FlexStyle with fn merge(self, other) {
       source: None,
       surface: self.surface.merge(other.surface),
       spacing: merge_style_option(self.spacing, other.spacing),
-      fit_parent: merge_style_option(self.fit_parent, other.fit_parent),
       justify_content: merge_style_option(
         self.justify_content,
         other.justify_content,
@@ -49,7 +47,6 @@ pub impl StyleSpec for FlexStyle with fn root_style(self) {
 ///|
 pub impl StyleSpec for FlexStyle with fn metrics(self) {
   StyleMetrics(dimensions=[self.spacing], flags=[
-    self.fit_parent.map(enabled => if enabled { 1 } else { 0 }),
     self.justify_content.map(value => {
       match value {
         Start => 0
@@ -86,18 +83,8 @@ pub fn FlexStyle::spacing(
   value : &@value.DoubleValue,
 ) -> FlexStyle {
   apply_style_value(self, value.to_binding(), fn(self, value) {
-    { ..self, spacing: Some(layout_length(value)), }
+    { ..self, spacing: Some(non_negative_finite(value)), }
   })
-}
-
-///|
-/// Limit both axes to the parent content size where the parent has a
-/// definite size. Explicit max_width or max_height overrides that axis.
-pub fn FlexStyle::fit_parent(
-  self : FlexStyle,
-  enabled~ : Bool = true,
-) -> FlexStyle {
-  { ..self, fit_parent: Some(enabled), }
 }
 
 ///|
@@ -133,25 +120,19 @@ pub fn FlexStyle::font(
 }
 
 ///|
-pub fn FlexStyle::width(
-  self : FlexStyle,
-  value : &@value.DoubleValue,
-) -> FlexStyle {
+pub fn FlexStyle::width(self : FlexStyle, value : &LengthValue) -> FlexStyle {
   self.surface(self.surface.width(value))
 }
 
 ///|
-pub fn FlexStyle::height(
-  self : FlexStyle,
-  value : &@value.DoubleValue,
-) -> FlexStyle {
+pub fn FlexStyle::height(self : FlexStyle, value : &LengthValue) -> FlexStyle {
   self.surface(self.surface.height(value))
 }
 
 ///|
 pub fn FlexStyle::min_width(
   self : FlexStyle,
-  value : &@value.DoubleValue,
+  value : &LengthValue,
 ) -> FlexStyle {
   self.surface(self.surface.min_width(value))
 }
@@ -159,7 +140,7 @@ pub fn FlexStyle::min_width(
 ///|
 pub fn FlexStyle::max_width(
   self : FlexStyle,
-  value : &@value.DoubleValue,
+  value : &LengthValue,
 ) -> FlexStyle {
   self.surface(self.surface.max_width(value))
 }
@@ -167,7 +148,7 @@ pub fn FlexStyle::max_width(
 ///|
 pub fn FlexStyle::min_height(
   self : FlexStyle,
-  value : &@value.DoubleValue,
+  value : &LengthValue,
 ) -> FlexStyle {
   self.surface(self.surface.min_height(value))
 }
@@ -175,7 +156,7 @@ pub fn FlexStyle::min_height(
 ///|
 pub fn FlexStyle::max_height(
   self : FlexStyle,
-  value : &@value.DoubleValue,
+  value : &LengthValue,
 ) -> FlexStyle {
   self.surface(self.surface.max_height(value))
 }

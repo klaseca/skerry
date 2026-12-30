@@ -90,17 +90,14 @@ pub extend ImageStyle with Eq::{equal, not_equal}
 pub extend ImageStyle with Debug::{to_repr}
 
 ///|
-pub fn ImageStyle::width(
-  self : ImageStyle,
-  value : &@value.DoubleValue,
-) -> ImageStyle {
+pub fn ImageStyle::width(self : ImageStyle, value : &LengthValue) -> ImageStyle {
   self.frame(self.frame.width(value))
 }
 
 ///|
 pub fn ImageStyle::height(
   self : ImageStyle,
-  value : &@value.DoubleValue,
+  value : &LengthValue,
 ) -> ImageStyle {
   self.frame(self.frame.height(value))
 }
@@ -108,7 +105,7 @@ pub fn ImageStyle::height(
 ///|
 pub fn ImageStyle::min_width(
   self : ImageStyle,
-  value : &@value.DoubleValue,
+  value : &LengthValue,
 ) -> ImageStyle {
   self.frame(self.frame.min_width(value))
 }
@@ -116,7 +113,7 @@ pub fn ImageStyle::min_width(
 ///|
 pub fn ImageStyle::max_width(
   self : ImageStyle,
-  value : &@value.DoubleValue,
+  value : &LengthValue,
 ) -> ImageStyle {
   self.frame(self.frame.max_width(value))
 }
@@ -124,7 +121,7 @@ pub fn ImageStyle::max_width(
 ///|
 pub fn ImageStyle::min_height(
   self : ImageStyle,
-  value : &@value.DoubleValue,
+  value : &LengthValue,
 ) -> ImageStyle {
   self.frame(self.frame.min_height(value))
 }
@@ -132,7 +129,7 @@ pub fn ImageStyle::min_height(
 ///|
 pub fn ImageStyle::max_height(
   self : ImageStyle,
-  value : &@value.DoubleValue,
+  value : &LengthValue,
 ) -> ImageStyle {
   self.frame(self.frame.max_height(value))
 }

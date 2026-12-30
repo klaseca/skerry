@@ -39,8 +39,8 @@ test "style tokens have independent identities and preserve declaration order" {
   }
   let previous : @typed.FlexStyle = layers[1].get().unwrap()
   let next : @typed.FlexStyle = layers[2].get().unwrap()
-  assert_eq(previous.surface.layout.height, Some(28.0))
-  assert_eq(next.surface.layout.height, Some(44.0))
+  assert_eq(previous.surface.layout.height, Some(Px(28.0)))
+  assert_eq(next.surface.layout.height, Some(Px(44.0)))
   assert_true(
     layers[2].origin is @style.StyleOrigin::TokenRule(name="Action", rule=0, ..),
   )

@@ -66,7 +66,15 @@ pub fn[S : @style.StyleSpec] element(
       let style = style.padding(style.layout.padding.unwrap_or(padding))
       let layout_style = match layout {
         Content | Text => content_style(style, font)
-        Intrinsic => @css_style.Style::default()
+        Intrinsic => {
+          // Pixel dimensions are intrinsic preferences and still allow stretch.
+          // Only the layout engine knows the basis for percentages.
+          let size = style.layout
+          apply_frame_size(@css_style.Style::default(), {
+            width: size.width.filter(v => v is Percent(_)),
+            height: size.height.filter(v => v is Percent(_)),
+          })
+        }
         FillWidth(height) =>
           {
             ..@css_style.Style::default(),
@@ -83,6 +91,18 @@ pub fn[S : @style.StyleSpec] element(
             style,
             styles: styles.declarations,
           })
+          let layout_style = match reactivity.image_value {
+            Some(image) if layout_style.width is Auto &&
+              (
+                style.layout.height is Some(Px(_) | Percent(_)) ||
+                style.layout.min_height is Some(Px(_) | Percent(_)) ||
+                style.layout.max_height is Some(Px(_) | Percent(_))
+              ) => {
+              let size = image.get().size()
+              { ..layout_style, aspect_ratio: Some(size.width / size.height), }
+            }
+            _ => layout_style
+          }
           @crater_node.Node::with_measure(
             "element",
             layout_style,

@@ -2163,8 +2163,19 @@ weighted by each child's preferred size; its default is one. `shrink(0.0)` keeps
 an item from shrinking. Growth starts from the preferred size, so `grow(1.0)`
 does not imply equal-sized children with different preferred sizes.
 
+`width`, `height` and their minimum and maximum bounds accept a number in
+logical pixels, an explicit `@style.Px(120.0)`, a percentage or an automatic
+size. For example, `.width(@style.Percent(50.0)).max_width(320.0)` requests
+half the parent content width, capped at 320 logical pixels. Percentages
+above 100 are allowed. Signals, computed values and bindings can supply
+either `Double` or `@style.Length`.
+
+Omitting a property preserves earlier style layers. Use `@style.Length::Auto`
+to restore automatic sizing or an automatic minimum, or to remove a maximum.
+For example, `.max_height(@style.Length::Auto)` clears a limit from a theme.
+
 `min_width`, `max_width`, `min_height` and `max_height` constrain the outer frame
-in logical UI units, including its padding. Bounds are unset by default.
+including its padding. Bounds are unset by default.
 Specify weights and bounds as finite non-negative values. A minimum takes precedence over a conflicting
 maximum and can cause overflow. A bound can change an explicit width or height.
 Bounds limit allocation; clipping remains controlled by `clip` or `scroll_view`.

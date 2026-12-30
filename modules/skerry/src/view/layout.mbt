@@ -36,6 +36,7 @@ struct LayoutState {
 priv enum LayoutAdjustment {
   Measure(@crater_core.MeasureFunc, Ref[Double])
   FitChildren(Bool)
+  ContentRatio(Double)
 }
 
 ///|
@@ -302,7 +303,15 @@ fn collect_measurements(
     }
   }
   let mut measure = node.measure
-  if style.height is Auto && measure is Some(original) {
+  if style.aspect_ratio is Some(ratio) && style.width is Auto {
+    let padding = @css_values.resolve_rect(style.padding, 0.0)
+    if padding.horizontal_sum() != padding.vertical_sum() * ratio {
+      measurements.adjustments[node.uid] = ContentRatio(ratio)
+    }
+  }
+  if style.height is Auto &&
+    measure is Some(original) &&
+    style.aspect_ratio is None {
     let intrinsic = (original.func)(0.0, 0.0)
     let height = Ref(intrinsic.max_height)
     // FIXME: Remove manual remeasurement when Crater measures at allocated width (#336).
@@ -407,6 +416,20 @@ fn update_measurements(
   changed : Ref[Bool],
 ) -> @crater_node.Node {
   let adjustment = measurements.get(node.uid)
+  if adjustment is Some(ContentRatio(ratio)) {
+    // Crater applies aspect ratio to the border box. Images preserve the
+    // ratio of their content after the height has been allocated.
+    let height = (layout.height - layout.padding.vertical_sum()).max(0.0)
+    let width = height * ratio + layout.padding.horizontal_sum()
+    if node.style.width != Length(width) {
+      changed.val = true
+      return with_node_style(node, {
+        ..node.style,
+        width: Length(width),
+        aspect_ratio: None,
+      })
+    }
+  }
   if adjustment is Some(Measure(measure, previous)) {
     let content_width = (layout.width -
     layout.padding.horizontal_sum() -

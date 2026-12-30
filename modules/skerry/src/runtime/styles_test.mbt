@@ -127,7 +127,7 @@ test "text declarations preserve text and frame properties while computed report
     node.specified_style.unwrap().get(),
     Some(@fixture.TextStyle().frame(style)),
   )
-  assert_eq(node.specified_style.unwrap().layout.layout.width, Some(120.0))
+  assert_eq(node.specified_style.unwrap().layout.layout.width, Some(Px(120.0)))
   assert_eq(node.frame.size.width, 200.0)
   assert_eq(node.padding, @foundation.Insets::all(9.0))
   let computed = node.computed_style.unwrap()
@@ -255,7 +255,10 @@ test "radio indicator radius follows its slot style and marker palette matches s
     let node = nodes[0]
     let computed = nodes[1].computed_style.unwrap()
     assert_eq(nodes[1].specified_style.unwrap().layout.paint.radius, Some(99.0))
-    assert_eq(node.specified_style.unwrap().layout.layout.height, Some(40.0))
+    assert_eq(
+      node.specified_style.unwrap().layout.layout.height,
+      Some(Px(40.0)),
+    )
     assert_eq(node.frame.size.height, height)
     assert_eq(nodes[1].frame.size.height, height.min(18.0))
     assert_eq(nodes[2].frame.size.height, height.min(8.0))

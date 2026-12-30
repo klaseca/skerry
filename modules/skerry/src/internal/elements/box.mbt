@@ -9,7 +9,16 @@ pub fn box(
     layout=Intrinsic,
     measure=fn(context) {
       let size = context.style.layout
-      fixed_size(size.width.unwrap_or(0.0), size.height.unwrap_or(0.0))
+      fixed_size(
+        match size.width {
+          Some(Px(w)) => w
+          _ => 0.0
+        },
+        match size.height {
+          Some(Px(h)) => h
+          _ => 0.0
+        },
+      )
     },
     painter=@view.box_painter(surface=true),
     events=@view.ElementEvents(disabled?),

@@ -48,7 +48,7 @@ test "state builder fragments compose like merge for every state" {
     assert_eq(chained, set(base, first.merge(next)))
     assert_eq(set(chained, Appearance()), chained)
     assert_eq(original, set(base, first))
-    assert_eq(chained.layout.width, Some(80.0))
+    assert_eq(chained.layout.width, Some(Px(80.0)))
     assert_eq(chained.flex.grow, Some(0.0))
   }
 }

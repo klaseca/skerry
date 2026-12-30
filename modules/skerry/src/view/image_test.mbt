@@ -61,8 +61,8 @@ test "image intrinsic dimensions and one-axis constraints preserve aspect ratio"
 test "image styles merge fields and participate in typed component rules" {
   let base = @fixture.ImageStyle().width(80.0).fit(Contain).align(TopLeft)
   let merged = base.merge(@fixture.ImageStyle().height(40.0).fit(Cover))
-  assert_eq(merged.frame.layout.width, Some(80.0))
-  assert_eq(merged.frame.layout.height, Some(40.0))
+  assert_eq(merged.frame.layout.width, Some(Px(80.0)))
+  assert_eq(merged.frame.layout.height, Some(Px(40.0)))
   assert_eq(merged.fit, Some(@foundation.Cover))
   assert_eq(merged.alignment, Some(@foundation.TopLeft))
   let declaration = @style.StyleDeclaration(merged)

@@ -219,25 +219,19 @@ pub fn TextStyle::padding(
 }
 
 ///|
-pub fn TextStyle::width(
-  self : TextStyle,
-  value : &@value.DoubleValue,
-) -> TextStyle {
+pub fn TextStyle::width(self : TextStyle, value : &LengthValue) -> TextStyle {
   self.frame(self.frame.width(value))
 }
 
 ///|
-pub fn TextStyle::height(
-  self : TextStyle,
-  value : &@value.DoubleValue,
-) -> TextStyle {
+pub fn TextStyle::height(self : TextStyle, value : &LengthValue) -> TextStyle {
   self.frame(self.frame.height(value))
 }
 
 ///|
 pub fn TextStyle::min_width(
   self : TextStyle,
-  value : &@value.DoubleValue,
+  value : &LengthValue,
 ) -> TextStyle {
   self.frame(self.frame.min_width(value))
 }
@@ -245,7 +239,7 @@ pub fn TextStyle::min_width(
 ///|
 pub fn TextStyle::max_width(
   self : TextStyle,
-  value : &@value.DoubleValue,
+  value : &LengthValue,
 ) -> TextStyle {
   self.frame(self.frame.max_width(value))
 }
@@ -253,7 +247,7 @@ pub fn TextStyle::max_width(
 ///|
 pub fn TextStyle::min_height(
   self : TextStyle,
-  value : &@value.DoubleValue,
+  value : &LengthValue,
 ) -> TextStyle {
   self.frame(self.frame.min_height(value))
 }
@@ -261,7 +255,7 @@ pub fn TextStyle::min_height(
 ///|
 pub fn TextStyle::max_height(
   self : TextStyle,
-  value : &@value.DoubleValue,
+  value : &LengthValue,
 ) -> TextStyle {
   self.frame(self.frame.max_height(value))
 }

@@ -1,12 +1,12 @@
 ///|
 #derive(Debug, Eq, Default)
 pub struct LayoutStyle {
-  width : Double?
-  height : Double?
-  min_width : Double?
-  max_width : Double?
-  min_height : Double?
-  max_height : Double?
+  width : Length?
+  height : Length?
+  min_width : Length?
+  max_width : Length?
+  min_height : Length?
+  max_height : Length?
   padding : @foundation.Insets?
 }
 
@@ -110,7 +110,7 @@ pub fn BoxStyle::appearance(self : BoxStyle, value : Appearance) -> BoxStyle {
 /// test {
 ///   let base = @style.BoxStyle().width(80.0).radius(6.0)
 ///   let merged = base.merge(@style.BoxStyle().radius(0.0))
-///   assert_eq(merged.layout.width, Some(80.0))
+///   assert_eq(merged.layout.width, Some(Px(80.0)))
 ///   assert_eq(merged.paint.radius, Some(0.0))
 ///   assert_eq(base.paint.radius, Some(6.0))
 /// }
@@ -215,7 +215,7 @@ pub fn BoxStyle::outline(
 }
 
 ///|
-fn layout_length(value : Double) -> Double {
+fn non_negative_finite(value : Double) -> Double {
   if value.is_nan() || value.is_inf() {
     0.0
   } else {
@@ -224,78 +224,54 @@ fn layout_length(value : Double) -> Double {
 }
 
 ///|
-pub fn BoxStyle::width(
-  self : BoxStyle,
-  width : &@value.DoubleValue,
-) -> BoxStyle {
-  apply_style_value(self, width.to_binding(), fn(self, width) {
-    { ..self, layout: { ..self.layout, width: Some(layout_length(width)), }, }
+pub fn BoxStyle::width(self : BoxStyle, width : &LengthValue) -> BoxStyle {
+  apply_style_value(self, width.length_binding(), fn(self, width) {
+    { ..self, layout: { ..self.layout, width: Some(width.normalized()), }, }
   })
 }
 
 ///|
-pub fn BoxStyle::height(
-  self : BoxStyle,
-  height : &@value.DoubleValue,
-) -> BoxStyle {
-  apply_style_value(self, height.to_binding(), fn(self, height) {
-    { ..self, layout: { ..self.layout, height: Some(layout_length(height)), }, }
+pub fn BoxStyle::height(self : BoxStyle, height : &LengthValue) -> BoxStyle {
+  apply_style_value(self, height.length_binding(), fn(self, height) {
+    { ..self, layout: { ..self.layout, height: Some(height.normalized()), }, }
   })
 }
 
 ///|
 /// Minimum outer width in logical UI units, including padding. Use zero to allow a flex
 /// item to shrink below its automatic content minimum.
-pub fn BoxStyle::min_width(
-  self : BoxStyle,
-  width : &@value.DoubleValue,
-) -> BoxStyle {
-  apply_style_value(self, width.to_binding(), fn(self, width) {
-    {
-      ..self,
-      layout: { ..self.layout, min_width: Some(layout_length(width)), },
-    }
+pub fn BoxStyle::min_width(self : BoxStyle, width : &LengthValue) -> BoxStyle {
+  apply_style_value(self, width.length_binding(), fn(self, width) {
+    { ..self, layout: { ..self.layout, min_width: Some(width.normalized()), }, }
   })
 }
 
 ///|
 /// Maximum outer width in logical UI units, including padding.
-pub fn BoxStyle::max_width(
-  self : BoxStyle,
-  width : &@value.DoubleValue,
-) -> BoxStyle {
-  apply_style_value(self, width.to_binding(), fn(self, width) {
-    {
-      ..self,
-      layout: { ..self.layout, max_width: Some(layout_length(width)), },
-    }
+pub fn BoxStyle::max_width(self : BoxStyle, width : &LengthValue) -> BoxStyle {
+  apply_style_value(self, width.length_binding(), fn(self, width) {
+    { ..self, layout: { ..self.layout, max_width: Some(width.normalized()), }, }
   })
 }
 
 ///|
 /// Minimum outer height in logical UI units, including padding.
-pub fn BoxStyle::min_height(
-  self : BoxStyle,
-  height : &@value.DoubleValue,
-) -> BoxStyle {
-  apply_style_value(self, height.to_binding(), fn(self, height) {
+pub fn BoxStyle::min_height(self : BoxStyle, height : &LengthValue) -> BoxStyle {
+  apply_style_value(self, height.length_binding(), fn(self, height) {
     {
       ..self,
-      layout: { ..self.layout, min_height: Some(layout_length(height)), },
+      layout: { ..self.layout, min_height: Some(height.normalized()), },
     }
   })
 }
 
 ///|
 /// Maximum outer height in logical UI units, including padding.
-pub fn BoxStyle::max_height(
-  self : BoxStyle,
-  height : &@value.DoubleValue,
-) -> BoxStyle {
-  apply_style_value(self, height.to_binding(), fn(self, height) {
+pub fn BoxStyle::max_height(self : BoxStyle, height : &LengthValue) -> BoxStyle {
+  apply_style_value(self, height.length_binding(), fn(self, height) {
     {
       ..self,
-      layout: { ..self.layout, max_height: Some(layout_length(height)), },
+      layout: { ..self.layout, max_height: Some(height.normalized()), },
     }
   })
 }

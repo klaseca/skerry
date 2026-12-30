@@ -22,17 +22,20 @@ fn image_measure(
   style : @style.BoxStyle,
 ) -> @view.Measure {
   let padding = style.layout.padding.unwrap_or(@foundation.Insets::all(0.0))
-  let preferred_width = if style.layout.width is None {
+  let preferred_width = if style.layout.width is (None | Some(Auto)) {
     // A height constraint also changes the natural width while width is auto.
     let vertical_padding = padding.top + padding.bottom
-    let height = style.layout.height.unwrap_or(size.height + vertical_padding)
+    let height = match style.layout.height {
+      Some(Px(h)) => h
+      _ => size.height + vertical_padding
+    }
     let height = match style.layout.max_height {
-      Some(maximum) => height.min(maximum)
-      None => height
+      Some(Px(maximum)) => height.min(maximum)
+      _ => height
     }
     let height = match style.layout.min_height {
-      Some(minimum) => height.max(minimum)
-      None => height
+      Some(Px(minimum)) => height.max(minimum)
+      _ => height
     }
     (height - vertical_padding).max(0.0) * size.width / size.height
   } else {
