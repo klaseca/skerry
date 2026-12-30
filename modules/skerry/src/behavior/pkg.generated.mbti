@@ -1,0 +1,27 @@
+// Generated file, DON'T EDIT IT
+package "klaseca/skerry/behavior"
+
+import {
+  "klaseca/skerry/reactive",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+pub struct CheckboxBehavior {
+  checked : @reactive.Signal[Bool]
+}
+pub fn CheckboxBehavior::CheckboxBehavior(checked? : @reactive.Signal[Bool]) -> Self
+pub fn CheckboxBehavior::proposal(Self) -> Bool
+
+pub struct RadioBehavior {
+  selected : @reactive.Signal[Bool]
+}
+pub fn RadioBehavior::RadioBehavior(selected? : @reactive.Signal[Bool]) -> Self
+pub fn RadioBehavior::proposal(Self) -> Bool?
+
+// Type aliases
+
+// Traits

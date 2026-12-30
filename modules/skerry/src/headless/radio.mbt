@@ -1,14 +1,25 @@
 ///|
 struct Radio {
   root : @elements.Flex
-  selected : @reactive.Signal[Bool]
+  behavior : @behavior.RadioBehavior?
   change : ((@foundation.ChangeEvent[Bool]) -> Unit)?
 }
 
 ///|
-/// A focusable row for decorative content. Supply a name for assistive technology.
-pub fn Radio::root(selected : @reactive.Signal[Bool]) -> Radio {
-  { root: aligned_row, selected, change: None, }
+/// Each build starts unselected unless given a behavior or bound with selected().
+/// Passing a behavior shares its state across builds.
+/// Activation selects the radio. Activating it again skips on_change.
+/// The caller manages mutual exclusion between radios.
+/// Provide an accessible name when the children are purely decorative.
+pub fn Radio::root(behavior? : @behavior.RadioBehavior) -> Radio {
+  { root: aligned_row, behavior, change: None, }
+}
+
+///|
+/// Bind selection to an external signal. The last selected() call replaces
+/// any previous binding, including the behavior passed to root().
+pub fn Radio::selected(self : Radio, model : @reactive.Signal[Bool]) -> Radio {
+  { ..self, behavior: Some(@behavior.RadioBehavior(selected=model)), }
 }
 
 ///|
@@ -78,6 +89,17 @@ pub extend Radio with @view.Content::{build}
 ///|
 pub impl @view.Content for Radio with fn build(self) {
   self.root.build_with(fn(child, props) {
-    @control_action.radio(child, props, self.selected, self.change)
+    let behavior = self.behavior.unwrap_or_else(fn() {
+      @behavior.RadioBehavior()
+    })
+    let id = child.node_id()
+    let change = self.change
+    props
+    .apply_interactive(child, editable=true, activate=fn() {
+      if behavior.proposal() is Some(next) {
+        dispatch_choice_change(id, behavior.selected, next, change)
+      }
+    })
+    .semantics(Radio, selected=behavior.selected)
   })
 }

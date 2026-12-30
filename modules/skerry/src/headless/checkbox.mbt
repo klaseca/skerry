@@ -1,23 +1,25 @@
 ///|
 struct Checkbox {
   root : @elements.Flex
-  model : @reactive.Signal[Bool]?
+  behavior : @behavior.CheckboxBehavior?
   change : ((@foundation.ChangeEvent[Bool]) -> Unit)?
 }
 
 ///|
-/// Each build starts unchecked unless a model is supplied with checked().
-pub fn Checkbox::root() -> Checkbox {
-  { root: aligned_row, model: None, change: None, }
+/// Each build owns an initially unchecked checkbox. Pass a behavior to share
+/// its state across builds, or use checked() to bind an external signal.
+pub fn Checkbox::root(behavior? : @behavior.CheckboxBehavior) -> Checkbox {
+  { root: aligned_row, behavior, change: None, }
 }
 
 ///|
-/// Read and update an external signal instead of owning local state.
+/// Bind this checkbox to an external signal. The last checked() call replaces
+/// any previous binding, including the behavior passed to root().
 pub fn Checkbox::checked(
   self : Checkbox,
   model : @reactive.Signal[Bool],
 ) -> Checkbox {
-  { ..self, model: Some(model), }
+  { ..self, behavior: Some(@behavior.CheckboxBehavior(checked=model)), }
 }
 
 ///|
@@ -93,7 +95,15 @@ pub extend Checkbox with @view.Content::{build}
 ///|
 pub impl @view.Content for Checkbox with fn build(self) {
   self.root.build_with(fn(child, props) {
-    let model = self.model.unwrap_or_else(fn() { @reactive.signal(false) })
-    @control_action.checkbox(child, props, model, self.change)
+    let behavior = self.behavior.unwrap_or_else(fn() {
+      @behavior.CheckboxBehavior()
+    })
+    let id = child.node_id()
+    let change = self.change
+    props
+    .apply_interactive(child, editable=true, activate=fn() {
+      dispatch_choice_change(id, behavior.checked, behavior.proposal(), change)
+    })
+    .semantics(Checkbox, checked=behavior.checked)
   })
 }

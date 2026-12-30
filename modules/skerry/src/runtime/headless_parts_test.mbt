@@ -347,7 +347,9 @@ fn mount_scrollable_radio(offset : @reactive.Signal[Double]) -> @runtime.UiRoot 
   let selected = @reactive.signal(false)
   @runtime.mount(
     fn() {
-      @headless.Radio::root(selected).child(
+      @headless.Radio::root()
+      .selected(selected)
+      .child(
         @typed.scroll_view(
           @typed.column().children([
             @headless.Radio::indicator().style(
@@ -533,7 +535,8 @@ test "cached choice indicator follows focus without a second tab stop" {
         @style.FlexStyle().width(18.0).height(18.0),
       )
       @typed.column().children([
-        @headless.Radio::root(choice)
+        @headless.Radio::root()
+        .selected(choice)
         .child(@typed.row().child(indicator))
         .child(@typed.text("A")),
         @headless.Button::root().child(@typed.text("Next")),
@@ -712,7 +715,8 @@ test "nested radio indicator responds to keyboard activation" {
   }
   let root = @runtime.mount(
     fn() {
-      @headless.Radio::root(selected)
+      @headless.Radio::root()
+      .selected(selected)
       .style(@style.FlexStyle().spacing(4.0))
       .child(
         @typed.row().child(

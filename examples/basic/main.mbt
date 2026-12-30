@@ -105,7 +105,8 @@ fn app_view() -> @view.Fragment {
             .font(@foundation.FontSpec::default().size(18.0)),
           ),
           @controls.checkbox().checked(accepted).label("Accept"),
-          @headless.Radio::root(choice)
+          @headless.Radio::root()
+          .selected(choice)
           .style(@elements.FlexStyle().spacing(6.0))
           .children([
             @headless.Radio::indicator()
