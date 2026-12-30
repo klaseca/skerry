@@ -264,6 +264,12 @@ pub fn View::pointer_cancel_path(self : View, path : Array[Int32]) -> Bool {
 }
 
 ///|
+/// Identity of this view, independent of its position in the tree.
+pub fn View::node_id(self : View) -> Int32 {
+  self.node.id
+}
+
+///|
 pub fn View::node_id_at_path(self : View, path : Array[Int32]) -> Int32? {
   self.with_scope(fn() { node_at_path(self.node, path, 0).map(node => node.id) })
 }

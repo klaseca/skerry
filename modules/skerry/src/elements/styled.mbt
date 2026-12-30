@@ -91,10 +91,31 @@ pub impl[E : @view.Parent, S] @view.Parent for Styled[E, S] with fn children(
 pub extend Styled with @view.Parent::{child, children}
 
 ///|
+/// Render once and pass the view to the component before applying outer
+/// properties. The callback applies them with apply or apply_interactive.
+///
+/// ```mbt check
+/// test {
+///   let button = @elements.row().child(@elements.text("Save"))
+///   ignore(
+///     button.build_with(fn(child, props) {
+///       props.apply_interactive(child).semantics(Button)
+///     }),
+///   )
+/// }
+/// ```
+pub fn[E, S : @style.SourceStyle] Styled::build_with(
+  self : Styled[E, S],
+  finish : (@view.View, @view.ViewProperties) -> @view.View,
+) -> @view.View {
+  finish((self.render)(self.element, self.styles.as_style()), self.properties)
+}
+
+///|
 pub impl[E, S : @style.SourceStyle] @view.Content for Styled[E, S] with fn build(
   self,
 ) {
-  self.properties.apply((self.render)(self.element, self.styles.as_style()))
+  self.build_with((child, props) => props.apply(child))
 }
 
 ///|

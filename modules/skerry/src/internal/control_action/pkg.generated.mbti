@@ -8,8 +8,6 @@ import {
 }
 
 // Values
-pub fn button(@view.View, @view.ViewProperties) -> @view.View
-
 pub fn checkbox(@view.View, @view.ViewProperties, @reactive.Signal[Bool], ((@foundation.ChangeEvent[Bool]) -> Unit)?) -> @view.View
 
 pub fn radio(@view.View, @view.ViewProperties, @reactive.Signal[Bool], ((@foundation.ChangeEvent[Bool]) -> Unit)?) -> @view.View

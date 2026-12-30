@@ -2,19 +2,13 @@
 struct Checkbox {
   root : @elements.Flex
   model : @reactive.Signal[Bool]?
-  properties : @view.ViewProperties
   change : ((@foundation.ChangeEvent[Bool]) -> Unit)?
 }
 
 ///|
 /// Each build starts unchecked unless a model is supplied with checked().
 pub fn Checkbox::root() -> Checkbox {
-  {
-    root: aligned_row,
-    model: None,
-    change: None,
-    properties: Default::default(),
-  }
+  { root: aligned_row, model: None, change: None, }
 }
 
 ///|
@@ -75,12 +69,12 @@ pub extend Checkbox with @view.Interactive::{
 
 ///|
 pub impl @view.Element for Checkbox with fn properties(self) {
-  self.properties
+  @view.Element::properties(self.root)
 }
 
 ///|
 pub impl @view.Element for Checkbox with fn with_properties(self, properties) {
-  { ..self, properties, }
+  { ..self, root: @view.Element::with_properties(self.root, properties), }
 }
 
 ///|
@@ -98,7 +92,8 @@ pub extend Checkbox with @view.Content::{build}
 
 ///|
 pub impl @view.Content for Checkbox with fn build(self) {
-  let root = self.root.build()
-  let model = self.model.unwrap_or_else(fn() { @reactive.signal(false) })
-  @control_action.checkbox(root, self.properties, model, self.change)
+  self.root.build_with(fn(child, props) {
+    let model = self.model.unwrap_or_else(fn() { @reactive.signal(false) })
+    @control_action.checkbox(child, props, model, self.change)
+  })
 }

@@ -181,14 +181,14 @@ pub extend Popup with @view.Content::{build}
 ///|
 pub impl @view.Content for PopupTrigger with fn build(self) {
   let scope = popup_scope()
-  let props = @view.Element::properties(self.frame)
-  let child = @view.Element::with_properties(self.frame, Default::default()).build()
   let trigger = scope.anchor.attach(
-    props
-    .apply_interactive(child, activate=fn() {
-      scope.request(!scope.model.peek())
-    })
-    .semantics(Button),
+    self.frame.build_with(fn(child, props) {
+      props
+      .apply_interactive(child, activate=fn() {
+        scope.request(!scope.model.peek())
+      })
+      .semantics(Button)
+    }),
   )
   @reactive.on_cleanup(fn() { scope.reset_local() })
   trigger
@@ -227,7 +227,7 @@ pub impl @view.Content for PopupContent with fn build(self) {
     match_anchor_width?=self.match_anchor_width,
     fn() { body.build() },
   )
-  let id = surface.node_id_at_path([]).unwrap()
+  let id = surface.node_id()
   @reactive.after_update(fn() {
     guard scope.surface is None else { abort("Duplicate popup content") }
     scope.surface = Some(id)

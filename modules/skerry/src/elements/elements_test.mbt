@@ -125,6 +125,31 @@ test "a custom styled parent supports child and children in insertion order" {
 }
 
 ///|
+test "build_with renders once before outer properties and preserves the builder" {
+  let renders = Ref(0)
+  let finishes = Ref(0)
+  let item = @elements.styled("Mail", fn(label, style : @style.TextStyle) {
+    renders.val += 1
+    @elements.text(label).style(style).build()
+  }).disabled(true)
+  let result = item.build_with(fn(child, props) {
+    guard child.is_enabled_path([]) else {
+      abort("properties applied before finish")
+    }
+    finishes.val += 1
+    props.apply(child)
+  })
+  assert_eq(renders.val, 1)
+  assert_eq(finishes.val, 1)
+  assert_false(result.is_enabled_path([]))
+  let ordinary = item.build()
+  assert_false(ordinary.is_enabled_path([]))
+  assert_not_eq(ordinary.node_id(), result.node_id())
+  assert_eq(renders.val, 2)
+  assert_eq(finishes.val, 1)
+}
+
+///|
 test "style merges declarations without changing a shared builder" {
   let base = @elements.box().style(@style.BoxStyle().width(30.0).height(10.0))
   let tree = @elements.row()

@@ -52,6 +52,7 @@ type Styled[E, S]
 pub fn[E, S] Styled::accessible_name(Self[E, S], &@klaseca/skerry/reactive/value.StringValue) -> Self[E, S]
 pub fn Styled::axis(Self[ScrollContent, @style.BoxStyle], @foundation.Axis) -> Self[ScrollContent, @style.BoxStyle]
 pub fn[E, S : @style.SourceStyle] Styled::build(Self[E, S]) -> @view.View
+pub fn[E, S : @style.SourceStyle] Styled::build_with(Self[E, S], (@view.View, @view.ViewProperties) -> @view.View) -> @view.View
 pub fn[E : @view.Parent, S] Styled::child(Self[E, S], &@view.Content) -> Self[E, S]
 pub fn[E : @view.Parent, S] Styled::children(Self[E, S], Array[&@view.Content]) -> Self[E, S]
 pub fn[E, S] Styled::clip(Self[E, S]) -> Self[E, S]

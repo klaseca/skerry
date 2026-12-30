@@ -2,14 +2,13 @@
 struct Radio {
   root : @elements.Flex
   selected : @reactive.Signal[Bool]
-  properties : @view.ViewProperties
   change : ((@foundation.ChangeEvent[Bool]) -> Unit)?
 }
 
 ///|
 /// A focusable row for decorative content. Supply a name for assistive technology.
 pub fn Radio::root(selected : @reactive.Signal[Bool]) -> Radio {
-  { root: aligned_row, selected, change: None, properties: Default::default(), }
+  { root: aligned_row, selected, change: None, }
 }
 
 ///|
@@ -55,12 +54,12 @@ pub extend Radio with @view.Interactive::{
 
 ///|
 pub impl @view.Element for Radio with fn properties(self) {
-  self.properties
+  @view.Element::properties(self.root)
 }
 
 ///|
 pub impl @view.Element for Radio with fn with_properties(self, properties) {
-  { ..self, properties, }
+  { ..self, root: @view.Element::with_properties(self.root, properties), }
 }
 
 ///|
@@ -78,6 +77,7 @@ pub extend Radio with @view.Content::{build}
 
 ///|
 pub impl @view.Content for Radio with fn build(self) {
-  let root = self.root.build()
-  @control_action.radio(root, self.properties, self.selected, self.change)
+  self.root.build_with(fn(child, props) {
+    @control_action.radio(child, props, self.selected, self.change)
+  })
 }

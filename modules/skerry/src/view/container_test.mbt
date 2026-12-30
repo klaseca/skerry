@@ -1,4 +1,13 @@
 ///|
+test "node_id identifies the same view at the root and as a child" {
+  let child = @fixture.box()
+  let parent = @view.container([child], layout=Stack, style=@style.BoxStyle())
+  assert_eq(parent.node_id_at_path([]), Some(parent.node_id()))
+  assert_eq(parent.node_id_at_path([0]), Some(child.node_id()))
+  assert_not_eq(parent.node_id(), child.node_id())
+}
+
+///|
 test "custom containers preserve child identity, sizing and input" {
   let clicks = Ref(0)
   let row = @fixture.fill_box(24.0)

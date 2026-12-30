@@ -1,18 +1,17 @@
 ///|
 struct Button {
   root : @elements.Flex
-  properties : @view.ViewProperties
 }
 
 ///|
 /// A focusable row for decorative content. Supply a name for assistive technology.
 pub fn Button::root() -> Button {
-  { root: centered_row, properties: Default::default(), }
+  { root: centered_row, }
 }
 
 ///|
 pub impl @elements.FlexStyled for Button with fn update_style(self, f) {
-  { ..self, root: @elements.FlexStyled::update_style(self.root, f), }
+  { root: @elements.FlexStyled::update_style(self.root, f), }
 }
 
 ///|
@@ -20,7 +19,7 @@ pub extend Button with @elements.FlexStyled::{style, style_token}
 
 ///|
 pub impl @view.Parent for Button with fn children(self, children) {
-  { ..self, root: self.root.children(children), }
+  { root: self.root.children(children), }
 }
 
 ///|
@@ -45,12 +44,12 @@ pub extend Button with @view.Interactive::{
 
 ///|
 pub impl @view.Element for Button with fn properties(self) {
-  self.properties
+  @view.Element::properties(self.root)
 }
 
 ///|
 pub impl @view.Element for Button with fn with_properties(self, properties) {
-  { ..self, properties, }
+  { root: @view.Element::with_properties(self.root, properties), }
 }
 
 ///|
@@ -68,6 +67,7 @@ pub extend Button with @view.Content::{build}
 
 ///|
 pub impl @view.Content for Button with fn build(self) {
-  let root = self.root.build()
-  @control_action.button(root, self.properties)
+  self.root.build_with(fn(child, props) {
+    props.apply_interactive(child).semantics(Button)
+  })
 }

@@ -1,19 +1,11 @@
 ///|
-pub fn button(
-  child : @view.View,
-  properties : @view.ViewProperties,
-) -> @view.View {
-  properties.apply_interactive(child).semantics(Button)
-}
-
-///|
 pub fn checkbox(
   child : @view.View,
   properties : @view.ViewProperties,
   checked : @reactive.Signal[Bool],
   change : ((@foundation.ChangeEvent[Bool]) -> Unit)?,
 ) -> @view.View {
-  let id = child.node_id_at_path([]).unwrap()
+  let id = child.node_id()
   properties
   .apply_interactive(child, editable=true, activate=fn() {
     let next = !checked.get()
@@ -29,7 +21,7 @@ pub fn radio(
   selected : @reactive.Signal[Bool],
   change : ((@foundation.ChangeEvent[Bool]) -> Unit)?,
 ) -> @view.View {
-  let id = child.node_id_at_path([]).unwrap()
+  let id = child.node_id()
   properties
   .apply_interactive(child, editable=true, activate=fn() {
     if selected.get() {
