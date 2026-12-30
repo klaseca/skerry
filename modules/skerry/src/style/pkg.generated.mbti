@@ -187,6 +187,7 @@ pub fn FlexItemStyle::to_repr(Self) -> @debug.Repr
 pub struct FlexStyle {
   surface : BoxStyle
   spacing : Double?
+  fit_parent : Bool?
   justify_content : JustifyContent?
   align_items : AlignItems?
   // private fields
@@ -201,6 +202,7 @@ pub fn FlexStyle::color(Self, &ColorValue) -> Self
 pub fn FlexStyle::computed(() -> Self) -> Self
 pub fn FlexStyle::disabled(Self, Appearance) -> Self
 pub fn FlexStyle::equal(Self, Self) -> Bool
+pub fn FlexStyle::fit_parent(Self, enabled? : Bool) -> Self
 pub fn FlexStyle::focus_visible(Self, Appearance) -> Self
 pub fn FlexStyle::focused(Self, Appearance) -> Self
 pub fn FlexStyle::font(Self, @foundation.FontSpec) -> Self

@@ -9,7 +9,7 @@ struct LayoutState {
   mut layout : @crater_core.Layout?
   mut normal_layout : @crater_core.Layout?
   mut size : @foundation.Size?
-  mut measurements : Map[Int32, MeasuredLayoutNode]
+  mut measurements : Map[Int32, LayoutAdjustment]
   mut style_tree : StyleTree?
   mut generation : Int32
   mut layout_count : Int32
@@ -33,9 +33,9 @@ struct LayoutState {
 }
 
 ///|
-priv struct MeasuredLayoutNode {
-  measure : @crater_core.MeasureFunc
-  height : Ref[Double]
+priv enum LayoutAdjustment {
+  Measure(@crater_core.MeasureFunc, Ref[Double])
+  FitChildren(Bool)
 }
 
 ///|
@@ -205,7 +205,7 @@ fn LayoutState::layout_materialized(
         StyleContext(self.theme, self.theme_overrides.copy()),
       )
       let root = with_node_style(crater, force_size(crater.style, size))
-      let measurements : Map[Int32, MeasuredLayoutNode] = Map([])
+      let measurements : Map[Int32, LayoutAdjustment] = Map([])
       let root = collect_measurements(root, measurements)
       (root, measurements)
     }
@@ -245,7 +245,7 @@ fn LayoutState::layout_materialized(
 ///|
 fn collect_measurements(
   node : @crater_node.Node,
-  measurements : Map[Int32, MeasuredLayoutNode],
+  measurements : Map[Int32, LayoutAdjustment],
   in_row~ : Bool = false,
 ) -> @crater_node.Node {
   let row_children = node.style.display is Flex &&
@@ -264,6 +264,9 @@ fn collect_measurements(
     if !physical_equal(prepared, child) {
       node.children[index] = prepared
     }
+  }
+  if needs_cross_limit(node, row_children) {
+    measurements[node.uid] = FitChildren(row_children)
   }
   let mut style = node.style
   // Crater 0.19.1 reflows a shrinking row's children at the allocated width
@@ -314,7 +317,7 @@ fn collect_measurements(
       }
       style = { ..style, min_width: Length(minimum_width), }
     }
-    measurements[node.uid] = { measure: original, height, }
+    measurements[node.uid] = Measure(original, height)
   } else if !adjust_row {
     return node
   }
@@ -334,8 +337,10 @@ fn LayoutState::compute_measured_layout(
   self : LayoutState,
   root : @crater_node.Node,
   size : @foundation.Size,
-  measurements : Map[Int32, MeasuredLayoutNode],
+  measurements : Map[Int32, LayoutAdjustment],
 ) -> @crater_core.Layout {
+  // Root allocation can change on a cache hit. Keep the cached tree reusable.
+  let mut adjusted = root
   let mut layout = self.compute_layout_pass(root, size)
   if measurements.is_empty() {
     return layout
@@ -343,38 +348,61 @@ fn LayoutState::compute_measured_layout(
   // Reflow can change ancestor geometry. Allow each measured node to resolve
   // once more, with a finite bound even for an inconsistent metrics provider.
   for _ in 0..<=measurements.length() {
-    if !update_measurements(root, layout, measurements) {
+    let changed = Ref(false)
+    adjusted = update_measurements(
+      root, adjusted, layout, measurements, changed,
+    )
+    if !changed.val {
       break
     }
-    layout = self.compute_layout_pass(root, size)
+    layout = self.compute_layout_pass(adjusted, size)
   }
   layout
 }
 
 ///|
 fn update_measurements(
+  original : @crater_node.Node,
   node : @crater_node.Node,
   layout : @crater_core.Layout,
-  measurements : Map[Int32, MeasuredLayoutNode],
-) -> Bool {
-  let mut changed = false
-  if measurements.get(node.uid) is Some(measured) {
+  measurements : Map[Int32, LayoutAdjustment],
+  changed : Ref[Bool],
+) -> @crater_node.Node {
+  let adjustment = measurements.get(node.uid)
+  if adjustment is Some(Measure(measure, previous)) {
     let content_width = (layout.width -
     layout.padding.horizontal_sum() -
     layout.border.horizontal_sum()).max(0.0)
-    let height = (measured.measure.func)(content_width, 0.0).max_height
-    if height != measured.height.val {
-      measured.height.val = height
-      changed = true
+    let height = (measure.func)(content_width, 0.0).max_height
+    if height != previous.val {
+      previous.val = height
+      changed.val = true
     }
   }
-  for index, child_layout in layout.children {
+  let mut children = node.children
+  for index, frame in layout.children {
     if node.children.get(index) is Some(child) {
-      changed = update_measurements(child, child_layout, measurements) ||
-        changed
+      let source = original.children[index]
+      let mut next = update_measurements(
+        source, child, frame, measurements, changed,
+      )
+      if adjustment is Some(FitChildren(row)) {
+        next = fit_cross_limit(source, next, layout, frame, row)
+      }
+      if !physical_equal(next, child) {
+        if physical_equal(children, node.children) {
+          children = node.children.copy()
+        }
+        children[index] = next
+      }
     }
   }
-  changed
+  if physical_equal(children, node.children) {
+    node
+  } else {
+    changed.val = true
+    with_node_style(node, node.style, children~)
+  }
 }
 
 ///|

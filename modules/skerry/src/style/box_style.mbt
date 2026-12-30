@@ -215,12 +215,21 @@ pub fn BoxStyle::outline(
 }
 
 ///|
+fn layout_length(value : Double) -> Double {
+  if value.is_nan() || value.is_inf() {
+    0.0
+  } else {
+    value.max(0.0)
+  }
+}
+
+///|
 pub fn BoxStyle::width(
   self : BoxStyle,
   width : &@value.DoubleValue,
 ) -> BoxStyle {
   apply_style_value(self, width.to_binding(), fn(self, width) {
-    { ..self, layout: { ..self.layout, width: Some(width), }, }
+    { ..self, layout: { ..self.layout, width: Some(layout_length(width)), }, }
   })
 }
 
@@ -230,7 +239,7 @@ pub fn BoxStyle::height(
   height : &@value.DoubleValue,
 ) -> BoxStyle {
   apply_style_value(self, height.to_binding(), fn(self, height) {
-    { ..self, layout: { ..self.layout, height: Some(height), }, }
+    { ..self, layout: { ..self.layout, height: Some(layout_length(height)), }, }
   })
 }
 
@@ -242,7 +251,10 @@ pub fn BoxStyle::min_width(
   width : &@value.DoubleValue,
 ) -> BoxStyle {
   apply_style_value(self, width.to_binding(), fn(self, width) {
-    { ..self, layout: { ..self.layout, min_width: Some(width), }, }
+    {
+      ..self,
+      layout: { ..self.layout, min_width: Some(layout_length(width)), },
+    }
   })
 }
 
@@ -253,7 +265,10 @@ pub fn BoxStyle::max_width(
   width : &@value.DoubleValue,
 ) -> BoxStyle {
   apply_style_value(self, width.to_binding(), fn(self, width) {
-    { ..self, layout: { ..self.layout, max_width: Some(width), }, }
+    {
+      ..self,
+      layout: { ..self.layout, max_width: Some(layout_length(width)), },
+    }
   })
 }
 
@@ -264,7 +279,10 @@ pub fn BoxStyle::min_height(
   height : &@value.DoubleValue,
 ) -> BoxStyle {
   apply_style_value(self, height.to_binding(), fn(self, height) {
-    { ..self, layout: { ..self.layout, min_height: Some(height), }, }
+    {
+      ..self,
+      layout: { ..self.layout, min_height: Some(layout_length(height)), },
+    }
   })
 }
 
@@ -275,7 +293,10 @@ pub fn BoxStyle::max_height(
   height : &@value.DoubleValue,
 ) -> BoxStyle {
   apply_style_value(self, height.to_binding(), fn(self, height) {
-    { ..self, layout: { ..self.layout, max_height: Some(height), }, }
+    {
+      ..self,
+      layout: { ..self.layout, max_height: Some(layout_length(height)), },
+    }
   })
 }
 

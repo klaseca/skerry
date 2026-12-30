@@ -73,6 +73,16 @@ fn flex_style(spec : FlexSpec) -> @css_style.Style {
   apply_frame_size(
     {
       ..base,
+      max_width: if spec.fit_parent {
+        Percent(1.0)
+      } else {
+        base.max_width
+      },
+      max_height: if spec.fit_parent {
+        Percent(1.0)
+      } else {
+        base.max_height
+      },
       padding: css_rect_from_insets(spec.padding),
       justify_content: spec.justify_content
       .map(css_justify_content)
@@ -188,15 +198,73 @@ fn css_rect_from_insets(
 }
 
 ///|
+// Crater 0.19.1-0.19.3 uses the outer flex cross size for percentage
+// maxima. Only track padded flex parents with fit_parent children.
+fn needs_cross_limit(node : @crater_node.Node, row : Bool) -> Bool {
+  guard node.style.display is Flex && !node.children.is_empty() else {
+    return false
+  }
+  let padding = @css_values.resolve_rect(node.style.padding, 0.0)
+  if row {
+    padding.vertical_sum() > 0.0 &&
+    node.children.any(c => c.style.max_height is Percent(1.0))
+  } else {
+    padding.horizontal_sum() > 0.0 &&
+    node.children.any(c => c.style.max_width is Percent(1.0))
+  }
+}
+
+///|
+// Use the allocated size after flex shrink and min/max constraints. Keep
+// percentages until a child actually overflows, then follow any reflow.
+fn fit_cross_limit(
+  original : @crater_node.Node,
+  child : @crater_node.Node,
+  parent : @crater_core.Layout,
+  frame : @crater_core.Layout,
+  row : Bool,
+) -> @crater_node.Node {
+  let maximum = if row {
+    original.style.max_height
+  } else {
+    original.style.max_width
+  }
+  guard maximum is Percent(1.0) else { return child }
+  let limit = (if row {
+    parent.height - parent.padding.vertical_sum() - parent.border.vertical_sum()
+  } else {
+    parent.width -
+    parent.padding.horizontal_sum() -
+    parent.border.horizontal_sum()
+  }).max(0.0)
+  let current = if row { child.style.max_height } else { child.style.max_width }
+  let actual = if row { frame.height } else { frame.width }
+  match current {
+    Length(previous) if previous == limit => return child
+    Percent(_) if actual <= limit => return child
+    _ => ()
+  }
+  with_node_style(
+    child,
+    if row {
+      { ..child.style, max_height: Length(limit), }
+    } else {
+      { ..child.style, max_width: Length(limit), }
+    },
+  )
+}
+
+///|
 fn with_node_style(
   node : @crater_node.Node,
   style : @css_style.Style,
+  children~ : Array[@crater_node.Node] = node.children,
 ) -> @crater_node.Node {
   @crater_node.Node::with_uid_and_measure(
     node.id,
     node.uid,
     style,
-    node.children,
+    children,
     node.measure,
     node.text,
     src=node.src,

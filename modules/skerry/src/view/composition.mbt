@@ -2,6 +2,7 @@
 priv struct FlexSpec {
   axis : @foundation.Axis
   spacing : Double
+  fit_parent : Bool
   padding : @foundation.Insets
   frame : FrameSpec
   justify_content : @style.JustifyContent?
@@ -15,6 +16,7 @@ fn flex_spec(axis : @foundation.Axis, style : @style.FlexStyle) -> FlexSpec {
     justify_content: style.justify_content,
     align_items: style.align_items,
     spacing: style.spacing.unwrap_or(0.0),
+    fit_parent: style.fit_parent.unwrap_or(false),
     padding: style.surface.layout.padding.unwrap_or(
       @foundation.Insets::all(0.0),
     ),

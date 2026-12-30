@@ -1,4 +1,51 @@
 ///|
+test "fit_parent can be overridden by local bounds or disabled" {
+  let base = @style.FlexStyle()
+    .width(30.0)
+    .height(30.0)
+    .shrink(0.0)
+    .fit_parent()
+  let size = @foundation.Size(width=12.0, height=12.0)
+  let system = test_text_layout_system()
+  for
+    (style, width, height) in [
+      (base, 12.0, 12.0),
+      (base.max_width(8.0), 8.0, 12.0),
+      (base.max_height(7.0), 12.0, 7.0),
+      (base.merge(@style.FlexStyle().fit_parent(enabled=false)), 30.0, 30.0),
+    ] {
+    let view = @typed.row().child(@typed.row().style(style)).build()
+    let layout = view.layout(size~, text_layout_system=system)
+    assert_eq(layout.children[0].width, width)
+    assert_eq(layout.children[0].height, height)
+  }
+}
+
+///|
+test "fit_parent respects padding and recomputes both axes on cached resize" {
+  let style = @style.FlexStyle()
+    .width(18.0)
+    .height(18.0)
+    .shrink(0.0)
+    .fit_parent()
+  let frame = @style.FlexStyle().padding(@foundation.Insets::all(3.0))
+  for
+    view in [
+      @typed.row().style(frame).child(@typed.row().style(style)).build(),
+      @typed.column().style(frame).child(@typed.row().style(style)).build(),
+    ] {
+    let state = @view.LayoutState(text_layout_system=test_text_layout_system())
+    defer state.dispose()
+    for side in [30.0, 12.0, 6.0, 30.0] {
+      let layout = state.layout(view, size=Size(width=side, height=side))
+      let child = layout.children[0]
+      assert_eq(child.width, 18.0.min(side - 6.0))
+      assert_eq(child.height, 18.0.min(side - 6.0))
+    }
+  }
+}
+
+///|
 test "row grow distributes free space after preferred widths padding and spacing on resize" {
   let view = @fixture.row(
     [
@@ -324,4 +371,46 @@ test "growing bounded ScrollView fills remaining height and preserves content sc
     )
   }
   assert_eq(clicks.val, 3)
+}
+
+///|
+test "fit_parent follows allocated cross sizes without caching pixel limits" {
+  let child = @typed.row().style(
+    @style.FlexStyle().width(18.0).height(18.0).shrink(0.0).fit_parent(),
+  )
+  let base = @style.FlexStyle().padding(@foundation.Insets::all(3.0))
+  for
+    (row, view) in [
+      (
+        true,
+        @typed.column()
+        .child(
+          @typed.row().style(base.height(40.0).min_height(0.0)).child(child),
+        )
+        .build(),
+      ),
+      (
+        false,
+        @typed.row()
+        .child(
+          @typed.column().style(base.width(40.0).min_width(0.0)).child(child),
+        )
+        .build(),
+      ),
+    ] {
+    let state = @view.LayoutState(text_layout_system=test_text_layout_system())
+    defer state.dispose()
+    for side in [50.0, 12.0, 50.0] {
+      let layout = state.layout(view, size=Size(width=side, height=side))
+      let frame = layout.children[0].children[0]
+      assert_eq(
+        if row {
+          frame.height
+        } else {
+          frame.width
+        },
+        18.0.min(side - 6.0),
+      )
+    }
+  }
 }
