@@ -9,7 +9,7 @@ struct LayoutState {
   mut layout : @crater_core.Layout?
   mut normal_layout : @crater_core.Layout?
   mut size : @foundation.Size?
-  mut measurements : Map[Int32, LayoutAdjustment]
+  mut measurements : LayoutMeasurements
   mut style_tree : StyleTree?
   mut generation : Int32
   mut layout_count : Int32
@@ -39,6 +39,18 @@ priv enum LayoutAdjustment {
 }
 
 ///|
+priv struct LayoutMeasurements {
+  adjustments : Map[Int32, LayoutAdjustment]
+  // FIXME: Remove after Crater fixes intrinsic percentage heights.
+  mut percentage_heights : Bool
+}
+
+///|
+fn LayoutMeasurements::LayoutMeasurements() -> LayoutMeasurements {
+  { adjustments: {}, percentage_heights: false, }
+}
+
+///|
 pub fn LayoutState::LayoutState(
   text_layout_system~ : @text.TextLayoutSystem,
   theme~ : @style.Theme = Theme(),
@@ -53,7 +65,7 @@ pub fn LayoutState::LayoutState(
     layout: None,
     normal_layout: None,
     size: None,
-    measurements: {},
+    measurements: LayoutMeasurements(),
     style_tree: None,
     generation: 0,
     layout_count: 0,
@@ -102,7 +114,7 @@ fn LayoutState::invalidate_layout_cache(self : LayoutState) -> Unit {
   self.layout = None
   self.normal_layout = None
   self.size = None
-  self.measurements = {}
+  self.measurements = LayoutMeasurements()
   self.style_tree = None
 }
 
@@ -205,7 +217,7 @@ fn LayoutState::layout_materialized(
         StyleContext(self.theme, self.theme_overrides.copy()),
       )
       let root = with_node_style(crater, force_size(crater.style, size))
-      let measurements : Map[Int32, LayoutAdjustment] = Map([])
+      let measurements = LayoutMeasurements()
       let root = collect_measurements(root, measurements)
       (root, measurements)
     }
@@ -245,7 +257,7 @@ fn LayoutState::layout_materialized(
 ///|
 fn collect_measurements(
   node : @crater_node.Node,
-  measurements : Map[Int32, LayoutAdjustment],
+  measurements : LayoutMeasurements,
   in_row~ : Bool = false,
 ) -> @crater_node.Node {
   let row_children = node.style.display is Flex &&
@@ -256,6 +268,9 @@ fn collect_measurements(
   // This tree is freshly built and has not entered the layout cache yet.
   // Keep each child array and replace only nodes that need adjustments.
   for index, child in node.children {
+    if needs_intrinsic_height(node, child) {
+      measurements.percentage_heights = true
+    }
     let prepared = collect_measurements(
       child,
       measurements,
@@ -266,9 +281,10 @@ fn collect_measurements(
     }
   }
   if needs_cross_limit(node, row_children) {
-    measurements[node.uid] = FitChildren(row_children)
+    measurements.adjustments[node.uid] = FitChildren(row_children)
   }
   let mut style = node.style
+  // FIXME: Remove adjust_row after Crater fixes reflow with min-width zero.
   // Crater 0.19.1 reflows a shrinking row's children at the allocated width
   // only with an automatic minimum. In a row parent, hidden overflow restores
   // the zero main-axis minimum. In a column it would also remove the height
@@ -289,6 +305,7 @@ fn collect_measurements(
   if style.height is Auto && measure is Some(original) {
     let intrinsic = (original.func)(0.0, 0.0)
     let height = Ref(intrinsic.max_height)
+    // FIXME: Remove manual remeasurement when Crater measures at allocated width (#336).
     // Crater approximates wrapping when intrinsic widths form a range.
     // Resolve content height here and provide a fixed intrinsic size while
     // keeping height auto, so row cross-axis stretch still applies.
@@ -317,7 +334,7 @@ fn collect_measurements(
       }
       style = { ..style, min_width: Length(minimum_width), }
     }
-    measurements[node.uid] = Measure(original, height)
+    measurements.adjustments[node.uid] = Measure(original, height)
   } else if !adjust_row {
     return node
   }
@@ -334,6 +351,27 @@ fn collect_measurements(
 
 ///|
 fn LayoutState::compute_measured_layout(
+  self : LayoutState,
+  root : @crater_node.Node,
+  size : @foundation.Size,
+  measurements : LayoutMeasurements,
+) -> @crater_core.Layout {
+  if !measurements.percentage_heights {
+    return self.reflow(root, size, measurements.adjustments)
+  }
+  // FIXME: Remove this pass after Crater fixes intrinsic percentage heights.
+  let prepared = intrinsic_height_tree(root)
+  let intrinsic = self.reflow(prepared, size, measurements.adjustments)
+  self.resolve_percentage_heights(
+    root,
+    prepared,
+    intrinsic,
+    measurements.adjustments,
+  )
+}
+
+///|
+fn LayoutState::reflow(
   self : LayoutState,
   root : @crater_node.Node,
   size : @foundation.Size,
@@ -411,6 +449,7 @@ fn LayoutState::compute_layout_pass(
   root : @crater_node.Node,
   size : @foundation.Size,
 ) -> @crater_core.Layout {
+  // FIXME: Revisit the immutable entry point once Crater fixes the LayoutTree cycle.
   // Crater 0.19.1's LayoutTree owns callbacks that capture the tree itself.
   // Use its immutable-node entry point so invalidation releases the old nodes.
   // The global intrinsic/resolved caches belong to this computation: our nodes

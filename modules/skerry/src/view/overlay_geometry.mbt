@@ -37,7 +37,7 @@ fn LayoutState::layout_overlays(
       .unwrap_or(0.0)
     let crater = node.crater_content(self.text_layout_system, parent_styles)
     let crater = spec.policy.layout(crater, viewport, anchor_width)
-    let measurements = Map([])
+    let measurements = LayoutMeasurements()
     let crater = collect_measurements(crater, measurements)
     self.compute_measured_layout(crater, viewport, measurements)
   } else {

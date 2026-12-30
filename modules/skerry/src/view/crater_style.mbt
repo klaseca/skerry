@@ -198,6 +198,8 @@ fn css_rect_from_insets(
 }
 
 ///|
+// FIXME: Remove needs_cross_limit, fit_cross_limit and FitChildren after
+// Crater resolves cross-axis percentage maxima against the content box.
 // Crater 0.19.1-0.19.3 uses the outer flex cross size for percentage
 // maxima. Only track padded flex parents with fit_parent children.
 fn needs_cross_limit(node : @crater_node.Node, row : Bool) -> Bool {
