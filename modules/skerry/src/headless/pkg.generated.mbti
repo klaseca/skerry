@@ -87,6 +87,7 @@ pub fn Indicator::clip(Self) -> Self
 pub fn Indicator::component(Self, String) -> Self
 pub fn Indicator::debug(Self, name? : String, source? : @diagnostics.SourceLocation) -> Self
 pub fn Indicator::disabled(Self, &@value.BoolValue) -> Self
+pub fn Indicator::render(Self, (@elements.Styled[@elements.FlexContent, @style.FlexStyle]) -> &@view.Content) -> Self
 pub fn Indicator::style(Self, @style.FlexStyle) -> Self
 pub fn Indicator::style_token(Self, @style.StyleToken[@style.FlexStyle]) -> Self
 pub fn Indicator::translated(Self, @foundation.Point) -> Self

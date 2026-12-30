@@ -4,23 +4,34 @@ struct Indicator {
   role : @view.SemanticRole
   always_visible : Bool
   root : @elements.Flex
+  render : ((@elements.Flex) -> &@view.Content)?
 }
 
 ///|
 fn indicator(role : @view.SemanticRole) -> Indicator {
-  { role, always_visible: false, root: centered_row, }
+  { role, always_visible: false, root: centered_row, render: None, }
 }
 
 ///|
 /// A switch track shares the checkbox's focus styling and always paints its thumb.
 pub fn Checkbox::track() -> Indicator {
-  { role: Checkbox, always_visible: true, root: @elements.row(), }
+  { role: Checkbox, always_visible: true, root: @elements.row(), render: None, }
 }
 
 ///|
 /// Children paint only while the enclosing radio is selected.
 pub fn Radio::indicator() -> Indicator {
   indicator(Radio)
+}
+
+///|
+/// Customize the final frame while preserving the indicator's role and visibility.
+/// The callback receives the styled frame with its children on each build.
+pub fn Indicator::render(
+  self : Indicator,
+  render : (@elements.Flex) -> &@view.Content,
+) -> Indicator {
+  { ..self, render: Some(render), }
 }
 
 ///|
@@ -41,9 +52,11 @@ pub extend Indicator with @view.Parent::{child, children}
 
 ///|
 pub impl @view.Content for Indicator with fn build(self) {
-  self.root
-  .build()
-  .selection_indicator(self.role, always_visible=self.always_visible)
+  let frame = match self.render {
+    Some(render) => render(self.root).build()
+    None => self.root.build()
+  }
+  frame.selection_indicator(self.role, always_visible=self.always_visible)
 }
 
 ///|

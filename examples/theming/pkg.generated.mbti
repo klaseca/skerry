@@ -9,7 +9,7 @@ import {
 }
 
 // Values
-pub fn card(String, Array[&@view.Content], style? : CardStyle) -> @elements.Flex
+pub fn card(String, Array[&@view.Content], style? : CardStyle) -> @elements.Styled[@elements.FlexContent, @style.FlexStyle]
 
 // Errors
 

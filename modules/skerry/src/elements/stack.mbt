@@ -1,74 +1,38 @@
 ///|
-struct Stack {
-  styles : @style.StyleLayers[@style.BoxStyle]
+pub type Stack = Styled[StackContent, @style.BoxStyle]
+
+///|
+struct StackContent {
   fragment : Bool
-  properties : @view.ViewProperties
   batches : Children
 }
 
 ///|
 pub fn stack() -> Stack {
-  {
-    styles: @style.StyleLayers(),
-    fragment: false,
-    properties: Default::default(),
-    batches: Children(@list.List([])),
-  }
+  stack_content(false)
 }
 
 ///|
 pub fn fragment() -> Stack {
-  { ..stack(), fragment: true, }
+  stack_content(true)
 }
 
 ///|
-pub impl BoxStyled for Stack with fn update_style(self, f) {
-  { ..self, styles: f(self.styles), }
+fn stack_content(fragment : Bool) -> Stack {
+  styled(StackContent::{ fragment, batches: Children(@list.List([])), }, fn(
+    content,
+    style,
+  ) {
+    @view.container(
+      content.batches.build(),
+      component_name=if content.fragment { "Fragment" } else { "Stack" },
+      layout=Stack,
+      style~,
+    )
+  })
 }
 
 ///|
-pub extend Stack with BoxStyled::{style, style_token}
-
-///|
-pub impl @view.Parent for Stack with fn children(self, items) {
+pub impl @view.Parent for StackContent with fn children(self, items) {
   { ..self, batches: self.batches.append(items), }
 }
-
-///|
-pub extend Stack with @view.Parent::{child, children}
-
-///|
-pub impl @view.Content for Stack with fn build(self) {
-  let children = self.batches.build()
-  self.properties.apply(
-    @view.container(
-      children,
-      component_name=if self.fragment { "Fragment" } else { "Stack" },
-      layout=Stack,
-      style=self.styles.as_style(),
-    ),
-  )
-}
-
-///|
-pub impl @view.Element for Stack with fn properties(self) {
-  self.properties
-}
-
-///|
-pub impl @view.Element for Stack with fn with_properties(self, properties) {
-  { ..self, properties, }
-}
-
-///|
-pub extend Stack with @view.Element::{
-  accessible_name,
-  disabled,
-  debug,
-  component,
-  clip,
-  translated,
-}
-
-///|
-pub extend Stack with @view.Content::{build}

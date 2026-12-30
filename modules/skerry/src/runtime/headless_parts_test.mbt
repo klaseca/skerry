@@ -30,9 +30,7 @@ test "a decorative text indicator leaves the checkbox label unambiguous" {
   let root = @runtime.mount(
     fn() {
       @headless.Checkbox::root().children([
-        ProbeChild(fn() {
-          @typed.text("X").build().selection_indicator(Checkbox)
-        }),
+        @headless.Checkbox::indicator().render(_ => @typed.text("X")),
         @typed.text("Mail"),
       ])
     },

@@ -1,55 +1,13 @@
 ///|
-struct Text {
-  value : &@value.StringValue
-  styles : @style.StyleLayers[TextStyle]
-  properties : @view.ViewProperties
-}
+pub type Text = Styled[TextContent, TextStyle]
+
+///|
+struct TextContent(&@value.StringValue)
 
 ///|
 pub fn text(value : &@value.StringValue) -> Text {
-  { value, styles: @style.StyleLayers(), properties: Default::default(), }
+  styled(TextContent(value), (content, style) => @raw.text(content.0, style~))
 }
-
-///|
-pub fn Text::style(self : Text, value : TextStyle) -> Text {
-  { ..self, styles: self.styles.style(value), }
-}
-
-///|
-pub fn Text::style_token(
-  self : Text,
-  token : @style.StyleToken[TextStyle],
-) -> Text {
-  { ..self, styles: self.styles.style_token(token), }
-}
-
-///|
-pub impl @view.Content for Text with fn build(self) {
-  self.properties.apply(@raw.text(self.value, style=self.styles.as_style()))
-}
-
-///|
-pub impl @view.Element for Text with fn properties(self) {
-  self.properties
-}
-
-///|
-pub impl @view.Element for Text with fn with_properties(self, properties) {
-  { ..self, properties, }
-}
-
-///|
-pub extend Text with @view.Element::{
-  accessible_name,
-  disabled,
-  debug,
-  component,
-  clip,
-  translated,
-}
-
-///|
-pub extend Text with @view.Content::{build}
 
 ///|
 /// Format a reactive value using Show.

@@ -7,129 +7,88 @@ import {
   "klaseca/skerry/reactive",
   "klaseca/skerry/style",
   "klaseca/skerry/view",
+  "moonbitlang/core/debug",
 }
 
 // Values
-pub fn box() -> Box
+pub fn box() -> Styled[BoxContent, @style.BoxStyle]
 
-pub fn column() -> Flex
+pub fn column() -> Styled[FlexContent, @style.FlexStyle]
 
-pub fn fill_box(Double) -> Box
+pub fn fill_box(Double) -> Styled[BoxContent, @style.BoxStyle]
 
-pub fn fragment() -> Stack
+pub fn fragment() -> Styled[StackContent, @style.BoxStyle]
 
-pub fn image(&@klaseca/skerry/value.ImageValue) -> Image
+pub fn image(&@klaseca/skerry/value.ImageValue) -> Styled[ImageContent, @style.ImageStyle]
 
-pub fn row() -> Flex
+pub fn row() -> Styled[FlexContent, @style.FlexStyle]
 
-pub fn scroll_view(&@view.Content) -> ScrollView
+pub fn scroll_view(&@view.Content) -> Styled[ScrollContent, @style.BoxStyle]
 
-pub fn stack() -> Stack
+pub fn stack() -> Styled[StackContent, @style.BoxStyle]
 
-pub fn text(&@klaseca/skerry/reactive/value.StringValue) -> Text
+pub fn[E, S : @style.SourceStyle] styled(E, (E, S) -> @view.View) -> Styled[E, S]
 
-pub fn[T : Show] text_of(@reactive.Signal[T]) -> Text
+pub fn text(&@klaseca/skerry/reactive/value.StringValue) -> Styled[TextContent, @style.TextStyle]
+
+pub fn[T : Show] text_of(@reactive.Signal[T]) -> Styled[TextContent, @style.TextStyle]
 
 // Errors
 
 // Types and methods
-type Box
-pub fn Box::accessible_name(Self, &@klaseca/skerry/reactive/value.StringValue) -> Self
-pub fn Box::build(Self) -> @view.View
-pub fn Box::clip(Self) -> Self
-pub fn Box::component(Self, String) -> Self
-pub fn Box::debug(Self, name? : String, source? : @diagnostics.SourceLocation) -> Self
-pub fn Box::disabled(Self, &@klaseca/skerry/reactive/value.BoolValue) -> Self
-pub fn Box::style(Self, @style.BoxStyle) -> Self
-pub fn Box::style_token(Self, @style.StyleToken[@style.BoxStyle]) -> Self
-pub fn Box::translated(Self, @foundation.Point) -> Self
-pub impl BoxStyled for Box
-pub impl @view.Content for Box
-pub impl @view.Element for Box
+type BoxContent
 
-type Flex
-pub fn Flex::accessible_name(Self, &@klaseca/skerry/reactive/value.StringValue) -> Self
-pub fn Flex::build(Self) -> @view.View
-pub fn Flex::child(Self, &@view.Content) -> Self
-pub fn Flex::children(Self, Array[&@view.Content]) -> Self
-pub fn Flex::clip(Self) -> Self
-pub fn Flex::component(Self, String) -> Self
-pub fn Flex::debug(Self, name? : String, source? : @diagnostics.SourceLocation) -> Self
-pub fn Flex::disabled(Self, &@klaseca/skerry/reactive/value.BoolValue) -> Self
-pub fn Flex::style(Self, @style.FlexStyle) -> Self
-pub fn Flex::style_token(Self, @style.StyleToken[@style.FlexStyle]) -> Self
-pub fn Flex::translated(Self, @foundation.Point) -> Self
-pub impl FlexStyled for Flex
-pub impl @view.Content for Flex
-pub impl @view.Element for Flex
-pub impl @view.Parent for Flex
+type FlexContent
+pub impl @view.Parent for FlexContent
 
-type Image
-pub fn Image::accessible_name(Self, &@klaseca/skerry/reactive/value.StringValue) -> Self
-pub fn Image::build(Self) -> @view.View
-pub fn Image::clip(Self) -> Self
-pub fn Image::component(Self, String) -> Self
-pub fn Image::debug(Self, name? : String, source? : @diagnostics.SourceLocation) -> Self
-pub fn Image::disabled(Self, &@klaseca/skerry/reactive/value.BoolValue) -> Self
-pub fn Image::style(Self, @style.ImageStyle) -> Self
-pub fn Image::style_token(Self, @style.StyleToken[@style.ImageStyle]) -> Self
-pub fn Image::translated(Self, @foundation.Point) -> Self
-pub impl @view.Content for Image
-pub impl @view.Element for Image
+type ImageContent
 
-type ScrollView
-pub fn ScrollView::accessible_name(Self, &@klaseca/skerry/reactive/value.StringValue) -> Self
-pub fn ScrollView::axis(Self, @foundation.Axis) -> Self
-pub fn ScrollView::build(Self) -> @view.View
-pub fn ScrollView::clip(Self) -> Self
-pub fn ScrollView::component(Self, String) -> Self
-pub fn ScrollView::debug(Self, name? : String, source? : @diagnostics.SourceLocation) -> Self
-pub fn ScrollView::disabled(Self, &@klaseca/skerry/reactive/value.BoolValue) -> Self
-pub fn ScrollView::offset(Self, @reactive.Signal[Double]) -> Self
-pub fn ScrollView::scrollbar(Self, Bool) -> Self
-pub fn ScrollView::scrollbar_gutter(Self, Bool) -> Self
-pub fn ScrollView::scrollbar_style(Self, @style.ScrollbarStyle) -> Self
-pub fn ScrollView::style(Self, @style.BoxStyle) -> Self
-pub fn ScrollView::style_token(Self, @style.StyleToken[@style.BoxStyle]) -> Self
-pub fn ScrollView::translated(Self, @foundation.Point) -> Self
-pub impl BoxStyled for ScrollView
-pub impl @view.Content for ScrollView
-pub impl @view.Element for ScrollView
+type ScrollContent
 
-type Stack
-pub fn Stack::accessible_name(Self, &@klaseca/skerry/reactive/value.StringValue) -> Self
-pub fn Stack::build(Self) -> @view.View
-pub fn Stack::child(Self, &@view.Content) -> Self
-pub fn Stack::children(Self, Array[&@view.Content]) -> Self
-pub fn Stack::clip(Self) -> Self
-pub fn Stack::component(Self, String) -> Self
-pub fn Stack::debug(Self, name? : String, source? : @diagnostics.SourceLocation) -> Self
-pub fn Stack::disabled(Self, &@klaseca/skerry/reactive/value.BoolValue) -> Self
-pub fn Stack::style(Self, @style.BoxStyle) -> Self
-pub fn Stack::style_token(Self, @style.StyleToken[@style.BoxStyle]) -> Self
-pub fn Stack::translated(Self, @foundation.Point) -> Self
-pub impl BoxStyled for Stack
-pub impl @view.Content for Stack
-pub impl @view.Element for Stack
-pub impl @view.Parent for Stack
+type StackContent
+pub impl @view.Parent for StackContent
 
-type Text
-pub fn Text::accessible_name(Self, &@klaseca/skerry/reactive/value.StringValue) -> Self
-pub fn Text::build(Self) -> @view.View
-pub fn Text::clip(Self) -> Self
-pub fn Text::component(Self, String) -> Self
-pub fn Text::debug(Self, name? : String, source? : @diagnostics.SourceLocation) -> Self
-pub fn Text::disabled(Self, &@klaseca/skerry/reactive/value.BoolValue) -> Self
-pub fn Text::style(Self, @style.TextStyle) -> Self
-pub fn Text::style_token(Self, @style.StyleToken[@style.TextStyle]) -> Self
-pub fn Text::translated(Self, @foundation.Point) -> Self
-pub impl @view.Content for Text
-pub impl @view.Element for Text
+type Styled[E, S]
+pub fn[E, S] Styled::accessible_name(Self[E, S], &@klaseca/skerry/reactive/value.StringValue) -> Self[E, S]
+pub fn Styled::axis(Self[ScrollContent, @style.BoxStyle], @foundation.Axis) -> Self[ScrollContent, @style.BoxStyle]
+pub fn[E, S : @style.SourceStyle] Styled::build(Self[E, S]) -> @view.View
+pub fn[E : @view.Parent, S] Styled::child(Self[E, S], &@view.Content) -> Self[E, S]
+pub fn[E : @view.Parent, S] Styled::children(Self[E, S], Array[&@view.Content]) -> Self[E, S]
+pub fn[E, S] Styled::clip(Self[E, S]) -> Self[E, S]
+pub fn[E, S] Styled::component(Self[E, S], String) -> Self[E, S]
+pub fn[E, S] Styled::debug(Self[E, S], name? : String, source? : @diagnostics.SourceLocation) -> Self[E, S]
+pub fn[E, S] Styled::disabled(Self[E, S], &@klaseca/skerry/reactive/value.BoolValue) -> Self[E, S]
+pub fn Styled::offset(Self[ScrollContent, @style.BoxStyle], @reactive.Signal[Double]) -> Self[ScrollContent, @style.BoxStyle]
+pub fn Styled::scrollbar(Self[ScrollContent, @style.BoxStyle], Bool) -> Self[ScrollContent, @style.BoxStyle]
+pub fn Styled::scrollbar_gutter(Self[ScrollContent, @style.BoxStyle], Bool) -> Self[ScrollContent, @style.BoxStyle]
+pub fn Styled::scrollbar_style(Self[ScrollContent, @style.BoxStyle], @style.ScrollbarStyle) -> Self[ScrollContent, @style.BoxStyle]
+pub fn[E, S] Styled::style(Self[E, S], S) -> Self[E, S]
+pub fn[E, S] Styled::style_token(Self[E, S], @style.StyleToken[S]) -> Self[E, S]
+pub fn[E, S] Styled::translated(Self[E, S], @foundation.Point) -> Self[E, S]
+pub impl[E] BoxStyled for Styled[E, @style.BoxStyle]
+pub impl[E] FlexStyled for Styled[E, @style.FlexStyle]
+pub impl[E, S : @style.SourceStyle] @view.Content for Styled[E, S]
+pub impl[E, S] @view.Element for Styled[E, S]
+pub impl[E : @view.Parent, S] @view.Parent for Styled[E, S]
+
+type TextContent
 
 // Type aliases
+pub type Box = Styled[BoxContent, @style.BoxStyle]
+
+pub type Flex = Styled[FlexContent, @style.FlexStyle]
+
 pub using @style {type FlexStyle}
 
+pub type Image = Styled[ImageContent, @style.ImageStyle]
+
 pub using @style {type ImageStyle}
+
+pub type ScrollView = Styled[ScrollContent, @style.BoxStyle]
+
+pub type Stack = Styled[StackContent, @style.BoxStyle]
+
+pub type Text = Styled[TextContent, @style.TextStyle]
 
 pub using @style {type TextAppearance}
 

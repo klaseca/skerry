@@ -41,6 +41,90 @@ test "mixed content preserves order, identity and reactive state" {
 }
 
 ///|
+fn[E, S] themed(
+  element : @elements.Styled[E, S],
+  token : @style.StyleToken[S],
+) -> @elements.Styled[E, S] {
+  element.style_token(token)
+}
+
+///|
+test "a shared style helper preserves parent capability and local overrides" {
+  let row_token : @style.StyleToken[@style.FlexStyle] = @style.StyleToken("Row")
+  let box_token : @style.StyleToken[@style.BoxStyle] = @style.StyleToken("Box")
+  let item : @elements.Box = themed(@elements.box(), box_token).style(
+    @style.BoxStyle().width(24.0),
+  )
+  let row : @elements.Flex = themed(@elements.row(), row_token).child(item)
+  let app = @runtime.mount(
+    fn() { @elements.column().child(row) },
+    text_layout_system=layout_system(),
+    theme=Theme(
+      styles=@style.Styles()
+        .set(row_token, @style.FlexStyle().height(40.0).align_items(Start))
+        .set(box_token, @style.BoxStyle().width(12.0).height(16.0)),
+    ),
+  )
+  defer app.dispose()
+  ignore(app.record_scene(size=Size(width=100.0, height=80.0)))
+  let nodes = app.snapshot().unwrap().tree.nodes
+  assert_eq(nodes[1].frame.size.height, 40.0)
+  assert_eq(nodes[2].frame.size, Size(width=24.0, height=16.0))
+}
+
+///|
+test "a custom styled element applies properties and builds once per mount" {
+  let builds = Ref(0)
+  let item = @elements.styled("Mail", fn(value, style : @style.TextStyle) {
+      builds.val += 1
+      @elements.text(value).style(style).build()
+    })
+    .debug(name="custom")
+    .disabled(true)
+  assert_eq(builds.val, 0)
+  let app = @runtime.mount(
+    fn() { @elements.row().children([item, item]) },
+    text_layout_system=layout_system(),
+  )
+  defer app.dispose()
+  ignore(app.record_scene(size=Size(width=100.0, height=80.0)))
+  let nodes = app.snapshot().unwrap().tree.nodes
+  assert_eq(builds.val, 2)
+  assert_not_eq(nodes[1].id, nodes[2].id)
+  assert_eq(nodes[1].debug_name, Some("custom"))
+  assert_true(nodes[2].disabled)
+}
+
+///|
+priv struct CustomRow(Array[&@view.Content])
+
+///|
+impl @view.Parent for CustomRow with fn children(self, items) {
+  CustomRow(self.0 + items)
+}
+
+///|
+test "a custom styled parent supports child and children in insertion order" {
+  let base = @elements.styled(CustomRow([]), fn(row, style : @style.FlexStyle) {
+    @elements.row().style(style).children(row.0).build()
+  }).child(@elements.text("First"))
+  let extended = base
+    .style(@style.FlexStyle().height(32.0))
+    .children([@elements.box(), @elements.stack()])
+  let app = @runtime.mount(
+    fn() { @elements.column().children([extended, base]) },
+    text_layout_system=layout_system(),
+  )
+  defer app.dispose()
+  ignore(app.record_scene(size=Size(width=100.0, height=80.0)))
+  let nodes = app.snapshot().unwrap().tree.nodes
+  assert_eq(nodes.iter().map(n => n.component_name).to_array(), [
+    "Column", "Row", "Text", "Box", "Stack", "Row", "Text",
+  ])
+  assert_eq(nodes[1].frame.size.height, 32.0)
+}
+
+///|
 test "style merges declarations without changing a shared builder" {
   let base = @elements.box().style(@style.BoxStyle().width(30.0).height(10.0))
   let tree = @elements.row()
